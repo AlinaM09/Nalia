@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const url=process.env.NALIA_URL || 'http://127.0.0.1:8765/';
-const expected='1.0.1-draft';
+const expected='1.1.0-draft';
 for(const [name,engine,settings] of [
  ['Chromium',chromium,{viewport:{width:1280,height:900}}],
  ['WebKit mobile',webkit,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3}]
@@ -42,6 +42,8 @@ for(const [name,engine,settings] of [
   await study.locator('select').selectOption('G1');
   await study.locator('input[type=checkbox]').check();
   await study.getByRole('button',{name:/Începe evaluarea inițială|Begin initial assessment/}).click();
+  const baseline=await study.locator('legend').allTextContents();
+  assert.equal(baseline.length,3);
   for(let n=1;n<=3;n++)await study.locator('input[name=naliaq'+n+'][value="3"]').check();
   await study.getByRole('button',{name:/Salvează T0|Continue \/ finish/}).click();
   await calc.waitFor({state:'visible'});
@@ -56,15 +58,20 @@ for(const [name,engine,settings] of [
   await nav('family');await fillCalc();
   await nav('molab');await nav('study');
   assert(await next.isEnabled());await next.click();
-  for(let n=4;n<=15;n++)await study.locator('input[name=naliaq'+n+'][value="skip"]').check();
+  const followup=await study.locator('legend').allTextContents();
+  assert.equal(followup.length,12);
+  assert.deepEqual(followup.slice(0,3).map(x=>x.replace(/^\d+\. /,'')),baseline.map(x=>x.replace(/^\d+\. /,'')),'Paired items must have identical wording');
+  assert.equal(await study.locator('input[name=naliaq14][value="3"]').count(),1);
+  for(const [n,v] of [[4,'4'],[5,'2'],[6,'3'],[7,'test'],[8,'4'],[9,'equal'],[10,'no'],[11,'yes'],[12,'yes'],[13,'4'],[14,'3'],[15,'skip']])await study.locator('input[name=naliaq'+n+'][value="'+v+'"]').check();
   await study.getByRole('button',{name:/Finalizează evaluarea|Continue \/ finish/}).click();
   const dlPromise=page.waitForEvent('download');
   await study.getByRole('button',{name:/Exportă CSV local|Export local CSV/}).click();
   const dl=await dlPromise; const csv=await readFile(await dl.path(),'utf8');
   const [header,row]=csv.trim().split(/\r?\n/).map(x=>x.split(','));
-  assert.equal(header.length,20);assert.equal(row.length,20);
+  assert.equal(header.length,21);assert.equal(row.length,21);
   assert.equal(row[1],'G1');assert.equal(row[2],'RDGPA-'+expected);assert.equal(row[4],'1');
-  assert.equal(row[5],'3');assert.equal(row[19],'skip');
+  assert.equal(header[5],'estimate_available');assert.equal(row[5],'1');
+  assert.equal(row[6],'3');assert.equal(row[9],'4');assert.equal(row[15],'no');assert.equal(row[16],'yes');assert.equal(row[17],'yes');assert.equal(row[20],'skip');
   assert(!header.some(x=>/gene|family|report|donor/i.test(x)));
   await study.getByRole('button',{name:/Abandonează și șterge sesiunea|Withdraw and erase session/}).click();
   assert.equal(await study.locator('input[type=checkbox]').isChecked(),false);
