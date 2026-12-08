@@ -1,4 +1,4 @@
-/* NALIA RDGPA v1.0-draft | educational prototype; no network or persistent storage */
+/* NALIA RDGPA v1.0.1-draft | educational prototype; no network or persistent storage */
 (() => {
 "use strict";
 const calc=document.getElementById("rnIVFControls"), study=document.getElementById("naliaRDGPA");
@@ -20,6 +20,7 @@ O("PINK1","PINK1 (controlul calității mitocondriilor, sursele de energie ale c
 O("VPS35","VPS35 (transportul și reciclarea proteinelor în celulă)","VPS35 (cellular protein trafficking and recycling)"),O("other","Altă genă","Other gene"),decline];
 const initial=()=>({route:"couple",context:"unknown",family:"unknown",degree:"unknown",onset:"unknown",report:"unknown",gene:"unknown",model:"unknown",donor:"unknown",pgt:"unknown"});
 let vals=initial(), result=null, session=null, stage="intro", started=0;
+function invalidateCalculation(){result=null;if(session&&stage==="explore"){session.calculated=false;drawStudy()}}
 function evaluate(v){
  if(v.report!=="confirmed")return {code:"insufficient"};
  if(v.donor!=="no")return {code:"donor"};
@@ -34,7 +35,7 @@ function evaluate(v){
 function select(parent,key,a,b,opts){
  const l=E("label",t(a,b),parent);l.style.display="block";const s=E("select",null,l);s.style.cssText="display:block;width:100%;margin:7px 0 14px";
  opts.forEach(([v,r,e])=>{const o=E("option",t(r,e),s);o.value=v});s.value=vals[key];
- s.onchange=()=>{vals[key]=s.value;if(key==="route"){const route=vals.route;vals=initial();vals.route=route;}if(key==="report"){vals.gene="unknown";vals.model="unknown"}if(key==="gene")vals.model="unknown";result=null;drawCalc()};return s
+ s.onchange=()=>{vals[key]=s.value;if(key==="route"){const route=vals.route;vals=initial();vals.route=route;}if(key==="report"){vals.gene="unknown";vals.model="unknown"}if(key==="gene")vals.model="unknown";invalidateCalculation();drawCalc()};return s
 }
 const heading=(p,a,b)=>E("h3",t(a,b),p);
 const para=(p,a,b)=>E("p",t(a,b),p);
@@ -61,7 +62,7 @@ function drawCalc(){
  select(calc,"donor",self?"Au fost utilizați gameți donați la concepția dumneavoastră?":"Sunt sau vor fi utilizați gameți donați (ovocite/spermatozoizi)?","Were or will donated gametes be used?",yn);
  select(calc,"pgt",self?"A fost efectuată testare genetică preimplantațională pentru varianta familială la concepția dumneavoastră?":"Ce se știe despre PGT-M (testarea embrionilor pentru o variantă familială specifică)?","What is known about PGT-M (embryo testing for a specific familial variant)?",[unknown,O("no","Nu a fost efectuată / nu este aplicabilă","Not performed / not applicable"),O("planned","Este doar luată în considerare / planificată","Only considered / planned"),O("done","A fost efectuată","Performed"),decline]);
  btn(calc,"Calculează și interpretează","Calculate and interpret",()=>{result=evaluate(vals);drawCalc();if(session&&stage==="explore"){session.calculated=true;drawStudy()}document.getElementById("naliaResult").scrollIntoView({block:"nearest"})});
- btn(calc,"Resetează datele","Reset data",()=>{vals=initial();result=null;drawCalc()});
+ btn(calc,"Resetează datele","Reset data",()=>{vals=initial();invalidateCalculation();drawCalc()});
  if(result)drawResult();
 }
 function drawResult(){
@@ -112,7 +113,7 @@ function drawStudy(){
  for(const [v,a,b] of [O("","Selectați","Select"),O("G1","Cadre medicale","Healthcare professionals"),O("G2","Persoane în formare medicală","Medical trainees"),O("G3","Persoane fără educație medicală","No medical education")]){const o=E("option",t(a,b),s);o.value=v}
  const line=E("p",null,study),label=E("label",null,line),c=E("input",null,label);c.type="checkbox";label.append(t(" Sunt adult(ă) și accept testarea demonstrativă locală. Înțeleg că pot șterge răspunsurile oricând înainte de export."," I am an adult and agree to local demonstration testing. I can erase answers anytime before export."));
  const err=E("p",null,study);err.setAttribute("role","alert");
- btn(study,"Începe evaluarea inițială","Begin initial assessment",()=>{if(!s.value||!c.checked){err.textContent=t("Selectați cohorta și confirmați acordul.","Select cohort and confirm agreement.");return}session={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),cohort:s.value,answers:{},calculated:false,molecularOpened:false};vals=initial();result=null;drawCalc();stage="pre";drawStudy()});return
+ btn(study,"Începe evaluarea inițială","Begin initial assessment",()=>{if(!s.value||!c.checked){err.textContent=t("Selectați cohorta și confirmați acordul.","Select cohort and confirm agreement.");return}session={id:globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join(""),cohort:s.value,answers:{},calculated:false,molecularOpened:false};vals=initial();result=null;drawCalc();stage="pre";drawStudy()});return
  }
  if(stage==="pre"||stage==="post"){
  const start=stage==="pre"?0:3,end=stage==="pre"?3:15;
@@ -125,16 +126,16 @@ function drawStudy(){
  para(study,session.calculated?"Calculator parcurs.":"Calculator încă neparcurs.",session.calculated?"Calculator completed.":"Calculator not yet completed.");
  btn(study,"Deschide calculatorul","Open calculator",()=>go("family"));
  btn(study,"Deschide laboratorul molecular","Open molecular laboratory",()=>{session.molecularOpened=true;go("molab")});
- const next=btn(study,"Începe evaluarea finală","Begin final assessment",()=>{session.explorationSeconds=Math.round((Date.now()-started)/1000);stage="post";drawStudy()});next.disabled=!session.calculated;
+ const next=btn(study,"Începe evaluarea finală","Begin final assessment",()=>{if(!session.calculated||!result)return;session.explorationSeconds=Math.max(0,Math.round((Date.now()-started)/1000));stage="post";drawStudy()});next.disabled=!session.calculated;
  }else if(stage==="done"){
  para(study,"Evaluarea a fost finalizată. Exportul CSV local conține codul aleatoriu, cohorta, răspunsurile codificate, timpul dintre evaluări și accesarea laboratorului. Nu include datele familiale sau genetice introduse în calculator. Nu transmiteți fișierul în cadrul unei cercetări neautorizate.","Assessment complete. Local CSV contains random code, cohort, coded responses, elapsed exploration time and laboratory opening. No family or genetic inputs are exported. Do not share for unauthorized research.");
- btn(study,"Exportă CSV local","Export local CSV",()=>{const cols=["id","cohort","version","exploration_seconds","molecular_opened",...items.map((_,i)=>"Q"+(i+1))];const row=[session.id,session.cohort,"RDGPA-1.0-draft",session.explorationSeconds,Number(session.molecularOpened),...items.map((_,i)=>session.answers[i+1])];const url=URL.createObjectURL(new Blob([cols.join(",")+"\n"+row.join(",")+"\n"],{type:"text/csv;charset=utf-8"}));const a=E("a",null,document.body);a.href=url;a.download="NALIA_RDGPA_"+session.id+".csv";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ btn(study,"Exportă CSV local","Export local CSV",()=>{const cols=["id","cohort","version","exploration_seconds","molecular_opened",...items.map((_,i)=>"Q"+(i+1))];const row=[session.id,session.cohort,"RDGPA-1.0.1-draft",session.explorationSeconds,Number(session.molecularOpened),...items.map((_,i)=>session.answers[i+1])];const url=URL.createObjectURL(new Blob([cols.join(",")+"\n"+row.join(",")+"\n"],{type:"text/csv;charset=utf-8"}));const a=E("a",null,document.body);a.href=url;a.download="NALIA_RDGPA_"+session.id+".csv";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  }
  btn(study,"Abandonează și șterge sesiunea","Withdraw and erase session",()=>{session=null;stage="intro";vals=initial();result=null;drawCalc();drawStudy()});
 }
 const base={report:"confirmed",donor:"no",pgt:"no"};
 const checks=[[{...base,gene:"LRRK2",model:"one"},50],[{...base,gene:"SNCA",model:"grand"},25],[{...base,gene:"PRKN",model:"both"},25],[{...base,gene:"PINK1",model:"carrier"},50],[{...base,gene:"GBA1",model:"one"},50],[{...base,gene:"GBA1",model:"grand"},undefined],[{...base,gene:"PRKN",model:"one"},undefined],[{...base,gene:"LRRK2",model:"one",report:"vus"},undefined],[{...base,gene:"LRRK2",model:"one",donor:"yes"},undefined],[{...base,gene:"LRRK2",model:"one",pgt:"done"},undefined],[{...base,gene:"unknown",model:"one"},undefined]];
 if(checks.some(([v,p])=>evaluate(v).p!==p)||items.length!==15)throw Error("NALIA calculator self-test failed");
-window.naliaRDGPAInfo={version:"1.0-draft",logicChecks:checks.length,itemCount:items.length};
-drawCalc();drawStudy();let last=document.documentElement.lang;new MutationObserver(()=>{if(last!==document.documentElement.lang){last=document.documentElement.lang;drawCalc();drawStudy()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+window.naliaRDGPAInfo={version:"1.0.1-draft",logicChecks:checks.length,itemCount:items.length};
+drawCalc();drawStudy();document.addEventListener("click",event=>{if(session&&stage==="explore"&&event.target.closest?.("#tab-molab")){session.molecularOpened=true;drawStudy()}});let last=document.documentElement.lang;new MutationObserver(()=>{if(last!==document.documentElement.lang){last=document.documentElement.lang;drawCalc();drawStudy()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
