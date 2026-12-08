@@ -36,7 +36,7 @@ jobs:
           NALIA_URL: https://alinam09.github.io/Nalia/
         run: |
           for i in $(seq 1 12); do
-            if curl -fsSL "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" | grep -q '1.0.1-draft'; then
+            if curl -fsSL "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" | grep -q '1.1.0-draft'; then
               node tests/rdgpa-browser.mjs && exit 0
             fi
             sleep 15
