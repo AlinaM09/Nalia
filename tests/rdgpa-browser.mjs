@@ -76,6 +76,31 @@ for(const [name,engine,settings] of [
   await study.getByRole('button',{name:/Abandonează și șterge sesiunea|Withdraw and erase session/}).click();
   assert.equal(await study.locator('input[type=checkbox]').isChecked(),false);
   await nav('family');assert.equal(await page.locator('#naliaResult').count(),0);
+
+  await nav('motion');
+  const stageImage=page.locator('#embStageImage'), chapterButtons=page.locator('#embchapters button');
+  await stageImage.waitFor({state:'visible',timeout:30000});
+  assert.equal(await chapterButtons.count(),16);
+  const seen=new Set();
+  for(let i=0;i<16;i++){
+   await chapterButtons.nth(i).click();
+   assert.equal(await stageImage.getAttribute('data-stage'),String(i));
+   assert.equal(await chapterButtons.nth(i).getAttribute('aria-pressed'),'true');
+   assert((await stageImage.getAttribute('alt'))?.length>8);
+   const src=await stageImage.getAttribute('src'); assert(src); assert(!seen.has(src),'Duplicate stage image '+i); seen.add(src);
+   await page.waitForFunction(()=>{const el=document.getElementById('embStageImage');return el.complete&&el.naturalWidth>0;},null,{timeout:30000});
+   assert(await stageImage.isVisible(),'Image unavailable for stage '+i);
+  }
+  await page.locator('#resetemb').click();
+  assert.equal(await stageImage.getAttribute('data-stage'),'0');
+  await page.locator('#embslider').fill('7');
+  assert.equal(await stageImage.getAttribute('data-stage'),'7');
+  await page.locator('#resetemb').click();
+  await page.locator('#playemb').click();
+  await page.waitForFunction(()=>document.getElementById('embStageImage').dataset.stage==='1',null,{timeout:12000});
+  await page.locator('#pauseemb').click();
+  assert.equal(await stageImage.getAttribute('data-stage'),'1');
+  console.log(name+': PASS – 16 distinct decoded embryology illustrations, chapters, slider, auto advance, pause, restart');
   console.log(name+': PASS – real browser workflow, reset, navigation, CSV, erasure');
  }finally{await browser.close()}
 }
