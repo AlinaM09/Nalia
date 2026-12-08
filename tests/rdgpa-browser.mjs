@@ -17,7 +17,17 @@ for(const [name,engine,settings] of [
   const info=await page.evaluate(()=>window.naliaRDGPAInfo);
   assert.equal(info.logicChecks,11);assert.equal(info.itemCount,15);
   const study=page.locator('#naliaRDGPA'),calc=page.locator('#rnIVFControls');
-  const nav=async id=>{await page.locator('#tab-'+id).click();await page.locator('#'+id).waitFor({state:'visible'})};
+  const nav=async id=>{
+   const tab=page.locator('#tab-'+id);
+   if(await tab.isVisible())await tab.click();
+   else {
+    // The real landing page intentionally hides the tab bar and presents module cards.
+    const home=page.locator('#homeButtons button[data-ro="Studiu pilot"]');
+    assert.equal(id,'study','Unexpected hidden navigation tab');
+    await home.click();
+   }
+   await page.locator('#'+id).waitFor({state:'visible'});
+  };
   const choose=async val=>calc.locator('select:has(option[value="'+val+'"])').first().selectOption(val);
   const fillCalc=async()=>{
    await choose('confirmed');await choose('LRRK2');await choose('one');
