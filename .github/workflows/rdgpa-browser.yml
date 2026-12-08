@@ -1,0 +1,45 @@
+name: NALIA RDGPA browser verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - nalia-rdgpa-v1.js
+      - tests/rdgpa-browser.mjs
+      - .github/workflows/rdgpa-browser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Validate JavaScript syntax
+        run: node --check nalia-rdgpa-v1.js
+      - name: Test checked-out website
+        run: |
+          python3 -m http.server 8765 > /tmp/nalia-http.log 2>&1 &
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/rdgpa-browser.mjs
+      - name: Verify published GitHub Pages
+        env:
+          NALIA_URL: https://alinam09.github.io/Nalia/
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsSL "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" | grep -q '1.0.1-draft'; then
+              node tests/rdgpa-browser.mjs && exit 0
+            fi
+            sleep 15
+          done
+          echo "Published version could not be verified"
+          exit 1
