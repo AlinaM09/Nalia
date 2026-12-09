@@ -1,5 +1,5 @@
 # NALIA RDGPA — pilot protocol and codebook
-Version: RDGPA-1.1.0-draft. Demonstration only; not a validated instrument or authorization to recruit.
+Version: RDGPA-1.2.0-draft. Demonstration only; not a validated instrument or authorization to recruit.
 
 ## Study design
 Exploratory paired before/after study; proposed N=60 individual adults, G1 healthcare professionals, G2 medical trainees, G3 participants without medical education (20 per cohort). One participant is the unit of analysis, not a couple. Participants respond about their own reproductive circumstances. Specify mutually exclusive cohort rules and eligibility in the approved protocol, including how prior exposure to NALIA and partner participation are handled.
@@ -33,3 +33,9 @@ Independent clinical genetics/reproductive medicine and survey-methodology revie
 
 ## Clinical background
 ASRM 2023 committee opinion on indications and management of PGT-M; ASRM 2024 ethics opinion on PGT-M for adult-onset conditions; GeneReviews Monogenic Parkinson Disease. PGT-M is optional, indication-dependent, and does not guarantee absence of Parkinson disease or success of IVF.
+
+
+## Integration update — 9 December 2026
+The exposure now uses the M1.0 single-variant calculator embedded from `genetica-fiv/` in the same NALIA origin. Numerical output requires declared genotypes and explicit applicability assumptions; family history alone yields no percentage. A partial parental contribution counts as `estimate_available=1`; an attempted but blocked calculation counts as 0. This binary field does not distinguish partial from complete results. The exact percentage and variant are not included in the CSV. The exposure change is versioned as 1.2.0; do not silently pool it with 1.1.0.
+
+The personal Q1.0 reflection module has 15 separate items, including a retrospective question. It is not the prospective RDGPA baseline. RDGPA retains its 3 prospective T0 and 12 T1 items and the 21-column CSV. During the RDGPA flow, the calculator uses a separate in-memory state, disables saving personal scenarios, and restores the pre-existing personal workspace after completion or withdrawal. Research form data are not written into the personal session/local storage. Reloading the page abandons the in-memory RDGPA session. No data are automatically submitted.

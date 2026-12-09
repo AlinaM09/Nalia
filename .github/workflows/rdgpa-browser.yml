@@ -1,10 +1,13 @@
 name: NALIA RDGPA browser verification
 on:
   push:
-    branches: [main]
+    branches: [main, 'nalia-integration-*']
     paths:
       - index.html
       - nalia-rdgpa-v1.js
+      - nalia-workspace-integration.js
+      - genetica-fiv/**
+      - tests/genetica-model.test.mjs
       - tests/rdgpa-browser.mjs
       - .github/workflows/rdgpa-browser.yml
   workflow_dispatch:
@@ -22,7 +25,11 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium webkit
       - name: Validate JavaScript syntax
-        run: node --check nalia-rdgpa-v1.js
+        run: |
+          node --check nalia-rdgpa-v1.js
+          node --check nalia-workspace-integration.js
+          node --check genetica-fiv/app.js
+          node --test tests/genetica-model.test.mjs
       - name: Test checked-out website
         run: |
           python3 -m http.server 8765 > /tmp/nalia-http.log 2>&1 &
@@ -32,14 +39,16 @@ jobs:
           done
           node tests/rdgpa-browser.mjs
       - name: Verify published GitHub Pages
+        if: github.ref == 'refs/heads/main'
         env:
           NALIA_URL: https://alinam09.github.io/Nalia/
         run: |
           for i in $(seq 1 12); do
-            if curl -fsSL "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" | grep -q '1.1.0-draft'; then
+            if curl -fsSL "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" | grep -q '1.2.0-draft'; then
               node tests/rdgpa-browser.mjs && exit 0
             fi
             sleep 15
           done
           echo "Published version could not be verified"
           exit 1
+

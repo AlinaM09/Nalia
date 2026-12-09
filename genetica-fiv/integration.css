@@ -1,0 +1,17 @@
+body[data-embedded="true"]{background:#fcf8f2;--ink:#49343b;--green:#79505b;--muted:#725962;--line:#ead3d8;--sage:#f4e9e9;}
+body[data-embedded="true"] .sidebar,body[data-embedded="true"] .menu-btn,body[data-embedded="true"] .footer,body[data-embedded="true"] .mobile-overlay{display:none!important}
+body[data-embedded="true"] .workspace{margin:0}
+body[data-embedded="true"] .main{max-width:none;padding:22px;min-height:calc(100vh - 68px)}
+body[data-embedded="true"] .topbar{height:68px;padding:0 22px;background:#fff9f5}
+body[data-embedded="true"] .hero,body[data-embedded="true"] .notice.green,body[data-embedded="true"] .gene-summary,body[data-embedded="true"] .formula,body[data-embedded="true"] .explain-summary{background:#fcf4ec;border-color:#e4cdd3;color:#725962}
+body[data-embedded="true"] .btn.primary,body[data-embedded="true"] .gene-tab.active{background:#79505b;border-color:#79505b;color:white}
+body[data-embedded="true"] .btn.primary:hover{background:#68414e}
+body[data-embedded="true"] h1{font-size:clamp(28px,3.8vw,40px)}
+body[data-embedded="true"] #toast{left:50%}
+body[data-embedded="true"] .tag{white-space:normal}
+body[data-embedded="true"] .result-value{color:#79505b}
+body[data-embedded="true"] .calc-layout{grid-template-columns: minmax(0,1.15fr) minmax(280px,.85fr)}
+body[data-embedded="true"] .notice.research-banner{border-color:#d5b9c1;background:#f8e9e7;margin-bottom:16px}
+@media(max-width:800px){body[data-embedded="true"] .calc-layout,body[data-embedded="true"] .form-grid{grid-template-columns:1fr}body[data-embedded="true"] .main{padding:16px}body[data-embedded="true"] .topbar{padding:0 16px}body[data-embedded="true"] .result-panel{position:static}}
+
+body[data-research="true"] [data-action="save-scenario"],body[data-research="true"] [data-action="word"]{display:none!important}

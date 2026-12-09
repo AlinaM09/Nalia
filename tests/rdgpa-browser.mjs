@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const url=process.env.NALIA_URL || 'http://127.0.0.1:8765/';
-const expected='1.1.0-draft';
+const expected='1.2.0-draft';
 for(const [name,engine,settings] of [
  ['Chromium',chromium,{viewport:{width:1280,height:900}}],
  ['WebKit mobile',webkit,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3}]
@@ -16,28 +16,74 @@ for(const [name,engine,settings] of [
   await page.waitForFunction(v=>window.naliaRDGPAInfo?.version===v,expected,{timeout:30000});
   const info=await page.evaluate(()=>window.naliaRDGPAInfo);
   assert.equal(info.logicChecks,11);assert.equal(info.itemCount,15);
-  const study=page.locator('#naliaRDGPA'),calc=page.locator('#rnIVFControls');
+  assert.equal(info.calculatorEngine,'M1.0');
+  const study=page.locator('#naliaRDGPA');
+  const calc=page.frameLocator('#naliaIntegratedFrame');
   const nav=async id=>{
    const tab=page.locator('#tab-'+id);
    if(await tab.isVisible())await tab.click();
    else {
-    // The real landing page intentionally hides the tab bar and presents module cards.
-    const home=page.locator('#homeButtons button[data-ro="Studiu pilot"]');
-    assert.equal(id,'study','Unexpected hidden navigation tab');
-    await home.click();
+    const labels={study:'Studiu pilot',family:'Calculator probabilistic'};
+    await page.locator('#homeButtons button[data-ro="'+labels[id]+'"]').click();
    }
    await page.locator('#'+id).waitFor({state:'visible'});
   };
-  const choose=async val=>calc.locator('select:has(option[value="'+val+'"])').first().selectOption(val);
-  const fillCalc=async()=>{
-   await choose('confirmed');await choose('LRRK2');await choose('one');
-   // Both donor and PGT controls have "no"; distinguish by labels/options.
-   await calc.locator('select:has(option[value="yes"]):has(option[value="no"])').last().selectOption('no');
-   await calc.locator('select:has(option[value="planned"])').selectOption('no');
-   await calc.getByRole('button',{name:/Calculează și interpretează|Calculate and interpret/}).click();
-   await page.locator('#naliaResult').waitFor({state:'visible'});
-   assert.match(await page.locator('#naliaResult').innerText(),/50%/);
+  const route=async id=>{
+   await page.locator('#naliaIntegratedNav button[data-route="'+id+'"]').click();
+   await page.waitForFunction(r=>document.getElementById('naliaIntegratedFrame').contentWindow.location.hash==='#'+r,id);
   };
+  const fillCalc=async(marker='TEST-TEHNIC-RDGPA')=>{
+   await calc.locator('#f-origin').selectOption('hypothesis');
+   await calc.locator('#f-gene').selectOption('LRRK2');
+   // Explicitly synthetic UI fixture, not a claimed human variant or patient.
+   await calc.locator('#f-variant').fill(marker);
+   await calc.locator('#f-variantType').selectOption('snv');
+   await calc.locator('#f-germline').selectOption('constitutional');
+   await calc.locator('#f-inputSource').selectOption('hypothesis');
+   await calc.locator('#f-a').selectOption('1');
+   await calc.locator('#f-b').selectOption('0');
+   await calc.locator('[name=sameVariant]').check();
+   await calc.locator('[name=assumptions]').check();
+   await calc.getByRole('button',{name:'Calculează transmiterea',exact:true}).click();
+   assert.match(await calc.locator('#result-panel').innerText(),/50\s*%/);
+   assert.match(await calc.locator('#result-panel').innerText(),/Neconfirmat|neconfirmat|nevalidat/);
+  };
+  const saveScenario=async title=>{
+   await calc.locator('[data-action=save-scenario]').first().click();
+   await calc.locator('#scenario-name').fill(title);
+   await calc.locator('[data-action=confirm-save-scenario]').click();
+  };
+  const stored=()=>page.evaluate(()=>({
+   session:sessionStorage.getItem('nalia.workspace.v1'),
+   local:localStorage.getItem('nalia.workspace.v1')
+  }));
+  await nav('family');
+  await calc.locator('#calc-form').waitFor({state:'visible'});
+  assert.equal(await page.locator('#rnIVFRisk').isVisible(),false);
+  await fillCalc('TEST-TEHNIC-PERSONAL');
+  await saveScenario('Scenariu tehnic A');
+  await calc.locator('#f-b').selectOption('1');
+  await calc.getByRole('button',{name:'Calculează transmiterea',exact:true}).click();
+  assert.match(await calc.locator('#result-panel').innerText(),/75\s*%/);
+  await saveScenario('Scenariu tehnic B');
+  await route('scenarios');
+  assert.equal(await calc.locator('[data-action=load-scenario]').count(),2);
+  assert.match(await calc.locator('#comparison').innerText(),/Scenariu tehnic A/);
+  assert.match(await calc.locator('#comparison').innerText(),/Scenariu tehnic B/);
+  await route('experimental');
+  assert.equal(await calc.locator('#question-form fieldset').count(),15);
+  await calc.locator('[name=Q14]').first().check();
+  await calc.getByRole('button',{name:'Încheie și vezi explicațiile',exact:true}).click();
+  assert.equal(await calc.locator('.question-explanation').count(),15);
+  const wordPromise=page.waitForEvent('download');
+  await calc.locator('[data-action=word]').first().click();
+  const word=await wordPromise;
+  assert.match(word.suggestedFilename(),/\.docx$/);
+  const wordBytes=await readFile(await word.path());assert.equal(wordBytes.subarray(0,2).toString(),'PK');
+  // Pairs are kept separate: the personal questionnaire is not baseline T0.
+  const personalBefore=await stored();
+  assert.equal(personalBefore.local,null);
+  assert.match(personalBefore.session,/TEST-TEHNIC-PERSONAL/);
   await nav('study');
   await study.locator('select').selectOption('G1');
   await study.locator('input[type=checkbox]').check();
@@ -46,13 +92,19 @@ for(const [name,engine,settings] of [
   assert.equal(baseline.length,3);
   for(let n=1;n<=3;n++)await study.locator('input[name=naliaq'+n+'][value="3"]').check();
   await study.getByRole('button',{name:/Salvează T0|Continue \/ finish/}).click();
-  await calc.waitFor({state:'visible'});
+  await calc.locator('#calc-form').waitFor({state:'visible'});
+  await calc.locator('body[data-research=true]').waitFor({state:'visible'});
+  assert.equal(await calc.locator('#f-variant').inputValue(),'');
+  assert.equal(await page.locator('#naliaIntegratedNav [data-route=experimental]').isVisible(),false);
+  assert.equal(await calc.locator('[data-action=save-scenario]').first().isVisible(),false);
   await fillCalc();
+  assert.deepEqual(await stored(),personalBefore,'Research inputs must not overwrite persistent personal state');
   await nav('study');
   const next=study.getByRole('button',{name:/Începe evaluarea finală|Begin final assessment/});
   assert(await next.isEnabled());
   await nav('family');
-  await calc.getByRole('button',{name:/Resetează datele|Reset data/}).click();
+  await calc.locator('[data-action=clear-input]').click();
+  await calc.locator('[data-action=confirm-clear-input]').click();
   await nav('study');
   assert(await next.isDisabled(),'Reset must invalidate exposure');
   await nav('family');await fillCalc();
@@ -75,7 +127,21 @@ for(const [name,engine,settings] of [
   assert(!header.some(x=>/gene|family|report|donor/i.test(x)));
   await study.getByRole('button',{name:/Abandonează și șterge sesiunea|Withdraw and erase session/}).click();
   assert.equal(await study.locator('input[type=checkbox]').isChecked(),false);
-  await nav('family');assert.equal(await page.locator('#naliaResult').count(),0);
+  await nav('family');
+  await calc.locator('body:not([data-research])').waitFor({state:'visible'});
+  assert.equal(await calc.locator('#f-variant').inputValue(),'TEST-TEHNIC-PERSONAL');
+  assert.deepEqual(await stored(),personalBefore,'Completion/withdrawal must restore personal workspace');
+  await route('experimental');
+  assert.equal(await calc.locator('[name=Q14]').first().isChecked(),true);
+  await route('calculator');
+  // A field edit invalidates its old percentage instead of silently reusing it.
+  await calc.locator('#f-germline').selectOption('mosaic');
+  await calc.getByRole('button',{name:'Calculează transmiterea',exact:true}).click();
+  assert.match(await calc.locator('#result-panel').innerText(),/neestimabil|Neestimabil/i);
+  assert(!/75\s*%/.test(await calc.locator('#result-panel').innerText()));
+  // No horizontal overflow inside the integrated module at the mobile viewport.
+  assert(await page.evaluate(()=>{const d=document.getElementById('naliaIntegratedFrame').contentDocument;return d.documentElement.scrollWidth<=d.documentElement.clientWidth+2;}));
+
 
   await nav('motion');
   const stageImage=page.locator('#embStageImage'), chapterButtons=page.locator('#embchapters button');
@@ -101,6 +167,7 @@ for(const [name,engine,settings] of [
   await page.locator('#pauseemb').click();
   assert.equal(await stageImage.getAttribute('data-stage'),'1');
   console.log(name+': PASS – 16 distinct decoded embryology illustrations, chapters, slider, auto advance, pause, restart');
-  console.log(name+': PASS – real browser workflow, reset, navigation, CSV, erasure');
+  console.log(name+': PASS – integrated calculator, 15 personal questions, scenarios, DOCX, isolated RDGPA, reset, CSV and restoration');
  }finally{await browser.close()}
 }
+
