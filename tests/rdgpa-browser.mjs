@@ -128,6 +128,35 @@ for(const [name,engine,settings] of [
   await page.locator('#pauseemb').click();
   assert.equal(await stageImage.getAttribute('data-stage'),'1');
   console.log(name+': PASS – 16 distinct decoded embryology illustrations, chapters, slider, auto advance, pause, restart');
+  // Exercise the real epigenetics tab after the embryology regression.
+  await nav('epi');
+  const epiPick=page.locator('#epipick'), epiResult=page.locator('#epiresult');
+  assert.equal(await epiPick.locator('option').count(),4);
+  const epiSignatures=[
+   /Promotor accesibil|Accessible promoter/,
+   /Grupări metil la citozine CpG|Methyl groups at CpG cytosines/,
+   /Nucleozomi apropiați|Closely spaced nucleosomes/,
+   /Grupări acetil pe cozile histonelor|Acetyl groups on histone tails/
+  ];
+  const epiSeen=new Set(), epiCaptions=new Set();
+  for(let i=0;i<4;i++){
+   await epiPick.selectOption(String(i));
+   const svg=epiResult.locator('figure svg[role="img"]');
+   await svg.waitFor({state:'visible',timeout:15000});
+   assert.equal(await svg.count(),1);
+   assert.match(await svg.textContent(),epiSignatures[i]);
+   const bounds=await svg.boundingBox();
+   assert(bounds&&bounds.width>0&&bounds.height>0,'Invisible epigenetic illustration '+i);
+   const markup=await svg.innerHTML();
+   assert(!epiSeen.has(markup),'Duplicate epigenetic illustration '+i);epiSeen.add(markup);
+   const caption=await epiResult.locator('figcaption').innerText();
+   assert(caption.length>40);assert(!epiCaptions.has(caption));epiCaptions.add(caption);
+   assert.match(await epiResult.innerText(),/SNCA/);
+   assert.equal(await epiResult.locator('a[href^="https://"]').count(),1);
+  }
+  await epiPick.selectOption('0');
+  assert.match(await epiResult.locator('figure svg').textContent(),epiSignatures[0]);
+  console.log(name+': PASS – four distinct visible epigenetics SVGs and captions, selector switching and reset');
   const centralURL=new URL('gri-centralizer.html',url).href;
   let centralResponse;
   for(let n=0;n<6;n++){centralResponse=await page.goto(centralURL,{waitUntil:'domcontentloaded'});if(centralResponse?.ok())break;await page.waitForTimeout(5000)}
