@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'scripts/gri-longitudinal-glmm.R'
+      - 'scripts/gri-validate.R'
+      - 'scripts/gri-integrated-report.R'
       - 'tests/gri-glmm-test.R'
       - '.github/workflows/gri-glmm.yml'
   workflow_dispatch:
