@@ -317,6 +317,18 @@ for(const [name,engine,settings] of [
   await page.locator('#adjustCohort').check();assert(await page.locator('#ancovaExport').isDisabled());await page.locator('#ancova').click();assert.match(await page.locator('#ancovaReport').innerText(),/Efect ajustat interactiv − text: 1\.00309/);
   await page.locator('#clear').click();assert(await page.locator('#ancova').isDisabled());assert(await page.locator('#ancovaExport').isDisabled());
   console.log(name+': PASS – participant-level ANCOVA, HC3 reference, collinearity and centralizer export');
+  // Brier reference computed independently in statsmodels 0.14.6 from the same score fixture.
+  await page.locator('#adjustCohort').uncheck();
+  const brierInput=synthetic.map((r,i)=>input('brier'+i+'.csv',syntheticCSV(r,i).trim().split(/\r?\n/).map((l,j)=>{if(j<=7)return l;const c=l.split(',');c[16]=String(70+10*(i%3));return c.join(',')}).join('\n')+'\n'));
+  await page.locator('#files').setInputFiles(brierInput);await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Sesiuni valide: 16'));
+  await page.locator('#brier').click();assert.match(await page.locator('#brierReport').innerText(),/Diferență ajustată Brier interactiv − text: -0\.07062/);
+  const bc=await readCSV('brierExport');assert.equal(bc.length,5);const be=bc.find(r=>r[1]==='interactive_vs_text');
+  const expectedBrier=[-.07061507936507938,.029257648107992845,-.1343620184286633,-.006868140301495462,.03269964866511385];expectedBrier.forEach((v,i)=>assert(Math.abs(Number(be[i+2])-v)<1e-8));
+  assert(bc.some(r=>r[1]==='brier_pre'));
+  await page.locator('#adjustCohort').check();assert(await page.locator('#brierExport').isDisabled());
+  await page.locator('#clear').click();assert(await page.locator('#brier').isDisabled());assert(await page.locator('#brierExport').isDisabled());
+  console.log(name+': PASS – Brier baseline adjustment, HC3 reference, CSV and reset');
+
   console.log(name+': PASS – GRI and embryology regression');
  }finally{await browser.close()}
 }
