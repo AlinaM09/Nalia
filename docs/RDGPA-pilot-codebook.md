@@ -1,5 +1,5 @@
 # NALIA RDGPA — pilot protocol and codebook
-Version: RDGPA-1.1.0-draft. Demonstration only; not a validated instrument or authorization to recruit.
+Version: RDGPA-1.1.1-draft. Demonstration only; not a validated instrument or authorization to recruit.
 
 ## Study design
 Exploratory paired before/after study; proposed N=60 individual adults, G1 healthcare professionals, G2 medical trainees, G3 participants without medical education (20 per cohort). One participant is the unit of analysis, not a couple. Participants respond about their own reproductive circumstances. Specify mutually exclusive cohort rules and eligibility in the approved protocol, including how prior exposure to NALIA and partner participation are handled.
@@ -33,3 +33,6 @@ Independent clinical genetics/reproductive medicine and survey-methodology revie
 
 ## Clinical background
 ASRM 2023 committee opinion on indications and management of PGT-M; ASRM 2024 ethics opinion on PGT-M for adult-onset conditions; GeneReviews Monogenic Parkinson Disease. PGT-M is optional, indication-dependent, and does not guarantee absence of Parkinson disease or success of IVF.
+
+## Illustrated revision and local consolidation (1.1.1)
+All 15 items have a neutral SVG vignette; the three paired items use identical artwork before and after exposure. Vignettes do not label correct answers. Visual changes require review for content validity and response priming; keep version 1.1.0 and 1.1.1 records distinguishable. The coordinator can select multiple individual CSV files in the introductory module, validate 21-column records against allowed codes, deduplicate identical IDs, reject conflicting IDs/invalid files, and download a single CSV. The import is local and memory-only, not an online collection service. Cross-device transfers must use an authorized secure channel; the participant explicitly exports each response. No participant records belong in this public repository.
