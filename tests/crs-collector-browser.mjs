@@ -32,5 +32,25 @@ try{
  assert(await page.locator('#wide').isEnabled());
  await page.getByRole('link',{name:'Etică și protecția datelor'}).click();
  assert.match(await page.locator('main').innerText(),/Colectare reală dezactivată/);
+ // Independent phone-sized browser contexts, same collector, simultaneous submissions.
+ const phones=await Promise.all(Array.from({length:12},(_,i)=>browser.newContext({viewport:{width:i%2?390:360,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})));
+ try{
+  const pages=await Promise.all(phones.map(c=>c.newPage()));
+  await Promise.all(pages.map(async(p,i)=>{
+   await p.goto(url+'crs.html');
+   await p.locator('#demo').check();await p.getByRole('button',{name:i%2?'Începe NALIA Embryo':'Începe NALIA Pharma'}).click();
+   for(let j=0;j<8;j++){await p.locator('input[name=answer]').nth((i+j)%4).check();await p.locator('#confidence').selectOption(String((j%11)*10));await p.getByRole('button',{name:j===7?'Finalizează':'Continuă',exact:true}).click()}
+   await p.getByLabel('Cod de acces DEMO').fill(participant);
+  }));
+  await Promise.all(pages.map(p=>p.getByRole('button',{name:'Trimite răspunsurile DEMO'}).click()));
+  await Promise.all(pages.map(p=>p.getByRole('status').filter({hasText:'Răspunsurile DEMO au fost înregistrate'}).waitFor()));
+  const saved=await (await fetch(url+'api/sessions',{headers:{Authorization:'Bearer '+admin}})).json();
+  assert.equal(saved.sessions.length,13);assert.equal(new Set(saved.sessions.map(s=>s.id)).size,13);assert.equal(saved.conflicts,0);
+  assert.equal(saved.sessions.filter(s=>s.track==='pharma').length,7);assert.equal(saved.sessions.filter(s=>s.track==='embryo').length,6);
+  assert.equal(saved.sessions.reduce((n,s)=>n+s.records.length,0),104);
+  await page.goto(url+'crs-analysis.html');await page.locator('#adminToken').fill(admin);await page.locator('#refresh').click();
+  await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Sesiuni valide: 13'));
+  console.log('PASS: 12 simultaneous mobile-sized independent sessions; 13 stored sessions, 104 item rows, no duplicates or losses');
+ }finally{await Promise.all(phones.map(c=>c.close()))}
  console.log('PASS: participant submission, distinct researcher access, centralized data, local erasure and ethics page');
 }finally{if(browser)await browser.close();server.kill();await new Promise(r=>{if(server.exitCode!==null||server.signalCode!==null)r();else server.once('exit',r)});await rm(dir,{recursive:true,force:true})}
