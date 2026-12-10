@@ -1,4 +1,4 @@
-/* NALIA RDGPA v1.1.0-draft | educational prototype; no network or persistent storage */
+/* NALIA RDGPA v1.1.1-draft | educational prototype; no network or persistent storage */
 (() => {
 "use strict";
 const calc=document.getElementById("rnIVFControls"), study=document.getElementById("naliaRDGPA");
@@ -106,6 +106,74 @@ const items=[a1,a2,a3,a1,a2,a3,
 ["Cât de bine considerați că înțelegeți diferența dintre moștenirea unei variante și manifestarea bolii?","How well do you think you understand the difference between inheriting a variant and developing disease?",level],
 ["Comparativ cu momentul anterior utilizării calculatorului, cum apreciați claritatea propriei poziții privind FIV și PGT-M?","Compared with before using the calculator, how would you rate the clarity of your own position on IVF and PGT-M?",[O("1","Mult mai redusă","Much lower"),O("2","Mai redusă","Lower"),O("3","Neschimbată","Unchanged"),O("4","Mai mare","Higher"),O("5","Mult mai mare","Much higher")]],
 ["Cât de informat(ă) vă considerați în acest moment pentru a discuta cu un specialist opțiunile reproductive aplicabile situației dumneavoastră?","How informed do you currently feel to discuss reproductive options applicable to your circumstances with a specialist?",level]];
+
+/* Neutral illustrative vignettes; paired items deliberately share identical artwork. */
+const art=(kind)=>{
+ const dish=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="67" ry="29" fill="#e1eeec" stroke="#688f88" stroke-width="2"/><path d="M${x-67} ${y}v12c0 38 134 38 134 0v-12" fill="#eaf4f1" fill-opacity=".72" stroke="#688f88" stroke-width="2"/>`;
+ const cell=(x,y,r=17)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#cell)" stroke="#a88669" stroke-width="1.5"/><circle cx="${x-4}" cy="${y-3}" r="${r*.33}" fill="#9d8178" opacity=".66"/><circle cx="${x+5}" cy="${y+4}" r="2" fill="#fff" opacity=".8"/>`;
+ const dna=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0C48 20 48 45 0 65S-48 110 0 130M0 0C-48 20-48 45 0 65S48 110 0 130" fill="none" stroke="#376c71" stroke-width="4"/><g stroke="#b48b6b" stroke-width="2"><path d="M-19 13h38M-31 27h62M-30 41h60M-17 54h34M-17 76h34M-30 89h60M-31 103h62M-19 117h38"/></g></g>`;
+ const person=(x,y)=>`<g transform="translate(${x} ${y})"><circle cy="-22" r="13" fill="#d9b79e" stroke="#9e897c"/><path d="M-25 46V14Q-25-3 0-3T25 14V46Z" fill="#a5bfba" stroke="#648c84" stroke-width="2"/></g>`;
+ const paper=(x,y)=>`<g transform="translate(${x} ${y})"><rect width="72" height="93" rx="5" fill="#fff" stroke="#7b9991" stroke-width="2"/><path d="M13 21h46M13 35h46M13 49h32M13 63h46M13 77h24" stroke="#9eaeaa" stroke-width="3" stroke-linecap="round"/></g>`;
+ const embryo=(x,y)=>`<circle cx="${x}" cy="${y}" r="41" fill="#f3e8d8" stroke="#b8a18e" stroke-width="2"/>`+cell(x-12,y-11,14)+cell(x+13,y-10,14)+cell(x-12,y+13,14)+cell(x+12,y+13,14);
+ const visuals=[
+ dish(161,110)+cell(161,108,23)+`<path d="M287 48L180 99" stroke="#71878c" stroke-width="8" stroke-linecap="round"/><path d="M285 48L180 99" stroke="#d8e6e5" stroke-width="3"/><circle cx="92" cy="50" r="19" fill="#e7efeb" stroke="#8fa9a2"/>`,
+ embryo(140,90)+dna(280,27)+`<path d="M190 90h30" stroke="#a2aaa3" stroke-width="2" stroke-dasharray="4 5"/>`,
+ person(94,103)+person(165,103)+dna(286,26),
+ person(90,105)+`<g fill="#e8efeb" stroke="#90aaa2" stroke-width="2"><rect x="160" y="25" width="160" height="37" rx="8"/><rect x="160" y="75" width="160" height="37" rx="8"/><rect x="160" y="125" width="160" height="37" rx="8"/></g><g stroke="#a4b5ad" stroke-width="3"><path d="M130 105h16V43h14M146 93h14M146 105v38h14"/></g>`,
+ person(95,102)+person(291,102)+paper(157,50)+`<path d="M65 150h260" stroke="#78978f" stroke-width="4" stroke-linecap="round"/>`,
+ `<g fill="#e9efeb" stroke="#8fa99e" stroke-width="2">${[0,1,2,3,4,5].map(i=>`<circle cx="${80+(i%3)*120}" cy="${55+Math.floor(i/3)*85}" r="28"/>`).join("")}</g><g stroke="#829b93" stroke-width="3" stroke-linecap="round"><path d="M68 55h24M200 43v24M308 55h24M68 140h24M188 140h24M308 140h24"/></g>`,
+ dna(115,24)+`<circle cx="270" cy="90" r="43" fill="#eef1eb" stroke="#91a69c" stroke-width="2"/><text x="270" y="106" text-anchor="middle" font-family="Georgia" font-size="52" fill="#738c85">?</text>`,
+ dish(105,100)+cell(105,97,20)+cell(285,90,27),
+ `<g stroke="#8aa59e" stroke-width="3" fill="none"><path d="M100 90l-32-37m32 37l-45 30m45-30l30-47m-30 47l46 36m-46-36l2 64M280 90l-32-37m32 37l-45 30m45-30l30-47m-30 47l46 36m-46-36l2 64"/></g><g fill="#e1e9e5" stroke="#7e9c92" stroke-width="2"><circle cx="100" cy="90" r="24"/><circle cx="280" cy="90" r="24"/></g>`,
+ dna(125,25)+paper(224,45),
+ person(86,105)+`<g fill="#f0f3ef" stroke="#98aaa1" stroke-width="2"><rect x="145" y="45" width="82" height="90" rx="6"/><rect x="252" y="45" width="82" height="90" rx="6"/></g><path d="M161 67h49m-49 14h49m-49 14h49m58-28h49m-49 14h49m-49 14h49" stroke="#8da59b" stroke-width="3"/>`,
+ person(83,103)+paper(155,43)+person(300,103)
+ ];
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="180" viewBox="0 0 400 180"><defs><radialGradient id="cell"><stop stop-color="#f8ead9"/><stop offset="1" stop-color="#d8bfa9"/></radialGradient></defs><rect width="400" height="180" rx="12" fill="#fff"/><rect x="2" y="2" width="396" height="176" rx="12" fill="none" stroke="#d8e3dd"/>${visuals[kind]}</svg>`;
+};
+const illustrationKinds=[0,1,2,0,1,2,3,4,5,6,7,8,9,10,11];
+function illustrate(field,i){
+ const im=E("img",null,field);im.className="rdgpa-item-image";im.dataset.item=String(i+1);im.alt="";im.setAttribute("aria-hidden","true");im.width=400;im.height=180;
+ im.style.cssText="display:block;width:min(100%,360px);height:auto;margin:8px auto 16px;border-radius:12px";
+ im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art(illustrationKinds[i]));
+}
+const csvHeader=["id","cohort","version","exploration_seconds","molecular_opened","estimate_available",...items.map((_,i)=>"Q"+(i+1))];
+const batchRows=new Map();
+function readRows(raw){
+ const lines=raw.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+ if(lines.shift()!==csvHeader.join(","))throw Error("header");
+ const rows=lines.filter(Boolean).map(line=>line.split(","));
+ for(const row of rows){
+  if(row.length!==21||!(/^(?:[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(row[0]))||!["G1","G2","G3"].includes(row[1])||!/^RDGPA-1\.1\.[01]-draft$/.test(row[2])||!/^\d{1,10}$/.test(row[3])||!["0","1"].includes(row[4])||!["0","1"].includes(row[5]))throw Error("row");
+  for(let i=0;i<15;i++){
+   const allowed=[...items[i][2],...([9,10,11,12].includes(i)?[]:[na]),skip].map(x=>x[0]);
+   if(!allowed.includes(row[i+6]))throw Error("item");
+  }
+ }
+ return rows;
+}
+function saveBatch(rows){
+ const url=URL.createObjectURL(new Blob([csvHeader.join(",")+"\n"+rows.map(x=>x.join(",")).join("\n")+"\n"],{type:"text/csv;charset=utf-8"}));
+ const a=E("a",null,document.body);a.href=url;a.download="NALIA_RDGPA_centralizat.csv";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function centralizer(parent){
+ const box=E("details",null,parent);box.id="rdgpaCentralizer";box.style.cssText="margin:22px 0;padding:14px;border:1px solid #c9d6d0;border-radius:9px";
+ E("summary",t("Coordonator — centralizare locală CSV","Coordinator — local CSV consolidation"),box);
+ para(box,"Selectați simultan fișierele CSV exportate de participanți, primite printr-un canal autorizat. Importul validează structura, reunește rândurile și elimină dublurile identice după ID. Nu transmite nimic online. Datele rămân numai în memoria paginii; exportați înainte de închidere. Nu colectați date reale fără aprobarea aplicabilă.","Select the participants’ CSV files together after receiving them through an authorized channel. Import validates rows, merges files and removes exact duplicates by ID. Nothing is transmitted online. Data are held in page memory only; export before closing. Do not collect real data without applicable approval.");
+ const input=E("input",null,box);input.type="file";input.accept=".csv,text/csv";input.multiple=true;input.setAttribute("aria-label",t("Fișiere CSV pentru centralizare","CSV files to consolidate"));
+ const msg=E("p",null,box);msg.setAttribute("role","status");
+ const out=btn(box,"Descarcă baza centralizată","Download consolidated data",()=>saveBatch([...batchRows.values()]));
+ const reset=btn(box,"Șterge centralizarea locală","Clear local consolidation",()=>{batchRows.clear();refresh();input.value=""});
+ const refresh=()=>{msg.textContent=t("Total înregistrări valide: ","Valid records: ")+batchRows.size+" | "+["G1","G2","G3"].map(g=>g+": "+[...batchRows.values()].filter(r=>r[1]===g).length).join(" · ");out.disabled=!batchRows.size;reset.disabled=!batchRows.size;};
+ refresh();
+ input.onchange=async()=>{let accepted=0,duplicates=0,rejected=0;for(const f of Array.from(input.files||[])){try{
+ if(f.size>2000000)throw Error("size");
+ const rows=readRows(await f.text()), staged=new Map();let dup=0;
+ for(const row of rows){const old=staged.get(row[0])||batchRows.get(row[0]);if(old){if(old.join(",")!==row.join(","))throw Error("conflict");dup++;}else staged.set(row[0],row);}
+ for(const [id,row] of staged)batchRows.set(id,row);accepted+=staged.size;duplicates+=dup;
+ }catch{rejected++;}}refresh();msg.textContent+=" | "+t("Noi: ","New: ")+accepted+" · "+t("Dubluri: ","Duplicates: ")+duplicates+" · "+t("Fișiere respinse (format/ID conflictual): ","Rejected files (format/ID conflict): ")+rejected;input.value="";};
+}
+
 function drawStudy(){
  study.replaceChildren();heading(study,"NALIA — Modul experimental RDGPA","NALIA — RDGPA experimental module");
  para(study,"Versiune demonstrativă, nevalidată și neautorizată pentru recrutare. 15 itemi, trei înainte de informare și 12 după. Participarea la testare este voluntară; nu introduceți nume sau rapoarte medicale. Nu se transmit date automat.","Unvalidated demonstration, not cleared for recruitment. 15 items: three before and 12 after information. Testing is voluntary; do not enter names or reports. No automatic data transmission.");
@@ -114,13 +182,14 @@ function drawStudy(){
  const l=E("label",t("Cohorta de apartenență","Your cohort"),study),s=E("select",null,l);
  for(const [v,a,b] of [O("","Selectați","Select"),O("G1","Cadre medicale","Healthcare professionals"),O("G2","Persoane în formare medicală","Medical trainees"),O("G3","Persoane fără educație medicală","No medical education")]){const o=E("option",t(a,b),s);o.value=v}
  const line=E("p",null,study),label=E("label",null,line),c=E("input",null,label);c.type="checkbox";label.append(t(" Sunt adult(ă) și accept testarea demonstrativă locală. Înțeleg că pot șterge răspunsurile înainte de export. Exportul opțional include răspunsuri codificate și dacă a fost afișat sau nu un procent, dar nu gena, procentul exact ori istoricul familial."," I am an adult and agree to local demonstration testing. I can erase answers before export. Optional export includes coded responses and whether a percentage was displayed, but not the gene, exact percentage or family history."));
+ centralizer(study);
  const err=E("p",null,study);err.setAttribute("role","alert");
  btn(study,"Începe evaluarea inițială","Begin initial assessment",()=>{if(!s.value||!c.checked){err.textContent=t("Selectați cohorta și confirmați acordul.","Select cohort and confirm agreement.");return}session={id:globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join(""),cohort:s.value,answers:{},calculated:false,molecularOpened:false};vals=initial();result=null;drawCalc();stage="pre";drawStudy()});return
  }
  if(stage==="pre"||stage==="post"){
  const start=stage==="pre"?0:3,end=stage==="pre"?3:15;
  heading(study,stage==="pre"?"Evaluare înaintea calculatorului":"Evaluare după calculator",stage==="pre"?"Before calculator":"After calculator");
- for(let i=start;i<end;i++){const field=E("fieldset",null,study);field.style.cssText="margin:12px 0;padding:12px;border:1px solid #c9d6d0;border-radius:9px";E("legend",(i+1)+". "+t(items[i][0],items[i][1]),field);const opts=[...items[i][2],...([9,10,11,12].includes(i)?[]:[na]),skip];for(const [v,a,b] of opts){const l=E("label",null,field);l.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0";const r=E("input",null,l);r.type="radio";r.name="naliaq"+(i+1);r.value=v;r.checked=session.answers[i+1]===v;r.onchange=()=>session.answers[i+1]=v;l.append(t(a,b))}}
+ for(let i=start;i<end;i++){const field=E("fieldset",null,study);field.style.cssText="margin:12px 0;padding:12px;border:1px solid #c9d6d0;border-radius:9px";E("legend",(i+1)+". "+t(items[i][0],items[i][1]),field);illustrate(field,i);const opts=[...items[i][2],...([9,10,11,12].includes(i)?[]:[na]),skip];for(const [v,a,b] of opts){const l=E("label",null,field);l.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0";const r=E("input",null,l);r.type="radio";r.name="naliaq"+(i+1);r.value=v;r.checked=session.answers[i+1]===v;r.onchange=()=>session.answers[i+1]=v;l.append(t(a,b))}}
  const err=E("p",null,study);err.setAttribute("role","alert");
  btn(study,stage==="pre"?"Salvează T0 și continuă la calculator":"Finalizează evaluarea","Continue / finish",()=>{for(let i=start;i<end;i++)if(!session.answers[i+1]){err.textContent=t("Răspundeți la toți itemii sau alegeți opțiunea de neparticipare la item.","Answer each item or choose to skip.");return}if(stage==="pre"){stage="explore";started=Date.now();drawStudy();go("family")}else{stage="done";drawStudy()}});
  }else if(stage==="explore"){
@@ -131,13 +200,13 @@ function drawStudy(){
  const next=btn(study,"Începe evaluarea finală","Begin final assessment",()=>{if(!session.calculated||!result)return;session.explorationSeconds=Math.max(0,Math.round((Date.now()-started)/1000));session.estimateAvailable=result.p!==undefined?1:0;stage="post";drawStudy()});next.disabled=!session.calculated;
  }else if(stage==="done"){
  para(study,"Evaluarea a fost finalizată. Exportul CSV local conține codul aleatoriu, cohorta, răspunsurile codificate, timpul dintre evaluări accesarea laboratorului și disponibilitatea unui rezultat numeric (da/nu). Nu include procentul exact sau datele familiale ori genetice introduse în calculator. Nu transmiteți fișierul în cadrul unei cercetări neautorizate.","Assessment complete. Local CSV contains random code, cohort, coded responses, elapsed exploration time laboratory opening and availability of a numerical estimate (yes/no). No exact percentage, family or genetic inputs are exported. Do not share for unauthorized research.");
- btn(study,"Exportă CSV local","Export local CSV",()=>{const cols=["id","cohort","version","exploration_seconds","molecular_opened","estimate_available",...items.map((_,i)=>"Q"+(i+1))];const row=[session.id,session.cohort,"RDGPA-1.1.0-draft",session.explorationSeconds,Number(session.molecularOpened),session.estimateAvailable,...items.map((_,i)=>session.answers[i+1])];const url=URL.createObjectURL(new Blob([cols.join(",")+"\n"+row.join(",")+"\n"],{type:"text/csv;charset=utf-8"}));const a=E("a",null,document.body);a.href=url;a.download="NALIA_RDGPA_"+session.id+".csv";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ btn(study,"Exportă CSV local","Export local CSV",()=>{const cols=["id","cohort","version","exploration_seconds","molecular_opened","estimate_available",...items.map((_,i)=>"Q"+(i+1))];const row=[session.id,session.cohort,"RDGPA-1.1.1-draft",session.explorationSeconds,Number(session.molecularOpened),session.estimateAvailable,...items.map((_,i)=>session.answers[i+1])];const url=URL.createObjectURL(new Blob([cols.join(",")+"\n"+row.join(",")+"\n"],{type:"text/csv;charset=utf-8"}));const a=E("a",null,document.body);a.href=url;a.download="NALIA_RDGPA_"+session.id+".csv";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  }
  btn(study,"Abandonează și șterge sesiunea","Withdraw and erase session",()=>{session=null;stage="intro";vals=initial();result=null;drawCalc();drawStudy()});
 }
 const base={report:"confirmed",donor:"no",pgt:"no"};
 const checks=[[{...base,gene:"LRRK2",model:"one"},50],[{...base,gene:"SNCA",model:"grand"},25],[{...base,gene:"PRKN",model:"both"},25],[{...base,gene:"PINK1",model:"carrier"},50],[{...base,gene:"GBA1",model:"one"},50],[{...base,gene:"GBA1",model:"grand"},undefined],[{...base,gene:"PRKN",model:"one"},undefined],[{...base,gene:"LRRK2",model:"one",report:"vus"},undefined],[{...base,gene:"LRRK2",model:"one",donor:"yes"},undefined],[{...base,gene:"LRRK2",model:"one",pgt:"done"},undefined],[{...base,gene:"unknown",model:"one"},undefined]];
 if(checks.some(([v,p])=>evaluate(v).p!==p)||items.length!==15)throw Error("NALIA calculator self-test failed");
-window.naliaRDGPAInfo={version:"1.1.0-draft",logicChecks:checks.length,itemCount:items.length};
+window.naliaRDGPAInfo={version:"1.1.1-draft",logicChecks:checks.length,itemCount:items.length};
 drawCalc();drawStudy();document.addEventListener("click",event=>{if(session&&stage==="explore"&&event.target.closest?.("#tab-molab")){session.molecularOpened=true;drawStudy()}});let last=document.documentElement.lang;new MutationObserver(()=>{if(last!==document.documentElement.lang){last=document.documentElement.lang;drawCalc();drawStudy()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
