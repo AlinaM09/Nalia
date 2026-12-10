@@ -171,6 +171,36 @@ for(const [name,engine,settings] of [
   assert.match(await report.innerText(),/Sesiuni valide: 0/);assert(await page.locator('#long').isDisabled());assert(await page.locator('#items').isDisabled());assert(await page.locator('#forms').isDisabled());
   await page.locator('#clear').click();assert.match(await report.innerText(),/șters/);
   console.log(name+': PASS – local GRI centralizer validation, duplicate/conflict detection, both CSV exports and erasure');
+  const expertURL=new URL('gri-expert-review.html',url).href;
+  let expertResponse;
+  for(let n=0;n<6;n++){expertResponse=await page.goto(expertURL,{waitUntil:'domcontentloaded'});if(expertResponse?.ok())break;await page.waitForTimeout(5000)}
+  assert(expertResponse?.ok(),'Expert review HTTP '+expertResponse?.status());
+  assert.equal(await page.locator('#items fieldset').count(),14);assert.equal(await page.locator('#items select').count(),70);assert.equal(await page.locator('#pairs select').count(),7);
+  await page.locator('#code').fill('DEMO-1');
+  await page.locator('#export').click();assert.match(await page.locator('#status').innerText(),/completați/);
+  await page.locator('#items select,#pairs select').evaluateAll(els=>els.forEach(e=>e.value='4'));
+  await page.locator('#A1-comments').fill('Synthetic, "test"');
+  const expertDP=page.waitForEvent('download');await page.locator('#export').click();
+  const expert=JSON.parse(await readFile(await (await expertDP).path(),'utf8'));
+  assert.equal(expert.reviewer_code,'DEMO-1');assert.equal(expert.items.length,14);assert.equal(expert.pairs.length,7);assert.equal(expert.items[0].comments,'Synthetic, "test"');
+  await page.locator('#reset').click();assert.equal(await page.locator('#code').inputValue(),'');assert.equal(await page.locator('#A1-relevance').inputValue(),'');
+  const mockReview=(i)=>{const v=JSON.parse(JSON.stringify(expert));v.reviewer_code='DEMO-'+i;if(i===6){v.items[0].relevance=2;v.items[1].scientific_accuracy=2;v.pairs[0].rating=1}return v};
+  const jsonFile=(name,v)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(v))});
+  const reviews=Array.from({length:6},(_,i)=>jsonFile('review'+(i+1)+'.json',mockReview(i+1)));
+  await page.locator('#files').setInputFiles([...reviews,jsonFile('duplicate.json',mockReview(1)),jsonFile('bad.json',{version:'invalid'})]);
+  await page.locator('#analyze').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Evaluări valide: 6'));
+  assert.match(await page.locator('#report').innerText(),/Dubluri identice: 1/);assert.match(await page.locator('#report').innerText(),/S-CVI\/Ave relevanță: 0\.988/);
+  const cvi=await readCSV('summary'),pcvi=await readCSV('paircsv');
+  assert.equal(cvi.length,15);assert.equal(pcvi.length,8);
+  assert.equal(cvi[1][3],'6');assert.equal(cvi[1][4],'5');assert(Math.abs(Number(cvi[1][5])-5/6)<1e-7);
+  assert.equal(cvi[2][14],'1');assert(Math.abs(Number(cvi[1][15])-83/84)<1e-7);
+  assert.equal(pcvi[1][3],'5');assert(Math.abs(Number(pcvi[1][4])-5/6)<1e-7);
+  const conflict=mockReview(1);conflict.items[0].clarity=2;
+  await page.locator('#files').setInputFiles([reviews[0],jsonFile('conflict.json',conflict)]);
+  await page.locator('#analyze').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Coduri conflictuale: 1'));
+  assert.match(await page.locator('#report').innerText(),/Evaluări valide: 0/);assert(await page.locator('#summary').isDisabled());assert(await page.locator('#paircsv').isDisabled());
+  await page.locator('#clear').click();assert.match(await page.locator('#report').innerText(),/șters/);
+  console.log(name+': PASS – independent expert demo, CVI, pair review, conflicts and local exports');
   console.log(name+': PASS – GRI and embryology regression');
  }finally{await browser.close()}
 }
