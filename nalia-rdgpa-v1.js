@@ -182,8 +182,8 @@ function centralizer(parent){
 }
 
 
-/* NALIA-GRI 0.1: local demonstration only. No personal genetic inputs. */
-const GRI_VERSION="GRI-0.1-demo";
+/* NALIA-GRI 0.1.1: local demonstration only. No personal genetic inputs. */
+const GRI_VERSION="GRI-0.1.1-demo";
 const griForms={
  A:[
  ["LRRK2 (kinază): un părinte are o variantă patogenă heterozigotă, celălalt nu are varianta. Ce probabilitate are fiecare copil de a moșteni varianta?","LRRK2 (kinase): one parent has a heterozygous pathogenic variant; the other lacks it. What is each child's transmission probability?",["25%","50%","75%","100%"],1,"dominant"],
@@ -203,7 +203,9 @@ const griForms={
  ["Un rezultat PGT-M nu identifică varianta familială căutată. Ce NU demonstrează acest rezultat?","A PGT-M result does not detect the targeted familial variant. What does it NOT demonstrate?",["Ce variantă a fost investigată / Which variant was tested","Că testarea a vizat o anumită variantă / That a specific variant was targeted","Că există limite tehnice / That technical limits exist","Absența tuturor riscurilor genetice viitoare / Absence of all future genetic risks"],3,"pgt"],
  ["Exercițiu matematic fictiv: transmitere 25%; penetranță până la o vârstă fixată 60% în rândul purtătorilor. Care este probabilitatea comună de transmitere și manifestare până la acea vârstă, sub ipotezele date?","Fictional math: transmission 25%; penetrance by a fixed age 60% among carriers. Joint probability of transmission and manifestation by that age under these assumptions?",["15%","60%","25%","85%"],0,"joint"]
  ]};
-let gri=null,griPhase="intro",griClock=0,griIndex=0;
+let gri=null,griPhase="intro",griClock=0,griIndex=0,griDraft={answer:null,confidence:null},griTraining={model:"",penetrance:30};
+const griResetDraft=()=>{griDraft={answer:null,confidence:null}};
+const griBrier=phase=>{const r=gri.records.filter(x=>x.phase===phase);return r.reduce((a,x)=>a+(x.confidence/100-x.correct)**2,0)/r.length};
 const randBit=()=>crypto.getRandomValues(new Uint8Array(1))[0]&1;
 const griId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
 const griScore=phase=>gri.records.filter(x=>x.phase===phase&&x.correct===1).length;
@@ -227,27 +229,27 @@ function griDiagram(parent,values,labels){
 }
 function drawStudy(){
  study.replaceChildren();heading(study,"NALIA — evaluarea raționamentului genetic aplicat (GRI)","NALIA — Genetic reasoning assessment (GRI)");
- para(study,"DEMONSTRAȚIE LOCALĂ • versiune 0.1 • instrument nevalidat; nu este deschis pentru recrutare. Cazuri fictive. Fără date personale sau genetice; fără transmitere automată. Nu folosiți rezultatele pentru decizii clinice.","LOCAL DEMONSTRATION • version 0.1 • unvalidated; not open for recruitment. Fictional cases. No personal or genetic data; no automatic transfer. Not for clinical decisions.");
+ para(study,"DEMONSTRAȚIE LOCALĂ • versiune 0.1.1 • instrument nevalidat; nu este deschis pentru recrutare. Cazuri fictive. Fără date personale sau genetice; fără transmitere automată. Nu folosiți rezultatele pentru decizii clinice.","LOCAL DEMONSTRATION • version 0.1.1 • unvalidated; not open for recruitment. Fictional cases. No personal or genetic data; no automatic transfer. Not for clinical decisions.");
  if(griPhase==="intro"){
- para(study,"14 sarcini obiective: 7 înainte, 7 după. Două brațe cu același conținut: text și explorare interactivă. Formele A/B sunt contrabalansate. Încrederea în fiecare răspuns și timpul sunt înregistrate local; nu se oferă feedback înainte de final.","14 objective tasks: 7 before, 7 after. Two arms with identical content: text and interactive exploration. A/B forms counterbalanced. Confidence and timing recorded locally; no feedback before completion.");
+ para(study,"14 sarcini obiective: 7 înainte, 7 după. Două brațe cu același conținut: text și explorare interactivă. Formele A/B sunt contrabalansate. Încrederea în fiecare răspuns și timpul scurs sunt înregistrate local; nu se oferă feedback înainte de final. Parcurgeți sesiunea fără ajutor extern și fără a părăsi modulul.","14 objective tasks: 7 before, 7 after. Two arms with identical content: text and interactive exploration. A/B forms counterbalanced. Confidence and elapsed time recorded locally; no feedback before completion. Complete the session without external assistance or leaving the module.");
  const label=E("label",t("Cohortă demonstrativă: ","Demo cohort: "),study),sel=E("select",null,label);
  for(const [v,a,b] of [["","Selectați","Select"],["G1","Cadre medicale","Healthcare professionals"],["G2","Persoane în formare medicală","Medical trainees"],["G3","Fără formare medicală","No medical training"]]){const o=E("option",t(a,b),sel);o.value=v}
  const l=E("label",null,E("p",null,study)),c=E("input",null,l);c.type="checkbox";l.append(t(" Confirm că testez doar demonstrativ, fără colectare de date de cercetare."," I confirm demo testing only, not research data collection."));
  const msg=E("p",null,study);msg.setAttribute("role","alert");
- btn(study,"Începe demonstrația","Start demonstration",()=>{if(!sel.value||!c.checked){msg.textContent=t("Selectați cohorta și confirmați testarea demonstrativă.","Select cohort and confirm demo testing.");return}gri={id:griId(),cohort:sel.value,first:randBit()?"A":"B",arm:null,records:[],actions:0,trainingMs:0};griPhase="pre";griIndex=0;griClock=performance.now();drawStudy()});return;
+ btn(study,"Începe demonstrația","Start demonstration",()=>{if(!sel.value||!c.checked){msg.textContent=t("Selectați cohorta și confirmați testarea demonstrativă.","Select cohort and confirm demo testing.");return}gri={id:griId(),cohort:sel.value,first:randBit()?"A":"B",arm:null,records:[],actions:0,trainingMs:0};griPhase="pre";griIndex=0;griResetDraft();griTraining={model:"",penetrance:30};griClock=performance.now();drawStudy()});return;
  }
  if(griPhase==="pre"||griPhase==="post"){
  const form=griForm(),q=griForms[form][griIndex];
  para(study,(griPhase==="pre"?t("Evaluare inițială","Baseline"):t("Evaluare finală","Post-test"))+" · "+(griIndex+1)+"/7");
  const field=E("fieldset",null,study);field.style.cssText="padding:14px;border:1px solid #c9d6d0;border-radius:10px";
  E("legend",q[ro()?0:1],field);
- let answer=null,confidence=null;
- q[2].forEach((opt,i)=>{const l=E("label",null,field);l.style.cssText="display:flex;gap:8px;margin:10px 0;align-items:flex-start";const r=E("input",null,l);r.type="radio";r.name="griAnswer";r.onchange=()=>answer=i;const parts=opt.split(" / ");l.append(parts.length===2?parts[ro()?0:1]:opt)});
+ let answer=griDraft.answer,confidence=griDraft.confidence;
+ q[2].forEach((opt,i)=>{const l=E("label",null,field);l.style.cssText="display:flex;gap:8px;margin:10px 0;align-items:flex-start";const r=E("input",null,l);r.type="radio";r.name="griAnswer";r.checked=answer===i;r.onchange=()=>{answer=i;griDraft.answer=i};const parts=opt.split(" / ");l.append(parts.length===2?parts[ro()?0:1]:opt)});
  const l=E("label",t("Cât de sigur(ă) sunteți că răspunsul este corect? ","How confident are you that your answer is correct? "),E("p",null,study)),sel=E("select",null,l);
  for(const v of ["",0,10,20,30,40,50,60,70,80,90,100]){const o=E("option",v===""?t("Selectați","Select"):v+"%",sel);o.value=v}
- sel.onchange=()=>confidence=sel.value===""?null:Number(sel.value);
+ sel.value=confidence===null?"":String(confidence);sel.onchange=()=>{confidence=sel.value===""?null:Number(sel.value);griDraft.confidence=confidence};
  const msg=E("p",null,study);msg.setAttribute("role","alert");
- btn(study,griIndex===6?t("Încheie etapa","Finish phase"):t("Sarcina următoare","Next task"),griIndex===6?"Finish phase":"Next task",()=>{if(answer===null||confidence===null){msg.textContent=t("Selectați răspunsul și nivelul de încredere.","Select an answer and confidence.");return}gri.records.push({phase:griPhase,form,item:form+(griIndex+1),domain:q[4],answer:answer+1,correct:Number(answer===q[3]),confidence,ms:Math.round(performance.now()-griClock)});griIndex++;if(griIndex===7){if(griPhase==="pre"){gri.arm=randBit()?"interactive":"text";griPhase="training"}else griPhase="done";griIndex=0}griClock=performance.now();drawStudy()});
+ btn(study,griIndex===6?t("Încheie etapa","Finish phase"):t("Sarcina următoare","Next task"),griIndex===6?"Finish phase":"Next task",()=>{if(answer===null||confidence===null){msg.textContent=t("Selectați răspunsul și nivelul de încredere.","Select an answer and confidence.");return}gri.records.push({phase:griPhase,form,item:form+(griIndex+1),domain:q[4],answer:answer+1,correct:Number(answer===q[3]),confidence,ms:Math.round(performance.now()-griClock)});griResetDraft();griIndex++;if(griIndex===7){if(griPhase==="pre"){gri.arm=randBit()?"interactive":"text";griPhase="training"}else griPhase="done";griIndex=0}griClock=performance.now();drawStudy()});
  }else if(griPhase==="training"){
  heading(study,gri.arm==="text"?"Material convențional":"Material interactiv",gri.arm==="text"?"Conventional material":"Interactive material");
  for(const entry of griText){heading(study,entry[0],entry[1]);para(study,entry[2],entry[3])}
@@ -256,20 +258,22 @@ function drawStudy(){
  const label=E("label",t("Alegeți modelul: ","Choose model: "),study),sel=E("select",null,label);
  for(const [v,a,b] of [["","Selectați","Select"],["dom","LRRK2 – un părinte heterozigot","LRRK2 – one heterozygous parent"],["rec","PRKN – doi părinți heterozigoți","PRKN – two heterozygous parents"],["unknown","Raport VUS / fără confirmare","VUS / unconfirmed report"]]){const o=E("option",t(a,b),sel);o.value=v}
  const panel=E("div",null,study);
- sel.onchange=()=>{gri.actions++;panel.replaceChildren();const v={report:sel.value==="unknown"?"vus":"confirmed",donor:"no",pgt:"no",gene:sel.value==="rec"?"PRKN":"LRRK2",model:sel.value==="rec"?"both":"one"};if(!sel.value)return;const x=evaluate(v);if(x.p===undefined)para(panel,"Date insuficiente pentru un procent justificat.","Insufficient data for a justified percentage.");else if(x.code==="biallelic")griDiagram(panel,[x.p,x.carrier,x.none],[t("Două variante","Two variants"),t("O variantă","One variant"),t("Nicio variantă","No variant")]);else griDiagram(panel,[x.p,100-x.p],[t("Varianta transmisă","Variant transmitted"),t("Varianta netransmisă","Variant not transmitted")]);};
- const l=E("label",t("Penetranță ipotetică (exercițiu, nu estimare clinică): ","Hypothetical penetrance (exercise, not clinical estimate): "),E("p",null,study)),range=E("input",null,l);range.type="range";range.min=0;range.max=100;range.step=10;range.value=30;
- const out=E("p",null,study);const refresh=()=>out.textContent="50% × "+range.value+"% = "+(Number(range.value)/2)+"%";refresh();range.oninput=refresh;range.onchange=()=>gri.actions++;
+ const showModel=()=>{panel.replaceChildren();const v={report:sel.value==="unknown"?"vus":"confirmed",donor:"no",pgt:"no",gene:sel.value==="rec"?"PRKN":"LRRK2",model:sel.value==="rec"?"both":"one"};if(!sel.value)return;const x=evaluate(v);if(x.p===undefined)para(panel,"Date insuficiente pentru un procent justificat.","Insufficient data for a justified percentage.");else if(x.code==="biallelic")griDiagram(panel,[x.p,x.carrier,x.none],[t("Două variante","Two variants"),t("O variantă","One variant"),t("Nicio variantă","No variant")]);else griDiagram(panel,[x.p,100-x.p],[t("Varianta transmisă","Variant transmitted"),t("Varianta netransmisă","Variant not transmitted")]);};sel.value=griTraining.model;showModel();sel.onchange=()=>{griTraining.model=sel.value;gri.actions++;showModel()};
+ const l=E("label",t("Penetranță ipotetică (exercițiu, nu estimare clinică): ","Hypothetical penetrance (exercise, not clinical estimate): "),E("p",null,study)),range=E("input",null,l);range.type="range";range.min=0;range.max=100;range.step=10;range.value=griTraining.penetrance;
+ const out=E("p",null,study);const refresh=()=>out.textContent="50% × "+range.value+"% = "+(Number(range.value)/2)+"%";refresh();range.oninput=()=>{griTraining.penetrance=Number(range.value);refresh()};range.onchange=()=>gri.actions++;
  }
- para(study,"Surse pentru revizuirea științifică: GeneReviews — Monogenic Parkinson Disease Overview și LRRK2-Related Parkinson Disease. Valorile de penetranță din exercițiile matematice sunt fictive.","Scientific review sources: GeneReviews — Monogenic Parkinson Disease Overview and LRRK2-Related Parkinson Disease. Penetrance values in math exercises are fictional.");
- const source=E("a","GeneReviews – Monogenic Parkinson Disease Overview",study);source.href="https://www.ncbi.nlm.nih.gov/books/NBK1223/";source.target="_blank";source.rel="noopener noreferrer";
  btn(study,"Începe evaluarea finală","Begin post-test",()=>{gri.trainingMs=Math.round(performance.now()-griClock);griPhase="post";griIndex=0;griClock=performance.now();drawStudy()});
  }else if(griPhase==="done"){
  heading(study,"Rezultate demonstrative","Demo results");
  para(study,"T0: "+griScore("pre")+"/7 | T1: "+griScore("post")+"/7 | Δ: "+(griScore("post")-griScore("pre")),"T0: "+griScore("pre")+"/7 | T1: "+griScore("post")+"/7 | Δ: "+(griScore("post")-griScore("pre")));
+ para(study,"Scor Brier (0–1; mai mic = mai bun): T0 "+griBrier("pre").toFixed(3)+" | T1 "+griBrier("post").toFixed(3),"Brier score (0–1; lower = better): T0 "+griBrier("pre").toFixed(3)+" | T1 "+griBrier("post").toFixed(3));
+ para(study,"Surse pentru revizuirea științifică: GeneReviews — Monogenic Parkinson Disease Overview și LRRK2-Related Parkinson Disease. Valorile de penetranță din exercițiile matematice sunt fictive.","Scientific review sources: GeneReviews — Monogenic Parkinson Disease Overview and LRRK2-Related Parkinson Disease. Penetrance values in math exercises are fictional.");
+ const source=E("a","GeneReviews – Monogenic Parkinson Disease Overview",study);source.href="https://www.ncbi.nlm.nih.gov/books/NBK1223/";source.target="_blank";source.rel="noopener noreferrer";
+ const asrm=E("a","ASRM – PGT-M (2023)",E("p",null,study));asrm.href="https://www.asrm.org/practice-guidance/practice-committee-documents/indications-and-management-of-preimplantation-genetic-testing-for-monogenic-conditions-a-committee-opinion-2023/";asrm.target="_blank";asrm.rel="noopener noreferrer";
  para(study,"CSV în format lung: 14 rânduri, cu braț, ordine, item, corectitudine, încredere și timp. Aceste date DEMO nu sunt date de cercetare.","Long-format CSV: 14 rows with arm, order, item, accuracy, confidence and time. DEMO data are not research data.");
  btn(study,"Exportă CSV DEMO","Export DEMO CSV",griExport);
  }
- btn(study,"Abandonează și șterge sesiunea","Withdraw and erase session",()=>{gri=null;griPhase="intro";griIndex=0;drawStudy()});
+ btn(study,"Abandonează și șterge sesiunea","Withdraw and erase session",()=>{gri=null;griPhase="intro";griIndex=0;griResetDraft();griTraining={model:"",penetrance:30};drawStudy()});
 }
 if(Object.values(griForms).some(f=>f.length!==7||f.some(q=>q[2].length!==4||q[3]<0||q[3]>3))||griForms.A.some((q,i)=>q[4]!==griForms.B[i][4]))throw Error("GRI item bank self-check failed");
 const base={report:"confirmed",donor:"no",pgt:"no"};
