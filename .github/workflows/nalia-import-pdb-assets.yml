@@ -20,17 +20,19 @@ jobs:
           python3 -m pip install --quiet Pillow
           for id in 1kx5 5l06 1zbb 8hal; do
             echo "Fetching $id"
-            if curl -fL --connect-timeout 8 --max-time 25 "https://www.ebi.ac.uk/pdbe/static/entry/${id}_deposited_chain_front_image-800x800.png" -o "/tmp/$id.img"; then
+            variant="deposited_chain_front"
+            if [ "$id" = "1zbb" ]; then variant="assembly_1_chain_front"; fi
+            if curl -fL --connect-timeout 8 --max-time 25 "https://www.ebi.ac.uk/pdbe/static/entry/${id}_${variant}_image-800x800.png" -o "/tmp/$id.img"; then
               echo "PDBe image: $id"
             else
               curl -fL --connect-timeout 8 --max-time 25 "https://cdn.rcsb.org/images/structures/${id:1:2}/$id/${id}_assembly-1.jpeg" -o "/tmp/$id.img"
             fi
-            python3 -c "from PIL import Image; im=Image.open('/tmp/$id.img'); im.load(); assert im.width >= 200 and im.height >= 200; im.convert('RGB').save('assets/epigenetics/$id.png'); print(im.size)"
+            python3 -c "from PIL import Image; im=Image.open('/tmp/$id.img'); im.load(); assert im.width >= 200 and im.height >= 200; rgba=im.convert('RGBA'); bg=Image.new('RGBA',rgba.size,'white'); bg.alpha_composite(rgba); bg.convert('RGB').save('assets/epigenetics/$id.png'); print(im.size, bg.getpixel((0,0)))"
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/epigenetics/{1kx5,5l06,1zbb,8hal}.png
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Cache verified experimental PDB molecular renderings locally"
+          git commit -m "Refine molecular images on white background and use full tetranucleosome assembly"
           git pull --rebase origin main
           git push origin HEAD:main
