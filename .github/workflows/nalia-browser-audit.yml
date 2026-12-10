@@ -81,26 +81,16 @@ jobs:
       - name: Confirm exact deployed HTML and RDGPA script
         shell: bash
         run: |
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import { readFile } from 'node:fs/promises';
-          import { setTimeout as delay } from 'node:timers/promises';
-          const files=['index.html','nalia-rdgpa-v1.js'];
-          const expected=await Promise.all(files.map(f=>readFile(f)));
-          let confirmed=false;
-          for(let i=0;i<24;i++){
-            try{
-              for(let j=0;j<files.length;j++){
-                const response=await fetch(process.env.NALIA_URL+files[j]+'?audit='+process.env.GITHUB_SHA,{cache:'no-store',signal:AbortSignal.timeout(20000)});
-                assert.ok(response.ok(),files[j]+' HTTP '+response.status);
-                assert.ok(Buffer.from(await response.arrayBuffer()).equals(expected[j]),files[j]+' differs from checkout');
-              }
-              confirmed=true;break;
-            }catch(e){console.log('Deployment check:',e.message);await delay(10000)}
-          }
-          assert.ok(confirmed,'Public files did not match checkout');
-          console.log('PASS exact public HTML and RDGPA JavaScript match checkout',process.env.GITHUB_SHA);
-          JS
+          for i in $(seq 1 24); do
+            if curl -fsSL --max-time 25 "${NALIA_URL}index.html?audit=${GITHUB_SHA}" -o /tmp/nalia-live.html && cmp -s index.html /tmp/nalia-live.html && curl -fsSL --max-time 25 "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" -o /tmp/nalia-live.js && cmp -s nalia-rdgpa-v1.js /tmp/nalia-live.js; then
+              echo "PASS exact public HTML and RDGPA JavaScript match checkout ${GITHUB_SHA}"
+              exit 0
+            fi
+            echo "Public file comparison attempt $i not yet confirmed"
+            sleep 10
+          done
+          echo "Published version could not be verified"
+          exit 1
       - name: Test live NALIA in Chromium and mobile WebKit
         shell: bash
         run: |
