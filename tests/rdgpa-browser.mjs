@@ -302,6 +302,21 @@ for(const [name,engine,settings] of [
   await page.locator('#clear').click();assert(await page.locator('#tost').isDisabled());
   console.log(name+': PASS – sample size, numerical Welch TOST references, pilot UI and export');
 
+  // Independent reference: statsmodels OLS.fit(cov_type='HC3', use_t=True).
+  const synthetic=Array.from({length:16},(_,i)=>({arm:i%2?'interactive':'text',order:Math.floor(i/2)%2?'BA':'AB',pre:[1,2,3,4,5,6,2,4,3,5,1,6,4,2,5,3][i],post:[2,3,4,5,5,7,3,6,4,5,2,7,3,4,6,5][i],cohort:'G'+(i%3+1)}));
+  await page.goto(centralURL,{waitUntil:'domcontentloaded'});
+  const modelRefs=await page.evaluate(rows=>[NaliaGRIStats.ancova(rows,false),NaliaGRIStats.ancova(rows,true)],synthetic);
+  const modelExpected=[[.84722222,.36903619,.04316144,1.65128301,.0405064892,.8936481786564159,.5798507151430028,.29861111111111127],[1.00309086,.45282582,-.00586796,2.01204967,.05111023,.9340661422753329,.5001365540959348,.6636716503737752]];
+  modelRefs.forEach((v,i)=>{const c=v.coefficients.find(x=>x.term==='interactive_vs_text'),d=v.diagnostics;[c.estimate,c.se,c.low95,c.high95,c.p,d.r2,d.rmse,d.maxLeverage].forEach((x,j)=>assert(Math.abs(x-modelExpected[i][j])<1e-7));assert.equal(d.n,16);assert.equal(d.nInteractive,8);assert.equal(d.df,i?10:12)});
+  assert(await page.evaluate(rows=>{try{NaliaGRIStats.ancova(rows.map(r=>({...r,order:'AB'})));return false}catch(e){return /coliniaritate/.test(e.message)}},synthetic));
+  const syntheticCSV=(r,i)=>{const header=demoCSV.trim().split(/\r?\n/)[0],keys={A:[2,3,3,4,1,2,3],B:[3,4,1,2,3,4,1]},domains=['dominant','recessive','penetrance','susceptibility','uncertainty','pgt','joint'],id=(i+1).toString(16).padStart(32,'0');return [header,...['pre','post'].flatMap((phase,k)=>{const f=r.order[k],score=r[phase];return domains.map((d,j)=>[id,'GRI-0.1.1-demo',r.cohort,r.arm,r.order,r.pre,r.post,r.post-r.pre,100,r.arm==='text'?0:2,phase,f,f+(j+1),d,j<score?keys[f][j]:keys[f][j]%4+1,Number(j<score),80,100].join(','))})].join('\n')+'\n'};
+  await page.locator('#files').setInputFiles(synthetic.map((r,i)=>input('synthetic'+i+'.csv',syntheticCSV(r,i))));
+  await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Sesiuni valide: 16'));
+  await page.locator('#ancova').click();assert.match(await page.locator('#ancovaReport').innerText(),/Efect ajustat interactiv − text: 0\.84722/);
+  const ancovaCSV=await readCSV('ancovaExport');assert.equal(ancovaCSV.length,5);const effectRow=ancovaCSV.find(r=>r[1]==='interactive_vs_text');assert(Math.abs(Number(effectRow[2])-.84722222)<1e-7);assert(Math.abs(Number(effectRow[3])-.36903619)<1e-7);
+  await page.locator('#adjustCohort').check();assert(await page.locator('#ancovaExport').isDisabled());await page.locator('#ancova').click();assert.match(await page.locator('#ancovaReport').innerText(),/Efect ajustat interactiv − text: 1\.00309/);
+  await page.locator('#clear').click();assert(await page.locator('#ancova').isDisabled());assert(await page.locator('#ancovaExport').isDisabled());
+  console.log(name+': PASS – participant-level ANCOVA, HC3 reference, collinearity and centralizer export');
   console.log(name+': PASS – GRI and embryology regression');
  }finally{await browser.close()}
 }
