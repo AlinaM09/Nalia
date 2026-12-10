@@ -74,13 +74,13 @@ for(const [name,engine,settings] of [
    const dp=page.waitForEvent('download');await study.getByRole('button',{name:/Exportă CSV DEMO|Export DEMO CSV/}).click();
    const csv=await readFile(await (await dp).path(),'utf8');
    const [header,...rows]=csv.trim().split(/\r?\n/).map(x=>x.split(','));
-   assert.equal(header.length,17);assert.equal(rows.length,14);
+   assert.deepEqual(header,['id','version','cohort','arm','form_order','pre_score','post_score','delta','training_ms','training_actions','phase','form','item','domain','answer','correct','confidence_pct','response_ms']);assert.equal(rows.length,14);
    assert.equal(new Set(rows.map(r=>r[0])).size,1);assert.match(rows[0][0],/^[a-f0-9]{32}$/);
    for(const [i,r] of rows.entries()){
-    assert.equal(r.length,17);assert.equal(r[1],expected);assert.equal(r[2],'G1');assert.equal(r[3],arm);assert.equal(r[4],first==='A'?'AB':'BA');
+    assert.equal(r.length,18);assert.equal(r[1],expected);assert.equal(r[2],'G1');assert.equal(r[3],arm);assert.equal(r[4],first==='A'?'AB':'BA');
     assert.deepEqual(r.slice(5,8),['7','7','0']);assert.equal(r[10],i<7?'pre':'post');
     assert.equal(r[11],i<7?first:first==='A'?'B':'A');assert.equal(r[12],r[11]+(i%7+1));
-    assert.equal(r[14],'1');assert.equal(r[15],i<7?'80':'100');assert(Number(r[16])>=0);
+    assert.equal(r[14],String(key[r[11]][i%7]+1));assert.equal(r[15],'1');assert.equal(r[16],i<7?'80':'100');assert(Number(r[17])>=0);
    }
    assert.equal(new Set(rows.map(r=>r[12])).size,14);
    assert(!header.some(x=>/gene|family|report|donor|name|email/i.test(x)));
