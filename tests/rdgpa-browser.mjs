@@ -40,6 +40,7 @@ for(const [name,engine,settings] of [
   };
   await nav('study');
   // Exercise all four arm/form combinations with deterministic random bits.
+  let demoCSV;
   const key={A:[1,2,2,3,0,1,2],B:[2,3,0,1,2,3,0]};
   for(const first of ['A','B']) for(const arm of ['text','interactive']){
    await page.evaluate(({first,arm})=>{
@@ -80,7 +81,7 @@ for(const [name,engine,settings] of [
    assert.equal(await study.getByRole('link',{name:/GeneReviews/}).count(),1);
    assert.equal(await study.getByRole('link',{name:/ASRM/}).count(),1);
    const dp=page.waitForEvent('download');await study.getByRole('button',{name:/Exportă CSV DEMO|Export DEMO CSV/}).click();
-   const csv=await readFile(await (await dp).path(),'utf8');
+   const csv=await readFile(await (await dp).path(),'utf8');demoCSV=csv;
    const [header,...rows]=csv.trim().split(/\r?\n/).map(x=>x.split(','));
    assert.deepEqual(header,['id','version','cohort','arm','form_order','pre_score','post_score','delta','training_ms','training_actions','phase','form','item','domain','answer','correct','confidence_pct','response_ms']);assert.equal(rows.length,14);
    assert.equal(new Set(rows.map(r=>r[0])).size,1);assert.match(rows[0][0],/^[a-f0-9]{32}$/);
@@ -127,6 +128,26 @@ for(const [name,engine,settings] of [
   await page.locator('#pauseemb').click();
   assert.equal(await stageImage.getAttribute('data-stage'),'1');
   console.log(name+': PASS – 16 distinct decoded embryology illustrations, chapters, slider, auto advance, pause, restart');
+  const centralURL=new URL('gri-centralizer.html',url).href;
+  let centralResponse;
+  for(let n=0;n<6;n++){centralResponse=await page.goto(centralURL,{waitUntil:'domcontentloaded'});if(centralResponse?.ok())break;await page.waitForTimeout(5000)}
+  assert(centralResponse?.ok(),'Centralizer HTTP '+centralResponse?.status());
+  const file=page.locator('#files'),report=page.locator('#report');
+  const input=(name,content)=>({name,mimeType:'text/csv',buffer:Buffer.from(content)});
+  await file.setInputFiles([input('demo.csv',demoCSV),input('duplicate.csv',demoCSV),input('bad.csv','bad,data')]);
+  await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Sesiuni valide: 1'));
+  assert.match(await report.innerText(),/Dubluri identice: 1/);assert.match(await report.innerText(),/Fișiere respinse \/ conflicte: 1/);
+  const longDP=page.waitForEvent('download');await page.locator('#long').click();
+  assert.equal((await readFile(await (await longDP).path(),'utf8')).trim(),demoCSV.trim());
+  const wideDP=page.waitForEvent('download');await page.locator('#wide').click();
+  const wide=(await readFile(await (await wideDP).path(),'utf8')).trim().split(/\r?\n/);
+  assert.equal(wide.length,2);assert.equal(wide[0].split(',').length,17);assert(Math.abs(Number(wide[1].split(',')[10])-0.04)<1e-10);
+  const changed=demoCSV.trim().split(/\r?\n/).map((l,i)=>{if(!i)return l;const c=l.split(',');c[17]=String(Number(c[17])+1);return c.join(',')}).join('\n')+'\n';
+  await file.setInputFiles([input('demo.csv',demoCSV),input('conflict.csv',changed)]);
+  await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('ID-uri conflictuale: 1'));
+  assert.match(await report.innerText(),/Sesiuni valide: 0/);assert(await page.locator('#long').isDisabled());
+  await page.locator('#clear').click();assert.match(await report.innerText(),/șters/);
+  console.log(name+': PASS – local GRI centralizer validation, duplicate/conflict detection, both CSV exports and erasure');
   console.log(name+': PASS – GRI and embryology regression');
  }finally{await browser.close()}
 }
