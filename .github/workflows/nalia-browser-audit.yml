@@ -1,0 +1,68 @@
+name: NALIA browser smoke test
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', '.github/workflows/nalia-browser-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test every module and epigenetics
+        shell: bash
+        run: |
+          python3 -m http.server 8765 > /tmp/nalia-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser = await chromium.launch({headless:true});
+          try {
+            for (const viewport of [{width:1280,height:900},{width:390,height:844}]) {
+              const page = await browser.newPage({viewport});
+              const errors=[];
+              page.on('pageerror', e=>errors.push(String(e)));
+              await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+              await page.locator('#tab-epi').waitFor();
+              const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(es=>es.map(e=>e.id.slice(4)));
+              assert.ok(tabs.length >= 19, 'Missing module buttons');
+              for (const id of tabs) {
+                await page.locator('#tab-'+id).click();
+                assert.ok(await page.locator('section[id="'+id+'"]').isVisible(), 'Module not visible: '+id);
+              }
+              await page.locator('#tab-epi').click();
+              assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
+              for (const [i,id] of ['1KX5','5L06','1ZBB','8HAL'].entries()) {
+                await page.locator('#epipick').selectOption(String(i));
+                const fig=page.locator('[data-nalia-epi-model="'+id+'"]');
+                await fig.waitFor();
+                const image=fig.locator('img');
+                await image.evaluate(el=>el.decode());
+                assert.ok(await image.evaluate(el=>el.naturalWidth>0));
+                await fig.locator('details > summary').click();
+                await page.waitForTimeout(100);
+                assert.ok(await fig.locator('details').evaluate(el=>el.open), 'Diagram collapses on click');
+                await fig.locator('details > summary').click();
+                assert.equal(await fig.locator('a[href*="/3d-view/"]').count(),1);
+                console.log(viewport.width, id, 'PASS');
+              }
+              const en=page.locator('button[data-locale="en"]');
+              await en.click();
+              assert.equal(await page.locator('html').getAttribute('lang'),'en');
+              assert.match(await page.locator('[data-nalia-epi-model] h3').textContent(),/CBP bound/);
+              await page.locator('button[data-locale="ro"]').click();
+              assert.match(await page.locator('[data-nalia-epi-model] h3').textContent(),/CBP legat/);
+              assert.deepEqual(errors, [], 'Browser runtime errors');
+              console.log('PASS all navigation tabs, 4 structural images, details and language switching:',viewport);
+              await page.close();
+            }
+          } finally { await browser.close(); }
+          JS
