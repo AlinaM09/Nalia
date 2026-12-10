@@ -243,6 +243,36 @@ for(const [name,engine,settings] of [
   for(const id of ['long','wide','items','forms'])assert(await page.locator('#'+id).isDisabled());
   await page.locator('#clear').click();assert.match(await page.locator('#report').innerText(),/șters/);
   console.log(name+': PASS – standalone pilot both forms, no feedback, distinct protocol, all four analytics exports and conflict handling');
+  // Numerical reference values independently computed with scipy.stats.t.
+  const statsURL=new URL('gri-sample-size.html',url).href;
+  let stResponse;for(let n=0;n<6;n++){stResponse=await page.goto(statsURL,{waitUntil:'domcontentloaded'});if(stResponse?.ok()&&await page.evaluate(()=>!!window.NaliaGRIStats))break;await page.waitForTimeout(5000)}
+  assert(stResponse?.ok(),'Statistics HTTP '+stResponse?.status());
+  assert.match(await page.locator('#result').innerText(),/Recrutare total: 108/);
+  await page.locator('#power').selectOption('90');await page.locator('#calculate').click();assert.match(await page.locator('#result').innerText(),/Recrutare total: 144/);
+  await page.locator('#mode').selectOption('tost');await page.locator('#power').selectOption('80');await page.locator('#calculate').click();assert.match(await page.locator('#result').innerText(),/Recrutare total: 346/);
+  const planCSV=await readCSV('export');assert.equal(planCSV.length,2);assert.equal(planCSV[1][0],'tost');
+  const refs=await page.evaluate(()=>[
+   NaliaGRIStats.welch({n:100,m:5,sd:1},{n:100,m:5,sd:1},.5),
+   NaliaGRIStats.welch({n:40,m:5.2,sd:1.2},{n:35,m:5,sd:.9},.5),
+   NaliaGRIStats.welch({n:10,m:5,sd:1},{n:10,m:5,sd:1},.5),
+   NaliaGRIStats.welch({n:15,m:6,sd:0},{n:20,m:5,sd:1},.5)
+  ]);
+  const expectedStats=[[-.2337109228177329,.2337109228177329,.0002533462457402137,.0002533462457402137,true],[-.20527473197126256,.6052747319712629,.0026349241523494662,.11070073669375867,false],[-.7754968203410542,.7754968203410542,.13912637744412942,.13912637744412942,false],[.6133541491312889,1.3866458508687112,.0000010313045892290633,.9812297252257375,false]];
+  refs.forEach((v,i)=>{const ex=expectedStats[i];[v.low90,v.high90,v.pLower,v.pUpper].forEach((x,j)=>assert(Math.abs(x-ex[j])<1e-8));assert.equal(v.equivalent,ex[4])});
+  assert(await page.evaluate(()=>{try{NaliaGRIStats.welch({n:2,m:5,sd:0},{n:2,m:5,sd:0},.5);return false}catch{return true}}));
+  await page.goto(paURL,{waitUntil:'domcontentloaded'});
+  const clonePilot=(v,id)=>{const x=JSON.parse(JSON.stringify(v));x.id=id;return x};
+  const aa=clonePilot(pilotFiles[0],'1'.repeat(32)),ab=clonePilot(pilotFiles[0],'2'.repeat(32)),ba=clonePilot(pilotFiles[1],'3'.repeat(32)),bb=clonePilot(pilotFiles[1],'4'.repeat(32));
+  ab.records[0].answer=ab.records[0].answer%4+1;bb.records[0].answer=3;
+  await page.locator('#files').setInputFiles([aa,ab,ba,bb].map((v,i)=>jsonFile('p'+i+'.json',v)));
+  await page.locator('#analyze').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Sesiuni valide: 4'));
+  await page.locator('#tost').click();assert.match(await page.locator('#tostReport').innerText(),/Confirmați/);
+  await page.locator('#marginConfirm').check();await page.locator('#tost').click();assert.match(await page.locator('#tostReport').innerText(),/IC 90%/);assert.match(await page.locator('#tostReport').innerText(),/nu a fost demonstrată/);
+  const tostCSV=await readCSV('tostExport');assert.equal(tostCSV.length,2);assert.equal(tostCSV[1][2],'2');assert.equal(tostCSV[1][3],'2');
+  await page.locator('#margin').fill('1');assert(await page.locator('#tostExport').isDisabled());assert.equal(await page.locator('#marginConfirm').isChecked(),false);
+  await page.locator('#clear').click();assert(await page.locator('#tost').isDisabled());
+  console.log(name+': PASS – sample size, numerical Welch TOST references, pilot UI and export');
+
   console.log(name+': PASS – GRI and embryology regression');
  }finally{await browser.close()}
 }
