@@ -1,0 +1,33 @@
+name: NALIA CRS local collector verification
+on:
+  push:
+    paths:
+      - 'server/crs-demo-server.py'
+      - 'tests/crs-collector-test.py'
+      - 'tests/crs-collector-browser.mjs'
+      - 'crs.html'
+      - 'crs-analysis.html'
+      - 'crs-governance.html'
+      - 'nalia-crs-bank.js'
+      - '.github/workflows/crs-collector.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test HTTP validation and access control
+        run: python tests/crs-collector-test.py -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test participant to researcher flow in browser
+        run: node tests/crs-collector-browser.mjs
