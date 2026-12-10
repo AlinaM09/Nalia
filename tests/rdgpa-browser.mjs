@@ -329,6 +329,39 @@ for(const [name,engine,settings] of [
   await page.locator('#clear').click();assert(await page.locator('#brier').isDisabled());assert(await page.locator('#brierExport').isDisabled());
   console.log(name+': PASS – Brier baseline adjustment, HC3 reference, CSV and reset');
 
+  // Specialty-specific case simulation, both pathways and separate protocol.
+  const crsURL=new URL('crs.html',url).href;
+  let crsResponse;for(let n=0;n<6;n++){crsResponse=await page.goto(crsURL,{waitUntil:'domcontentloaded'});if(crsResponse?.ok()&&await page.evaluate(()=>!!window.NaliaCRS))break;await page.waitForTimeout(5000)}
+  assert(crsResponse?.ok(),'CRS HTTP '+crsResponse?.status());
+  const crsFiles=[];
+  for(const [track,title,answers] of [['pharma','NALIA Pharma',[1,3,2,4,2,3,4,1]],['embryo','NALIA Embryo',[2,3,4,1,2,3,4,1]]]){
+   const begin=page.getByRole('button',{name:'Începe '+title});
+   await begin.click();assert.match(await page.getByRole('alert').innerText(),/Confirmați/);
+   await page.locator('#demo').check();await begin.click();
+   for(let i=0;i<8;i++){
+    assert.match(await page.locator('#app').innerText(),new RegExp('Sarcina '+(i+1)+' din 8'));
+    const next=page.getByRole('button',{name:i===7?'Finalizează':'Continuă',exact:true});
+    if(i===0){await next.click();assert.match(await page.getByRole('alert').innerText(),/încredere/)}
+    const answer=track==='embryo'&&i===0?1:answers[i];
+    await page.locator('input[name=answer]').nth(answer-1).check();await page.locator('#confidence').selectOption(i===0?'0':'80');await next.click();
+   }
+   assert.match(await page.locator('#app h2').innerText(),/finalizată/);
+   const dp=page.waitForEvent('download');await page.getByRole('button',{name:'Exportă CRS DEMO (JSON)'}).click();const v=JSON.parse(await readFile(await (await dp).path(),'utf8'));
+   assert.equal(v.version,'CRS-0.1-demo');assert.equal(v.track,track);assert.equal(v.records.length,8);assert.equal(v.records[0].confidence_pct,0);assert(!('correct' in v.records[0]));crsFiles.push(v);
+   await page.getByRole('button',{name:'Șterge sesiunea',exact:true}).click();
+  }
+  await page.goto(new URL('crs-analysis.html',url).href,{waitUntil:'domcontentloaded'});
+  const ca=jsonFile('pharma.json',crsFiles[0]),cb=jsonFile('embryo.json',crsFiles[1]);
+  await page.locator('#files').setInputFiles([ca,cb,jsonFile('copy.json',crsFiles[0]),jsonFile('pilot.json',pilotFiles[0])]);await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Sesiuni valide: 2'));
+  assert.match(await page.locator('#report').innerText(),/Dubluri identice: 1/);
+  const crw=await readCSV('wide'),crl=await readCSV('long'),cri=await readCSV('items');
+  assert.equal(crw.length,3);assert.equal(crl.length,17);assert.equal(cri.length,17);
+  const pRow=crw.find(r=>r[2]==='pharma'),eRow=crw.find(r=>r[2]==='embryo');
+  assert.deepEqual(pRow.slice(3,6),['8','6','2']);assert.deepEqual(eRow.slice(3,6),['7','5','2']);
+  const cc=JSON.parse(JSON.stringify(crsFiles[0]));cc.records[0].response_ms++;
+  await page.locator('#files').setInputFiles([ca,jsonFile('conflict.json',cc)]);await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('ID-uri conflictuale: 1'));assert(await page.locator('#wide').isDisabled());
+  await page.locator('#clear').click();
+  console.log(name+': PASS – CRS Pharma and Embryo, common case, separate scoring and conflict validation');
   console.log(name+': PASS – GRI and embryology regression');
  }finally{await browser.close()}
 }
