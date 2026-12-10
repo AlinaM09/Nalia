@@ -31,14 +31,15 @@ jobs:
               const errors=[];
               page.on('pageerror', e=>errors.push(String(e)));
               await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+              await page.locator('#homeButtons button').filter({hasText:'Epigenetică'}).click();
               await page.locator('#tab-epi').waitFor();
               const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(es=>es.map(e=>e.id.slice(4)));
               assert.ok(tabs.length >= 19, 'Missing module buttons');
-              for (const id of tabs) {
+              for (const id of [...tabs.filter(x=>x!=='home'),'home']) {
                 await page.locator('#tab-'+id).click();
                 assert.ok(await page.locator('section[id="'+id+'"]').isVisible(), 'Module not visible: '+id);
               }
-              await page.locator('#tab-epi').click();
+              await page.locator('#homeButtons button').filter({hasText:'Epigenetică'}).click();
               assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
               for (const [i,id] of ['1KX5','5L06','1ZBB','8HAL'].entries()) {
                 await page.locator('#epipick').selectOption(String(i));
@@ -57,9 +58,9 @@ jobs:
               const en=page.locator('button[data-locale="en"]');
               await en.click();
               assert.equal(await page.locator('html').getAttribute('lang'),'en');
-              assert.match(await page.locator('[data-nalia-epi-model] h3').textContent(),/CBP bound/);
+              await page.locator('[data-nalia-epi-model] h3').filter({hasText:'CBP bound'}).waitFor();
               await page.locator('button[data-locale="ro"]').click();
-              assert.match(await page.locator('[data-nalia-epi-model] h3').textContent(),/CBP legat/);
+              await page.locator('[data-nalia-epi-model] h3').filter({hasText:'CBP legat'}).waitFor();
               assert.deepEqual(errors, [], 'Browser runtime errors');
               console.log('PASS all navigation tabs, 4 structural images, details and language switching:',viewport);
               await page.close();
