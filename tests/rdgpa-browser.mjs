@@ -128,10 +128,11 @@ for(const [name,engine,settings] of [
   await page.locator('#pauseemb').click();
   assert.equal(await stageImage.getAttribute('data-stage'),'1');
   console.log(name+': PASS – 16 distinct decoded embryology illustrations, chapters, slider, auto advance, pause, restart');
-  // Exercise the real epigenetics tab after the embryology regression.
+  // Verify real experimental molecular renders and optional conceptual diagrams.
   await nav('epi');
   const epiPick=page.locator('#epipick'), epiResult=page.locator('#epiresult');
   assert.equal(await epiPick.locator('option').count(),4);
+  const epiIds=['1KX5','5L06','1ZBB','8HAL'];
   const epiSignatures=[
    /Promotor accesibil|Accessible promoter/,
    /Grupări metil la citozine CpG|Methyl groups at CpG cytosines/,
@@ -141,22 +142,33 @@ for(const [name,engine,settings] of [
   const epiSeen=new Set(), epiCaptions=new Set();
   for(let i=0;i<4;i++){
    await epiPick.selectOption(String(i));
-   const svg=epiResult.locator('figure svg[role="img"]');
-   await svg.waitFor({state:'visible',timeout:15000});
-   assert.equal(await svg.count(),1);
-   assert.match(await svg.textContent(),epiSignatures[i]);
-   const bounds=await svg.boundingBox();
-   assert(bounds&&bounds.width>0&&bounds.height>0,'Invisible epigenetic illustration '+i);
-   const markup=await svg.innerHTML();
-   assert(!epiSeen.has(markup),'Duplicate epigenetic illustration '+i);epiSeen.add(markup);
-   const caption=await epiResult.locator('figcaption').innerText();
+   const fig=epiResult.locator('figure[data-nalia-epi-model]');
+   await fig.waitFor({state:'visible',timeout:15000});
+   assert.equal(await fig.count(),1);
+   assert.equal(await fig.getAttribute('data-nalia-epi-model'),epiIds[i]);
+   const img=fig.locator('img');
+   assert.equal(await img.count(),1);
+   const src=await img.getAttribute('src');
+   assert(src&&src.includes(epiIds[i].toLowerCase()));
+   assert(!epiSeen.has(src),'Duplicate epigenetic image '+i);epiSeen.add(src);
+   await page.waitForFunction(()=>{const el=document.querySelector('#epiresult figure[data-nalia-epi-model] img');return el&&el.complete&&el.naturalWidth>0;},null,{timeout:30000});
+   assert(await img.isVisible(),'Experimental molecular image unavailable '+epiIds[i]);
+   const bounds=await img.boundingBox();assert(bounds&&bounds.width>0&&bounds.height>0);
+   const caption=await fig.locator(':scope > figcaption').innerText();
    assert(caption.length>40);assert(!epiCaptions.has(caption));epiCaptions.add(caption);
-   assert.match(await epiResult.innerText(),/SNCA/);
-   assert.equal(await epiResult.locator('a[href^="https://"]').count(),1);
+   assert.equal(await fig.locator('a[href="https://www.rcsb.org/structure/'+epiIds[i]+'"]').count(),1);
+   assert.equal(await fig.locator('a[href="https://www.rcsb.org/3d-view/'+epiIds[i]+'"]').count(),1);
+   const details=fig.locator('details');
+   await details.evaluate(el=>el.open=true);
+   const svg=details.locator('svg[role="img"]');
+   await svg.waitFor({state:'visible',timeout:15000});
+   assert.match(await svg.textContent(),epiSignatures[i]);
+   assert.match(await details.innerText(),/SNCA/);
+   await details.evaluate(el=>el.open=false);
   }
   await epiPick.selectOption('0');
-  assert.match(await epiResult.locator('figure svg').textContent(),epiSignatures[0]);
-  console.log(name+': PASS – four distinct visible epigenetics SVGs and captions, selector switching and reset');
+  assert.equal(await epiResult.locator('figure[data-nalia-epi-model]').getAttribute('data-nalia-epi-model'),epiIds[0]);
+  console.log(name+': PASS – four distinct decoded experimental PDB images, source links, explanatory diagrams, selector switching and reset');
   const centralURL=new URL('gri-centralizer.html',url).href;
   let centralResponse;
   for(let n=0;n<6;n++){centralResponse=await page.goto(centralURL,{waitUntil:'domcontentloaded'});if(centralResponse?.ok())break;await page.waitForTimeout(5000)}
