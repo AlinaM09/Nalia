@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const url=process.env.NALIA_URL || 'http://127.0.0.1:8765/';
-const expected='GRI-0.1-demo';
+const expected='GRI-0.1.1-demo';
 for(const [name,engine,settings] of [
  ['Chromium',chromium,{viewport:{width:1280,height:900}}],
  ['WebKit mobile',webkit,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3}]
@@ -58,6 +58,7 @@ for(const [name,engine,settings] of [
      if(i===0){await next.click();assert((await study.locator('[role=alert]').innerText()).length>0)}
      await study.locator('input[type=radio]').nth(key[form][i]).check();
      await study.locator('select').selectOption(String(confidence));
+     if(i===0){const lang=await page.locator('html').getAttribute('lang');await page.evaluate(l=>document.documentElement.lang=l==='ro'?'en':'ro',lang);await page.waitForTimeout(100);assert(await study.locator('input[type=radio]').nth(key[form][i]).isChecked());assert.equal(await study.locator('select').inputValue(),String(confidence));await page.evaluate(l=>document.documentElement.lang=l,lang);await page.waitForTimeout(100)}
      await next.click();
     }
    };
@@ -70,7 +71,7 @@ for(const [name,engine,settings] of [
    }else assert.equal(await study.locator('input[type=range]').count(),0);
    await study.getByRole('button',{name:/Începe evaluarea finală|Begin post-test/}).click();
    await complete(first==='A'?'B':'A',100);
-   assert.match(await study.innerText(),/T0: 7\/7.*T1: 7\/7/);
+   assert.match(await study.innerText(),/T0: 7\/7.*T1: 7\/7/);assert.match(await study.innerText(),/Brier.*T0 0\.040.*T1 0\.000/);
    const dp=page.waitForEvent('download');await study.getByRole('button',{name:/Exportă CSV DEMO|Export DEMO CSV/}).click();
    const csv=await readFile(await (await dp).path(),'utf8');
    const [header,...rows]=csv.trim().split(/\r?\n/).map(x=>x.split(','));
