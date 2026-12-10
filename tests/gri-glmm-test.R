@@ -58,6 +58,29 @@ stopifnot(nrow(read.csv(file.path(integrated,"sensitivity.csv")))==3,
   nrow(read.csv(file.path(integrated,"timing_descriptive.csv")))==8)
 # Calibration counts account for every item row.
 stopifnot(sum(read.csv(file.path(integrated,"calibration_descriptive.csv"))$n_item_responses)==nrow(rows))
+# Failure-path integration: 8 balanced sessions cannot pass GLMM minimum-N gate.
+# Verify fixed BH family remains 2, and all-zero timing never changes score/Brier sample size.
+small <- rows[rows$id %in% unique(rows$id)[1:8],]
+small$response_ms <- 0L
+smallcsv <- file.path(out,"small.csv")
+write.csv(small,smallcsv,row.names=FALSE)
+smallout <- file.path(out,"small-integrated")
+stopifnot(system2("Rscript",c("scripts/gri-integrated-report.R",shQuote(smallcsv),shQuote(smallout)))==0)
+sb <- read.csv(file.path(smallout,"secondary_BH.csv"))
+sa <- read.csv(file.path(smallout,"ancova.csv"))
+st <- read.csv(file.path(smallout,"time_exploratory.csv"))
+stopifnot(nrow(sb)==2,all(sb$family_size==2),sb$status[2]=="not_estimable",
+  is.na(sb$p_raw[2]),is.na(sb$q_BH[2]),all(sa$n==8),
+  st$n==0,st$status=="not_estimable",is.na(st$p_raw),
+  !file.exists(file.path(smallout,"glmm","coefficients.csv")))
+if(sb$status[1]=="estimated") stopifnot(abs(sb$q_BH[1]-min(1,2*sb$p_raw[1]))<1e-12)
+# Wrong protocol / invalid keys must not produce a report directory.
+wrong <- small; wrong$version[1] <- "GRI-PILOT-0.1-demo"
+wrongcsv <- file.path(out,"wrong.csv")
+write.csv(wrong,wrongcsv,row.names=FALSE)
+wrongout <- file.path(out,"wrong-integrated")
+stopifnot(system2("Rscript",c("scripts/gri-integrated-report.R",shQuote(wrongcsv),shQuote(wrongout)))!=0,
+  !dir.exists(wrongout))
 # Reject duplicate rows and inconsistent score/answer.
 bad <- file.path(out,"bad.csv")
 write.csv(rbind(rows,rows[1,]),bad,row.names=FALSE)
