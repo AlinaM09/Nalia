@@ -135,7 +135,14 @@ const illustrationKinds=[0,1,2,0,1,2,3,4,5,6,7,8,9,10,11];
 function illustrate(field,i){
  const im=E("img",null,field);im.className="rdgpa-item-image";im.dataset.item=String(i+1);im.alt="";im.setAttribute("aria-hidden","true");im.width=400;im.height=180;
  im.style.cssText="display:block;width:min(100%,360px);height:auto;margin:8px auto 16px;border-radius:12px";
- im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art(illustrationKinds[i]));
+ const kind=illustrationKinds[i];
+ const scientificImages={0:"assets/rdgpa/icsi.png",1:"assets/rdgpa/pgt-m.png"};
+ if(scientificImages[kind]){
+   im.width=1448; im.height=1086;
+   im.src=scientificImages[kind];
+ } else {
+   im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art(kind));
+ }
 }
 const csvHeader=["id","cohort","version","exploration_seconds","molecular_opened","estimate_available",...items.map((_,i)=>"Q"+(i+1))];
 const batchRows=new Map();
