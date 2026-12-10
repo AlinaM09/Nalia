@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const url=process.env.NALIA_URL || 'http://127.0.0.1:8765/';
-const expected='1.1.0-draft';
+const expected='1.1.1-draft';
 for(const [name,engine,settings] of [
  ['Chromium',chromium,{viewport:{width:1280,height:900}}],
  ['WebKit mobile',webkit,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3}]
@@ -44,6 +44,9 @@ for(const [name,engine,settings] of [
   await study.getByRole('button',{name:/Începe evaluarea inițială|Begin initial assessment/}).click();
   const baseline=await study.locator('legend').allTextContents();
   assert.equal(baseline.length,3);
+  assert.equal(await study.locator('.rdgpa-item-image').count(),3);
+  const baselineImages=await study.locator('.rdgpa-item-image').evaluateAll(imgs=>imgs.map(im=>im.src));
+  await page.waitForFunction(()=>[...document.querySelectorAll('#naliaRDGPA .rdgpa-item-image')].every(im=>im.complete&&im.naturalWidth>0));
   for(let n=1;n<=3;n++)await study.locator('input[name=naliaq'+n+'][value="3"]').check();
   await study.getByRole('button',{name:/Salvează T0|Continue \/ finish/}).click();
   await calc.waitFor({state:'visible'});
@@ -60,6 +63,11 @@ for(const [name,engine,settings] of [
   assert(await next.isEnabled());await next.click();
   const followup=await study.locator('legend').allTextContents();
   assert.equal(followup.length,12);
+  assert.equal(await study.locator('.rdgpa-item-image').count(),12);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#naliaRDGPA .rdgpa-item-image')].every(im=>im.complete&&im.naturalWidth>0));
+  const postImages=await study.locator('.rdgpa-item-image').evaluateAll(imgs=>imgs.map(im=>im.src));
+  assert.deepEqual(postImages.slice(0,3),baselineImages);
+  assert.equal(new Set([...baselineImages,...postImages]).size,12);
   assert.deepEqual(followup.slice(0,3).map(x=>x.replace(/^\d+\. /,'')),baseline.map(x=>x.replace(/^\d+\. /,'')),'Paired items must have identical wording');
   assert.equal(await study.locator('input[name=naliaq14][value="3"]').count(),1);
   for(const [n,v] of [[4,'4'],[5,'2'],[6,'3'],[7,'test'],[8,'4'],[9,'equal'],[10,'no'],[11,'yes'],[12,'yes'],[13,'4'],[14,'3'],[15,'skip']])await study.locator('input[name=naliaq'+n+'][value="'+v+'"]').check();
@@ -75,6 +83,15 @@ for(const [name,engine,settings] of [
   assert(!header.some(x=>/gene|family|report|donor/i.test(x)));
   await study.getByRole('button',{name:/Abandonează și șterge sesiunea|Withdraw and erase session/}).click();
   assert.equal(await study.locator('input[type=checkbox]').isChecked(),false);
+  const central=study.locator('#rdgpaCentralizer');
+  await central.locator('summary').click();
+  await central.locator('input[type=file]').setInputFiles([{name:'pilot.csv',mimeType:'text/csv',buffer:Buffer.from(csv)},{name:'duplicate.csv',mimeType:'text/csv',buffer:Buffer.from(csv)},{name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('bad,data')}]);
+  await page.waitForFunction(()=>/G1: 1/.test(document.querySelector('#rdgpaCentralizer [role=status]').textContent)&&/1$/.test(document.querySelector('#rdgpaCentralizer [role=status]').textContent));
+  const batchDL=page.waitForEvent('download');
+  await central.getByRole('button',{name:/Descarcă baza centralizată|Download consolidated data/}).click();
+  assert.equal((await readFile(await (await batchDL).path(),'utf8')).trim(),csv.trim());
+  await central.getByRole('button',{name:/Șterge centralizarea locală|Clear local consolidation/}).click();
+  assert.match(await central.locator('[role=status]').innerText(),/G1: 0/);
   await nav('family');assert.equal(await page.locator('#naliaResult').count(),0);
 
   await nav('motion');
