@@ -201,6 +201,48 @@ for(const [name,engine,settings] of [
   assert.match(await page.locator('#report').innerText(),/Evaluări valide: 0/);assert(await page.locator('#summary').isDisabled());assert(await page.locator('#paircsv').isDisabled());
   await page.locator('#clear').click();assert.match(await page.locator('#report').innerText(),/șters/);
   console.log(name+': PASS – independent expert demo, CVI, pair review, conflicts and local exports');
+  const pilotURL=new URL('gri-pilot.html',url).href;
+  await page.addInitScript(()=>{if(location.pathname.endsWith('/gri-pilot.html')){const orig=crypto.getRandomValues.bind(crypto);let next=1;crypto.getRandomValues=function(arr){if(arr.length===1){arr[0]=next;next=1-next;return arr}return orig(arr)}}});
+  let pilotResponse;
+  for(let n=0;n<6;n++){pilotResponse=await page.goto(pilotURL,{waitUntil:'domcontentloaded'});if(pilotResponse?.ok())break;await page.waitForTimeout(5000)}
+  assert(pilotResponse?.ok(),'Pilot HTTP '+pilotResponse?.status());
+  const pilotFiles=[];
+  for(const form of ['A','B']){
+   await page.getByRole('button',{name:'Începe pilotul DEMO'}).click();assert.match(await page.getByRole('alert').innerText(),/confirmați/);
+   await page.locator('#cohort').selectOption('G2');await page.locator('#confirm').check();await page.getByRole('button',{name:'Începe pilotul DEMO'}).click();
+   for(let i=0;i<7;i++){
+    assert.match(await page.locator('#pilot h2').innerText(),new RegExp('Sarcina '+(i+1)+' din 7'));
+    const next=page.getByRole('button',{name:i===6?'Încheie pilotul':'Sarcina următoare'});
+    if(i===0){await next.click();assert.match(await page.getByRole('alert').innerText(),/răspunsul/)}
+    const key={A:[2,3,3,4,1,2,3],B:[3,4,1,2,3,4,1]}[form][i];
+    const answer=form==='B'&&i<2?key%4+1:key;
+    await page.locator('input[name=answer]').nth(answer-1).check();await page.locator('#confidence').selectOption(i===0?'0':'80');await next.click();
+   }
+   assert.match(await page.locator('#pilot h2').innerText(),/finalizată/);
+   assert.equal(await page.locator('#pilot fieldset').count(),0);
+   const dp=page.waitForEvent('download');await page.getByRole('button',{name:'Exportă pilotul DEMO (JSON)'}).click();
+   const v=JSON.parse(await readFile(await (await dp).path(),'utf8'));
+   assert.equal(v.protocol,'GRI-PILOT-0.1-demo');assert.equal(v.form,form);assert.equal(v.records.length,7);assert.equal(v.records[0].confidence_pct,0);assert(!('correct' in v.records[0]));assert(!('score' in v));assert(v.records.every(x=>Number.isSafeInteger(x.response_ms)&&x.response_ms>=0));pilotFiles.push(v);
+   await page.getByRole('button',{name:'Abandonează și șterge sesiunea'}).click();assert.equal(await page.locator('#confirm').isChecked(),false);
+  }
+  assert.notEqual(pilotFiles[0].id,pilotFiles[1].id);
+  const paURL=new URL('gri-pilot-analysis.html',url).href;
+  let paResponse;for(let n=0;n<6;n++){paResponse=await page.goto(paURL,{waitUntil:'domcontentloaded'});if(paResponse?.ok())break;await page.waitForTimeout(5000)}
+  assert(paResponse?.ok(),'Pilot analysis HTTP '+paResponse?.status());
+  const aFile=jsonFile('a.json',pilotFiles[0]),bFile=jsonFile('b.json',pilotFiles[1]);
+  await page.locator('#files').setInputFiles([aFile,bFile,jsonFile('copy.json',pilotFiles[0]),jsonFile('wrong-protocol.json',expert)]);
+  await page.locator('#analyze').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Sesiuni valide: 2'));
+  assert.match(await page.locator('#report').innerText(),/Dubluri identice: 1/);assert.match(await page.locator('#report').innerText(),/A–B: 2\.000/);
+  const pl=await readCSV('long'),pw=await readCSV('wide'),pi=await readCSV('items'),pf=await readCSV('forms');
+  assert.equal(pl.length,15);assert.equal(pw.length,3);assert.equal(pi.length,15);assert.equal(pf.length,3);
+  assert.equal(pw.slice(1).find(r=>r[4]==='A')[5],'7');assert.equal(pw.slice(1).find(r=>r[4]==='B')[5],'5');
+  assert.equal(pi.slice(1).find(r=>r[3]==='B1')[6],'0');assert.equal(pi.slice(1).find(r=>r[3]==='A1')[6],'1');
+  assert.equal(pf[1][7],'1');assert.equal(pf[2][7],'0');assert.equal(pf[1][8],'');
+  const pv=JSON.parse(JSON.stringify(pilotFiles[0]));pv.records[0].response_ms++;
+  await page.locator('#files').setInputFiles([aFile,jsonFile('conflict.json',pv)]);await page.locator('#analyze').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('ID-uri conflictuale: 1'));assert.match(await page.locator('#report').innerText(),/Sesiuni valide: 0/);
+  for(const id of ['long','wide','items','forms'])assert(await page.locator('#'+id).isDisabled());
+  await page.locator('#clear').click();assert.match(await page.locator('#report').innerText(),/șters/);
+  console.log(name+': PASS – standalone pilot both forms, no feedback, distinct protocol, all four analytics exports and conflict handling');
   console.log(name+': PASS – GRI and embryology regression');
  }finally{await browser.close()}
 }
