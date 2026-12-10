@@ -18,11 +18,12 @@ function tquantile(p,df){if(p===.5)return 0;if(p<.5)return -tquantile(1-p,df);le
 function welch(a,b,margin){if(!Number.isFinite(margin)||margin<=0||margin>7)throw Error("Marjă nevalidă");for(const g of [a,b])if(!Number.isSafeInteger(g.n)||g.n<2||!Number.isFinite(g.m)||g.m<0||g.m>7||!Number.isFinite(g.sd)||g.sd<0)throw Error("Minimum două sesiuni valide per formă");const v=a.sd*a.sd/a.n,w=b.sd*b.sd/b.n,se=Math.sqrt(v+w);if(!(se>0))throw Error("Varianță totală zero; TOST nedefinit");const df=(v+w)**2/(v*v/(a.n-1)+w*w/(b.n-1)),diff=a.m-b.m,crit90=tquantile(.95,df),crit95=tquantile(.975,df),pLower=ttail((diff+margin)/se,df),pUpper=ttail((margin-diff)/se,df);
 return {diff,se,df,margin,low90:diff-crit90*se,high90:diff+crit90*se,low95:diff-crit95*se,high95:diff+crit95*se,pLower,pUpper,pTOST:Math.max(pLower,pUpper),equivalent:pLower<.05&&pUpper<.05};}
 // OLS with reorthogonalized modified Gram-Schmidt QR; HC3 sandwich variance.
-function ancova(rows,adjustCohort=false){
+function ancova(rows,adjustCohort=false,endpoint='score'){
+ if(!['score','brier'].includes(endpoint))throw Error('Endpoint nevalid');const upper=endpoint==='score'?7:1;
  if(!Array.isArray(rows)||typeof adjustCohort!=="boolean")throw Error("Date nevalide");
- for(const r of rows)if(!r||!["text","interactive"].includes(r.arm)||!["AB","BA"].includes(r.order)||!["G1","G2","G3"].includes(r.cohort)||![r.pre,r.post].every(x=>Number.isInteger(x)&&x>=0&&x<=7))throw Error("Sesiune nevalidă");
+ for(const r of rows)if(!r||!["text","interactive"].includes(r.arm)||!["AB","BA"].includes(r.order)||!["G1","G2","G3"].includes(r.cohort)||![r.pre,r.post].every(x=>Number.isFinite(x)&&x>=0&&x<=upper&&(endpoint==='brier'||Number.isInteger(x))))throw Error("Sesiune nevalidă");
  const n=rows.length,nInteractive=rows.filter(r=>r.arm==="interactive").length,nText=n-nInteractive,cohorts=[...new Set(rows.map(r=>r.cohort))].sort();
- const terms=["intercept","interactive_vs_text","pre_score","BA_vs_AB",...(adjustCohort?cohorts.slice(1).map(c=>c+"_vs_"+cohorts[0]):[])],p=terms.length,df=n-p;
+ const terms=["intercept","interactive_vs_text",endpoint==="brier"?"brier_pre":"pre_score","BA_vs_AB",...(adjustCohort?cohorts.slice(1).map(c=>c+"_vs_"+cohorts[0]):[])],p=terms.length,df=n-p;
  if(df<2||Math.min(nInteractive,nText)<2)throw Error("Lot insuficient: minimum două sesiuni per braț și cel puțin două grade de libertate reziduale.");
  const X=rows.map(r=>[1,Number(r.arm==="interactive"),r.pre,Number(r.order==="BA"),...(adjustCohort?cohorts.slice(1).map(c=>Number(r.cohort===c)):[])]),y=rows.map(r=>r.post);
  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),q=[],R=Array.from({length:p},()=>Array(p).fill(0));
@@ -34,7 +35,7 @@ function ancova(rows,adjustCohort=false){
  const invCols=Array.from({length:p},(_,j)=>solve(Array.from({length:p},(_,i)=>Number(i===j))));
  const influence=y.map((_,i)=>solve(q.map(v=>v[i])));
  const crit=tquantile(.975,df),coefficients=terms.map((term,j)=>{const se=Math.sqrt(influence.reduce((s,v,i)=>s+(v[j]*res[i]/(1-h[i]))**2,0));const classicalSE=Math.sqrt(sse/df*invCols.reduce((s,col)=>s+col[j]**2,0));const t=se>1e-12?beta[j]/se:null;return {term,estimate:beta[j],se:se>1e-12?se:null,low95:t===null?null:beta[j]-crit*se,high95:t===null?null:beta[j]+crit*se,p:t===null?null:2*ttail(Math.abs(t),df),classicalSE}});
- const diagnostics={n,nInteractive,nText,df,p,adjustCohort,cohortReference:adjustCohort?cohorts[0]:"none",r2:1-sse/sst,adjustedR2:1-(sse/df)/(sst/(n-1)),rmse:Math.sqrt(sse/df),maxLeverage:Math.max(...h),highLeverageN:h.filter(x=>x>2*p/n).length,outOfRangeN:fitted.filter(x=>x< -1e-10||x>7+1e-10).length};
+ const diagnostics={n,nInteractive,nText,df,p,adjustCohort,endpoint,cohortReference:adjustCohort?cohorts[0]:"none",r2:1-sse/sst,adjustedR2:1-(sse/df)/(sst/(n-1)),rmse:Math.sqrt(sse/df),maxLeverage:Math.max(...h),highLeverageN:h.filter(x=>x>2*p/n).length,outOfRangeN:fitted.filter(x=>x< -1e-10||x>upper+1e-10).length};
  return {coefficients,diagnostics,residuals:rows.map((r,i)=>({fitted:fitted[i],residual:res[i],leverage:h[i]}))};
 }
 const api={plan,welch,ancova};if(typeof module==="object"&&module.exports)module.exports=api;else root.NaliaGRIStats=api;
