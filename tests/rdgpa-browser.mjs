@@ -51,18 +51,22 @@ for(const [name,engine,settings] of [
    await begin.click();
    assert.match(await study.locator('[role=alert]').innerText(),/confirm/i);
    await study.locator('input[type=checkbox]').check();await begin.click();
-   const complete=async(form,confidence)=>{
+   const mixed=first==='B'&&arm==='text';
+   const complete=async(form,confidence,phase)=>{
     for(let i=0;i<7;i++){
      assert.equal(await study.locator('legend').count(),1);
      const next=study.getByRole('button',{name:/Sarcina următoare|Next task|Încheie etapa|Finish phase/});
      if(i===0){await next.click();assert((await study.locator('[role=alert]').innerText()).length>0)}
-     await study.locator('input[type=radio]').nth(key[form][i]).check();
-     await study.locator('select').selectOption(String(confidence));
-     if(i===0){const lang=await page.locator('html').getAttribute('lang');await page.evaluate(l=>document.documentElement.lang=l==='ro'?'en':'ro',lang);await page.waitForTimeout(100);assert(await study.locator('input[type=radio]').nth(key[form][i]).isChecked());assert.equal(await study.locator('select').inputValue(),String(confidence));await page.evaluate(l=>document.documentElement.lang=l,lang);await page.waitForTimeout(100)}
+     const wrong=mixed&&phase==='pre'&&i===0;
+     const chosen=wrong?(key[form][i]+1)%4:key[form][i];
+     const conf=mixed&&phase==='pre'&&i===1?0:confidence;
+     await study.locator('input[type=radio]').nth(chosen).check();
+     await study.locator('select').selectOption(String(conf));
+     if(i===0){const lang=await page.locator('html').getAttribute('lang');await page.evaluate(l=>document.documentElement.lang=l==='ro'?'en':'ro',lang);await page.waitForTimeout(100);assert(await study.locator('input[type=radio]').nth(chosen).isChecked());assert.equal(await study.locator('select').inputValue(),String(conf));await page.evaluate(l=>document.documentElement.lang=l,lang);await page.waitForTimeout(100)}
      await next.click();
     }
    };
-   await complete(first,80);
+   await complete(first,80,'pre');
    if(arm==='interactive'){
     const sel=study.locator('select');await sel.selectOption('dom');assert.match(await study.innerText(),/50%/);
     await sel.selectOption('rec');assert.match(await study.innerText(),/25%/);
@@ -70,8 +74,11 @@ for(const [name,engine,settings] of [
     await study.locator('input[type=range]').fill('60');assert.match(await study.innerText(),/30%/);
    }else assert.equal(await study.locator('input[type=range]').count(),0);
    await study.getByRole('button',{name:/Începe evaluarea finală|Begin post-test/}).click();
-   await complete(first==='A'?'B':'A',100);
-   assert.match(await study.innerText(),/T0: 7\/7.*T1: 7\/7/);assert.match(await study.innerText(),/Brier.*T0 0\.040.*T1 0\.000/);
+   await complete(first==='A'?'B':'A',100,'post');
+   assert.match(await study.innerText(),mixed?/T0: 6\/7.*T1: 7\/7.*Δ: 1/:/T0: 7\/7.*T1: 7\/7.*Δ: 0/);
+   assert.match(await study.innerText(),mixed?/Brier.*T0 0\.263.*T1 0\.000/:/Brier.*T0 0\.040.*T1 0\.000/);
+   assert.equal(await study.getByRole('link',{name:/GeneReviews/}).count(),1);
+   assert.equal(await study.getByRole('link',{name:/ASRM/}).count(),1);
    const dp=page.waitForEvent('download');await study.getByRole('button',{name:/Exportă CSV DEMO|Export DEMO CSV/}).click();
    const csv=await readFile(await (await dp).path(),'utf8');
    const [header,...rows]=csv.trim().split(/\r?\n/).map(x=>x.split(','));
@@ -79,9 +86,13 @@ for(const [name,engine,settings] of [
    assert.equal(new Set(rows.map(r=>r[0])).size,1);assert.match(rows[0][0],/^[a-f0-9]{32}$/);
    for(const [i,r] of rows.entries()){
     assert.equal(r.length,18);assert.equal(r[1],expected);assert.equal(r[2],'G1');assert.equal(r[3],arm);assert.equal(r[4],first==='A'?'AB':'BA');
-    assert.deepEqual(r.slice(5,8),['7','7','0']);assert.equal(r[10],i<7?'pre':'post');
+    assert.deepEqual(r.slice(5,8),mixed?['6','7','1']:['7','7','0']);assert.equal(r[10],i<7?'pre':'post');
+    assert(Number.isInteger(Number(r[8]))&&Number(r[8])>=0);assert(Number.isInteger(Number(r[9]))&&Number(r[9])>=0);
+    if(arm==='text')assert.equal(r[9],'0');
+    assert.equal(r[13],['dominant','recessive','penetrance','susceptibility','uncertainty','pgt','joint'][i%7]);
     assert.equal(r[11],i<7?first:first==='A'?'B':'A');assert.equal(r[12],r[11]+(i%7+1));
-    assert.equal(r[14],String(key[r[11]][i%7]+1));assert.equal(r[15],'1');assert.equal(r[16],i<7?'80':'100');assert(Number(r[17])>=0);
+    const expectedAnswer=mixed&&i===0?(key[r[11]][i%7]+1)%4+1:key[r[11]][i%7]+1;
+    assert.equal(r[14],String(expectedAnswer));assert.equal(r[15],mixed&&i===0?'0':'1');assert.equal(r[16],mixed&&i===1?'0':i<7?'80':'100');assert(Number.isInteger(Number(r[17]))&&Number(r[17])>=0);
    }
    assert.equal(new Set(rows.map(r=>r[12])).size,14);
    assert(!header.some(x=>/gene|family|report|donor|name|email/i.test(x)));
