@@ -238,7 +238,7 @@
     "facts": [
       [
         "Etape",
-        "Zigot, segmentare, morulă, blastocist"
+        "Morulă, blastocist, zigot, segmentare (ordine amestecată)"
       ],
       [
         "Semn clinic",
