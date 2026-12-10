@@ -2,11 +2,6 @@ name: NALIA RDGPA browser verification
 on:
   push:
     branches: [main]
-    paths:
-      - index.html
-      - nalia-rdgpa-v1.js
-      - tests/rdgpa-browser.mjs
-      - .github/workflows/rdgpa-browser.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,7 +31,7 @@ jobs:
           NALIA_URL: https://alinam09.github.io/Nalia/
         run: |
           for i in $(seq 1 12); do
-            if curl -fsSL "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" | grep -q '1.1.1-draft'; then
+            if curl -fsSL "${NALIA_URL}index.html?audit=${GITHUB_SHA}" -o /tmp/nalia-live.html && cmp -s index.html /tmp/nalia-live.html && curl -fsSL "${NALIA_URL}nalia-rdgpa-v1.js?audit=${GITHUB_SHA}" -o /tmp/nalia-live.js && cmp -s nalia-rdgpa-v1.js /tmp/nalia-live.js; then
               node tests/rdgpa-browser.mjs && exit 0
             fi
             sleep 15
