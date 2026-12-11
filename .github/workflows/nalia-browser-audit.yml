@@ -31,7 +31,7 @@ jobs:
               const errors=[];
               page.on('pageerror', e=>errors.push(String(e)));
               await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
-              await page.locator('#homeButtons button').filter({hasText:'Epigenetică'}).click();
+              await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               await page.locator('#tab-epi').waitFor();
               const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(es=>es.map(e=>e.id.slice(4)));
               assert.ok(tabs.length >= 19, 'Missing module buttons');
@@ -39,7 +39,7 @@ jobs:
                 await page.locator('#tab-'+id).click();
                 assert.ok(await page.locator('section[id="'+id+'"]').isVisible(), 'Module not visible: '+id);
               }
-              await page.locator('#homeButtons button').filter({hasText:'Epigenetică'}).click();
+              await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
               for (const [i,id] of ['1KX5','5L06','1ZBB','8HAL'].entries()) {
                 await page.locator('#epipick').selectOption(String(i));
@@ -106,7 +106,7 @@ jobs:
               page.on('pageerror', e=>errors.push(String(e)));
               const response=await page.goto(process.env.NALIA_URL+'index.html?audit='+process.env.GITHUB_SHA,{waitUntil:'domcontentloaded',timeout:60000});
                 assert.ok(response?.ok(), 'Public HTTP status '+response?.status());
-              await page.locator('#homeButtons button').filter({hasText:'Epigenetică'}).click();
+              await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               await page.locator('#tab-epi').waitFor();
               const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(es=>es.map(e=>e.id.slice(4)));
               assert.ok(tabs.length >= 19, 'Missing module buttons');
@@ -114,7 +114,7 @@ jobs:
                 await page.locator('#tab-'+id).click();
                 assert.ok(await page.locator('section[id="'+id+'"]').isVisible(), 'Module not visible: '+id);
               }
-              await page.locator('#homeButtons button').filter({hasText:'Epigenetică'}).click();
+              await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
               for (const [i,id] of ['1KX5','5L06','1ZBB','8HAL'].entries()) {
                 await page.locator('#epipick').selectOption(String(i));
