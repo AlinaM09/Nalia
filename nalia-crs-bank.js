@@ -298,13 +298,13 @@
     "items": [
       [
         "C1a",
-        "incertitudine",
-        "Ce informație se poate comunica riguros?",
+        "documentare",
+        "Ce consemnare este adecvată pentru transmiterea cazului către echipa medicală?",
         [
-          "Riscul de transmitere este sigur 50%",
-          "FIV elimină toate riscurile genetice",
-          "Boala este obligatoriu monogenică",
-          "Antecedentul singur nu stabilește probabilitatea transmiterii unei variante specifice"
+          "Se notează diagnostic genetic confirmat de Parkinson familial",
+          "Se notează indicație certă de PGT-M înaintea evaluării genetice",
+          "Se notează absența riscului deoarece nu există raport molecular",
+          "Se notează antecedentul familial relatat, absența rezultatului molecular și solicitarea pacientei, fără a atribui un diagnostic genetic"
         ],
         3
       ],
@@ -322,4 +322,4 @@
       ]
     ]
   }
-],sources=[["NICE – Parkinson's disease in adults","https://www.nice.org.uk/guidance/ng71/chapter/Recommendations"],["ESHRE – ovarian stimulation 2025","https://www.eshre.eu/osguideline"],["EMA – Cetrotide","https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"],["ASRM – ovarian reserve","https://www.asrm.org/practice-guidance/practice-committee-documents/testing-and-interpreting-measures-of-ovarian-reserve-a-committee-opinion-2020/"],["ESHRE – IVF laboratory good practice","https://academic.oup.com/humrep/article/41/8/1245/8725314"],["RCOG – OHSS","https://www.rcog.org.uk/for-the-public/browse-our-patient-information/ovarian-hyperstimulation-syndrome/"],["GeneReviews – monogenic Parkinson","https://www.ncbi.nlm.nih.gov/books/NBK1223/"],["ASRM – PGT-M","https://www.asrm.org/practice-guidance/practice-committee-documents/indications-and-management-of-preimplantation-genetic-testing-for-monogenic-conditions-a-committee-opinion-2023/"]];const api={version:'CRS-0.1-demo',bank,sources};if(typeof module==='object'&&module.exports)module.exports=api;else root.NaliaCRS=api;})(globalThis);
+],sources=[["NICE – Parkinson's disease in adults","https://www.nice.org.uk/guidance/ng71/chapter/Recommendations"],["ESHRE – ovarian stimulation 2025","https://www.eshre.eu/osguideline"],["EMA – Cetrotide","https://www.ema.europa.eu/en/medicines/human/EPAR/cetrotide"],["ASRM – ovarian reserve","https://www.asrm.org/practice-guidance/practice-committee-documents/testing-and-interpreting-measures-of-ovarian-reserve-a-committee-opinion-2020/"],["ESHRE – IVF laboratory good practice","https://academic.oup.com/humrep/article/41/8/1245/8725314"],["RCOG – OHSS","https://www.rcog.org.uk/for-the-public/browse-our-patient-information/ovarian-hyperstimulation-syndrome/"],["GeneReviews – monogenic Parkinson","https://www.ncbi.nlm.nih.gov/books/NBK1223/"],["ASRM – PGT-M","https://www.asrm.org/practice-guidance/practice-committee-documents/indications-and-management-of-preimplantation-genetic-testing-for-monogenic-conditions-a-committee-opinion-2023/"]];const api={version:'CRS-0.1.1-demo',bank,sources};if(typeof module==='object'&&module.exports)module.exports=api;else root.NaliaCRS=api;})(globalThis);

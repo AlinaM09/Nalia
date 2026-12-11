@@ -1,5 +1,7 @@
 # NALIA CRS — colectare automată demonstrativă și guvernanță
-**DEMO local, fără recrutare, fără date reale.** Versiune CRS-0.1-demo / informare CRS-DEMO-INFO-0.1. Nu reprezintă un sistem de producție sau o certificare GDPR.
+**DEMO local, fără recrutare, fără date reale.** Versiune CRS-0.1.1-demo / informare CRS-DEMO-INFO-0.1. Nu reprezintă un sistem de producție sau o certificare GDPR.
+
+Notă de versiune: utilizați un director/bază demonstrativă nouă pentru CRS-0.1.1; nu combinați exporturile cu versiunea 0.1 anterioară.
 
 ## Flux
 În GitHub Pages butonul de transmitere rămâne dezactivat; exportul JSON local rămâne disponibil. În serverul demonstrativ, participantul confirmă informarea, rezolvă cele 8 sarcini, introduce codul de acces DEMO și apasă „Trimite răspunsurile DEMO”. Confirmarea apare numai după răspunsul serverului. Cercetătorul introduce un token distinct în centralizator și apasă „Actualizează din server”. Punctajele sunt recalculate din fișierele validate. Nicio încărcare manuală a fiecărui JSON nu este necesară în acest flux local.

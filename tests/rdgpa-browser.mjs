@@ -361,7 +361,7 @@ for(const [name,engine,settings] of [
    }
    assert.match(await page.locator('#app h2').innerText(),/finalizată/);
    const dp=page.waitForEvent('download');await page.getByRole('button',{name:'Exportă CRS DEMO (JSON)'}).click();const v=JSON.parse(await readFile(await (await dp).path(),'utf8'));
-   assert.equal(v.version,'CRS-0.1-demo');assert.equal(v.track,track);assert.equal(v.records.length,8);assert.equal(v.records[0].confidence_pct,0);assert(!('correct' in v.records[0]));crsFiles.push(v);
+   assert.equal(v.version,'CRS-0.1.1-demo');assert.equal(v.track,track);assert.equal(v.records.length,8);assert.equal(v.records[0].confidence_pct,0);assert(!('correct' in v.records[0]));crsFiles.push(v);
    await page.getByRole('button',{name:'Șterge sesiunea',exact:true}).click();
   }
   await page.goto(new URL('crs-analysis.html',url).href,{waitUntil:'domcontentloaded'});

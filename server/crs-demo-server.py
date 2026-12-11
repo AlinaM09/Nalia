@@ -10,12 +10,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "CRS-0.1-demo"
+VERSION = "CRS-0.1.1-demo"
 NOTICE = "CRS-DEMO-INFO-0.1"
 LIMIT = 16384
 TRACKS = {
-    "pharma": [("P1a","mecanism"),("P1b","mecanism"),("P2a","siguranta"),("P2b","siguranta"),("P3a","fiv"),("P3b","fiv"),("C1a","incertitudine"),("C1b","comunicare")],
-    "embryo": [("E1a","rezerva"),("E1b","rezerva"),("E2a","criostocare"),("E2b","criostocare"),("E3a","embriologie"),("E3b","siguranta"),("C1a","incertitudine"),("C1b","comunicare")],
+    "pharma": [("P1a","mecanism"),("P1b","mecanism"),("P2a","siguranta"),("P2b","siguranta"),("P3a","fiv"),("P3b","fiv"),("C1a","documentare"),("C1b","comunicare")],
+    "embryo": [("E1a","rezerva"),("E1b","rezerva"),("E2a","criostocare"),("E2b","criostocare"),("E3a","embriologie"),("E3b","siguranta"),("C1a","documentare"),("C1b","comunicare")],
 }
 STATIC = {"/crs.html": "crs.html", "/crs-analysis.html": "crs-analysis.html",
           "/nalia-crs-bank.js": "nalia-crs-bank.js", "/crs-governance.html": "crs-governance.html"}

@@ -1,8 +1,11 @@
-# NALIA Clinical Reasoning Simulation — CRS-0.1-demo
+# NALIA Clinical Reasoning Simulation — CRS-0.1.1-demo
 **Propunere de protocol; prototip demonstrativ; nu este o autorizare de recrutare.**
 
 ## Scop și diferențiere
 CRS evaluează descriptiv raționamentul profesional aplicat în scenarii fictive, adaptate curriculumului asistenților medicali de farmacie (Pharma) și al asistenților medicali generaliști (Embryo). Nu este GRI, nu măsoară preferințe reproductive (DCE) și nu estimează riscul individual de Parkinson sau succesul FIV. Nu este test de competență clinică validat.
+
+## Revizie 0.1.1 (11 decembrie 2026)
+Itemul C1a a fost reproiectat pentru documentarea și transmiterea fidelă a informației către echipa medicală, nu pentru calculul sau interpretarea probabilităților genetice evaluate de GRI. C1b păstrează orientarea profesională. Cheia și numărul sarcinilor rămân neschimbate; versiunile CRS-0.1 și CRS-0.1.1 nu sunt interschimbabile și exporturile nu trebuie reunite. Validarea de conținut rămâne necesară.
 
 ## Administrare
 Fiecare participant demonstrativ alege un singur traseu, parcurge trei cazuri specifice și un caz comun, cu două sarcini/caz (opt total). Durata orientativă este 10–15 minute, de verificat prin testare de utilizabilitate. Nu există pre/post, randomizare a intervenției sau comparabilitate automată între trasee. Încrederea în fiecare răspuns (0–100, trepte 10) și timpul browserului sunt înregistrate. Nu se afișează feedback înainte de final; cheia este accesibilă în codul public, motiv pentru care este necesară o versiune controlată pentru cercetare reală. Nu se solicită nume, date genetice, tratamente personale, dosare clinice sau decizii reproductive reale.
@@ -15,7 +18,7 @@ Fiecare participant demonstrativ alege un singur traseu, parcurge trei cazuri sp
 | E1 | Embryo | Interpretarea AMH/AFC și limite |
 | E2 | Embryo | Prezervarea fertilității și siguranța criostocării |
 | E3 | Embryo | Etape embrionare și recunoașterea semnelor de alarmă |
-| C1 | Comun | Incertitudine genetică și comunicare profesională |
+| C1 | Comun | Documentare neutră și comunicare profesională |
 
 ## Analiză descriptivă
 Export JSON distinct: version, id, track, records (item, domain, answer, confidence_pct, response_ms). Centralizatorul CRS validează structura, recalculează corectitudinea din bancă, deduplică exporturi identice și exclude ID-uri conflictuale. Exportă CSV pe itemi, sesiuni și diagnostice pe item/traseu. Scor 0–8 (total), 0–6 (specific), 0–2 (comun), Brier 0–1, încredere medie și timpi per item. Nu se compară direct scorurile specifice între specializări; cei doi itemi comuni nu constituie o scală validată. Nicio afirmație cauzală despre eficacitate, fără design comparativ și măsurători adecvate. Analizele GRI nu se aplică automat CRS. Un studiu exploratoriu cu 20–30 cursanți adulți/specializare este doar o opțiune de fezabilitate, nu o dimensiune justificată pentru inferență confirmatorie.
