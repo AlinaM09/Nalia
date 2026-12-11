@@ -1,0 +1,17 @@
+name: NALIA synthetic controlled-core verification
+on:
+  push:
+    branches: [main]
+    paths: ['server/research_demo_core.py','tests/research-demo-core-test.py','.github/workflows/research-synthetic-core.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/research-demo-core-test.py -v

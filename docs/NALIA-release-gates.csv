@@ -1,0 +1,12 @@
+gate,condition,status,required_evidence,responsible_role,decision_date,decision_reference
+G01,GRI conceptual revision,IMPLEMENTED_DEMO,Commit and independent review still needed,Research lead,,
+G02,IVF technical browser audit,PASSED_AT_62b5dd9,Actions run 48787947178,Technical lead,,
+G03,Stimulus scientific review,PENDING,Independent visual rubric and adjudication,Expert panel,,
+G04,New private non-exposed bank,PENDING,Restricted repository and independent review,Research lead,,
+G05,Ethical and institutional determination,PENDING,Written applicable approvals and participant information,Institution,,
+G06,Production hosting and data safeguards,PENDING,Approved architecture and independent security assessment,Institution IT,,
+G07,Expert content review,PENDING,Independent ratings denominators adjudication and version lock,Expert panel,,
+G08,Cognitive interviews,PENDING,Approved interviews and decision log,Research lead,,
+G09,Prospective pilot,PENDING,Approved pilot data and analysis,Research lead,,
+G10,Statistical freeze,PENDING,Final estimand sample size SAP and version,Statistician and coordinator,,
+G11,Recruitment authorization,PENDING,Documented release decision and access-controlled invitations,Institution and research lead,,
