@@ -1,0 +1,29 @@
+# NALIA disposable synthetic test only. No paid resources.
+services:
+  - type: web
+    name: nalia-research-synthetic
+    runtime: python
+    region: frankfurt
+    plan: free
+    autoDeployTrigger: off
+    buildCommand: pip install -r server/professional-stage/requirements-hosted.txt
+    startCommand: gunicorn --chdir server/professional-stage --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60 'hosted:create_hosted_app()'
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: NALIA_HOSTED_MODE
+        value: synthetic-only
+      - key: NALIA_STAGE_ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nalia-synthetic-db
+          property: connectionString
+databases:
+  - name: nalia-synthetic-db
+    databaseName: nalia_synthetic
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []
