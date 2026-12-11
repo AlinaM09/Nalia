@@ -36,6 +36,7 @@ def main():
     refs=[list(f.GetOnBits()) for f in bundle["refs"]]
     refs_hash=hashlib.sha256(json.dumps(refs,separators=(",",":")).encode()).hexdigest()
     fixed=["CCO","CC(=O)Oc1ccccc1C(=O)O","Cn1c(=O)c2c(ncn2C)n(C)c1=O","O=C(O)c1ccccc1","C[C@H](O)C(=O)O","C[C@@H](O)C(=O)O","F/C=C/F",r"F/C=C\F","C","CC","CC(=O)O","c1ccccc1","CCN","C1CCCCC1","CC(C)O","O=C=O"]
+    fixed+=["C"*100,"C"*150,"C"*100+"O","C"*80+"N","C"*120+"Cl","C"*70+"C(=O)O"]
     candidates=fixed+random.Random(20261211).sample(d["fit_smiles"],min(64,len(d["fit_smiles"])))
     tests=[]
     inside=outside=0
