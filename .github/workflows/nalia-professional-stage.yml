@@ -1,0 +1,46 @@
+name: NALIA PostgreSQL staging verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/professional-stage/**'
+      - 'server/nalia-professional-demo.py'
+      - 'server/professional-catalog-demo.json'
+      - 'tests/nalia-professional-stage-test.py'
+      - '.github/workflows/nalia-professional-stage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nalia_test
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: nalia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nalia_test -d nalia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NALIA_STAGE_TEST_DSN: postgresql://nalia_test:local_ci_only@127.0.0.1:5432/nalia_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'psycopg[binary]>=3.2,<4'
+      - name: Apply staging schema
+        run: |
+          python - <<'PY'
+          import os, pathlib, psycopg
+          with psycopg.connect(os.environ['NALIA_STAGE_TEST_DSN'], autocommit=True) as c:
+              c.execute(pathlib.Path('server/professional-stage/001-schema.sql').read_text())
+          PY
+      - run: python tests/nalia-professional-stage-test.py -v
