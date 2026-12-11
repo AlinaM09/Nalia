@@ -5,6 +5,7 @@ on:
     paths:
       - 'server/professional-stage/**'
       - 'server/nalia-professional-demo.py'
+      - 'server/nalia_professional_scoring.py'
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-stage-test.py'
       - 'tests/nalia-professional-stage-browser.mjs'
@@ -47,6 +48,7 @@ jobs:
           import os, pathlib, psycopg
           with psycopg.connect(os.environ['NALIA_STAGE_TEST_DSN'], autocommit=True) as c:
               c.execute(pathlib.Path('server/professional-stage/001-schema.sql').read_text())
+              c.execute(pathlib.Path('server/professional-stage/002-runtime-role.sql').read_text())
           PY
       - run: python tests/nalia-professional-stage-test.py -v
       - uses: actions/setup-node@v4
