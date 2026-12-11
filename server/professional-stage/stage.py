@@ -86,6 +86,7 @@ class Stage:
                 raise ValueError("Invitation already consumed")
             if phase!="open":raise ValueError("Collection not open")
             # Session ID belongs only to the client payload; never expose it to evaluators.
+            if c.execute("SELECT 1 FROM nalia_stage.responses WHERE cohort_id=%s AND payload->>\'session_id\'=%s",(cid,p["session_id"])).fetchone():raise ValueError("Session already registered")
             c.execute("INSERT INTO nalia_stage.responses(invitation_id,cohort_id,submission_digest,payload) VALUES (%s,%s,%s,%s)",(iid,cid,pd,Jsonb(p)))
             c.execute("UPDATE nalia_stage.invitations SET consumed_at=now() WHERE id=%s",(iid,))
             return {"accepted":True,"duplicate":False}
