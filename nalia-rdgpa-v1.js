@@ -1,4 +1,4 @@
-/* NALIA RDGPA v1.1.1-draft | educational prototype; no network or persistent storage */
+/* NALIA GRI v0.1.1 + independent educational calculator. Legacy RDGPA survey retired 2026-12-11. */
 (() => {
 "use strict";
 const calc=document.getElementById("rnIVFControls"), study=document.getElementById("naliaRDGPA");
@@ -19,8 +19,8 @@ O("PRKN","PRKN (eliminarea mitocondriilor deteriorate)","PRKN (removal of damage
 O("PINK1","PINK1 (controlul calității mitocondriilor, sursele de energie ale celulei)","PINK1 (quality control of mitochondria, cellular energy sources)"),
 O("VPS35","VPS35 (transportul și reciclarea proteinelor în celulă)","VPS35 (cellular protein trafficking and recycling)"),O("other","Altă genă","Other gene"),decline];
 const initial=()=>({route:"couple",context:"unknown",family:"unknown",degree:"unknown",onset:"unknown",report:"unknown",gene:"unknown",model:"unknown",donor:"unknown",pgt:"unknown"});
-let vals=initial(), result=null, session=null, stage="intro", started=0;
-function invalidateCalculation(){result=null;if(session&&stage==="explore"){session.calculated=false;drawStudy()}}
+let vals=initial(), result=null;
+function invalidateCalculation(){result=null;}
 function evaluate(v){
  if(v.report!=="confirmed")return {code:"insufficient"};
  if(v.donor!=="no")return {code:"donor"};
@@ -42,8 +42,7 @@ const para=(p,a,b)=>E("p",t(a,b),p);
 function drawCalc(){
  calc.replaceChildren();heading(calc,"Calculator de transmitere genetică — Parkinson și FIV","Genetic transmission calculator — Parkinson and IVF");
  para(calc,"Prototip educațional. Puteți explora propria situație, fără nume, date de naștere sau documente medicale. Răspunsurile rămân numai în memoria paginii și se pierd la reîncărcare. Nu reprezintă un test genetic, un diagnostic sau o recomandare reproductivă.","Educational prototype. Explore your own circumstances without names, dates of birth or medical documents. Answers stay in page memory and are lost on reload. This is not a genetic test, diagnosis or reproductive recommendation.");
- if(session)para(calc,"În cadrul modulului experimental se explorează transmiterea către un viitor copil; răspundeți pentru propria situație, nu în numele partenerului.","In the research module, explore transmission to a future child; answer for your own circumstances, not on behalf of your partner.");
- if(!session)select(calc,"route","Ce doriți să explorați?","What would you like to explore?",[O("couple","Situația mea și a partenerului: transmiterea unei variante către un viitor copil","My and my partner's situation: transmission to a future child"),O("self","Situația mea: posibilitatea de a fi moștenit o variantă de la părinții biologici","My situation: possible inheritance from my biological parents")]);
+ select(calc,"route","Ce doriți să explorați?","What would you like to explore?",[O("couple","Situația mea și a partenerului: transmiterea unei variante către un viitor copil","My and my partner's situation: transmission to a future child"),O("self","Situația mea: posibilitatea de a fi moștenit o variantă de la părinții biologici","My situation: possible inheritance from my biological parents")]);
  const self=vals.route==="self";
  select(calc,"context",self?"Cum ați fost conceput(ă)?":"Ce situație reproductivă vi se aplică?",self?"How were you conceived?":"What is your reproductive situation?",[unknown,O("ivf","FIV convențională (fecundație în laborator)","Conventional IVF"),O("icsi","FIV cu ICSI (injectarea unui spermatozoid în ovocit)","IVF with ICSI (sperm injection into an oocyte)"),O("natural","Concepție spontană","Spontaneous conception"),O("consider","FIV luată în considerare / tehnică încă nedecisă","Considering IVF / method undecided"),O("na","Nu se aplică","Not applicable"),decline]);
  select(calc,"family",self?"Există Parkinson diagnosticat în familia dumneavoastră biologică?":"Există Parkinson diagnosticat în familia biologică a dumneavoastră sau a partenerului?",self?"Is Parkinson disease diagnosed in your biological family?":"Is Parkinson disease diagnosed in your or your partner's biological family?",[unknown,O("own",self?"Da, în familia biologică":"Da, în familia mea",self?"Yes, biological family":"Yes, my family"),...(!self?[O("partner","Da, în familia partenerului","Yes, partner's family"),O("both","Da, în ambele familii","Yes, both families")]:[]),O("no","Nu există cazuri cunoscute","No known cases"),decline]);
@@ -62,7 +61,7 @@ function drawCalc(){
  }
  select(calc,"donor",self?"Au fost utilizați gameți donați la concepția dumneavoastră?":"Sunt sau vor fi utilizați gameți donați (ovocite/spermatozoizi)?","Were or will donated gametes be used?",yn);
  select(calc,"pgt",self?"A fost efectuată testare genetică preimplantațională pentru varianta familială la concepția dumneavoastră?":"Ce se știe despre PGT-M (testarea embrionilor pentru o variantă familială specifică)?","What is known about PGT-M (embryo testing for a specific familial variant)?",[unknown,O("no","Nu a fost efectuată / nu este aplicabilă","Not performed / not applicable"),O("planned","Este doar luată în considerare / planificată","Only considered / planned"),O("done","A fost efectuată","Performed"),decline]);
- btn(calc,"Calculează și interpretează","Calculate and interpret",()=>{result=evaluate(vals);drawCalc();if(session&&stage==="explore"){session.calculated=true;drawStudy()}document.getElementById("naliaResult").scrollIntoView({block:"nearest"})});
+ btn(calc,"Calculează și interpretează","Calculate and interpret",()=>{result=evaluate(vals);drawCalc();document.getElementById("naliaResult").scrollIntoView({block:"nearest"})});
  btn(calc,"Resetează datele","Reset data",()=>{vals=initial();invalidateCalculation();drawCalc()});
  if(result)drawResult();
 }
@@ -86,102 +85,9 @@ function drawResult(){
  }
  para(box,"FIV și ICSI fără selecție genetică nu modifică automat transmiterea mendeliană. PGT-M nu garantează absența bolii Parkinson sau succesul FIV. Nu se atribuie un risc clinic individual pe baza acestui chestionar; deciziile se discută cu un specialist în genetică medicală și medicină reproductivă.","IVF and ICSI without genetic selection do not automatically change Mendelian inheritance. PGT-M does not guarantee absence of Parkinson disease or IVF success. This questionnaire does not assign individual clinical risk; discuss decisions with genetics and reproductive medicine specialists.");
  const p=E("p",null,box);for(const [name,url] of [["GeneReviews — Monogenic Parkinson Disease","https://www.ncbi.nlm.nih.gov/books/NBK1223/"],["ASRM — PGT-M","https://www.asrm.org/practice-guidance/practice-committee-documents/indications-and-management-of-preimplantation-genetic-testing-for-monogenic-conditions-a-committee-opinion-2023/"]]){const a=E("a",name,p);a.href=url;a.target="_blank";a.rel="noopener noreferrer";E("br",null,p)}
- btn(box,"Explorează laboratorul molecular","Explore molecular laboratory",()=>{if(session&&stage==="explore"){session.molecularOpened=true;drawStudy()}go("molab")});
- btn(box,session?"Revino la modulul experimental":"Deschide modulul experimental",session?"Return to research module":"Open research module",()=>go("study"));
+ btn(box,"Explorează laboratorul molecular","Explore molecular laboratory",()=>{go("molab")});
+ btn(box,"Deschide modulul experimental GRI","Open GRI research module",()=>go("study"));
 }
-const intent=[O("1","Cu siguranță nu","Definitely not"),O("2","Probabil nu","Probably not"),O("3","Indecis(ă)","Undecided"),O("4","Probabil da","Probably yes"),O("5","Cu siguranță da","Definitely yes")];
-const level=[O("1","Deloc","Not at all"),O("2","Puțin","Slightly"),O("3","Moderat","Moderately"),O("4","Mult","Much"),O("5","Foarte mult","Very much")];
-const na=O("na","Nu se aplică","Not applicable"), skip=O("skip","Prefer să nu răspund","Prefer not to answer");
-const a1=["Luând în considerare situația dumneavoastră personală actuală, ați lua în calcul fertilizarea in vitro (FIV) pentru a avea un copil?","Considering your current personal circumstances, would you consider in vitro fertilization (IVF) to have a child?",intent];
-const a2=["În situația dumneavoastră personală, ați lua în calcul FIV cu PGT-M (testarea embrionilor pentru o variantă genetică familială), dacă PGT-M ar fi disponibilă și indicată medical?","In your personal circumstances, would you consider IVF with PGT-M (embryo testing for a familial genetic variant), if PGT-M were available and medically indicated?",intent];
-const a3=["În situația dumneavoastră personală, cât de îngrijorat(ă) sunteți de posibilitatea transmiterii unei variante genetice asociate bolii Parkinson către un viitor copil?","In your personal circumstances, how concerned are you about possibly passing a genetic variant associated with Parkinson disease to a future child?",level];
-const knowledge=[O("yes","Da","Yes"),O("no","Nu","No"),O("unknown","Nu știu","I do not know")];
-const items=[a1,a2,a3,a1,a2,a3,
-["Având în vedere rezultatul și explicațiile calculatorului NALIA, care ar fi opțiunea pe care ați lua-o în considerare cu prioritate în situația dumneavoastră personală?","Considering the NALIA calculator result and explanations, which option would you consider first in your personal circumstances?",[O("natural","Concepție spontană","Spontaneous conception"),O("ivf","FIV fără PGT-M","IVF without PGT-M"),O("pgt","FIV cu PGT-M, dacă este indicată","IVF with PGT-M if indicated"),O("test","Consiliere genetică și/sau investigații înainte de decizie","Genetic counseling and/or further investigations before deciding"),O("donation","Concepție cu gameți donați, dacă este o opțiune","Conception with donated gametes, if an option"),O("delay","Amânarea deciziei","Delay decision"),O("nochild","Nu intenționez să am copii","Do not intend to have children"),O("undecided","Nu sunt decis(ă)","Undecided"),O("other","Altă opțiune","Other")]],
-["Ați lua în considerare o consultație de genetică medicală înainte de a decide asupra opțiunii reproductive?","Would you consider genetic counseling before deciding on a reproductive option?",intent],
-["Care dintre următorii factori are cea mai mare importanță pentru alegerea dumneavoastră reproductivă în acest moment?","Which of the following factors is most important to your reproductive choice at this time?",[O("inheritance","Transmiterea genetică","Genetic transmission"),O("uncertainty","Incertitudinea manifestării bolii","Uncertainty of disease manifestation"),O("testing","Eficiența și limitele testării genetice","Testing effectiveness and limits"),O("cost","Costurile","Costs"),O("medical","Implicațiile medicale ale FIV","Medical implications of IVF"),O("values","Convingerile personale și etice","Personal and ethical values"),O("partner","Opinia partenerului","Partner's views"),O("access","Accesul la servicii medicale","Access to healthcare"),O("equal","Niciun factor nu predomină","No single factor predominates"),O("unknown","Nu știu","I do not know"),O("other","Alt factor","Other factor")]],
-["Dacă un copil are o probabilitate de 50% de a moșteni o variantă genetică asociată bolii Parkinson, rezultă că are obligatoriu o probabilitate de 50% de a dezvolta boala?","If a child has a 50% probability of inheriting a genetic variant associated with Parkinson disease, must the child's probability of developing the disease also be 50%?",knowledge],
-["În absența selecției genetice a embrionilor și folosind aceiași gameți parentali, probabilitatea mendeliană de transmitere a unei variante rămâne aceeași pentru FIV și concepția spontană?","Without genetic embryo selection and using the same parental gametes, is the Mendelian probability of variant transmission the same for IVF and spontaneous conception?",knowledge],
-["Este posibil ca o persoană să dezvolte boala Parkinson chiar dacă nu a moștenit varianta genetică familială cunoscută?","Can someone develop Parkinson disease even if they did not inherit the known familial genetic variant?",knowledge],
-["Cât de bine considerați că înțelegeți diferența dintre moștenirea unei variante și manifestarea bolii?","How well do you think you understand the difference between inheriting a variant and developing disease?",level],
-["Comparativ cu momentul anterior utilizării calculatorului, cum apreciați claritatea propriei poziții privind FIV și PGT-M?","Compared with before using the calculator, how would you rate the clarity of your own position on IVF and PGT-M?",[O("1","Mult mai redusă","Much lower"),O("2","Mai redusă","Lower"),O("3","Neschimbată","Unchanged"),O("4","Mai mare","Higher"),O("5","Mult mai mare","Much higher")]],
-["Cât de informat(ă) vă considerați în acest moment pentru a discuta cu un specialist opțiunile reproductive aplicabile situației dumneavoastră?","How informed do you currently feel to discuss reproductive options applicable to your circumstances with a specialist?",level]];
-
-/* Neutral illustrative vignettes; paired items deliberately share identical artwork. */
-const art=(kind)=>{
- const dish=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="67" ry="29" fill="#e1eeec" stroke="#688f88" stroke-width="2"/><path d="M${x-67} ${y}v12c0 38 134 38 134 0v-12" fill="#eaf4f1" fill-opacity=".72" stroke="#688f88" stroke-width="2"/>`;
- const cell=(x,y,r=17)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#cell)" stroke="#a88669" stroke-width="1.5"/><circle cx="${x-4}" cy="${y-3}" r="${r*.33}" fill="#9d8178" opacity=".66"/><circle cx="${x+5}" cy="${y+4}" r="2" fill="#fff" opacity=".8"/>`;
- const dna=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0C48 20 48 45 0 65S-48 110 0 130M0 0C-48 20-48 45 0 65S48 110 0 130" fill="none" stroke="#376c71" stroke-width="4"/><g stroke="#b48b6b" stroke-width="2"><path d="M-19 13h38M-31 27h62M-30 41h60M-17 54h34M-17 76h34M-30 89h60M-31 103h62M-19 117h38"/></g></g>`;
- const person=(x,y)=>`<g transform="translate(${x} ${y})"><circle cy="-22" r="13" fill="#d9b79e" stroke="#9e897c"/><path d="M-25 46V14Q-25-3 0-3T25 14V46Z" fill="#a5bfba" stroke="#648c84" stroke-width="2"/></g>`;
- const paper=(x,y)=>`<g transform="translate(${x} ${y})"><rect width="72" height="93" rx="5" fill="#fff" stroke="#7b9991" stroke-width="2"/><path d="M13 21h46M13 35h46M13 49h32M13 63h46M13 77h24" stroke="#9eaeaa" stroke-width="3" stroke-linecap="round"/></g>`;
- const embryo=(x,y)=>`<circle cx="${x}" cy="${y}" r="41" fill="#f3e8d8" stroke="#b8a18e" stroke-width="2"/>`+cell(x-12,y-11,14)+cell(x+13,y-10,14)+cell(x-12,y+13,14)+cell(x+12,y+13,14);
- const visuals=[
- dish(161,110)+cell(161,108,23)+`<path d="M287 48L180 99" stroke="#71878c" stroke-width="8" stroke-linecap="round"/><path d="M285 48L180 99" stroke="#d8e6e5" stroke-width="3"/><circle cx="92" cy="50" r="19" fill="#e7efeb" stroke="#8fa9a2"/>`,
- embryo(140,90)+dna(280,27)+`<path d="M190 90h30" stroke="#a2aaa3" stroke-width="2" stroke-dasharray="4 5"/>`,
- person(94,103)+person(165,103)+dna(286,26),
- person(90,105)+`<g fill="#e8efeb" stroke="#90aaa2" stroke-width="2"><rect x="160" y="25" width="160" height="37" rx="8"/><rect x="160" y="75" width="160" height="37" rx="8"/><rect x="160" y="125" width="160" height="37" rx="8"/></g><g stroke="#a4b5ad" stroke-width="3"><path d="M130 105h16V43h14M146 93h14M146 105v38h14"/></g>`,
- person(95,102)+person(291,102)+paper(157,50)+`<path d="M65 150h260" stroke="#78978f" stroke-width="4" stroke-linecap="round"/>`,
- `<g fill="#e9efeb" stroke="#8fa99e" stroke-width="2">${[0,1,2,3,4,5].map(i=>`<circle cx="${80+(i%3)*120}" cy="${55+Math.floor(i/3)*85}" r="28"/>`).join("")}</g><g stroke="#829b93" stroke-width="3" stroke-linecap="round"><path d="M68 55h24M200 43v24M308 55h24M68 140h24M188 140h24M308 140h24"/></g>`,
- dna(115,24)+`<circle cx="270" cy="90" r="43" fill="#eef1eb" stroke="#91a69c" stroke-width="2"/><text x="270" y="106" text-anchor="middle" font-family="Georgia" font-size="52" fill="#738c85">?</text>`,
- dish(105,100)+cell(105,97,20)+cell(285,90,27),
- `<g stroke="#8aa59e" stroke-width="3" fill="none"><path d="M100 90l-32-37m32 37l-45 30m45-30l30-47m-30 47l46 36m-46-36l2 64M280 90l-32-37m32 37l-45 30m45-30l30-47m-30 47l46 36m-46-36l2 64"/></g><g fill="#e1e9e5" stroke="#7e9c92" stroke-width="2"><circle cx="100" cy="90" r="24"/><circle cx="280" cy="90" r="24"/></g>`,
- dna(125,25)+paper(224,45),
- person(86,105)+`<g fill="#f0f3ef" stroke="#98aaa1" stroke-width="2"><rect x="145" y="45" width="82" height="90" rx="6"/><rect x="252" y="45" width="82" height="90" rx="6"/></g><path d="M161 67h49m-49 14h49m-49 14h49m58-28h49m-49 14h49m-49 14h49" stroke="#8da59b" stroke-width="3"/>`,
- person(83,103)+paper(155,43)+person(300,103)
- ];
- return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="180" viewBox="0 0 400 180"><defs><radialGradient id="cell"><stop stop-color="#f8ead9"/><stop offset="1" stop-color="#d8bfa9"/></radialGradient></defs><rect width="400" height="180" rx="12" fill="#fff"/><rect x="2" y="2" width="396" height="176" rx="12" fill="none" stroke="#d8e3dd"/>${visuals[kind]}</svg>`;
-};
-const illustrationKinds=[0,1,2,0,1,2,3,4,5,6,7,8,9,10,11];
-function illustrate(field,i){
- const im=E("img",null,field);im.className="rdgpa-item-image";im.dataset.item=String(i+1);im.alt="";im.setAttribute("aria-hidden","true");im.width=400;im.height=180;
- im.style.cssText="display:block;width:min(100%,360px);height:auto;margin:8px auto 16px;border-radius:12px";
- const kind=illustrationKinds[i];
- const scientificImages={0:"assets/rdgpa/icsi.png",1:"assets/rdgpa/pgt-m.png"};
- if(scientificImages[kind]){
-   im.width=1448; im.height=1086;
-   im.src=scientificImages[kind];
- } else {
-   im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art(kind));
- }
-}
-const csvHeader=["id","cohort","version","exploration_seconds","molecular_opened","estimate_available",...items.map((_,i)=>"Q"+(i+1))];
-const batchRows=new Map();
-function readRows(raw){
- const lines=raw.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
- if(lines.shift()!==csvHeader.join(","))throw Error("header");
- const rows=lines.filter(Boolean).map(line=>line.split(","));
- for(const row of rows){
-  if(row.length!==21||!(/^(?:[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(row[0]))||!["G1","G2","G3"].includes(row[1])||!/^RDGPA-1\.1\.[01]-draft$/.test(row[2])||!/^\d{1,10}$/.test(row[3])||!["0","1"].includes(row[4])||!["0","1"].includes(row[5]))throw Error("row");
-  for(let i=0;i<15;i++){
-   const allowed=[...items[i][2],...([9,10,11,12].includes(i)?[]:[na]),skip].map(x=>x[0]);
-   if(!allowed.includes(row[i+6]))throw Error("item");
-  }
- }
- return rows;
-}
-function saveBatch(rows){
- const url=URL.createObjectURL(new Blob([csvHeader.join(",")+"\n"+rows.map(x=>x.join(",")).join("\n")+"\n"],{type:"text/csv;charset=utf-8"}));
- const a=E("a",null,document.body);a.href=url;a.download="NALIA_RDGPA_centralizat.csv";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function centralizer(parent){
- const box=E("details",null,parent);box.id="rdgpaCentralizer";box.style.cssText="margin:22px 0;padding:14px;border:1px solid #c9d6d0;border-radius:9px";
- E("summary",t("Coordonator — centralizare locală CSV","Coordinator — local CSV consolidation"),box);
- para(box,"Selectați simultan fișierele CSV exportate de participanți, primite printr-un canal autorizat. Importul validează structura, reunește rândurile și elimină dublurile identice după ID. Nu transmite nimic online. Datele rămân numai în memoria paginii; exportați înainte de închidere. Instrumentul nu este autorizat pentru recrutare; nu colectați date reale fără aprobarea aplicabilă.","Select the participants’ CSV files together after receiving them through an authorized channel. Import validates rows, merges files and removes exact duplicates by ID. Nothing is transmitted online. Data are held in page memory only; export before closing. The instrument is not cleared for recruitment; do not collect real data without applicable approval.");
- const input=E("input",null,box);input.type="file";input.accept=".csv,text/csv";input.multiple=true;input.setAttribute("aria-label",t("Fișiere CSV pentru centralizare","CSV files to consolidate"));
- const msg=E("p",null,box);msg.setAttribute("role","status");
- const out=btn(box,"Descarcă baza centralizată","Download consolidated data",()=>saveBatch([...batchRows.values()]));
- const reset=btn(box,"Șterge centralizarea locală","Clear local consolidation",()=>{batchRows.clear();refresh();input.value=""});
- const refresh=()=>{msg.textContent=t("Total înregistrări valide: ","Valid records: ")+batchRows.size+" | "+["G1","G2","G3"].map(g=>g+": "+[...batchRows.values()].filter(r=>r[1]===g).length).join(" · ");out.disabled=!batchRows.size;reset.disabled=!batchRows.size;};
- refresh();
- input.onchange=async()=>{let accepted=0,duplicates=0,rejected=0;for(const f of Array.from(input.files||[])){try{
- if(f.size>2000000)throw Error("size");
- const rows=readRows(await f.text()), staged=new Map();let dup=0;
- for(const row of rows){const old=staged.get(row[0])||batchRows.get(row[0]);if(old){if(old.join(",")!==row.join(","))throw Error("conflict");dup++;}else staged.set(row[0],row);}
- for(const [id,row] of staged)batchRows.set(id,row);accepted+=staged.size;duplicates+=dup;
- }catch{rejected++;}}refresh();msg.textContent+=" | "+t("Noi: ","New: ")+accepted+" · "+t("Dubluri: ","Duplicates: ")+duplicates+" · "+t("Fișiere respinse (format/ID conflictual): ","Rejected files (format/ID conflict): ")+rejected;input.value="";};
-}
-
-
 /* NALIA-GRI 0.1.1: local demonstration only. No personal genetic inputs. */
 const GRI_VERSION="GRI-0.1.1-demo";
 const griForms={
@@ -279,7 +185,7 @@ function drawStudy(){
 if(Object.values(griForms).some(f=>f.length!==7||f.some(q=>q[2].length!==4||q[3]<0||q[3]>3))||griForms.A.some((q,i)=>q[4]!==griForms.B[i][4]))throw Error("GRI item bank self-check failed");
 const base={report:"confirmed",donor:"no",pgt:"no"};
 const checks=[[{...base,gene:"LRRK2",model:"one"},50],[{...base,gene:"SNCA",model:"grand"},25],[{...base,gene:"PRKN",model:"both"},25],[{...base,gene:"PINK1",model:"carrier"},50],[{...base,gene:"GBA1",model:"one"},50],[{...base,gene:"GBA1",model:"grand"},undefined],[{...base,gene:"PRKN",model:"one"},undefined],[{...base,gene:"LRRK2",model:"one",report:"vus"},undefined],[{...base,gene:"LRRK2",model:"one",donor:"yes"},undefined],[{...base,gene:"LRRK2",model:"one",pgt:"done"},undefined],[{...base,gene:"unknown",model:"one"},undefined]];
-if(checks.some(([v,p])=>evaluate(v).p!==p)||items.length!==15)throw Error("NALIA calculator self-test failed");
+if(checks.some(([v,p])=>evaluate(v).p!==p))throw Error("NALIA calculator self-test failed");
 window.naliaRDGPAInfo={version:GRI_VERSION,logicChecks:checks.length,itemCount:14,forms:2,mode:"demo"};
-drawCalc();drawStudy();document.addEventListener("click",event=>{if(session&&stage==="explore"&&event.target.closest?.("#tab-molab")){session.molecularOpened=true;drawStudy()}});let last=document.documentElement.lang;new MutationObserver(()=>{if(last!==document.documentElement.lang){last=document.documentElement.lang;drawCalc();drawStudy()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+drawCalc();drawStudy();let last=document.documentElement.lang;new MutationObserver(()=>{if(last!==document.documentElement.lang){last=document.documentElement.lang;drawCalc();drawStudy()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
