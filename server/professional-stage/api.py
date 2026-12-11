@@ -1,5 +1,5 @@
 """Synthetic-only WSGI staging API. No public deployment or real-data switch."""
-import hmac,json,re,uuid
+import hashlib,hmac,json,re,uuid
 from stage import Stage,token_hash
 MAX_BODY=65536
 def make_app(dsn,admin_digest,origin,keys=None):
@@ -20,7 +20,9 @@ def make_app(dsn,admin_digest,origin,keys=None):
         auth=env.get("HTTP_AUTHORIZATION","")
         try:
             if not auth.startswith("Bearer "):raise ValueError()
-            token=auth[7:];th=token_hash(token)
+            token=auth[7:]
+            if not 32<=len(token)<=128 or not re.fullmatch(r'[A-Za-z0-9_+/=-]+',token):raise ValueError()
+            th=hashlib.sha256(token.encode('ascii')).hexdigest()
         except ValueError:return send("401 Unauthorized",{"error":"Credential required"})
         is_admin=hmac.compare_digest(th,admin_digest)
         if path.startswith("/api/stage/admin/") and not is_admin:return send("403 Forbidden",{"error":"Access refused"})
