@@ -23,3 +23,9 @@ Status: synthetic staging implemented; external deployment and real collection N
 
 ## Go-live
 No code change, provider subscription, real data collection or ethics claim can replace the decisions above. The existing synthetic staging environment has no real-data mode. A separate production service must be reviewed and deployed after the blocking inputs are resolved. Keep the public platform accessible as an educational/demo tool in the meantime.
+
+## External hosting decision (proposed, not selected)
+An institution-approved host remains the preferred option. If the investigator authorizes commercial staging, Render is a candidate for the existing Python/PostgreSQL architecture (https://render.com/docs/web-services, https://render.com/docs/regions, https://render.com/docs/private-network). Its Frankfurt region and private PostgreSQL network are available options, subject to institution review. Free Render PostgreSQL expires after 30 days (https://render.com/docs/free); it is suitable only for synthetic testing, not research retention. No service has been provisioned and no pricing plan or contract has been accepted. Do not deploy the local loopback harness; a separate hosted application, authentication and deployment configuration must be reviewed before deployment. No real-data collection is permitted until all production gates pass.
+
+## Additional reproducibility verification
+The PostgreSQL CI workflow includes independent browser contexts for the three roles, the restricted runtime group for actual browser/API transactions, an artificial scoring key outside the repository, verification of downloaded aggregate CSV/JSON reports, and a disposable pg_dump/pg_restore test comparing SHA-256 digests and row counts across all eight tables. This is a synthetic restore drill, not a production backup schedule or security certification. The workflow run history is the authoritative verification status.
