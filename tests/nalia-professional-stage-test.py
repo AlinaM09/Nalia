@@ -109,4 +109,32 @@ class Test(unittest.TestCase):
         self.assertEqual(request("expert/rate",et,{"snapshot":snap,"ratings":{f"EXP0{i}":4 for i in range(1,6)},"consent_given":True,"mode":"demo"})[0],200)
         self.assertEqual(request("admin/profile",admin,{"cohort":cid})[1]["expert_n"],1)
 
+
+    def test_scoring_frozen_and_private(self):
+        # Artificial all-A key: does not represent the scientific answer key.
+        from nalia_professional_scoring import validate_keys,KEY_SCHEMA
+        obj={"schema":KEY_SCHEMA,"status":"candidate-demo","domains":{d:{"instrument":b["instrument"],"source_blob":b["source_blob"],"answers":{i["id"]:"A" for i in b["items"]}} for d,b in stage.CAT.items()}}
+        keys=validate_keys(obj,stage.CAT)
+        service=stage.Stage(DSN,keys)
+        cid=service.create("BFKT");service.control(cid,"open")
+        for j in range(10):
+            _,t=service.issue(cid);service.submit(cid,t,session("BFKT","A" if j<5 else "B"))
+        sc=service.view_admin(cid)["candidate_scoring"]
+        self.assertEqual(sc["score_mean"],5)
+        self.assertEqual(sc["score_distribution"]["10"],5)
+        self.assertAlmostEqual(sc["kr20_exploratory"],1)
+        self.assertAlmostEqual(sc["item_statistics"][0]["corrected_item_total_r"],1)
+        self.assertEqual(sc["brier_n_responses"],100)
+        self.assertAlmostEqual(sc["brier_descriptive"],.3125)
+        snap=service.control(cid,"closed")
+        # A later restart without the keys must not change the frozen report.
+        unkeyed=stage.Stage(DSN)
+        self.assertEqual(unkeyed.view_admin(cid)["candidate_scoring"],sc)
+        service.release(cid);_,t=service.assign(cid,"DEMO-SCORE")
+        e=service.view_expert(t)
+        self.assertEqual(e["snapshot"],str(snap))
+        self.assertNotIn("candidate_scoring",e)
+        self.assertNotIn("candidate_scoring",e["profile"])
+        self.assertNotIn(sc["key_digest"],stage.demo.canon(e))
+
 if __name__=="__main__":unittest.main()
