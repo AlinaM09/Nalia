@@ -1,6 +1,9 @@
 # NALIA Professional Research — production deployment contract
 Status: NOT AUTHORIZED / NOT DEPLOYED. The public GitHub Pages site remains DEMO. Do not expose server/nalia-professional-demo.py over the network. The production implementation must be a separate service, not a toggle or tunnel to the synthetic server.
 
+## Staging progress
+A separate PostgreSQL synthetic staging schema, transactional service, scoped JSON API and loopback browser harness are implemented in server/professional-stage. See [staging guide](NALIA-professional-postgres-staging.md). This is not a deployed production service; the production gates below remain in force.
+
 ## 1. Hosting decision and boundaries
 Required owner decision: institution-approved service/account, hosting region and responsible operator; private database and credential management; access to deployment account; approved recurring cost if any. Prefer an institution-operated service when available. No provider, region, account, personal data or production credentials are assumed. Public source repository may hold only application source, public stimuli and non-sensitive templates. Never publish actual keys, evaluation code registry, participant records, database backups, access tokens, logs containing identifiers, or expert snapshots.
 
