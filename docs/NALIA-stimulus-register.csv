@@ -1,0 +1,2 @@
+stimulus_id,module,stimulus,version,source_reference,scientific_scope,technical_status,independent_review,revision_commit,review_date
+NALIA-GEN-001,Genetics,LRRK2 genomic atlas,GEN-0.1.1-candidate,https://www.ncbi.nlm.nih.gov/gene/120892,GRCh38.p14 chr12:40224997-40369285; interval and forward strand,Renderer unit check passed; browser audit pending,PENDING,83834140f8f98b6d34cc98f6f6fe84293b764e61,2026-12-11
