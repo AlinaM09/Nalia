@@ -35,6 +35,7 @@ try{
   await dashboard.goto(base+"/stage/admin");
   await dashboard.locator("#token").fill(admin);
   await dashboard.locator("#login").click();
+  await dashboard.getByRole("heading",{name:"Registrul loturilor pe specializări"}).waitFor();
   for(const d of Object.keys(cat)){
     const {cohort}=await api("admin/create",admin,{domain:d});
     await api("admin/control",admin,{cohort,phase:"open"});

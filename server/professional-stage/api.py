@@ -54,7 +54,9 @@ def make_app(dsn,admin_digest,origin,keys=None):
             def fields(*names):
                 if set(data)!=set(names):raise ValueError()
             def cid(s):return uuid.UUID(s)
-            if path=="/api/stage/admin/create" and method=="POST":
+            if path=="/api/stage/admin/cohorts" and method=="GET":
+                out={"cohorts":store.list_cohorts()}
+            elif path=="/api/stage/admin/create" and method=="POST":
                 fields("domain");out={"cohort":str(store.create(data["domain"]))}
             elif path=="/api/stage/admin/share-link" and method=="POST":
                 fields("cohort");c=cid(data["cohort"]);d=store.share_domain(c)

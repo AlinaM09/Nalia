@@ -51,6 +51,11 @@ class Stage:
         d,instrument,cd,phase=row
         if instrument!=CAT[d]["instrument"] or cd!=digest(CAT[d]):raise ValueError("Catalog changed; use original frozen release")
         return d,phase
+    def list_cohorts(self):
+        with self.connect() as c:
+            rows=c.execute("SELECT id,domain,phase,created_at FROM nalia_stage.cohorts ORDER BY domain,created_at DESC,id").fetchall()
+            return [{"cohort":str(i),"domain":d,"phase":p,"created_at":t.isoformat()} for i,d,p,t in rows]
+
     def create(self,domain):
         if domain not in CAT:raise ValueError("Unknown domain")
         cid=uuid.uuid4()

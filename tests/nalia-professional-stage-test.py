@@ -168,6 +168,21 @@ class Test(unittest.TestCase):
             return_body=json.loads(b"".join(app(env,start)))
             return result["status"],return_body
         cid=request("admin/create",{"domain":"AMF"},admin)[1]["cohort"]
+        other=request("admin/create",{"domain":"AML"},admin)[1]["cohort"]
+        self.assertNotEqual(cid,other)
+        def registry(token):
+            env={"REQUEST_METHOD":"GET","PATH_INFO":"/api/stage/admin/cohorts","HTTP_AUTHORIZATION":"Bearer "+token}
+            result={}
+            def start(status,headers):result["status"]=int(status.split()[0])
+            return result,json.loads(b"".join(app(env,start)))
+        result,data=registry(admin)
+        self.assertEqual(result["status"],200)
+        found={x["cohort"]:x["domain"] for x in data["cohorts"]}
+        self.assertEqual(found[cid],"AMF")
+        self.assertEqual(found[other],"AML")
+        result,data=registry(secrets.token_urlsafe(32))
+        self.assertEqual(result["status"],403)
+        self.assertNotIn("cohorts",data)
         self.assertEqual(request("admin/share-link",{"cohort":cid})[0],401)
         link=request("admin/share-link",{"cohort":cid},admin)[1]["url"]
         sig=parse_qs(urlsplit(link).fragment)["access"][0]
