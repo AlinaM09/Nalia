@@ -37,7 +37,7 @@ jobs:
               assert.ok(tabs.length >= 19, 'Missing module buttons');
               for (const id of [...tabs.filter(x=>x!=='home'),'home']) {
                 await page.locator('#tab-'+id).click();
-                assert.ok(await page.locator('section[id="'+id+'"]').isVisible(), 'Module not visible: '+id);
+                await page.locator(id === 'home' ? '#nalia-home-cover' : 'section[id="'+id+'"]').waitFor({state:'visible'});
               }
               await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
@@ -112,7 +112,7 @@ jobs:
               assert.ok(tabs.length >= 19, 'Missing module buttons');
               for (const id of [...tabs.filter(x=>x!=='home'),'home']) {
                 await page.locator('#tab-'+id).click();
-                assert.ok(await page.locator('section[id="'+id+'"]').isVisible(), 'Module not visible: '+id);
+                await page.locator(id === 'home' ? '#nalia-home-cover' : 'section[id="'+id+'"]').waitFor({state:'visible'});
               }
               await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
