@@ -1,0 +1,41 @@
+name: NALIA external MAO-B provenance preflight
+on:
+  push:
+    paths:
+      - 'server/nalia_external_preflight.py'
+      - 'data/nalia-external-candidates-v0.1.json'
+      - '.github/workflows/nalia-external-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-qsar-requirements.txt
+      - run: |
+          PYTHONPATH=server python -c "from nalia_external_preflight import classify; assert classify(set(), {'D1'}, set())=='unresolved_identifier'; assert classify({'D1'}, {'D1'}, set())=='overlap_exclude_publication'; assert classify({'D2'}, {'D1'}, set())=='no_identifier_overlap_detected_manual_review_required'"
+      - uses: actions/download-artifact@v4
+        with:
+          name: nalia-maob-research-audit
+          run-id: 48810343731
+          github-token: ${{ github.token }}
+          path: /tmp/reference
+      - uses: actions/download-artifact@v4
+        with:
+          name: nalia-maob-calibration
+          run-id: 48811400146
+          github-token: ${{ github.token }}
+          path: /tmp/calibration
+      - run: python server/nalia_external_preflight.py --source /tmp/reference --calibration /tmp/calibration --candidates data/nalia-external-candidates-v0.1.json --out /tmp/preflight/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nalia-external-preflight
+          path: /tmp/preflight/report.json
+          retention-days: 7

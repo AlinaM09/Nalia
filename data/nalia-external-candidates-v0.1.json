@@ -1,0 +1,24 @@
+[
+  {
+    "doi": "10.1002/ddr.70349",
+    "pmid": "42455917",
+    "n_reported": 19,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13372239/",
+    "status": "candidate",
+    "notes": "Table 1 exact MAO-B IC50; sections 4.3.1–19 describe structures; confirm enzyme species/catalogue and reuse permissions (CC BY-NC-ND 4.0); exclude reference drugs."
+  },
+  {
+    "doi": "10.1016/j.rechem.2026.103461",
+    "n_reported": 13,
+    "url": "https://www.sciencedirect.com/science/article/pii/S2211715626004352",
+    "status": "candidate",
+    "notes": "Human MAO inhibition; inspect complete table, exact versus censored values, structure mapping and previous 2024 series; license review pending."
+  },
+  {
+    "doi": "10.3390/ph19111839",
+    "n_reported": 16,
+    "url": "https://www.mdpi.com/1424-8247/19/11/1839",
+    "status": "candidate",
+    "notes": "Table 5 MAO-B IC50; verify full precision, assay species and structure identity; confirm reuse license."
+  }
+]
