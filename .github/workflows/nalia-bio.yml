@@ -1,0 +1,21 @@
+name: NALIA biomedical data and reporting verification
+on:
+  push:
+    paths:
+      - 'nalia-bio-*.js'
+      - 'nalia-bio-data.html'
+      - 'nalia-report.js'
+      - 'tests/nalia-bio-test.js'
+      - '.github/workflows/nalia-bio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check nalia-bio-ui.js && node --check nalia-rds-ui.js && node tests/nalia-bio-test.js
