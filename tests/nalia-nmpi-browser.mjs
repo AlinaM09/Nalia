@@ -43,9 +43,26 @@ try{
  console.log("Descriptor workflow, per-row error and JSON/CSV downloads PASS");
  console.log("Morgan gate:",await page.locator("#bundle-status").innerText());
  console.log("Public parity probe diagnostics:",JSON.stringify(await page.evaluate(()=>probes.map(([s,b,d])=>{let x=molecular(s,true);return {s,expectedBits:b,actualBits:x.bits,expectedValues:d,actualValues:x.values}}))));
+ assert.ok(await page.locator("#bundle").isEnabled(),"Public Morgan parity gate must pass");
  if(await page.locator("#bundle").isEnabled()){
   await page.locator("#bundle").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
   await page.waitForFunction(()=>!document.getElementById("run").disabled);
   assert.match(await page.locator("#bundle-status").innerText(),/incompatibil/);
+ }
+ if(process.env.NALIA_PRIVATE_BUNDLE){
+  const pack=JSON.parse(await readFile(process.env.NALIA_PRIVATE_BUNDLE,"utf8"));
+  await page.locator("#bundle").setInputFiles(process.env.NALIA_PRIVATE_BUNDLE);
+  await page.waitForFunction(()=>!document.getElementById("run").disabled,{},{timeout:180000});
+  const status=await page.locator("#bundle-status").innerText();
+  assert.ok(status.startsWith("Pachet privat activ:"),"Private bundle failed: "+status);
+  const p=pack.probes.find(p=>p.expected.inside_operational_domain), q=pack.probes.find(p=>!p.expected.inside_operational_domain);
+  await page.locator("#smiles").fill("id\tsmiles\nIN\t"+p.smiles+"\nOUT\t"+q.smiles);
+  await page.locator("#run").click();await page.waitForFunction(()=>!document.getElementById("json").disabled);
+  const promise=page.waitForEvent("download");await page.locator("#json").click();const dl=await promise;
+  const payload=JSON.parse(await readFile(await dl.path(),"utf8"));
+  assert.equal(payload.status,"research_only_private_bundle_internal_evaluation");
+  const actual=payload.records[0].endpoints[pack.endpoint],out=payload.records[1].endpoints[pack.endpoint];
+  assert.ok(Math.abs(actual.prediction-p.expected.prediction)<1e-8,"Prediction parity");assert.equal(out.prediction,null);assert.equal(actual.model_sha256,p.expected.model_sha256);assert.equal(actual.domain_sha256,p.expected.domain_sha256);
+  console.log("Frozen "+pack.endpoint+" bundle, in/out domain suppression and prediction export PASS");
  }
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
