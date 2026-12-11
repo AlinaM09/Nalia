@@ -1,0 +1,53 @@
+{
+  "source_run": 48811400146,
+  "maob_original": {
+    "run": 48810343731,
+    "n": 4140,
+    "development_n": 3452,
+    "test_n": 688,
+    "mae": 0.8282848370352905,
+    "rmse": 1.0671867205242205,
+    "r2": 0.2531097706960205,
+    "spearman": 0.5550323862172855,
+    "baseline_mae": 1.0419900652415877
+  },
+  "maob_calibration": {
+    "fit_n": 2477,
+    "calibration_n": 975,
+    "test_n": 688,
+    "calibration_scaffolds": 246,
+    "test_scaffolds": 247,
+    "alpha": 100,
+    "nominal_coverage": 0.9,
+    "half_width_pic50": 1.8135584413165562,
+    "observed_molecule_coverage": 0.9069767441860465,
+    "observed_scaffold_coverage": 0.902834008097166,
+    "mae": 0.821820996542784,
+    "rmse": 1.0364659095357682,
+    "r2": 0.2954918887707362,
+    "spearman": 0.5471465699406806
+  },
+  "BBB": {
+    "n": 1815,
+    "development_n": 1493,
+    "test_n": 322,
+    "roc_auc": 0.8690493919086621,
+    "average_precision": 0.946497297200428,
+    "balanced_accuracy": 0.7221891288160834,
+    "brier": 0.11981195070822245,
+    "baseline_brier": 0.19602317300515834,
+    "selected_C": 0.1
+  },
+  "AMES": {
+    "n": 6186,
+    "development_n": 5229,
+    "test_n": 957,
+    "roc_auc": 0.8310642857770243,
+    "average_precision": 0.8509267053689382,
+    "balanced_accuracy": 0.7452964840010189,
+    "brier": 0.1674993529701318,
+    "baseline_brier": 0.24862657831425297,
+    "selected_C": 0.1
+  },
+  "status": "Research-only models; internal scaffold evaluation; external validation not complete."
+}
