@@ -42,6 +42,7 @@ try{
  assert.match(await readFile(await csv.path(),"utf8"),/ETH/);
  console.log("Descriptor workflow, per-row error and JSON/CSV downloads PASS");
  console.log("Morgan gate:",await page.locator("#bundle-status").innerText());
+ console.log("Public parity probe diagnostics:",JSON.stringify(await page.evaluate(()=>probes.map(([s,b,d])=>{let x=molecular(s,true);return {s,expectedBits:b,actualBits:x.bits,expectedValues:d,actualValues:x.values}}))));
  if(await page.locator("#bundle").isEnabled()){
   await page.locator("#bundle").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
   await page.waitForFunction(()=>!document.getElementById("run").disabled);
