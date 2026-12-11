@@ -1,0 +1,57 @@
+name: NMPI frozen browser parity audit
+on:
+  push:
+    paths:
+      - nalia-predictive-studio.html
+      - server/nalia_browser_package.py
+      - tests/nalia-nmpi-browser.mjs
+      - .github/workflows/nalia-nmpi-private-parity.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frozen-parity:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - endpoint: MAOB
+            model: nalia-maob-calibration
+          - endpoint: BBB
+            model: nalia-BBB-audit
+          - endpoint: AMES
+            model: nalia-AMES-audit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r server/nalia-qsar-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.model }}
+          run-id: 48811400146
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/nalia-bundles/${{ matrix.endpoint }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: nalia-domain-${{ matrix.endpoint }}
+          run-id: 48815467790
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/nalia-bundles/${{ matrix.endpoint }}
+      - name: Generate authorized ephemeral test package
+        run: python server/nalia_browser_package.py --bundles "$RUNNER_TEMP/nalia-bundles" --endpoint "${{ matrix.endpoint }}" --out "$RUNNER_TEMP/private-package.json"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save @rdkit/rdkit@2025.3.4-1.0.0 playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test actual frozen model, no publication of packages
+        env:
+          NALIA_PRIVATE_BUNDLE: ${{ runner.temp }}/private-package.json
+        run: node tests/nalia-nmpi-browser.mjs
+      - name: Remove temporary private inputs
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/nalia-bundles" "$RUNNER_TEMP/private-package.json"
