@@ -1,0 +1,694 @@
+{
+  "AMF": {
+    "instrument": "AMF-0.1-demo",
+    "source_blob": "79b6b77568cbf5848ed1762615f9595203ffad21",
+    "items": [
+      {
+        "id": "AMF01",
+        "title": "Parkinson",
+        "context": "După inițierea tratamentului cu levodopa, un pacient prezintă reducerea bradikineziei și a rigidității musculare.",
+        "question": "Care interpretare reflectă cel mai riguros semnificația farmacologică a acestei ameliorări?",
+        "options": [
+          "Încetinirea procesului neurodegenerativ, dedusă din răspunsul motor.",
+          "Compensarea funcțională a deficitului dopaminergic, cu ameliorarea simptomelor motorii.",
+          "Restabilirea capacității neuronilor afectați de a sintetiza dopamină.",
+          "Stabilizarea evoluției bolii, demonstrată prin ameliorarea mobilității."
+        ]
+      },
+      {
+        "id": "AMF02",
+        "title": "Parkinson",
+        "context": "Levodopa este frecvent administrată în asociere cu carbidopa, cele două substanțe având roluri farmacologice complementare.",
+        "question": "Care este rațiunea principală a acestei asocieri?",
+        "options": [
+          "Creșterea stimulării directe a receptorilor dopaminergici prin ambele substanțe.",
+          "Reducerea degradării dopaminei la nivel cerebral prin inhibarea MAO-B.",
+          "Reducerea conversiei periferice a levodopei, favorizând disponibilitatea acesteia pentru sistemul nervos central.",
+          "Prelungirea acțiunii levodopei prin inhibarea predominantă a COMT."
+        ]
+      },
+      {
+        "id": "AMF03",
+        "title": "Parkinson",
+        "context": "Rasagilina și pramipexolul sunt utilizate în managementul farmacologic al manifestărilor motorii ale bolii Parkinson.",
+        "question": "Care comparație descrie corect diferența dintre mecanismele lor de acțiune?",
+        "options": [
+          "Rasagilina inhibă MAO-B, iar pramipexolul stimulează receptorii dopaminergici.",
+          "Rasagilina stimulează receptorii dopaminergici, iar pramipexolul inhibă MAO-B.",
+          "Rasagilina inhibă decarboxilarea periferică, iar pramipexolul furnizează precursorul dopaminei.",
+          "Rasagilina furnizează precursorul dopaminei, iar pramipexolul inhibă COMT."
+        ]
+      },
+      {
+        "id": "AMF04",
+        "title": "Parkinson",
+        "context": "Un pacient aflat sub tratament antiparkinsonian relatează o autonomie mai bună în anumite intervale ale zilei, dar reapariția dificultăților motorii înaintea administrării următoare.",
+        "question": "Ce semnificație farmacologică are această observație?",
+        "options": [
+          "O modificare a progresiei bolii, cuantificabilă prin durata autonomiei zilnice.",
+          "O dovadă a pierderii definitive a răspunsului la farmacoterapie.",
+          "O ameliorare independentă de variația temporală a efectului medicamentos.",
+          "O posibilă fluctuație a efectului simptomatic, relevantă pentru evaluarea clinică a tratamentului."
+        ]
+      },
+      {
+        "id": "AMF05",
+        "title": "Infertilitate",
+        "context": "În cazul unei paciente cu hiperprolactinemie și tulburări ovulatorii, se constată reducerea prolactinei după tratamentul dopaminergic prescris.",
+        "question": "Care este semnificația farmacologică a acestei modificări în contextul fertilității?",
+        "options": [
+          "Demonstrează creșterea rezervei ovariene prin stimulare gonadotropă.",
+          "Confirmă ameliorarea calității ovocitelor printr-un efect ovarian direct.",
+          "Poate favoriza recuperarea funcției ovulatorii prin reducerea perturbării endocrine asociate hiperprolactinemiei.",
+          "Permite estimarea probabilității de implantare independent de alte date reproductive."
+        ]
+      },
+      {
+        "id": "AMF06",
+        "title": "Convergență neuroendocrină",
+        "context": "Pramipexolul este utilizat în neurologie, iar cabergolina are indicații endocrine și utilizări specifice în medicina reproductivă.",
+        "question": "Ce explică cel mai bine relevanța farmacologică a comparației dintre aceste substanțe?",
+        "options": [
+          "Agonismul dopaminergic poate fi valorificat în contexte biologice diferite, pentru obiective terapeutice distincte.",
+          "Ambele substanțe exercită efectele terapeutice prin creșterea sintezei endogene a dopaminei.",
+          "Apartenența la aceeași clasă permite extrapolarea directă a răspunsului terapeutic între cele două domenii.",
+          "Efectele endocrine ale cabergolinei explică predominant efectul motor al pramipexolului."
+        ]
+      },
+      {
+        "id": "AMF07",
+        "title": "FIV/ICSI",
+        "context": "Într-un protocol de reproducere asistată, echipa medicală identifică un risc crescut de sindrom de hiperstimulare ovariană (OHSS) și include cabergolină în strategia preventivă.",
+        "question": "Care este obiectivul farmacologic urmărit în acest context?",
+        "options": [
+          "Optimizarea maturării finale a ovocitelor prin activarea receptorilor LH.",
+          "Reducerea riscului unei complicații asociate stimulării ovariene, prin modularea permeabilității vasculare implicate în OHSS.",
+          "Susținerea receptivității endometriale prin activarea receptorilor progesteronici.",
+          "Creșterea numărului de foliculi recrutați prin stimularea receptorilor FSH."
+        ]
+      },
+      {
+        "id": "AMF08",
+        "title": "FIV/ICSI",
+        "context": "Cabergolina și progesteronul pot avea roluri distincte în parcursul terapeutic al reproducerii asistate, în funcție de indicație și protocol.",
+        "question": "Care interpretare diferențiază corect finalitățile acestor intervenții?",
+        "options": [
+          "Ambele urmăresc susținerea fazei luteale prin mecanisme hormonale diferite.",
+          "Ambele urmăresc prevenirea OHSS prin reducerea secreției de prolactină.",
+          "Cabergolina susține faza luteală, iar progesteronul reduce riscul OHSS prin agonism dopaminergic.",
+          "Cabergolina poate contribui la prevenirea OHSS în situații selectate, iar progesteronul susține faza luteală."
+        ]
+      },
+      {
+        "id": "AMF09",
+        "title": "Integrare profesională",
+        "context": "O pacientă cu boala Parkinson, aflată sub tratament neurologic, se pregătește pentru o procedură FIV/ICSI. Sunt disponibile prescripțiile și informațiile oficiale ale medicamentelor.",
+        "question": "Care analiză oferă fundamentul cel mai complet pentru înțelegerea farmacologică a situației, în limitele competenței asistentului de farmacie?",
+        "options": [
+          "Evaluarea eficacității neurologice și reproductive a fiecărui medicament în mod separat.",
+          "Corelarea necesității terapeutice, a interacțiunilor posibile și a datelor de siguranță reproductivă, cu implicarea farmacistului și a echipei medicale.",
+          "Compararea reacțiilor adverse comune, ca principal criteriu de evaluare a compatibilității.",
+          "Compararea mecanismelor de acțiune, considerând diferențele dintre ținte drept indicator suficient al compatibilității."
+        ]
+      },
+      {
+        "id": "AMF10",
+        "title": "Sinteză interdisciplinară",
+        "context": "Literatura descrie intervenții farmacologice asupra semnalizării dopaminergice în neurologie și endocrinologie, precum și intervenții hormonale specifice reproducerii asistate.",
+        "question": "Care concluzie este susținută de această convergență farmacologică?",
+        "options": [
+          "Răspunsul la terapia dopaminergică în hiperprolactinemie poate servi drept indicator al susceptibilității individuale la Parkinson.",
+          "Utilizarea țintelor farmacologice conexe susține extrapolarea efectelor neuroprotectoare la medicația reproductivă.",
+          "Există mecanisme farmacologice comune și finalități distincte, relevante pentru investigarea interdisciplinară, fără demonstrarea unei relații cauzale între afecțiuni.",
+          "Convergența farmacologică susține o etiologie dopaminergică comună pentru infertilitate și boala Parkinson."
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "EXP01",
+        "title": "Farmacoterapia Parkinson",
+        "items": [
+          "AMF01",
+          "AMF02"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Farmacoterapia Parkinson”."
+      },
+      {
+        "id": "EXP02",
+        "title": "Mecanisme și fluctuații medicamentoase",
+        "items": [
+          "AMF03",
+          "AMF04"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Mecanisme și fluctuații medicamentoase”."
+      },
+      {
+        "id": "EXP03",
+        "title": "Farmacologie neuroendocrină",
+        "items": [
+          "AMF05",
+          "AMF06"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Farmacologie neuroendocrină”."
+      },
+      {
+        "id": "EXP04",
+        "title": "Farmacoterapia în FIV",
+        "items": [
+          "AMF07",
+          "AMF08"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Farmacoterapia în FIV”."
+      },
+      {
+        "id": "EXP05",
+        "title": "Integrare farmacologică interdisciplinară",
+        "items": [
+          "AMF09",
+          "AMF10"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Integrare farmacologică interdisciplinară”."
+      }
+    ]
+  },
+  "BFKT": {
+    "instrument": "BFKT-0.4.1-demo",
+    "source_blob": "4b620e9d20a672316500c06f04e5605fd6a08c52",
+    "items": [
+      {
+        "id": "BFKT01",
+        "title": "Situație clinico-funcțională 01",
+        "context": "În timpul efectuării unor mișcări voluntare repetitive, o persoană cu boala Parkinson prezintă reducerea progresivă a vitezei și amplitudinii acestora, în condițiile păstrării mobilității articulare pasive.",
+        "question": "Care interpretare explică cel mai bine manifestarea observată?",
+        "options": [
+          "Diminuarea mobilității articulare determină reducerea amplitudinii mișcărilor.",
+          "Modificarea controlului neuromotor afectează menținerea vitezei și amplitudinii mișcărilor voluntare.",
+          "Reducerea forței musculare maximale constituie principala explicație a modificărilor observate.",
+          "Repetarea mișcărilor determină o adaptare fiziologică independentă de disfuncția neurologică."
+        ]
+      },
+      {
+        "id": "BFKT02",
+        "title": "Situație clinico-funcțională 02",
+        "context": "Persoana B, diagnosticată cu boala Parkinson, prezintă o cadență crescută, dar parcurge aceeași distanță într-un timp mai îndelungat decât persoana A. Cadența exprimă numărul de pași efectuați într-un minut.",
+        "question": "Care este semnificația funcțională a acestei observații?",
+        "options": [
+          "Creșterea cadenței compensează integral reducerea lungimii pasului.",
+          "Numărul crescut de pași indică o capacitate locomotorie superioară.",
+          "Reducerea lungimii pasului poate diminua viteza deplasării, în pofida creșterii cadenței.",
+          "Diferența de viteză reflectă predominant modificarea forței musculare maximale."
+        ]
+      },
+      {
+        "id": "BFKT03",
+        "title": "Situație clinico-funcțională 03",
+        "context": "Două persoane prezintă valori apropiate ale forței maximale de prehensiune. Persoana B, diagnosticată cu boala Parkinson, manifestă însă dificultăți în menținerea amplitudinii mișcărilor repetitive.",
+        "question": "Ce concluzie poate fi formulată prin integrarea celor două observații?",
+        "options": [
+          "Performanța motorie depinde atât de capacitatea musculară, cât și de reglarea neurologică a mișcării.",
+          "Valorile apropiate ale forței indică o organizare neuromotorie echivalentă.",
+          "Reducerea amplitudinii mișcărilor reflectă predominant o afectare musculară structurală.",
+          "Forța musculară maximală reprezintă un indicator suficient al performanței motorii."
+        ]
+      },
+      {
+        "id": "BFKT04",
+        "title": "Situație clinico-funcțională 04",
+        "context": "La o persoană cu boala Parkinson, oscilațiile involuntare ale mâinii sunt mai evidente în repaus și se atenuează în timpul efectuării unei mișcări voluntare.",
+        "question": "Ce semnificație are această variație a manifestării motorii?",
+        "options": [
+          "Intensitatea tremorului reflectă direct capacitatea contractilă musculară.",
+          "Atenuarea tremorului demonstrează normalizarea permanentă a controlului motor.",
+          "Oscilațiile sunt determinate predominant de modificarea mobilității articulare.",
+          "Expresia tremorului poate varia în funcție de starea funcțională a circuitelor de control motor."
+        ]
+      },
+      {
+        "id": "BFKT05",
+        "title": "Situație clinico-funcțională 05",
+        "context": "O persoană cu boala Parkinson prezintă rezistență crescută la mobilizarea pasivă, reducerea balansului brațelor și dificultăți în efectuarea unor mișcări ale trunchiului.",
+        "question": "Care interpretare integrează cel mai adecvat manifestările observate?",
+        "options": [
+          "Reducerea mobilității trunchiului demonstrează existența unei leziuni articulare structurale.",
+          "Modificările reglării tonusului muscular și ale controlului motor pot afecta organizarea posturii și a mișcării.",
+          "Rezistența la mobilizarea pasivă indică o capacitate musculară voluntară crescută.",
+          "Reducerea balansului brațelor poate fi explicată integral prin diminuarea forței musculare."
+        ]
+      },
+      {
+        "id": "BFKT06",
+        "title": "Situație clinico-funcțională 06",
+        "context": "În timpul evaluării unei persoane cu boala Parkinson se observă o distribuție inegală a încărcării între membrele inferioare, asociată unor diferențe bilaterale ale performanței motorii.",
+        "question": "Ce informație oferă această observație?",
+        "options": [
+          "Permite cuantificarea deficitului dopaminergic cerebral.",
+          "Permite identificarea exactă a localizării procesului neurodegenerativ.",
+          "Evidențiază o asimetrie funcțională care trebuie contextualizată prin celelalte manifestări clinice.",
+          "Permite stabilirea stadiului bolii exclusiv prin distribuția încărcării."
+        ]
+      },
+      {
+        "id": "COM07",
+        "title": "Situație integrativă 07",
+        "context": "Dopamina participă la reglarea activității motorii prin circuitele nigrostriatale și la inhibarea secreției de prolactină prin sistemul hipotalamo-hipofizar.",
+        "question": "Ce interpretare este susținută de această organizare biologică?",
+        "options": [
+          "Modificările semnalizării dopaminergice produc consecințe identice în ambele sisteme.",
+          "Un mediator biologic comun poate participa la reglarea unor funcții distincte, în funcție de circuitul implicat.",
+          "Manifestările motorii pot constitui indicatori direcți ai secreției de prolactină.",
+          "Existența mediatorului comun demonstrează o etiologie comună a afecțiunilor neurologice și reproductive."
+        ]
+      },
+      {
+        "id": "COM08",
+        "title": "Situație integrativă 08",
+        "context": "În boala Parkinson, disfuncția circuitelor dopaminergice contribuie la modificarea controlului motor. În infertilitatea asociată hiperprolactinemiei, perturbarea reglării endocrine poate afecta funcția ovulatorie.",
+        "question": "Care concluzie integrează adecvat cele două informații?",
+        "options": [
+          "Intensitatea manifestărilor motorii permite anticiparea disfuncției ovulatorii.",
+          "Diferențele dintre manifestările clinice exclud relevanța cercetării unor mecanisme biologice comune.",
+          "Manifestările neurologice și endocrine reflectă obligatoriu același proces patologic.",
+          "Perturbarea unor sisteme de semnalizare înrudite poate genera manifestări distincte, în funcție de contextul biologic."
+        ]
+      },
+      {
+        "id": "COM09",
+        "title": "Situație integrativă 09",
+        "context": "În două contexte terapeutice distincte, modularea sistemului dopaminergic poate determina ameliorarea simptomelor motorii în Parkinson, respectiv reducerea prolactinei în hiperprolactinemie. Levodopa reprezintă un precursor al dopaminei, iar cabergolina exercită agonism dopaminergic.",
+        "question": "Ce semnificație științifică are această observație?",
+        "options": [
+          "Intervențiile asupra unui sistem de semnalizare comun pot avea finalități terapeutice și funcționale distincte.",
+          "Eficacitatea terapeutică într-un domeniu permite anticiparea eficacității în celălalt.",
+          "Ameliorarea funcțională demonstrează în ambele situații eliminarea cauzei patologice.",
+          "Diferențele dintre răspunsuri indică absența unei convergențe biologice relevante."
+        ]
+      },
+      {
+        "id": "COM10",
+        "title": "Situație integrativă 10",
+        "context": "Literatura biomedicală evidențiază implicarea semnalizării dopaminergice în funcțiile neurologice și endocrine, precum și utilizarea unor intervenții farmacologice dopaminergice în contexte neurologice și reproductive. În medicina reproducerii asistate, cabergolina poate contribui, în situații selectate, la prevenirea hiperstimulării ovariene.",
+        "question": "Ce concluzie este justificată de aceste observații?",
+        "options": [
+          "Parametrii locomotori pot constitui biomarkeri direcți ai fertilității.",
+          "Convergența biologică demonstrează o relație cauzală între Parkinson și infertilitate.",
+          "Convergențele identificate justifică investigarea interdisciplinară, iar stabilirea cauzalității necesită dovezi suplimentare.",
+          "Răspunsurile terapeutice favorabile permit extrapolarea rezultatelor clinice între cele două domenii."
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "EXP01",
+        "title": "Bradikinezie și eficiență locomotorie",
+        "items": [
+          "BFKT01",
+          "BFKT02"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Bradikinezie și eficiență locomotorie”."
+      },
+      {
+        "id": "EXP02",
+        "title": "Forță musculară și tremor",
+        "items": [
+          "BFKT03",
+          "BFKT04"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Forță musculară și tremor”."
+      },
+      {
+        "id": "EXP03",
+        "title": "Rigiditate, postură și asimetrie",
+        "items": [
+          "BFKT05",
+          "BFKT06"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Rigiditate, postură și asimetrie”."
+      },
+      {
+        "id": "EXP04",
+        "title": "Convergențe neurologice și endocrine",
+        "items": [
+          "COM07",
+          "COM08"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Convergențe neurologice și endocrine”."
+      },
+      {
+        "id": "EXP05",
+        "title": "Intervenții și convergență biologică",
+        "items": [
+          "COM09",
+          "COM10"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Intervenții și convergență biologică”."
+      }
+    ]
+  },
+  "AML": {
+    "instrument": "AML-0.2-demo",
+    "source_blob": "383bda1e1d4b203e174176e0bf9abcc384953504",
+    "items": [
+      {
+        "id": "AML01",
+        "title": "Etapa preanalitică a probei seminale",
+        "context": "Pentru spermograma diagnostică, standardizarea perioadei de abstinență ejaculatorie (2–7 zile), colectarea integrală a probei într-un recipient adecvat și respectarea condițiilor de transport contribuie la comparabilitatea rezultatelor. Pentru recoltarea destinată FIV, condițiile se stabilesc conform protocolului centrului.",
+        "question": "Care este semnificația respectării acestor condiții?",
+        "options": [
+          "Creșterea capacității biologice de fertilizare a spermatozoizilor.",
+          "Reducerea variabilității preanalitice și obținerea unor rezultate reprezentative pentru caracteristicile probei.",
+          "Modificarea favorabilă a concentrației hormonale masculine.",
+          "Optimizarea morfologiei spermatozoizilor în timpul transportului."
+        ]
+      },
+      {
+        "id": "AML02",
+        "title": "Caracteristicile biologice ale spermatozoizilor",
+        "context": "Două probe seminale prezintă concentrații și proporții ale formelor morfologice normale similare, însă motilitatea progresivă diferă. Tabelul prezintă trei parametri complementari ai spermogramei.",
+        "question": "Care interpretare integrează adecvat informațiile biologice prezentate?",
+        "options": [
+          "Concentrațiile identice indică o capacitate reproductivă echivalentă.",
+          "Morfologia similară explică diferențele de motilitate.",
+          "Concentrația spermatozoizilor constituie parametrul determinant al fertilității.",
+          "Caracteristicile seminale trebuie analizate integrativ, deoarece concentrația, motilitatea și morfologia descriu dimensiuni biologice distincte."
+        ]
+      },
+      {
+        "id": "AML03",
+        "title": "Evaluarea biologică a rezervei ovariene",
+        "context": "Determinarea hormonului anti-Müllerian (AMH) și evaluarea ecografică a numărului foliculilor antrali (AFC) furnizează informații complementare despre rezerva ovariană și pot contribui la estimarea răspunsului la stimularea controlată.",
+        "question": "Care este semnificația integrării acestor parametri?",
+        "options": [
+          "Caracterizarea potențialului de răspuns ovarian, prin informații biologice și imagistice complementare.",
+          "Determinarea directă a calității genetice a ovocitelor.",
+          "Estimarea precisă a probabilității de implantare embrionară.",
+          "Stabilirea capacității individuale de fertilizare a fiecărui ovocit."
+        ]
+      },
+      {
+        "id": "AML04",
+        "title": "Monitorizarea parametrilor hormonali",
+        "context": "Într-un protocol de stimulare ovariană controlată, echipa medicală solicită determinări succesive ale estradiolului, conform indicației individuale. Rezultatele sunt interpretate împreună cu evoluția ecografică a foliculilor.",
+        "question": "Care este valoarea informațională a determinărilor succesive?",
+        "options": [
+          "Stabilirea numărului exact de ovocite mature exclusiv prin concentrația estradiolului.",
+          "Determinarea directă a competenței genetice a ovocitelor.",
+          "Caracterizarea dinamicii răspunsului endocrin, în complementaritate cu monitorizarea ecografică.",
+          "Confirmarea probabilității de implantare embrionară."
+        ]
+      },
+      {
+        "id": "AML05",
+        "title": "Investigații biologice și siguranța procedurilor FIV",
+        "context": "În evaluarea preprocedurală pot fi incluse investigații pentru identificarea infecțiilor cu HIV, virusurile hepatitice B și C și Treponema pallidum, conform protocolului clinic și cerințelor aplicabile.",
+        "question": "Care este relevanța acestor investigații în medicina reproductivă?",
+        "options": [
+          "Estimarea răspunsului ovarian la gonadotropine.",
+          "Caracterizarea riscurilor biologice și fundamentarea măsurilor de siguranță specifice procedurilor reproductive.",
+          "Cuantificarea competenței de fertilizare a gameților.",
+          "Stabilirea maturității ovocitelor înaintea recoltării."
+        ]
+      },
+      {
+        "id": "AML06",
+        "title": "Recoltarea ovocitelor și trasabilitatea materialului biologic",
+        "context": "Ovocitele sunt recoltate prin aspirație foliculară efectuată de echipa medicală specializată. Materialul biologic este transferat în laboratorul de embriologie în condiții controlate de identificare, temperatură și manipulare.",
+        "question": "Care este semnificația acestor condiții de lucru?",
+        "options": [
+          "Accelerarea procesului de maturare nucleară a tuturor ovocitelor.",
+          "Creșterea numărului de foliculi ovarieni disponibili.",
+          "Determinarea anticipată a caracteristicilor genetice embrionare.",
+          "Conservarea integrității biologice a materialului recoltat și asigurarea trasabilității acestuia."
+        ]
+      },
+      {
+        "id": "AML07",
+        "title": "Stimularea ovariană prin gonadotropine",
+        "context": "FSH stimulează dezvoltarea foliculilor ovarieni, iar hCG poate fi utilizată, în funcție de protocol, pentru declanșarea maturării finale a ovocitelor.",
+        "question": "Ce relație există între intervenția farmacologică și investigațiile biologice?",
+        "options": [
+          "Determinările hormonale reflectă direct numărul embrionilor viabili.",
+          "Administrarea gonadotropinelor produce un răspuns biologic uniform.",
+          "Monitorizarea biologică, atunci când este indicată, și ecografică permite caracterizarea răspunsului ovarian la intervenția farmacologică.",
+          "Concentrațiile hormonale determină exclusiv calitatea genetică a ovocitelor."
+        ]
+      },
+      {
+        "id": "AML08",
+        "title": "Stimularea endocrină masculină și spermatogeneza",
+        "context": "În anumite indicații de infertilitate masculină, hCG stimulează celulele Leydig să producă testosteron, iar FSH acționează asupra celulelor Sertoli, contribuind, împreună cu testosteronul intratesticular, la susținerea spermatogenezei.",
+        "question": "Ce semnificație are evaluarea concomitentă a parametrilor hormonali și seminali?",
+        "options": [
+          "Permite integrarea funcției endocrine cu răspunsul reproductiv masculin.",
+          "Concentrația testosteronului stabilește direct morfologia spermatozoizilor.",
+          "Valorile FSH cuantifică exclusiv capacitatea de fertilizare.",
+          "Normalizarea testosteronului seric confirmă recuperarea completă a spermatogenezei."
+        ]
+      },
+      {
+        "id": "AML09",
+        "title": "Testosteronul endogen și testosteronul exogen",
+        "context": "Administrarea testosteronului exogen poate determina inhibarea secreției gonadotropinelor prin mecanism de feedback negativ, cu reducerea testosteronului intratesticular și afectarea spermatogenezei.",
+        "question": "Care este interpretarea adecvată a acestei relații?",
+        "options": [
+          "Creșterea testosteronului seric determină obligatoriu creșterea producției de spermatozoizi.",
+          "Concentrația testosteronului reprezintă un indicator suficient al fertilității masculine.",
+          "Administrarea testosteronului și stimularea celulelor Leydig produc răspunsuri reproductive echivalente.",
+          "Evaluarea funcției reproductive masculine necesită integrarea profilului hormonal cu parametrii spermatogenezei."
+        ]
+      },
+      {
+        "id": "AML10",
+        "title": "Convergența farmacologică și monitorizarea hiperstimulării ovariene",
+        "context": "Cabergolina este un agonist dopaminergic utilizat în anumite indicații endocrine și, în situații selectate, pentru prevenirea sindromului de hiperstimulare ovariană (OHSS), prin modularea mecanismelor implicate în permeabilitatea vasculară. Într-un scenariu de monitorizare FIV, se constată creșterea hematocritului și a creatininei serice.",
+        "question": "Care este semnificația integrării acestor rezultate de laborator?",
+        "options": [
+          "Caracterizarea gradului de maturare nucleară a ovocitelor.",
+          "Evaluarea modificărilor biologice asociate hemoconcentrației și funcției renale, în contextul riscului de hiperstimulare ovariană.",
+          "Estimarea răspunsului folicular prin cuantificarea activității gonadotropinelor.",
+          "Evaluarea receptivității endometriale în raport cu răspunsul hormonal."
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "EXP01",
+        "title": "Recoltare și caracteristici seminale",
+        "items": [
+          "AML01",
+          "AML02"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Recoltare și caracteristici seminale”."
+      },
+      {
+        "id": "EXP02",
+        "title": "Rezervă ovariană și monitorizare hormonală",
+        "items": [
+          "AML03",
+          "AML04"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Rezervă ovariană și monitorizare hormonală”."
+      },
+      {
+        "id": "EXP03",
+        "title": "Siguranță și trasabilitate",
+        "items": [
+          "AML05",
+          "AML06"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Siguranță și trasabilitate”."
+      },
+      {
+        "id": "EXP04",
+        "title": "Gonadotropine și funcție reproductivă",
+        "items": [
+          "AML07",
+          "AML08"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Gonadotropine și funcție reproductivă”."
+      },
+      {
+        "id": "EXP05",
+        "title": "Testosteron și monitorizarea OHSS",
+        "items": [
+          "AML09",
+          "AML10"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Testosteron și monitorizarea OHSS”."
+      }
+    ]
+  },
+  "AMG": {
+    "instrument": "AMG-0.1.1-demo",
+    "source_blob": "afe2c1494986033fa25c5387b517934e76193b62",
+    "items": [
+      {
+        "id": "AMG01",
+        "title": "Stimularea ovariană și recrutarea foliculară",
+        "context": "În cadrul unui protocol FIV, gonadotropinele exogene susțin dezvoltarea unei cohorte de foliculi antrali. Într-un scenariu clinic, monitorizarea succesivă evidențiază creșterea mai multor foliculi în cursul stimulării.",
+        "question": "Care este semnificația clinică a acestei evoluții?",
+        "options": [
+          "Caracterizarea receptivității endometriale în raport cu faza luteală.",
+          "Creșterea disponibilității foliculilor pentru obținerea ovocitelor.",
+          "Estimarea competenței genetice a gameților prin dimensiunea foliculară.",
+          "Anticiparea calității embrionare prin numărul foliculilor în creștere."
+        ]
+      },
+      {
+        "id": "AMG02",
+        "title": "Monitorizarea endocrină și ecografică",
+        "context": "În timpul stimulării ovariene, echipa medicală urmărește ecografic dezvoltarea foliculilor și, în situațiile în care este indicat, determină concentrațiile hormonale. Scenariul prezintă un profil sintetic al estradiolului și un exemplu ecografic de folicul ovarian.",
+        "question": "Ce informație furnizează integrarea acestor observații?",
+        "options": [
+          "Estimarea competenței genetice a embrionilor.",
+          "Stabilirea probabilității de implantare exclusiv prin concentrația estradiolului.",
+          "Determinarea numărului exact de ovocite mature înaintea recoltării.",
+          "Caracterizarea dinamicii răspunsului ovarian prin informații complementare."
+        ]
+      },
+      {
+        "id": "AMG03",
+        "title": "Declanșarea maturării ovocitare finale",
+        "context": "Într-un protocol de stimulare ovariană, hCG sau, în protocoale selectate, un agonist GnRH poate declanșa maturarea ovocitară finală. Echipa medicală stabilește intervalul dintre declanșare și recoltarea foliculară în funcție de protocolul individual.",
+        "question": "Care este rațiunea clinică a acestei coordonări?",
+        "options": [
+          "Sincronizarea maturării ovocitare finale cu recoltarea, înaintea ovulației.",
+          "Susținerea dezvoltării embrionare prin inițierea directă a implantării.",
+          "Estimarea rezervei ovariene prin răspunsul imediat la declanșare.",
+          "Evaluarea receptivității endometriale exclusiv prin momentul recoltării."
+        ]
+      },
+      {
+        "id": "AMG04",
+        "title": "Recoltarea ovocitelor și fertilizarea asistată",
+        "context": "După recoltare, laboratorul de embriologie evaluează gameții. FIV convențional presupune incubarea ovocitelor cu spermatozoizi, iar ICSI presupune introducerea unui spermatozoid în citoplasma unui ovocit matur. Alegerea tehnicii se fundamentează pe indicațiile clinice și biologice.",
+        "question": "Ce exprimă această alegere în cadrul parcursului reproductiv?",
+        "options": [
+          "Stabilirea anticipată a viabilității embrionului de ziua a cincea.",
+          "Determinarea automată a momentului transferului embrionar.",
+          "Integrarea datelor clinice și biologice în selectarea tehnicii de fertilizare.",
+          "Estimarea retrospectivă a răspunsului endocrin la stimularea ovariană."
+        ]
+      },
+      {
+        "id": "AMG05",
+        "title": "Dezvoltarea embrionară timpurie",
+        "context": "În laborator, dezvoltarea embrionară este urmărită succesiv de la stadiul pronuclear la clivaj, compactare și formarea blastocistului. Evaluarea utilizează criterii morfologice și cronologice standardizate.",
+        "question": "Ce semnificație are evaluarea longitudinală a acestor etape?",
+        "options": [
+          "Caracterizarea profilului endocrin matern prin observarea blastomerelor.",
+          "Caracterizarea progresiei dezvoltării embrionare prin integrarea informațiilor morfologice și temporale.",
+          "Determinarea tuturor caracteristicilor cromozomiale prin aspectul embrionar.",
+          "Cuantificarea răspunsului folicular prin momentul compactării."
+        ]
+      },
+      {
+        "id": "AMG06",
+        "title": "Transferul embrionar și susținerea fazei luteale",
+        "context": "După fertilizare și cultură embrionară, transferul este integrat într-un protocol clinic adaptat tipului de ciclu. Progesteronul contribuie la transformarea secretorie a endometrului și la susținerea condițiilor endocrine favorabile implantării.",
+        "question": "Care este relevanța clinică a susținerii luteale în acest context?",
+        "options": [
+          "Creșterea rezervei ovariene disponibile în ciclurile ulterioare.",
+          "Caracterizarea competenței genetice a blastocistului.",
+          "Confirmarea imediată a unei sarcini evolutive după transfer.",
+          "Susținerea condițiilor endometriale și endocrine favorabile implantării."
+        ]
+      },
+      {
+        "id": "AMG07",
+        "title": "Convergența semnalizării biologice",
+        "context": "Dopamina participă la reglarea activității motorii prin circuitele nigrostriatale și la inhibarea secreției de prolactină prin sistemul hipotalamo-hipofizar. Aceste funcții sunt evaluate prin indicatori clinici și biologici specifici.",
+        "question": "Ce concluzie este susținută de această organizare?",
+        "options": [
+          "Un mediator biologic comun poate participa la reglarea unor funcții distincte, în funcție de circuitul implicat.",
+          "Intensitatea simptomelor motorii cuantifică direct funcția ovulatorie.",
+          "Secreția de prolactină exprimă gradul disfuncției locomotorii.",
+          "Reglarea endocrină și controlul motor reprezintă rezultate clinice echivalente."
+        ]
+      },
+      {
+        "id": "AMG08",
+        "title": "Mecanism biologic și expresie fenotipică",
+        "context": "În boala Parkinson, disfuncția circuitelor dopaminergice contribuie la alterarea controlului motor. În hiperprolactinemie, perturbarea reglării endocrine poate afecta funcția ovulatorie. Cele două situații sunt caracterizate prin manifestări clinice și indicatori biologici diferiți.",
+        "question": "Care este interpretarea adecvată a acestor informații?",
+        "options": [
+          "Manifestările neurologice și reproductive reflectă un proces patologic identic.",
+          "Expresia motorie permite anticiparea exactă a disfuncției ovulatorii.",
+          "Perturbarea unor sisteme de semnalizare înrudite poate genera manifestări distincte, în funcție de contextul biologic.",
+          "Diferența dintre fenotipuri exclude relevanța analizei mecanismelor comune."
+        ]
+      },
+      {
+        "id": "AMG09",
+        "title": "Intervenția terapeutică și răspunsul biologic",
+        "context": "Levodopa este un precursor al dopaminei utilizat pentru ameliorarea simptomelor motorii în Parkinson. Cabergolina exercită agonism dopaminergic și poate reduce prolactina în hiperprolactinemie. În medicina reproductivă, gonadotropinele pot fi utilizate pentru stimularea funcției ovariene.",
+        "question": "Ce exprimă compararea acestor intervenții și a rezultatelor urmărite?",
+        "options": [
+          "Eficacitatea terapeutică într-un sistem anticipează eficacitatea în celelalte.",
+          "Intervențiile farmacologice trebuie interpretate în raport cu mecanismul de acțiune, contextul biologic și finalitatea clinică specifică.",
+          "Normalizarea unui parametru endocrin reflectă direct ameliorarea funcției motorii.",
+          "Răspunsurile clinice și biologice sunt interschimbabile atunci când tratamentele implică mediatori comuni."
+        ]
+      },
+      {
+        "id": "AMG10",
+        "title": "Convergența biologică și interpretarea interdisciplinară",
+        "context": "În cercetarea NALIA, informațiile farmacologice, biomarkerii de laborator, manifestările clinico-funcționale și etapele reproducerii asistate sunt analizate complementar. Existența unor sisteme de semnalizare înrudite justifică explorarea relațiilor dintre domenii, iar testarea relațiilor cauzale necesită un design adecvat.",
+        "question": "Care este concluzia științifică susținută de această abordare?",
+        "options": [
+          "Identitatea unui mediator demonstrează o etiologie comună a tuturor afecțiunilor.",
+          "Rezultatele locomotorii permit estimarea directă a succesului reproductiv.",
+          "Concordanța interpretărilor demonstrează o relație clinică între Parkinson și infertilitate.",
+          "Integrarea perspectivelor permite investigarea convergențelor biologice, păstrând semnificația specifică a indicatorilor fiecărui domeniu."
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "EXP01",
+        "title": "Stimulare și monitorizare ovariană",
+        "items": [
+          "AMG01",
+          "AMG02"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Stimulare și monitorizare ovariană”."
+      },
+      {
+        "id": "EXP02",
+        "title": "Maturare ovocitară și fertilizare",
+        "items": [
+          "AMG03",
+          "AMG04"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Maturare ovocitară și fertilizare”."
+      },
+      {
+        "id": "EXP03",
+        "title": "Dezvoltare embrionară și implantare",
+        "items": [
+          "AMG05",
+          "AMG06"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Dezvoltare embrionară și implantare”."
+      },
+      {
+        "id": "EXP04",
+        "title": "Convergențe neuroendocrine",
+        "items": [
+          "AMG07",
+          "AMG08"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Convergențe neuroendocrine”."
+      },
+      {
+        "id": "EXP05",
+        "title": "Integrare terapeutică și interdisciplinară",
+        "items": [
+          "AMG09",
+          "AMG10"
+        ],
+        "statement": "Interpretările predominante ale participanților sunt concordante cu fundamentarea biomedicală a blocului „Integrare terapeutică și interdisciplinară”."
+      }
+    ]
+  }
+}
