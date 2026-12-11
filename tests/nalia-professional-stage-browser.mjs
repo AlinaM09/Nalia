@@ -38,19 +38,32 @@ try{
   await dashboard.getByRole("heading",{name:"Distribuire automată către respondenți"}).waitFor();
   assert.equal(await dashboard.getByLabel("Cod lot existent").count(),0);
   for(const d of Object.keys(cat)){
-    const {cohort}=await api("admin/create",admin,{domain:d});
-    await api("admin/control",admin,{cohort,phase:"open"});
+    const before=(await api("admin/cohorts",admin)).cohorts;
+    const card=dashboard.locator('[data-domain="'+d+'"]');
+    const fresh=card.getByRole("button",{name:"Lot nou",exact:true});
+    if(await fresh.isVisible()){
+      dashboard.once("dialog",dialog=>dialog.accept());
+      await fresh.click();
+    }else{
+      await card.getByRole("button",{name:"Creează și generează linkul",exact:true}).click();
+    }
+    const shared=card.getByLabel("Link "+d);
+    await shared.waitFor({state:"visible"});
+    const created=(await api("admin/cohorts",admin)).cohorts.filter(v=>!before.some(x=>x.cohort===v.cohort));
+    assert.equal(created.length,1);assert.equal(created[0].domain,d);assert.equal(created[0].phase,"open");
+    const cohort=created[0].cohort;
+    const firstLink=await shared.inputValue();
+    await card.getByRole("button",{name:"Generează linkul",exact:true}).click();
+    await card.getByRole("button",{name:"Generează linkul",exact:true}).waitFor({state:"visible"});
+    assert.equal(await shared.inputValue(),firstLink);
+    assert.equal((await api("admin/cohorts",admin)).cohorts.length,before.length+1);
     for(let i=0;i<9;i++){
       const {token}=await api("admin/invite",admin,{cohort,hours:24});
       await api("participant/submit",token,{cohort,payload:session(d,i<4?"A":"B")});
     }
-    await dashboard.getByRole("button",{name:"Actualizează loturile",exact:true}).click();
-    const card=dashboard.locator('[data-domain="'+d+'"]');
-    await card.locator("select option[value='"+cohort+"']").waitFor({state:"attached"});
-    if(await card.locator("select").isVisible())await card.locator("select").selectOption(cohort);
-    await card.getByRole("button",{name:"Generează linkul",exact:true}).click();
-    const shared=card.getByLabel("Link "+d);await shared.waitFor({state:"visible"});
     await dashboard.getByRole("heading",{name:d+" · 9 sesiuni complete"}).waitFor();
+    await card.getByRole("button",{name:"Generează linkul",exact:true}).click();
+    await shared.waitFor({state:"visible"});
     const url=await shared.inputValue();assert.ok(url.startsWith(base+"/nalia-"+d.toLowerCase()+"-demo.html#lot="+cohort));
     const p=await participantContext.newPage();p.on("pageerror",e=>errors.push(String(e)));
     await p.goto(url);
