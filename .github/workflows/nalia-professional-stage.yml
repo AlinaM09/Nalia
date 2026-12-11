@@ -9,6 +9,7 @@ on:
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-stage-test.py'
       - 'tests/nalia-professional-stage-browser.mjs'
+      - 'tests/nalia-professional-stage-restore.py'
       - 'nalia-amf-demo.html'
       - 'nalia-bfkt-demo.html'
       - 'nalia-aml-demo.html'
@@ -57,3 +58,14 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/nalia-professional-stage-browser.mjs
+      - name: Synthetic backup and restore drill
+        env:
+          PG_TEST_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_TEST_CONTAINER" pg_dump -U nalia_test -d nalia_test --schema=nalia_stage -Fc -f /tmp/nalia-stage-synthetic.dump
+          docker exec "$PG_TEST_CONTAINER" createdb -U nalia_test nalia_restore
+          docker exec "$PG_TEST_CONTAINER" pg_restore -U nalia_test -d nalia_restore --exit-on-error /tmp/nalia-stage-synthetic.dump
+          python tests/nalia-professional-stage-restore.py
+          docker exec "$PG_TEST_CONTAINER" rm -f /tmp/nalia-stage-synthetic.dump
+          docker exec "$PG_TEST_CONTAINER" dropdb -U nalia_test nalia_restore
