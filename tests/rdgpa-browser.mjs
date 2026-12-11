@@ -409,34 +409,7 @@ for(const [name,engine,settings] of [
    const total=await page.locator('#joint svg rect').evaluateAll(es=>es.reduce((a,e)=>a+Number(e.getAttribute('width')),0));
    assert.equal(total,600);
    assert.deepEqual(await page.locator('#conditional .prob-tile strong').allTextContents(),['50%',p+'%',p/2+'%']);
-   assert.match(await page.locator('#formula').innerText(),new RegExp('= '+p/2+'%
-  for(const [scope,count] of [['pharma',8],['embryo',8],['common',2],['all',14]]){
-   await page.locator('#scope').selectOption(scope);await page.locator('#load').click();assert.equal(await page.locator('#items fieldset').count(),count);
-   assert.equal(await page.locator('#items details[open]').count(),0);
-  }
-  await page.locator('#code').fill('DEMO-TEST');
-  await page.locator('#export').click();assert.match(await page.locator('#status').innerText(),/Rating sau item invalid/);
-  for(const s of await page.locator('#items select').all())await s.selectOption('4');
-  const dp=page.waitForEvent('download');await page.locator('#export').click();
-  const v=JSON.parse(await readFile(await (await dp).path(),'utf8'));
-  assert.equal(v.items.length,14);assert.equal(v.bank_version,'CRS-0.1.2-demo');assert.equal(v.version,'CRS-REVIEW-0.1.3-demo');
-  const f=(name,x)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(x))});
-  const good=f('valid.json',v);
-  await page.locator('#files').setInputFiles([good,f('copy.json',v)]);
-  await page.locator('#analyze').click();
-  await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('S-CVI/Ave: 1.000'));
-  assert.match(await page.locator('#report').innerText(),/dubluri: 1/);
-  assert.equal(await page.locator('#summary tbody tr').count(),14);
-  assert.equal(await page.locator('#summary tbody tr').first().locator('td').nth(1).innerText(),'1');
-  const conflict=JSON.parse(JSON.stringify(v));conflict.items[0].relevance=2;
-  await page.locator('#files').setInputFiles([good,f('conflict.json',conflict)]);
-  assert(await page.locator('#csv').isDisabled());
-  await page.locator('#analyze').click();await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('coduri conflictuale: 1'));assert(await page.locator('#csv').isDisabled());
-  await visit('research-readiness.html');assert.match(await page.locator('main').innerText(),/NEAUTORIZAT PENTRU RECRUTARE/);assert.deepEqual(errors,[]);
-  console.log(name+': PASS – candidate stimuli, CRS expert form, CVI, conflict handling and research release gate');
- }finally{await browser.close()}
-}
-));
+   assert.match(await page.locator('#formula').innerText(),new RegExp('= '+p/2+'%$'));
    assert.deepEqual(await page.locator('#joint figcaption p').allTextContents(),['Varianta transmisă și manifestare: '+p/2+'%','Varianta transmisă fără manifestare: '+(50-p/2)+'%','Varianta netransmisă: 50%']);
   }
   await page.locator('#model').selectOption('dom');
