@@ -1,39 +1,33 @@
-# NALIA BFKT — raționament neurofuncțional integrativ (BFKT-0.3-demo)
-## Obiectiv comun
-Versiunea 0.3 înlocuiește evaluarea interpretării grafice și a competențelor BFKT cu scenarii de integrare a informațiilor Parkinson–infertilitate–FIV/ICSI. Specializarea reprezintă perspectiva funcțională, nu un obiectiv curricular. Toate premisele necesare răspunsului sunt prezentate în scenariu. Ipoteza experimentală comună propusă pentru NALIA: prezentarea biomedicală interactivă facilitează inferențe mai riguroase decât prezentarea convențională informațional echivalentă. Convergența dopaminergică este temă științifică, nu dovadă de cauzalitate între Parkinson și infertilitate. Chestionarul singur nu testează efectul platformei: necesită contrast experimental, expuneri echivalente și administrare standardizată.
-## Matrice conceptuală
-| Item | Dimensiune |
-|---|---|
-| 01 | Efect specific versus rezolvarea patologiei |
-| 02 | Semnalizare comună, contexte distincte |
-| 03 | Ținte înrudite, obiective funcționale distincte |
-| 04 | Interpretarea multifactorială |
-| 05 | Relația mecanism–funcție |
-| 06 | Formularea unei direcții de cercetare justificată |
-| 07 | Consecințe neurologice și reproductive distincte |
-| 08 | Integrarea obiectivelor funcționale și reproductive |
-| 09 | Controlul explicațiilor alternative |
-| 10 | Delimitarea convergenței de cauzalitate |
-
-Conținutul este aliniat conceptual cu AMF, nu psihometric echivalat. AMF-0.1 include și itemi de cunoaștere farmacologică (de exemplu mecanismele medicamentelor); este necesar un audit separat pentru aplicarea consecventă a criteriului de premise furnizate. Nu se compară direct scorurile între specializări fără dovezi de echivalență. Pentru testarea ipotezei comune se recomandă itemi-ancoră identici, forme de evaluare controlate și o prezentare identică a evaluării după expunerea interactivă/convențională.
+# NALIA BFKT — raționament clinico-funcțional integrativ (BFKT-0.4-demo)
+ 
+## Construct și ipoteză
+Investigarea integrării informațiilor privind manifestările motorii și funcționale ale bolii Parkinson și convergențele biomedicale cu infertilitatea și reproducerea umană asistată. Ipoteza experimentală propusă: expunerea la reprezentări biomedicale interactive facilitează inferențe mai riguroase decât prezentarea convențională informațional echivalentă. Specializarea este perspectiva biomedicală. Pentru investigarea efectului se impun brațe comparative, informații echivalente, evaluare standardizată și protocol aprobat. Forma publică servește evaluării metodologice.
+ 
+## Structură standardizată 6+4
+| Item | Dimensiune | Reprezentare |
+|---|---|---|
+| BFKT01 | Bradikinezie și amplitudine | Serie cinematică sintetică |
+| BFKT02 | Cadență și eficiența locomotorie | Distribuția pașilor, tabel cantitativ |
+| BFKT03 | Forță musculară și control motor | Forță de prehensiune și amplitudine, grafice sintetice |
+| BFKT04 | Tremor și activitate voluntară | Două semnale accelerometrice sintetice, scară comună |
+| BFKT05 | Rigiditate, postură și mobilitate | Schemă cinematică |
+| BFKT06 | Asimetrie bilaterală | Distribuție sintetică a încărcării |
+| COM07 | Convergența semnalizării | Căi nigrostriatală și tuberoinfundibulară |
+| COM08 | Mecanism și expresie fenotipică | Circuite motorii și dezvoltare foliculară |
+| COM09 | Intervenție și răspuns | Structuri 2D levodopa și cabergolină, PubChem |
+| COM10 | Convergență și cauzalitate | Rețea neuronală și reprezentare ovocit-cumulus |
+ 
+## Stimuli și trasabilitate
+Nouă figuri vectoriale SVG originale, schematice sau cantitative; al zecelea stimul (COM09) conține două structuri 2D PubChem, CID 6047 și 54746. Generarea deterministă a figurilor SVG este inclusă în HTML. Fotografiile clinice respinse sunt excluse. Graficele folosesc exemple sintetice și legende afirmative. Pentru BFKT02, v = lungime medie pas × cadență / 60: A 0,60 m × 100/60 = 1 m/s; B 0,30 m × 120/60 = 0,60 m/s; distanță 6 m, 10/20 pași, 6/10 s. BFKT03: 280/275 N; amplitudini în mm. BFKT04: 801 eșantioane per condiție, 200 Hz, 0–4 s, frecvență nominală 5 Hz, amplitudine modulată și termen sinusoidal auxiliar; accelerația componentei oscilatorii în m/s², scară ±1. Reprezentare vectorială nouă inspirată din figura PNG discutată. BFKT06: 62/38%, suma 100%. Aceste exemple sunt scenarii demonstrative. Identitatea vizuală și concordanța anatomică a schemelor necesită revizuire independentă. Legendele sunt descriptive și afirmative.
+ 
 ## Administrare și analiză
-10 itemi, 4 opțiuni, răspuns unic, încredere opțională, timp cumulat de afișare, export local CSV/JSON; instrument BFKT-0.3-demo, stimulus_set BFKT-integrative-0.3. Nu se colectează date personale. Scorul 0–10, dacă se aprobă baremul restricționat, reflectă concordanța interpretărilor cu premisele furnizate, nu nivelul de competență medicală. Nu se combină exporturile 0.2 și 0.3. Fără grafice de interpretat, calcule VGRF, identificarea fazelor mersului sau sarcini de recuperare clinică. Semnalele din versiunea 0.2 rămân în istoricul Git, nu fac parte din instrumentul activ.
-Validarea de conținut trebuie să verifice suficiența premiselor, lipsa dependenței de cunoștințe curriculare, plauzibilitatea distractorilor, comparabilitatea intergrup și concordanța cu experții. Pilotarea trebuie să examineze efectele plafon/podea și sensibilitatea la expunere. Aprobările aplicabile și forma nepublică preced recrutarea. Nu se pretinde validitate empirică.
-## Surse pentru revizuirea scenariilor
-APTA Parkinson https://doi.org/10.1093/ptj/pzab302 ; Pituitary Society, prolactinoame https://doi.org/10.1038/s41574-023-00886-5 ; ASRM OHSS https://www.asrm.org/practice-guidance/practice-committee-documents/prevention-of-moderate-and-severe-ovarian-hyperstimulation-syndrome-a-guideline-2023 .
-
-## Legende editoriale propuse pentru următoarea versiune (6 itemi specifici + 4 comuni)
-Acest registru documentează legendele candidate pentru forma discutată ulterior versiunii 0.3. Integrarea imaginilor, verificarea concordanței cu fiecare legendă și publicarea formei revizuite sunt etape separate. Se păstrează selecția vizuală aprobată de autor și se exclud cele cinci fotografii clinice respinse. Legendele descriu afirmativ conținutul vizual și precizează proveniența sintetică atunci când este cazul. Legendele din evaluare rămân neutre față de cheia răspunsului.
-
-| Item | Legendă propusă |
-|---|---|
-| BFKT01 | Evoluția vitezei și amplitudinii mișcărilor voluntare repetitive. |
-| BFKT02 | Distribuția spațială a pașilor și parametrii temporali ai deplasării – exemplu cantitativ sintetic. |
-| BFKT03 | Comparația forței maximale de prehensiune și a amplitudinii mișcărilor succesive – date sintetice. |
-| BFKT04 | Model accelerometric sintetic al componentei oscilatorii a tremorului în repaus și în timpul mișcării voluntare, la frecvența nominală de 5 Hz. |
-| BFKT05 | Reprezentarea clinică a posturii și a mobilității segmentare în boala Parkinson. |
-| BFKT06 | Distribuția bilaterală a încărcării corporale în ortostatism – exemplu sintetic. |
-| COM07 | Organizarea căilor dopaminergice nigrostriatale și tuberoinfundibulare. |
-| COM08 | Reprezentarea circuitelor motorii și a proceselor de dezvoltare foliculară ovariană. |
-| COM09 | Structurile moleculare ale levodopei și cabergolinei, utilizate în contexte terapeutice distincte. |
-| COM10 | Reprezentarea sistemului neuronal și a celulelor implicate în reproducerea umană. |
+10 itemi, 4 opțiuni/item, răspuns unic obligatoriu, încredere opțională, timp cumulat de afișare, export local CSV/JSON; instrument BFKT-0.4-demo, stimulus_set BFKT-clinical-common-0.4. Scorurile candidate: specific 0–6, comun 0–4, total 0–10; barem separat cu acces restricționat. COM07–COM10 sunt itemii-ancoră destinați sincronizării AMF; AMF-0.1-demo păstrează momentan banca sa existentă. Comparabilitatea se evaluează după sincronizare și pilotare, iar scorurile specifice se analizează în cadrul fiecărei specializări. Formele publice rămân separate de formele experimentale confirmatorii. Aprobările aplicabile, evaluarea independentă, testarea cognitivă, pilotarea psihometrică și verificarea dificultății/discriminării preced recrutarea. Exporturile versiunilor anterioare se gestionează distinct.
+ 
+## Fundamentare
+- APTA, boala Parkinson: https://doi.org/10.1093/ptj/pzab302
+- Ghid neurologic, 2024: https://doi.org/10.1007/s00415-024-12687-5
+- Fiziopatologia disfuncției motorii: https://pmc.ncbi.nlm.nih.gov/articles/PMC4913065/
+- OMS, infertilitate asociată disfuncției ovulatorii: https://www.ncbi.nlm.nih.gov/books/NBK620409/
+- Pituitary Society, prolactinoame: https://doi.org/10.1038/s41574-023-00886-5
+- ASRM, prevenirea OHSS: https://www.asrm.org/practice-guidance/practice-committee-documents/prevention-of-moderate-and-severe-ovarian-hyperstimulation-syndrome-a-guideline-2023
+- PubChem: https://pubchem.ncbi.nlm.nih.gov/compound/6047 și https://pubchem.ncbi.nlm.nih.gov/compound/54746.
