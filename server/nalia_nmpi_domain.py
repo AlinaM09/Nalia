@@ -83,7 +83,7 @@ def metrics(kind,y,p,model):
         r=q.metrics(y,p) if len(y)>1 else {"n":1,"mae":float(abs(y-p)[0]),"rmse":float(abs(y-p)[0]),"r2":None,"spearman":None}
         r["interval_coverage"]=float(np.mean(abs(y-p)<=model["half_width"]))
         return r
-    return {"n":len(y),"roc_auc":float(roc_auc_score(y,p)) if len(set(y))==2 else None,"brier":float(brier_score_loss(y,p,labels=[0,1])),"balanced_accuracy":float(balanced_accuracy_score(y,p>=.5)) if len(set(y))==2 else None}
+    return {"n":len(y),"roc_auc":float(roc_auc_score(y,p)) if len(set(y))==2 else None,"brier":float(np.mean((y-p)**2)),"balanced_accuracy":float(balanced_accuracy_score(y,p>=.5)) if len(set(y))==2 else None}
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument("--kind",choices=["MAOB","BBB","AMES"],required=True)
