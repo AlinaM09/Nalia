@@ -137,4 +137,21 @@ class Test(unittest.TestCase):
         self.assertNotIn("candidate_scoring",e["profile"])
         self.assertNotIn(sc["key_digest"],stage.demo.canon(e))
 
+
+    def test_runtime_permissions(self):
+        cid=self.s.create("AML")
+        with self.s.connect() as c:
+            c.execute("SET ROLE nalia_stage_runtime")
+            self.assertEqual(c.execute("SELECT domain FROM nalia_stage.cohorts WHERE id=%s",(cid,)).fetchone()[0],"AML")
+            c.execute("UPDATE nalia_stage.cohorts SET phase='open' WHERE id=%s",(cid,))
+            self.assertTrue(c.execute("SELECT has_table_privilege(current_user,'nalia_stage.responses','DELETE')").fetchone()[0])
+            self.assertFalse(c.execute("SELECT has_table_privilege(current_user,'nalia_stage.snapshots','UPDATE')").fetchone()[0])
+            self.assertFalse(c.execute("SELECT has_table_privilege(current_user,'nalia_stage.releases','DELETE')").fetchone()[0])
+            self.assertFalse(c.execute("SELECT has_table_privilege(current_user,'nalia_stage.ratings','UPDATE')").fetchone()[0])
+            self.assertFalse(c.execute("SELECT has_schema_privilege(current_user,'nalia_stage','CREATE')").fetchone()[0])
+        for sql in ("UPDATE nalia_stage.snapshots SET digest=digest","DELETE FROM nalia_stage.releases","CREATE TABLE nalia_stage.forbidden(id int)","UPDATE nalia_stage.audit SET event=event"):
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                with self.s.connect() as c:
+                    c.execute("SET ROLE nalia_stage_runtime");c.execute(sql)
+
 if __name__=="__main__":unittest.main()
