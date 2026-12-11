@@ -1,5 +1,6 @@
 """NALIA professional workflow — local synthetic-data sandbox ONLY."""
-import json, os, re, secrets, sqlite3, statistics, uuid, hmac
+import json, os, re, secrets, sqlite3, statistics, uuid, hmac, hashlib
+from nalia_professional_scoring import load_keys, analyze as analyze_scores
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
@@ -62,8 +63,10 @@ def canon(p):
     return json.dumps(p,ensure_ascii=False,sort_keys=True,separators=(",",":"))
 
 class Store:
-    def __init__(self,path):
+    def __init__(self,path,keys=None):
         self.path=path
+        self.keys=keys
+        self.key_digest=hashlib.sha256(canon(keys).encode('utf-8')).hexdigest() if keys else None
         with self.connect() as c:
             c.executescript("""CREATE TABLE IF NOT EXISTS state(domain TEXT PRIMARY KEY, phase TEXT NOT NULL, snapshot TEXT, profile TEXT);
             CREATE TABLE IF NOT EXISTS responses(domain TEXT, sid TEXT, data TEXT NOT NULL, PRIMARY KEY(domain,sid));
@@ -112,6 +115,12 @@ class Store:
             if not expert:
                 rr=[json.loads(r[0]) for r in c.execute("SELECT data FROM ratings WHERE domain=? AND snapshot=?",(d,snapshot))]
                 result["expert_n"]=len(rr)
+                if self.keys:
+                    sessions=[json.loads(row[0]) for row in c.execute("SELECT data FROM responses WHERE domain=? ORDER BY sid",(d,))]
+                    result["candidate_scoring"]=analyze_scores(d,sessions,self.keys[d]["answers"],CAT[d]["items"])
+                    result["candidate_scoring"]["key_digest"]=self.key_digest
+                else:
+                    result["candidate_scoring"]={"status":"unavailable","reason":"Barem candidat privat neconfigurat."}
                 result["agreement"]=[]
                 for b in a["blocks"]:
                     vals=[r["ratings"][b["id"]] for r in rr]
@@ -210,4 +219,4 @@ if __name__=="__main__":
     if path.is_relative_to(ROOT) or not path.parent.is_dir(): raise RuntimeError("Baza DEMO trebuie să fie într-un director privat, în afara depozitului.")
     if path.exists() and os.name=="posix" and path.stat().st_mode & 0o077: raise RuntimeError("Permisiuni prea largi.")
     print("NALIA — date sintetice exclusiv. http://127.0.0.1:8768/nalia-prof-admin-demo.html")
-    ThreadingHTTPServer(("127.0.0.1",PORT),handler(Store(path),config)).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1",PORT),handler(Store(path,load_keys(os.environ["NALIA_PROF_KEYS"],CAT,ROOT) if os.environ.get("NALIA_PROF_KEYS") else None),config)).serve_forever()
