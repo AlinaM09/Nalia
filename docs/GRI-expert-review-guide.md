@@ -1,5 +1,5 @@
 # NALIA GRI — ghidul modulului de evaluare independentă
-Versiune evaluată: GRI-0.1.2-demo. Exclusiv demonstrație tehnică, cu coduri fictive. Pagina conține cheia itemilor; nu se trimite participanților. Nicio aprobare sau validare empirică nu este implicită.
+Versiune evaluată: GRI-0.1.3-demo. Exclusiv demonstrație tehnică, cu coduri fictive. Pagina conține cheia itemilor; nu se trimite participanților. Nicio aprobare sau validare empirică nu este implicită.
 
 ## Flux demonstrativ
 1. Deschideți https://alinam09.github.io/Nalia/gri-expert-review.html .

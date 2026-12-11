@@ -144,7 +144,7 @@ jobs:
           }
           JS
 
-      - name: Test five authentic IVF images
+      - name: Audit all credited IVF images and ovarian stage synchronization
         shell: bash
         run: |
           mkdir -p ivf-audit
@@ -157,7 +157,10 @@ jobs:
             ['Ovarian follicle','Mature_ovarian_follicle.png'],
             ['Human sperm','Sperm_%28265_33%29_human.jpg'],
             ['Metaphase II oocyte','Metaphase_meiosis_II.png'],
-            ['IVF laboratory','IVF_laboratory.jpg']
+            ['IVF laboratory','IVF_laboratory.jpg'],
+            ['Genetic laboratory','Gen-Test_im_Labor_durch_eine_Biologin.jpg'],
+            ['Early human embryo','%D0%BF%D0%B5%D1%80%D0%B2%D1%8B%D0%B5_%D1%81%D1%83%D1%82%D0%BA%D0%B8'],
+            ['Day-four human embryo','%D0%BD%D0%B0_4-%D0%B5_%D1%81%D1%83%D1%82%D0%BA%D0%B8']
           ];
           const report=[];
           const failures=[];
@@ -173,8 +176,32 @@ jobs:
               for (const locale of ['ro','en']) {
                 await page.locator('button[data-locale="'+locale+'"]').click();
                 assert.equal(await page.locator('html').getAttribute('lang'),locale);
+                // Test the comparative module separately: all ten stage-specific illustrations, both locales.
+                await page.locator('#tab-endo').click();
+                await page.locator('#endo').waitFor({state:'visible'});
+                const seen=[new Set(),new Set()], descriptions=[new Set(),new Set()];
+                for(const stage of [0,1,2,3,4,0]){
+                  await page.locator('#ivfEndoStep').evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},stage);
+                  assert.ok((await page.locator('#ivfEndoTitle').innerText()).startsWith((stage+1)+' / 5'), 'Incorrect stage title');
+                  for(const [i,id,tid] of [[0,'naturalFol','naturalText'],[1,'stimFol','stimText']]){
+                    const img=page.locator('#'+id);
+                    await img.scrollIntoViewIfNeeded();
+                    await img.evaluate(e=>e.decode());
+                    const data=await img.evaluate(e=>({src:e.getAttribute('src'),alt:e.alt,stage:e.dataset.stage,w:e.naturalWidth,h:e.naturalHeight}));
+                    assert.ok(data.w>0&&data.h>0&&data.alt&&data.src.startsWith('data:image/svg+xml'),'Missing stage-specific anatomical illustration');
+                    assert.equal(data.stage,stage+'-'+(locale==='ro'));
+                    const description=await page.locator('#'+tid).innerText();
+                    assert.ok(description.trim(),'Missing physiological explanation');
+                    seen[i].add(data.src);descriptions[i].add(description);
+                  }
+                  assert.notEqual(await page.locator('#naturalFol').getAttribute('src'),await page.locator('#stimFol').getAttribute('src'),'Natural and stimulated images must differ');
+                }
+                for(let i=0;i<2;i++){assert.equal(seen[i].size,5,'Static or repeated stage image');assert.equal(descriptions[i].size,5,'Static or repeated physiological explanation');}
+                console.log(name,locale,'PASS all five comparative ovarian stages and return to baseline');
+                await page.locator('#tab-ivf').click();
+                await page.locator('#ivf').waitFor({state:'visible'});
                 const figures=page.locator('#ivf .nalia-ivf-cover, #ivf .nalia-ivf-real');
-                assert.equal(await figures.count(),5,'Expected exactly five authentic IVF figures');
+                assert.equal(await figures.count(),expected.length,'Credited IVF inventory does not match the reviewed manifest');
                 for (const [i,[label,file]] of expected.entries()) {
                   const figure=figures.filter({has:page.locator('img[src*="'+file+'"]')});
                   const item={browser:name,locale,label,file};
@@ -206,7 +233,7 @@ jobs:
           }
           writeFileSync('ivf-audit/report.json',JSON.stringify({commit:process.env.GITHUB_SHA,report,failures},null,2));
           assert.deepEqual(failures,[],'IVF image audit failures');
-          assert.equal(report.length,20,'Expected five images in two browsers and two languages');
+          assert.equal(report.length,expected.length*4,'Every credited figure must pass in both browsers and languages');
           JS
       - name: Upload IVF image audit evidence
         if: always()

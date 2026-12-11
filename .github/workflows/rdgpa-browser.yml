@@ -17,7 +17,9 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium webkit
       - name: Validate JavaScript syntax
-        run: node --check nalia-rdgpa-v1.js
+        run: |
+          node --check nalia-rdgpa-v1.js
+          node tests/gri-bank-consistency.mjs
       - name: Test checked-out website
         run: |
           python3 -m http.server 8765 > /tmp/nalia-http.log 2>&1 &

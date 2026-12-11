@@ -1,11 +1,11 @@
-# Shared strict validation for GRI-0.1.2-demo long exports.
+# Shared strict validation for GRI-0.1.3-demo long exports.
 validate_gri <- function(input) {
   d <- read.csv(input, colClasses="character", check.names=FALSE, na.strings=NULL)
   fields <- c("id","version","cohort","arm","form_order","pre_score","post_score","delta","training_ms","training_actions","phase","form","item","domain","answer","correct","confidence_pct","response_ms")
   domains <- c("dominant","recessive","penetrance","susceptibility","uncertainty","pgt","joint")
   keys <- list(A=c(2,3,3,4,1,2,3),B=c(3,4,1,2,3,4,1))
   if (!identical(names(d),fields) || !nrow(d) || anyNA(d)) stop("Invalid schema or empty file")
-  if (any(d$version!="GRI-0.1.2-demo") || any(!grepl("^[0-9a-f]{32}$",d$id)) ||
+  if (any(d$version!="GRI-0.1.3-demo") || any(!grepl("^[0-9a-f]{32}$",d$id)) ||
       any(!d$cohort %in% c("G1","G2","G3")) || any(!d$arm %in% c("text","interactive")) ||
       any(!d$form_order %in% c("AB","BA"))) stop("Invalid version or category")
   check_int <- function(x,lo,hi) {

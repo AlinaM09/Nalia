@@ -13,7 +13,7 @@ rows <- do.call(rbind,lapply(1:120,function(i){
     f <- substr(order,k,k); phase <- c("pre","post")[k]
     p <- plogis(-.25+b+.25*(k==2)+.55*(arm=="interactive" && k==2)+.12*(f=="B")+seq(-.6,.6,length.out=7))
     y <- rbinom(7,1,p)
-    data.frame(id=sprintf("%032x",i),version="GRI-0.1.2-demo",cohort=cohort,arm=arm,
+    data.frame(id=sprintf("%032x",i),version="GRI-0.1.3-demo",cohort=cohort,arm=arm,
       form_order=order,pre_score=0,post_score=0,delta=0,training_ms=100,training_actions=if(arm=="text")0 else 2,
       phase=phase,form=f,item=paste0(f,1:7),domain=domains,
       answer=ifelse(y==1,keys[[f]],keys[[f]]%%4+1),correct=y,confidence_pct=80,response_ms=100)

@@ -89,7 +89,7 @@ function drawResult(){
  btn(box,"Deschide modulul experimental GRI","Open GRI research module",()=>go("study"));
 }
 /* NALIA-GRI 0.1.2: local demonstration only. No personal genetic inputs. */
-const GRI_VERSION="GRI-0.1.2-demo";
+const GRI_VERSION="GRI-0.1.3-demo";
 const griForms={
   "A": [
     [
@@ -141,13 +141,13 @@ const griForms={
       "susceptibility"
     ],
     [
-      "Un bunic are Parkinson. Familia nu dispune de un rezultat molecular. Ce concluzie privind transmiterea unei variante patogene specifice este susținută de date?",
-      "A grandparent has Parkinson disease. The family has no molecular result. Which conclusion about transmission of a specific pathogenic variant is supported?",
+      "O bunică are Parkinson, iar raportul molecular descrie o variantă cu semnificație incertă (VUS). Ce concluzie privind rolul patogen al variantei este susținută de date?",
+      "A grandmother has Parkinson disease and a molecular report describes a variant of uncertain significance (VUS). Which conclusion about the variant's pathogenic role is supported?",
       [
-        "Probabilitatea specifică nu poate fi stabilită din antecedent / The specific probability cannot be established from family history",
-        "Probabilitatea se calculează presupunând transmitere dominantă / The probability is calculated by assuming dominant inheritance",
-        "Probabilitatea se calculează presupunând transmitere recesivă / The probability is calculated by assuming recessive inheritance",
-        "Probabilitatea se estimează din vârsta debutului bunicului / The probability is estimated from the grandparent's age at onset"
+        "Rolul patogen rămâne nedeterminat fără dovezi suplimentare / Pathogenicity remains undetermined without additional evidence",
+        "Rolul patogen este confirmat de antecedentul familial / Pathogenicity is confirmed by family history",
+        "Rolul patogen este exclus prin clasificarea VUS / Pathogenicity is excluded by VUS classification",
+        "Rolul patogen se stabilește din vârsta debutului / Pathogenicity is established from age at onset"
       ],
       0,
       "uncertainty"
@@ -168,10 +168,7 @@ const griForms={
       "Într-un model matematic fictiv, probabilitatea transmiterii unei variante este 50%, iar dintre purtători 40% manifestă boala până la vârsta specificată. Care este probabilitatea de a moșteni varianta ȘI de a manifesta boala până la acea vârstă?",
       "In a fictional mathematical model, variant transmission is 50% and 40% of carriers develop disease by a specified age. What is the probability of both inheriting the variant AND developing disease by that age?",
       [
-        "40%",
-        "90%",
-        "20%",
-        "50%"
+        "40%","30%","20%","50%"
       ],
       2,
       "joint"
@@ -251,13 +248,10 @@ const griForms={
       "pgt"
     ],
     [
-      "Într-un model matematic fictiv, probabilitatea transmiterii unei variante este 25%, iar dintre purtători 60% manifestă boala până la vârsta specificată. Care este probabilitatea de a moșteni varianta ȘI de a manifesta boala până la acea vârstă?",
-      "In a fictional mathematical model, variant transmission is 25% and 60% of carriers develop disease by a specified age. What is the probability of both inheriting the variant AND developing disease by that age?",
+      "Într-un model matematic fictiv, probabilitatea transmiterii unei variante este 50%, iar dintre purtători 60% manifestă boala până la vârsta specificată. Care este probabilitatea de a moșteni varianta ȘI de a manifesta boala până la acea vârstă?",
+      "In a fictional mathematical model, variant transmission is 50% and 60% of carriers develop disease by a specified age. What is the probability of both inheriting the variant AND developing disease by that age?",
       [
-        "15%",
-        "60%",
-        "25%",
-        "85%"
+        "30%","60%","50%","20%"
       ],
       0,
       "joint"
