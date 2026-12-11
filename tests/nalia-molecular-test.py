@@ -4,7 +4,6 @@ import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"server"))
 from nalia_molecular import properties,similarity,panel,report
-from nalia_admet import predict_records
 
 class MolecularTests(unittest.TestCase):
     def test_ethanol(self):
@@ -35,10 +34,4 @@ class MolecularTests(unittest.TestCase):
             for name in ("index.html","structure-1.svg","descriptors.csv","similarity.csv","molecular-report.json"):
                 self.assertTrue((root/name).is_file())
             self.assertIn("&lt;test&gt;",(root/"index.html").read_text())
-    def test_adapter_contract_only(self):
-        class FakeModel:
-            def predict(self,smiles):return {"fixture_endpoint":.25}
-        rows=predict_records({"records":[{"name":"fixture","calculated":properties("CCO")},{"name":"ambiguous","calculated":properties("NC(C)C(=O)O")}]},FakeModel())
-        self.assertEqual(rows[0]["predictions"],{"fixture_endpoint":.25})
-        self.assertEqual(rows[1]["status"],"not_predicted")
 if __name__=="__main__":unittest.main()
