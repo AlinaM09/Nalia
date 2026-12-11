@@ -67,6 +67,25 @@ class Stage:
             c.execute("INSERT INTO nalia_stage.invitations(id,cohort_id,token_digest,expires_at) VALUES (%s,%s,%s,%s)",(iid,cid,token_hash(token),expires(hours)))
             audit(c,cid,"invite")
         return iid,token
+    def auto_invite(self,cid,domain):
+        """One synthetic session per automatically issued credential.
+        Cap invitation issuance in each lot, including abandoned attempts.
+        """
+        token=secrets.token_urlsafe(32)
+        with self.connect() as c:
+            d,phase=self.cohort(c,cid,True)
+            if d!=domain or phase!="open":raise ValueError("Lot indisponibil")
+            n=c.execute("SELECT count(*) FROM nalia_stage.invitations WHERE cohort_id=%s",(cid,)).fetchone()[0]
+            if n>=200:raise ValueError("Limita demonstrativă de invitații a fost atinsă")
+            iid=uuid.uuid4()
+            c.execute("INSERT INTO nalia_stage.invitations(id,cohort_id,token_digest,expires_at) VALUES (%s,%s,%s,%s)",(iid,cid,token_hash(token),expires(24)))
+            audit(c,cid,"invite")
+        return iid,token
+    def share_domain(self,cid):
+        with self.connect() as c:
+            d,phase=self.cohort(c,cid)
+            if phase=="closed":raise ValueError("Lot închis")
+            return d
     def revoke(self,cid,iid):
         with self.connect() as c:
             _,phase=self.cohort(c,cid,True)
