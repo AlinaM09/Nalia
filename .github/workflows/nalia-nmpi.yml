@@ -1,0 +1,64 @@
+name: NALIA NMPI calibration and independent PK/tox training
+on:
+  push:
+    paths:
+      - 'server/nalia_nmpi.py'
+      - 'tests/nalia-nmpi-test.py'
+      - '.github/workflows/nalia-nmpi.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-qsar-requirements.txt
+      - run: python tests/nalia-nmpi-test.py -v
+  calibration:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-qsar-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: nalia-maob-research-audit
+          run-id: 48810343731
+          github-token: ${{ github.token }}
+          path: /tmp/maob
+      - run: python server/nalia_nmpi.py --maob /tmp/maob --out /tmp/calibration
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nalia-maob-calibration
+          path: /tmp/calibration/
+          retention-days: 7
+  binary:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        endpoint: [BBB, AMES]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-qsar-requirements.txt
+      - run: python server/nalia_nmpi.py --binary ${{ matrix.endpoint }} --out /tmp/nmpi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nalia-${{ matrix.endpoint }}-audit
+          path: /tmp/nmpi/
+          retention-days: 7
