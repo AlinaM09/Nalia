@@ -2,7 +2,7 @@ name: NALIA browser smoke test
 on:
   push:
     branches: [main]
-    paths: ['index.html', '.github/workflows/nalia-browser-audit.yml']
+    paths: ['index.html', 'nalia-research-studio.html', '.github/workflows/nalia-browser-audit.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,23 @@ jobs:
               const errors=[];
               page.on('pageerror', e=>errors.push(String(e)));
               await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+              const researchButton=page.locator('#nalia-research-studio-button');
+              assert.equal(await researchButton.count(),1);
+              await researchButton.click();
+              await page.waitForURL('**/nalia-research-studio.html');
+              assert.equal(await page.locator('h1').textContent(),'NALIA Research Studio');
+              assert.equal(await page.locator('article').count(),4);
+              for(const href of ['nalia-predictive-studio.html','nalia-predictive.html','nalia-research-data.html','nalia-bio-data.html','nalia-research-data.html#exporthtml','nalia-bio-data.html#figure']){
+                const link=page.locator('article a[href="'+href+'"]');
+                assert.equal(await link.count(),1);
+                const target=new URL(href,page.url());
+                const response=await page.request.get(target.href.split('#')[0]);
+                assert.ok(response.ok(),'Research Studio destination unavailable: '+href);
+                if(target.hash)assert.ok((await response.text()).includes('id="'+target.hash.slice(1)+'"'),'Missing report anchor: '+href);
+              }
+              await page.locator('header a[href="index.html"]').click();
+              await page.waitForURL('**/index.html');
+              console.log('PASS Research Studio navigation and destinations');
               await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               await page.locator('#tab-epi').waitFor();
               const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(es=>es.map(e=>e.id.slice(4)));
@@ -125,6 +142,23 @@ jobs:
               page.on('pageerror', e=>errors.push(String(e)));
               const response=await page.goto(process.env.NALIA_URL+'index.html?audit='+process.env.GITHUB_SHA,{waitUntil:'domcontentloaded',timeout:60000});
                 assert.ok(response?.ok(), 'Public HTTP status '+response?.status());
+              const researchButton=page.locator('#nalia-research-studio-button');
+              assert.equal(await researchButton.count(),1);
+              await researchButton.click();
+              await page.waitForURL('**/nalia-research-studio.html');
+              assert.equal(await page.locator('h1').textContent(),'NALIA Research Studio');
+              assert.equal(await page.locator('article').count(),4);
+              for(const href of ['nalia-predictive-studio.html','nalia-predictive.html','nalia-research-data.html','nalia-bio-data.html','nalia-research-data.html#exporthtml','nalia-bio-data.html#figure']){
+                const link=page.locator('article a[href="'+href+'"]');
+                assert.equal(await link.count(),1);
+                const target=new URL(href,page.url());
+                const response=await page.request.get(target.href.split('#')[0]);
+                assert.ok(response.ok(),'Research Studio destination unavailable: '+href);
+                if(target.hash)assert.ok((await response.text()).includes('id="'+target.hash.slice(1)+'"'),'Missing report anchor: '+href);
+              }
+              await page.locator('header a[href="index.html"]').click();
+              await page.waitForURL('**/index.html');
+              console.log('PASS Research Studio navigation and destinations');
               await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
               await page.locator('#tab-epi').waitFor();
               const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(es=>es.map(e=>e.id.slice(4)));
