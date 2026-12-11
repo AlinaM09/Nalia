@@ -1,0 +1,80 @@
+name: NALIA visual stimulus evidence
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/nalia-stimulus-evidence.yml', 'index.html', 'molecular-lab.html', 'research-stimuli.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Capture current rendered biomedical stimuli
+        shell: bash
+        run: |
+          python3 -m http.server 8765 > /tmp/nalia-evidence-server.log 2>&1 &
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          mkdir -p stimulus-evidence
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          import { writeFileSync } from 'node:fs';
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({viewport:{width:1440,height:1000}});
+          const records=[];
+          const base='http://127.0.0.1:8765/';
+          const nav=async id=>{
+            const tab=page.locator('#tab-'+id);
+            if(await tab.isVisible())await tab.click();
+            else{
+              const quick=page.locator('#nalia-home-cover button[data-nalia-target="'+id+'"]');
+              if(await quick.isVisible())await quick.click();
+              else{
+                await page.locator('#nalia-cover-nav button[data-nalia-category="modules"]').click();
+                await page.locator('#nalia-dialog-options button').filter({hasText:await tab.innerText()}).click();
+              }
+            }
+            await page.locator('#'+id).waitFor({state:'visible'});
+          };
+          try{
+            await page.goto(base+'index.html',{waitUntil:'domcontentloaded'});
+            await nav('motion');
+            for(let i=0;i<16;i++){
+              await page.locator('#embchapters button').nth(i).click();
+              const im=page.locator('#embStageImage');
+              await page.waitForFunction(()=>{const e=document.getElementById('embStageImage');return e.complete&&e.naturalWidth>0&&e.getAttribute('src')===e.currentSrc||e.complete&&e.naturalWidth>0;},null,{timeout:30000});
+              await im.scrollIntoViewIfNeeded();
+              await im.screenshot({path:'stimulus-evidence/emb-'+String(i+1).padStart(2,'0')+'.png'});
+              records.push({stage:i+1,alt:await im.getAttribute('alt'),size:await im.evaluate(e=>[e.naturalWidth,e.naturalHeight]),credit:await page.locator('#embImageCredit').innerText()});
+            }
+            await nav('epi');
+            await page.locator('#epigenetics-research-illustration img').scrollIntoViewIfNeeded();
+            await page.waitForFunction(()=>document.querySelector('#epigenetics-research-illustration img').naturalWidth===1774);
+            await page.locator('#epigenetics-research-illustration').screenshot({path:'stimulus-evidence/snca.png'});
+            await page.goto(base+'molecular-lab.html',{waitUntil:'domcontentloaded'});
+            await page.locator('#pd-ivf-illustration img').scrollIntoViewIfNeeded();
+            await page.waitForFunction(()=>document.querySelector('#pd-ivf-illustration img').naturalWidth>0);
+            await page.locator('#pd-ivf-illustration').screenshot({path:'stimulus-evidence/molecular.png'});
+            await page.goto(base+'research-stimuli.html',{waitUntil:'domcontentloaded'});
+            await page.locator('main').screenshot({path:'stimulus-evidence/research-stimuli.png'});
+            writeFileSync('stimulus-evidence/report.json',JSON.stringify({commit:process.env.GITHUB_SHA,records},null,2));
+            assert.equal(records.length,16);
+          }finally{await browser.close()}
+          JS
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nalia-stimulus-evidence
+          path: stimulus-evidence/
+          retention-days: 7
