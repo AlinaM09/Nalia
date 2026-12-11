@@ -1,0 +1,52 @@
+name: Import five original embryology images
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/embryology-hd-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow
+      - name: Download and verify all five original files
+        run: |
+          python - <<'PY'
+          import json, pathlib, urllib.request, time
+          from PIL import Image
+          target = pathlib.Path('assets/embryology-hd')
+          items = json.loads((target/'sources.json').read_text())
+          for item in items:
+              dst = target/item['name']
+              req = urllib.request.Request(item['url'], headers={'User-Agent':'NALIA educational atlas (github.com/AlinaM09/Nalia) original image import'})
+              for i in range(3):
+                  try:
+                      with urllib.request.urlopen(req, timeout=40) as response:
+                          data = response.read(15000000)
+                      dst.write_bytes(data)
+                      with Image.open(dst) as im:
+                          assert im.size == (item['width'],item['height']), (item['name'],im.size)
+                          im.verify()
+                      print(item['name'], item['width'], item['height'], len(data))
+                      break
+                  except Exception:
+                      if i == 2: raise
+                      time.sleep(3*(i+1))
+          PY
+      - name: Commit verified assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/embryology-hd/*.jpg assets/embryology-hd/*.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Store five verified original embryology images"
+          git push origin HEAD:main
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds
