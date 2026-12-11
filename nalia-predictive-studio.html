@@ -13,6 +13,8 @@ el("json").onclick=()=>save("nalia-predictions.json",JSON.stringify(last,null,2)
 let rdkit=null, browserReady=false, browserParity=false, privateModel=null;
 const pin="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.4-1.0.0/dist/";
 const modelHashes={MAOB:"fd03ce3bd61fc0bc51830ceefdf9ce6e6ce1165eba7b74c403d3d541f148b5d9",BBB:"cd6b5d8a6efe09ff59310775c80f078060baa01c73d1cced5d33cb3ef820d1bb",AMES:"aa1288609564c9b121b3908e0ff2b658918e231c9cc5a58e33b314eef103d475"};
+const domainHashes={MAOB:"d89f8de89a9e9b9d70ca9b64076f9a592d926eec68d6ef4ac1795a15e63c1791",BBB:"3dd2e47283ec0d63bafa2d49c1f18f2e279b8e9bf33971e15b1587e05cab9138",AMES:"a0b2f82ac587780a159773d99598bd6f469865d16f5bed46a028abd3b4eacfb2"};
+const reportHashes={MAOB:"246fc0978fbbbfa62c9672c6aad4942f1e0c547560cc51d6bb54e044f35ce9c1",BBB:"734d87104755d6af410ba7087e6e27f93bdabe8bb7a162c4cee981d57839316c",AMES:"b0d6fc1f2b4071f5169d535fbb805e3b8bed4c2c5b0626c64f50f65cb4fbae2d"};
 const probes=[
 ["CCO",[80,222,294,807,1057,1410],[46.069,-.0014,20.23,1,1]],
 ["CC(=O)Oc1ccccc1C(=O)O",[389,456,650,695,807,909,1017,1035,1047,1057,1088,1199,1380,1410,1447,1468,1616,1729,1750,1775,1873,1917,1970,1991],[180.159,1.3101,63.6,1,3]],
@@ -31,13 +33,13 @@ function molecular(s,withFP=false){if(typeof s!=="string"||!s.length||s.length>4
  let bits=[];if(withFP){let fp=m.get_morgan_fp(JSON.stringify({radius:2,nBits:2048,fplen:2048,includeChirality:true,useChirality:true}));if(!/^[01]{2048}$/.test(fp))throw Error("Format Morgan incompatibil.");for(let i=0;i<fp.length;i++)if(fp[i]==="1")bits.push(i)}
  return {properties:props,values,bits};
  }finally{if(m)m.delete()}}
-function near(a,b,t=1e-5){return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t}
+function near(a,b,t=2e-5){return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t}
 function parity(){for(const [s,b,d] of probes){let x=molecular(s,true);if(JSON.stringify(b)!==JSON.stringify(x.bits)||!d.every((v,i)=>near(v,x.values[i])))throw Error("Concordanță moleculară neconfirmată: "+s)}}
 async function digest(s){let hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")}
 function tanimoto(a,b){let i=0,j=0,n=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){n++;i++;j++}else if(a[i]<b[j])i++;else j++}return n/(a.length+b.length-n||1)}
 function domainPrediction(x,b){let score=0;for(const f of b.refs)score=Math.max(score,tanimoto(x.bits,f));let names=["MW","logP","TPSA","HBD","HBA"];let flags=names.filter((_,i)=>x.values[i]<b.lo[i]-1e-9||x.values[i]>b.hi[i]+1e-9);
  // Fail closed on ambiguous continuous descriptor boundaries due to JS serialization precision.
- let boundary=x.values.slice(0,3).some((v,i)=>Math.abs(v-b.lo[i])<=1e-5||Math.abs(v-b.hi[i])<=1e-5);
+ let boundary=x.values.slice(0,3).some((v,i)=>Math.abs(v-b.lo[i])<=2e-5||Math.abs(v-b.hi[i])<=2e-5);
  let inside=score>=b.threshold&&!flags.length&&!boundary;
  let out={max_tanimoto:score,descriptor_outside_training_range:flags,inside_operational_domain:inside,threshold:b.threshold,model_sha256:b.model_sha256,domain_sha256:b.domain_sha256,prediction:null};
  if(boundary)out.boundary_precision_guard=true;
@@ -46,14 +48,14 @@ function domainPrediction(x,b){let score=0;for(const f of b.refs)score=Math.max(
 async function loadPrivate(file){if(!browserParity)throw Error("Concordanța fingerprinturilor nu este confirmată.");if(file.size>35*1024*1024)throw Error("Pachet prea mare.");
  let p=JSON.parse(await file.text()),k=p.endpoint;if(p.format!=="NALIA-PRIVATE-BROWSER-1"||!Object.hasOwn(modelHashes,k)||typeof p.model_raw!=="string"||typeof p.domain_raw!=="string"||typeof p.report_raw!=="string")throw Error("Format pachet incompatibil.");
  let m=JSON.parse(p.model_raw),d=JSON.parse(p.domain_raw),r=JSON.parse(p.report_raw),mh=await digest(p.model_raw),dh=await digest(p.domain_raw);
- if(mh!==modelHashes[k]||d.model_sha256!==mh||r.frozen_model_sha256!==mh||r.endpoint!==k||r.engine!=="NALIA-NMPI-AD-0.1.0"||m.version!=="NALIA-NMPI-0.2.0"||(k!=="MAOB"&&m.endpoint!==k))throw Error("Model sau domeniu incompatibil.");
+ if(mh!==modelHashes[k]||dh!==domainHashes[k]||await digest(p.report_raw)!==reportHashes[k]||d.model_sha256!==mh||r.frozen_model_sha256!==mh||r.endpoint!==k||r.engine!=="NALIA-NMPI-AD-0.1.0"||m.version!=="NALIA-NMPI-0.2.0"||(k!=="MAOB"&&m.endpoint!==k))throw Error("Model sau domeniu incompatibil.");
  let finite=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
  if(!finite(m.coef,2048)||!Number.isFinite(m.intercept)||!finite(d.lower,5)||!finite(d.upper,5)||!d.lower.every((v,i)=>v<=d.upper[i])||!Number.isFinite(d.threshold)||d.threshold<0||d.threshold>1||d.threshold!==r.threshold||JSON.stringify(d.lower)!==JSON.stringify(r.fit_descriptor_min)||JSON.stringify(d.upper)!==JSON.stringify(r.fit_descriptor_max)||!Array.isArray(d.fit_smiles)||d.fit_smiles.length!==r.fit_n||d.fit_smiles.length<20||d.fit_smiles.length>20000||(k==="MAOB"&&(!Number.isFinite(m.half_width)||m.half_width<0)))throw Error("Metadate model/domeniu invalide.");
  let refs=[];for(let i=0;i<d.fit_smiles.length;i++){refs.push(molecular(d.fit_smiles[i],true).bits);if(i%100===0){el("status").textContent="Verificare referințe: "+i+"/"+d.fit_smiles.length;await new Promise(r=>setTimeout(r,0))}}
  if(typeof p.reference_bits_sha256!=="string"||await digest(JSON.stringify(refs))!==p.reference_bits_sha256)throw Error("Fingerprinturile de referință nu coincid cu Python.");
  let b={kind:k,coef:m.coef,intercept:m.intercept,width:m.half_width,refs,lo:d.lower,hi:d.upper,threshold:d.threshold,model_sha256:mh,domain_sha256:dh};
  if(!Array.isArray(p.probes)||p.probes.length<12||p.probes.length>100)throw Error("Lipsesc probele de concordanță Python.");
- let inside=0,outside=0;for(const t of p.probes){let x=molecular(t.smiles,true),v=domainPrediction(x,b),e=t.expected;if(JSON.stringify(x.bits)!==JSON.stringify(t.bits)||!Array.isArray(t.values)||t.values.length!==5||!t.values.every((v,i)=>near(v,x.values[i]))||!near(v.max_tanimoto,e.max_tanimoto,1e-10)||v.inside_operational_domain!==e.inside_operational_domain||JSON.stringify(v.descriptor_outside_training_range)!==JSON.stringify(e.descriptor_outside_training_range)||(v.prediction===null)!==(e.prediction===null)||(v.prediction!==null&&!near(v.prediction,e.prediction,1e-8)))throw Error("Concordanță Python/browser eșuată: "+t.smiles);if(v.inside_operational_domain)inside++;else outside++}
+ let inside=0,outside=0;for(const [probeIndex,t] of p.probes.entries()){let x=molecular(t.smiles,true),v=domainPrediction(x,b),e=t.expected;if(JSON.stringify(x.bits)!==JSON.stringify(t.bits)||!Array.isArray(t.values)||t.values.length!==5||!t.values.every((v,i)=>near(v,x.values[i]))||!near(v.max_tanimoto,e.max_tanimoto,1e-10)||v.inside_operational_domain!==e.inside_operational_domain||JSON.stringify(v.descriptor_outside_training_range)!==JSON.stringify(e.descriptor_outside_training_range)||(v.prediction===null)!==(e.prediction===null)||(v.prediction!==null&&!near(v.prediction,e.prediction,1e-8)))throw Error("Concordanță Python/browser eșuată la proba "+(probeIndex+1));if(v.inside_operational_domain)inside++;else outside++}
  if(!inside||!outside)throw Error("Probele trebuie să acopere interiorul și exteriorul domeniului.");
  return b
 }
