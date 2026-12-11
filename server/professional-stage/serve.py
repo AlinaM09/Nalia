@@ -5,14 +5,15 @@ import json, mimetypes, os, re, secrets, sys
 from pathlib import Path
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 from api import make_app
-from stage import token_hash
+from stage import token_hash, CAT
+from nalia_professional_scoring import load_keys
 ROOT=Path(__file__).resolve().parents[2]
 HERE=Path(__file__).resolve().parent
 PORT=8770
 ORIGIN=f"http://127.0.0.1:{PORT}"
 DOMAINS=("amf","bfkt","aml","amg")
-def browser_app(dsn,admin_digest):
-    backend=make_app(dsn,admin_digest,ORIGIN)
+def browser_app(dsn,admin_digest,keys=None):
+    backend=make_app(dsn,admin_digest,ORIGIN,keys)
     def app(env,start):
         path=env.get("PATH_INFO","")
         def respond(status,body,content_type):
@@ -49,5 +50,5 @@ if __name__=="__main__":
     print("SYNTHETIC STAGING ONLY. Use isolated test DB. Never expose this server.",flush=True)
     print("Private administrator test token: "+token,flush=True)
     print(ORIGIN+"/stage/admin",flush=True)
-    with make_server("127.0.0.1",PORT,browser_app(dsn,token_hash(token)),handler_class=QuietHandler) as server:
+    with make_server("127.0.0.1",PORT,browser_app(dsn,token_hash(token),load_keys(os.environ['NALIA_STAGE_KEYS'],CAT,ROOT) if os.environ.get('NALIA_STAGE_KEYS') else None),handler_class=QuietHandler) as server:
         server.serve_forever()
