@@ -8,12 +8,12 @@ let active=null,saved=null,busy=false,epoch=0,joining=false,bypass=false;
 const params=new URLSearchParams(location.hash.slice(1)),autoLink=params.has('lot')&&params.has('access'),domain=location.pathname.match(/nalia-(amf|bfkt|aml|amg)-demo\.html$/i)?.[1]?.toUpperCase();
 function add(tag,p,text){const e=document.createElement(tag);if(text)e.textContent=text;p.append(e);return e}
 const panel=document.createElement("fieldset");panel.className="consent-panel";add("legend",panel,"Centralizare PostgreSQL — exclusiv test sintetic");
-add("p",panel,"Introduceți invitația de test alocată de cercetător. La final, răspunsurile sintetice sunt transmise automat în baza de test. Utilizați exclusiv date fictive.");
+add("p",panel,autoLink?"La final, răspunsurile sintetice sunt transmise automat în baza de test. Utilizați exclusiv date fictive.":"Introduceți invitația de test alocată de cercetător. La final, răspunsurile sintetice sunt transmise automat în baza de test. Utilizați exclusiv date fictive.");
 const l=add("label",panel,"Cod lot DEMO "),cohort=add("input",l);cohort.autocomplete="off";cohort.placeholder="UUID lot";
 const l2=add("label",panel,"Token individual DEMO "),token=add("input",l2);token.type="password";token.autocomplete="off";
 const l3=add("label",panel),consent=add("input",l3);consent.type="checkbox";l3.append(" Confirm transmiterea automată a sesiunii sintetice.");
 const joinStatus=add("p",panel);joinStatus.setAttribute("role","status");
-if(autoLink){l.hidden=true;l2.hidden=true;cohort.value=params.get("lot");add("p",panel,"Codul individual este generat automat la începerea evaluării. Nu trebuie să completați niciun cod.");}
+if(autoLink){l.hidden=true;l2.hidden=true;l.style.display="none";l2.style.display="none";cohort.value=params.get("lot");add("p",panel,"Codul individual este generat automat la începerea evaluării. Nu trebuie să completați niciun cod.");}
 panel.hidden=true;start.before(panel);
 const status=add("p",finish),retry=add("button",finish,"Reîncearcă transmiterea DEMO");retry.type="button";retry.hidden=true;status.setAttribute("role","status");
 async function submit(){if(!saved||!active||busy)return;busy=true;const e=epoch,ctx=active,p=saved;retry.hidden=true;status.textContent="Transmitere în curs…";try{const res=await fetch("/api/stage/participant/submit",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+ctx.token},body:JSON.stringify({cohort:ctx.cohort,payload:p}),cache:"no-store"});const data=await res.json();if(!res.ok||data.accepted!==true)throw Error(data.error||"Transmitere respinsă");if(e===epoch){status.textContent="Sesiune DEMO confirmată în PostgreSQL.";saved=null;active=null}}catch(err){if(e===epoch){status.textContent="Transmitere neconfirmată: "+err.message;retry.hidden=false}}finally{busy=false}}retry.onclick=submit;
