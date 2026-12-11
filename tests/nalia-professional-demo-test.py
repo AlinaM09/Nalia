@@ -1,5 +1,8 @@
-import importlib.util, pathlib, tempfile, unittest, uuid, copy
+import importlib.util, pathlib, tempfile, unittest, uuid, copy, sys, json, threading, urllib.request, urllib.error
+from http.server import ThreadingHTTPServer
 ROOT=pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"server"))
+import nalia_professional_scoring as scoring
 spec=importlib.util.spec_from_file_location("prof", ROOT/"server/nalia-professional-demo.py")
 prof=importlib.util.module_from_spec(spec);spec.loader.exec_module(prof)
 def session(d,answer="A"):
@@ -53,4 +56,71 @@ class Test(unittest.TestCase):
     def test_empty(self):
         self.assertIsNone(self.s.view("AMF")["profile"]["items"][0]["percentages"]["A"])
         with self.assertRaises(ValueError):self.s.control("AMF","closed")
+
+    def test_scoring_and_privacy(self):
+        # Deliberately artificial key: this is not the scientific answer key.
+        candidate={"schema":scoring.KEY_SCHEMA,"status":"candidate-demo","domains":{d:{"instrument":b["instrument"],"source_blob":b["source_blob"],"answers":{i["id"]:"A" for i in b["items"]}} for d,b in prof.CAT.items()}}
+        keys=scoring.validate_keys(candidate,prof.CAT)
+        d="BFKT"
+        self.s=prof.Store(pathlib.Path(self.tmp.name)/"scored.sqlite",keys)
+        self.s.control(d,"open")
+        for a in ("A","B","A","B"):
+            self.s.submit(d,session(d,a))
+        sc=self.s.view(d)["candidate_scoring"]
+        self.assertEqual(sc["score_mean"],5)
+        self.assertEqual(sc["score_distribution"]["10"],2)
+        self.assertAlmostEqual(sc["kr20_exploratory"],1)
+        self.assertAlmostEqual(sc["item_statistics"][0]["corrected_item_total_r"],1)
+        self.assertAlmostEqual(sc["brier_descriptive"],.34)
+        self.assertEqual(sc["item_statistics"][0]["p_correct"],.5)
+        self.assertEqual(sc["brier_n_responses"],40)
+        self.s.control(d,"closed")
+        self.assertNotIn("candidate_scoring",self.s.view(d,True))
+        wrong=copy.deepcopy(candidate);wrong["domains"][d]["source_blob"]="bad"
+        with self.assertRaises(ValueError):scoring.validate_keys(wrong,prof.CAT)
+        with self.assertRaises(ValueError):scoring.load_keys(ROOT/"server/professional-catalog-demo.json",prof.CAT,ROOT)
+    def test_visual_catalog(self):
+        for d,b in prof.CAT.items():
+            self.assertEqual(len(b["items"]),10)
+            self.assertEqual(len(b["blocks"]),5)
+            self.assertEqual([x for block in b["blocks"] for x in block["items"]],[i["id"] for i in b["items"]])
+            for i in b["items"]:
+                self.assertTrue(i["visuals"] or i["extra"].get("svg") or i["extra"].get("table"))
+    def test_http_roles_and_state(self):
+        admin="admin-"+"a"*40
+        participants={d:d+"-"+"p"*40 for d in prof.DOMAINS}
+        experts={d:{"DEMO-X":d+"-"+"e"*40} for d in prof.DOMAINS}
+        httpd=ThreadingHTTPServer(("127.0.0.1",0),prof.handler(self.s,(admin,participants,experts)))
+        worker=threading.Thread(target=httpd.serve_forever,daemon=True);worker.start()
+        root="http://127.0.0.1:"+str(httpd.server_address[1])
+        def request(path,token="",payload=None,origin=True):
+            hdr={"Host":"127.0.0.1:8768","Authorization":"Bearer "+token}
+            if payload is not None:
+                hdr["Content-Type"]="application/json"
+                if origin:hdr["Origin"]="http://127.0.0.1:8768"
+            req=urllib.request.Request(root+path,data=None if payload is None else json.dumps(payload).encode(),headers=hdr)
+            try:
+                with urllib.request.urlopen(req,timeout=5) as response:return response.status,json.load(response)
+            except urllib.error.HTTPError as ex:return ex.code,json.load(ex)
+        try:
+            self.assertEqual(request("/api/prof/status")[1]["real_collection"],False)
+            for d in prof.DOMAINS:
+                q="?domain="+d
+                self.assertEqual(request("/api/prof/admin"+q,participants[d])[0],403)
+                self.assertEqual(request("/api/prof/control"+q,admin,{"phase":"open"},False)[0],403)
+                self.assertEqual(request("/api/prof/control"+q,admin,{"phase":"open"})[0],200)
+                self.assertEqual(request("/api/prof/submit"+q,participants[d],session(d))[0],200)
+                self.assertEqual(request("/api/prof/expert"+q,experts[d]["DEMO-X"])[0],400)
+                self.assertEqual(request("/api/prof/admin"+q,admin)[1]["profile"]["n"],1)
+                snap=request("/api/prof/control"+q,admin,{"phase":"closed"})[1]["snapshot"]
+                p=request("/api/prof/expert"+q,experts[d]["DEMO-X"])[1]
+                self.assertEqual(p["snapshot"],snap)
+                self.assertNotIn("candidate_scoring",p)
+                self.assertNotIn("agreement",p)
+                self.assertEqual(request("/api/prof/rate"+q,experts[d]["DEMO-X"],{"snapshot":snap,"ratings":{f"EXP0{i}":4 for i in range(1,6)},"consent_given":True,"mode":"demo"})[0],200)
+                self.assertEqual(request("/api/prof/admin"+q,admin)[1]["agreement"][0]["favorable_pct"],100)
+            self.assertEqual(request("/server/professional-catalog-demo.json",admin)[0],404)
+        finally:
+            httpd.shutdown();httpd.server_close();worker.join(timeout=3)
+
 if __name__=="__main__":unittest.main()
