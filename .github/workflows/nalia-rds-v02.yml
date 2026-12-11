@@ -1,0 +1,32 @@
+name: NALIA Research Data Studio v0.2 verification
+on:
+  push:
+    paths:
+      - 'nalia-research-data.html'
+      - 'nalia-rds-*.js'
+      - 'nalia-xlsx.js'
+      - 'tests/nalia-rds-*'
+      - '.github/workflows/nalia-rds-v02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r server/nalia-statistics-requirements.txt openpyxl==3.1.5
+      - run: node tests/nalia-rds-test.js && python tests/nalia-rds-scipy.py
+      - run: python tests/nalia-rds-fixture.py
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium webkit
+      - run: |
+          python -m http.server 8765 >/tmp/rds-http.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/nalia-research-data.html >/dev/null && break; sleep 1; done
+          node tests/nalia-rds-browser.mjs
