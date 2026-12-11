@@ -1,0 +1,24 @@
+name: NALIA molecular workbench verification
+on:
+  push:
+    paths:
+      - 'server/nalia_molecular.py'
+      - 'server/nalia_admet.py'
+      - 'server/nalia-molecular-requirements.txt'
+      - 'data/nalia-pharmacology-panel.json'
+      - 'tests/nalia-molecular-test.py'
+      - '.github/workflows/nalia-molecular.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-molecular-requirements.txt
+      - run: python tests/nalia-molecular-test.py -v
+      - run: python server/nalia_molecular.py --smiles CCO --out /tmp/nalia-molecule-test

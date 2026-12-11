@@ -1,0 +1,136 @@
+{
+  "version": "0.1.0",
+  "small_molecules": [
+    {
+      "name": "Levodopa",
+      "cid": 6047,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6047",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Carbidopa",
+      "cid": 34359,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/34359",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Rasagiline",
+      "cid": 3052776,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3052776",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Selegiline",
+      "cid": 26757,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/26757",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Pramipexole",
+      "cid": 119570,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/119570",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Ropinirole",
+      "cid": 5095,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5095",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Entacapone",
+      "cid": 5281081,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5281081",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Amantadine",
+      "cid": 2130,
+      "group": "PD",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2130",
+      "note": "Parkinson pharmacology context; parent compound, not formulation."
+    },
+    {
+      "name": "Letrozole",
+      "cid": 3902,
+      "group": "ART_context",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3902",
+      "note": "Reproductive/endocrine context, not a universal IVF indication or treatment recommendation."
+    },
+    {
+      "name": "Clomiphene",
+      "cid": 2800,
+      "group": "ART_context",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2800",
+      "note": "Isomeric mixture in drug product; CID represents unresolved stereochemistry. Exclude from ADMET until individual isomers are resolved."
+    },
+    {
+      "name": "Progesterone",
+      "cid": 5994,
+      "group": "ART_context",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5994",
+      "note": "Reproductive/endocrine context, not a universal IVF indication or treatment recommendation."
+    },
+    {
+      "name": "Estradiol",
+      "cid": 5757,
+      "group": "ART_context",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5757",
+      "note": "Reproductive/endocrine context, not a universal IVF indication or treatment recommendation."
+    },
+    {
+      "name": "Metformin",
+      "cid": 4091,
+      "group": "ART_context",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+      "note": "Reproductive/endocrine context, not a universal IVF indication or treatment recommendation."
+    },
+    {
+      "name": "Cabergoline",
+      "cid": 54746,
+      "group": "ART_context",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/54746",
+      "note": "Reproductive/endocrine context, not a universal IVF indication or treatment recommendation."
+    }
+  ],
+  "documentation_only": [
+    {
+      "name": "Follitropin alfa / beta",
+      "type": "Glycoprotein hormone",
+      "topic": "Ovarian stimulation"
+    },
+    {
+      "name": "Menotropins",
+      "type": "Gonadotropin preparation",
+      "topic": "Ovarian stimulation"
+    },
+    {
+      "name": "Choriogonadotropin alfa / hCG",
+      "type": "Glycoprotein hormone",
+      "topic": "Final oocyte maturation"
+    },
+    {
+      "name": "Cetrorelix / ganirelix",
+      "type": "Peptide GnRH antagonist",
+      "topic": "Pituitary suppression"
+    },
+    {
+      "name": "Triptorelin / leuprorelin",
+      "type": "Peptide GnRH agonist",
+      "topic": "Pituitary modulation / context-dependent trigger"
+    }
+  ],
+  "guidance": [
+    "https://pubmed.ncbi.nlm.nih.gov/41732035/",
+    "https://www.eshre.eu/OSGuideline",
+    "https://www.asrm.org/practice-guidance/practice-committee-documents/prevention-of-moderate-and-severe-ovarian-hyperstimulation-syndrome-a-guideline-2023/"
+  ],
+  "note": "Research comparison set, not prescribed regimens. Protein/peptide medicines require separate methods. Guidance and product-specific labels must be reviewed independently."
+}
