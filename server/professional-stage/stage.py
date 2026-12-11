@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT/"server"))
 spec=importlib.util.spec_from_file_location("professional_demo_core",ROOT/"server/nalia-professional-demo.py")
 demo=importlib.util.module_from_spec(spec);spec.loader.exec_module(demo)
 CAT=demo.CAT
+from nalia_professional_scoring import analyze as analyze_scores
 def digest(value):
     return hashlib.sha256(demo.canon(value).encode("utf-8")).hexdigest()
 def token_hash(token):
@@ -38,8 +39,10 @@ def restricted_profile(profile,minimum_n=10,minimum_cell=5):
     if all(i["suppressed"] for i in items):raise ValueError("All item distributions suppressed")
     return {"domain":profile["domain"],"instrument":profile["instrument"],"source_blob":profile["source_blob"],"n":profile["n"],"items":items,"blocks":profile["blocks"],"rule":{"minimum_n":minimum_n,"minimum_cell":minimum_cell,"suppress_entire_item":True}}
 class Stage:
-    def __init__(self,dsn):
+    def __init__(self,dsn,keys=None):
         self.dsn=dsn
+        self.keys=keys
+        self.key_digest=digest(keys) if keys else None
     def connect(self):
         return psycopg.connect(self.dsn,connect_timeout=5)
     def cohort(self,c,cid,lock=False):
@@ -110,16 +113,26 @@ class Stage:
             if phase=="closed":
                 p=self.profile(c,cid,d)
                 if not p["n"]:raise ValueError("Empty cohort")
+                p["candidate_scoring"]=self.scoring(c,cid,d)
                 snap=uuid.uuid4()
                 c.execute("INSERT INTO nalia_stage.snapshots(id,cohort_id,profile,digest) VALUES (%s,%s,%s,%s)",(snap,cid,Jsonb(p),digest(p)))
             c.execute("UPDATE nalia_stage.cohorts SET phase=%s,closed_at=CASE WHEN %s='closed' THEN now() ELSE NULL END WHERE id=%s",(phase,phase,cid))
             audit(c,cid,phase)
             return snap
+    def scoring(self,c,cid,d):
+        if not self.keys:
+            return {"status":"unavailable","reason":"Barem candidat privat neconfigurat."}
+        sessions=[r[0] for r in c.execute("SELECT payload FROM nalia_stage.responses WHERE cohort_id=%s ORDER BY invitation_id",(cid,))]
+        out=analyze_scores(d,sessions,self.keys[d]["answers"],CAT[d]["items"])
+        out["key_digest"]=self.key_digest
+        return out
     def view_admin(self,cid):
         with self.connect() as c:
             d,phase=self.cohort(c,cid,True)
             r=c.execute("SELECT id,profile,digest FROM nalia_stage.snapshots WHERE cohort_id=%s",(cid,)).fetchone()
             result={"phase":phase,"profile":r[1] if r else self.profile(c,cid,d),"snapshot":str(r[0]) if r else None,"digest":r[2] if r else None,"expert_n":0,"agreement":[]}
+            result["candidate_scoring"]=r[1].get("candidate_scoring",{"status":"unavailable","reason":"Lot arhivat fără punctare."}) if r else self.scoring(c,cid,d)
+            result["profile"].pop("candidate_scoring",None)
             if r:
                 ratings=[x[0]["ratings"] for x in c.execute("SELECT payload FROM nalia_stage.ratings WHERE snapshot_id=%s",(r[0],))]
                 result["expert_n"]=len(ratings)
