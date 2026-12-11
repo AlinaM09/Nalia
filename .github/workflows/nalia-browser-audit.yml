@@ -40,6 +40,25 @@ jobs:
                 await page.locator(id === 'home' ? '#nalia-home-cover' : 'section[id="'+id+'"]').waitFor({state:'visible'});
               }
               await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
+              await page.locator('#tab-endo').click();
+              for (const stage of [0,1,2,3,4,3,2,1,0]) {
+                await page.locator('#ivfEndoStep').evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}));},stage);
+                for (const [id,prefix] of [['naturalFol','natural'],['stimFol','stim']]) {
+                  const img=page.locator('#'+id);
+                  assert.equal(await img.getAttribute('src'),'assets/ovarian/stages/'+prefix+'-'+String(stage+1).padStart(2,'0')+'.png');
+                  await img.evaluate(el=>el.decode());
+                  assert.equal(await img.evaluate(el=>el.naturalWidth),1254);
+                }
+                assert.ok((await page.locator('#ivfEndoTitle').textContent()).startsWith(String(stage+1)+' / 5'));
+                assert.ok((await page.locator('#naturalText').textContent()).length>0);
+                assert.ok((await page.locator('#stimText').textContent()).length>0);
+              }
+              await page.locator('#ivfEndoPlay').click();
+              await page.waitForFunction(()=>document.querySelector('#ivfEndoStep').value==='1');
+              await page.locator('#ivfEndoPlay').click();
+              assert.ok((await page.locator('#naturalFol').getAttribute('src')).endsWith('natural-02.png'));
+              assert.ok((await page.locator('#stimFol').getAttribute('src')).endsWith('stim-02.png'));
+              await page.locator('#tab-epi').click();
               assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
               for (const [i,id] of ['1KX5','5L06','1ZBB','8HAL'].entries()) {
                 await page.locator('#epipick').selectOption(String(i));
@@ -115,6 +134,25 @@ jobs:
                 await page.locator(id === 'home' ? '#nalia-home-cover' : 'section[id="'+id+'"]').waitFor({state:'visible'});
               }
               await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
+              await page.locator('#tab-endo').click();
+              for (const stage of [0,1,2,3,4,3,2,1,0]) {
+                await page.locator('#ivfEndoStep').evaluate((el,n)=>{el.value=String(n);el.dispatchEvent(new Event('input',{bubbles:true}));},stage);
+                for (const [id,prefix] of [['naturalFol','natural'],['stimFol','stim']]) {
+                  const img=page.locator('#'+id);
+                  assert.equal(await img.getAttribute('src'),'assets/ovarian/stages/'+prefix+'-'+String(stage+1).padStart(2,'0')+'.png');
+                  await img.evaluate(el=>el.decode());
+                  assert.equal(await img.evaluate(el=>el.naturalWidth),1254);
+                }
+                assert.ok((await page.locator('#ivfEndoTitle').textContent()).startsWith(String(stage+1)+' / 5'));
+                assert.ok((await page.locator('#naturalText').textContent()).length>0);
+                assert.ok((await page.locator('#stimText').textContent()).length>0);
+              }
+              await page.locator('#ivfEndoPlay').click();
+              await page.waitForFunction(()=>document.querySelector('#ivfEndoStep').value==='1');
+              await page.locator('#ivfEndoPlay').click();
+              assert.ok((await page.locator('#naturalFol').getAttribute('src')).endsWith('natural-02.png'));
+              assert.ok((await page.locator('#stimFol').getAttribute('src')).endsWith('stim-02.png'));
+              await page.locator('#tab-epi').click();
               assert.ok(await page.locator('#nalia-epi-evidence').isVisible());
               for (const [i,id] of ['1KX5','5L06','1ZBB','8HAL'].entries()) {
                 await page.locator('#epipick').selectOption(String(i));
