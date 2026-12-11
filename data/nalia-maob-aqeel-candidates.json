@@ -1,0 +1,252 @@
+{
+  "status": "candidate_only",
+  "publication": "Aqeel et al., Pharmaceuticals 2026, 19, 1839",
+  "doi": "10.3390/ph19111839",
+  "url": "https://www.mdpi.com/1424-8247/19/11/1839",
+  "license": "CC BY (publisher copyright statement)",
+  "attribution": "Experimental IC50 and molecular weight transcribed from Table 4; SMILES reconstructed from section 3.2, not author-supplied. Changes: encoded structures and selected MAO-B endpoint only.",
+  "assay": "BioVision K797-100; fluorometric, one run, 3 technical wells per concentration",
+  "enzyme_species": "unconfirmed",
+  "records": [
+    {
+      "compound": "23",
+      "smiles": "O=C(c1ccc(Br)cc1)/C=C/c1c(Cl)c(O)ccc1",
+      "ic50_um": 1.12,
+      "ci95_um": [
+        0.976,
+        1.29
+      ],
+      "reported_mw": 337.6,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "24",
+      "smiles": "O=C(c1ccc(Br)cc1)/C=C/c1c(Cl)c(O)c(OC)cc1",
+      "ic50_um": 3.08,
+      "ci95_um": [
+        2.33,
+        4.06
+      ],
+      "reported_mw": 367.63,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "25",
+      "smiles": "O=C(c1ccc(Br)cc1)/C=C/c1cc(O)c([N+](=O)[O-])cc1",
+      "ic50_um": 0.346,
+      "ci95_um": [
+        0.32,
+        0.375
+      ],
+      "reported_mw": 348.15,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "26",
+      "smiles": "O=C(c1ccc(Br)cc1)/C=C/c1ccc(I)cc1",
+      "ic50_um": 1.32,
+      "ci95_um": [
+        1.19,
+        1.47
+      ],
+      "reported_mw": 413.05,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": true
+    },
+    {
+      "compound": "27",
+      "smiles": "O=C(c1ccc(Cl)cc1)/C=C/c1c(Cl)c(O)ccc1",
+      "ic50_um": 32.95,
+      "ci95_um": [
+        27.49,
+        39.49
+      ],
+      "reported_mw": 293.15,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "28",
+      "smiles": "O=C(c1ccc(Cl)cc1)/C=C/c1c(Cl)c(O)c(OC)cc1",
+      "ic50_um": 10.67,
+      "ci95_um": [
+        9.1,
+        12.5
+      ],
+      "reported_mw": 323.18,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "29",
+      "smiles": "O=C(c1ccc(Cl)cc1)/C=C/c1cc(O)c([N+](=O)[O-])cc1",
+      "ic50_um": 36.24,
+      "ci95_um": [
+        26.39,
+        49.75
+      ],
+      "reported_mw": 303.7,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "30",
+      "smiles": "O=C(c1ccc(Cl)cc1)/C=C/c1ccc(I)cc1",
+      "ic50_um": 9.02,
+      "ci95_um": [
+        8.08,
+        10.06
+      ],
+      "reported_mw": 368.6,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "31",
+      "smiles": "O=C(c1c(O)c2OCOc2cc1)/C=C/c1c(Cl)c(O)ccc1",
+      "ic50_um": 54.25,
+      "ci95_um": [
+        52.99,
+        55.54
+      ],
+      "reported_mw": 318.71,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "32",
+      "smiles": "O=C(c1c(O)c2OCOc2cc1)/C=C/c1c(Cl)c(O)c(OC)cc1",
+      "ic50_um": 93.23,
+      "ci95_um": [
+        87.4,
+        99.46
+      ],
+      "reported_mw": 348.74,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "33",
+      "smiles": "O=C(c1c(O)c2OCOc2cc1)/C=C/c1cc(O)c([N+](=O)[O-])cc1",
+      "ic50_um": 3.92,
+      "ci95_um": [
+        3.34,
+        4.6
+      ],
+      "reported_mw": 329.26,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "34",
+      "smiles": "O=C(c1c(O)c2OCOc2cc1)/C=C/c1ccc(I)cc1",
+      "ic50_um": 0.272,
+      "ci95_um": [
+        0.239,
+        0.31
+      ],
+      "reported_mw": 394.16,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "35",
+      "smiles": "O=C(c1cccc2c1OCO2)/C=C/c1c(Cl)c(O)ccc1",
+      "ic50_um": 2.52,
+      "ci95_um": [
+        2.14,
+        2.97
+      ],
+      "reported_mw": 302.71,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "36",
+      "smiles": "O=C(c1cccc2c1OCO2)/C=C/c1c(Cl)c(O)c(OC)cc1",
+      "ic50_um": 14.69,
+      "ci95_um": [
+        13.53,
+        15.96
+      ],
+      "reported_mw": 332.74,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "37",
+      "smiles": "O=C(c1cccc2c1OCO2)/C=C/c1cc(O)c([N+](=O)[O-])cc1",
+      "ic50_um": 0.636,
+      "ci95_um": [
+        0.561,
+        0.721
+      ],
+      "reported_mw": 313.27,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    },
+    {
+      "compound": "38",
+      "smiles": "O=C(c1cccc2c1OCO2)/C=C/c1ccc(I)cc1",
+      "ic50_um": 16.9,
+      "ci95_um": [
+        15.61,
+        18.3
+      ],
+      "reported_mw": 378.16,
+      "relation": "=",
+      "source_table": "4",
+      "structure_source": "section 3.2",
+      "structure_review": "manual transcription; independent verification pending",
+      "known_prior_structure": false
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+name: NALIA external candidate structure audit
+on:
+  push:
+    paths:
+      - 'server/nalia_candidate_structure_audit.py'
+      - 'data/nalia-maob-aqeel-candidates.json'
+      - '.github/workflows/nalia-external-structures.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-qsar-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: nalia-maob-research-audit
+          run-id: 48810343731
+          github-token: ${{ github.token }}
+          path: /tmp/reference
+      - uses: actions/download-artifact@v4
+        with:
+          name: nalia-maob-calibration
+          run-id: 48811400146
+          github-token: ${{ github.token }}
+          path: /tmp/calibration
+      - run: python server/nalia_candidate_structure_audit.py --source /tmp/reference --calibration /tmp/calibration --candidates data/nalia-maob-aqeel-candidates.json --out /tmp/structure-audit/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nalia-external-structure-audit
+          path: /tmp/structure-audit/report.json
+          retention-days: 7
