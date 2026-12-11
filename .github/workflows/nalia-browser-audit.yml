@@ -226,8 +226,13 @@ jobs:
                     await img.scrollIntoViewIfNeeded();
                     await img.evaluate(e=>e.decode());
                     const data=await img.evaluate(e=>({src:e.getAttribute('src'),alt:e.alt,stage:e.dataset.stage,w:e.naturalWidth,h:e.naturalHeight}));
-                    assert.ok(data.w>0&&data.h>0&&data.alt&&data.src.startsWith('data:image/svg+xml'),'Missing stage-specific anatomical illustration');
-                    assert.equal(data.stage,stage+'-'+(locale==='ro'));
+                    const expectedSrc='assets/ovarian/stages/'+(i===0?'natural':'stim')+'-'+String(stage+1).padStart(2,'0')+'.png';
+                    assert.equal(data.src,expectedSrc,'Wrong anatomical illustration for this stage');
+                    assert.ok(data.w>0&&data.h>0&&data.alt.trim(),'Missing or undecodable anatomical illustration');
+                    assert.equal(data.stage,String(stage),'Incorrect stage metadata');
+                    const imageResponse=await page.request.get(new URL(expectedSrc,page.url()).href);
+                    assert.ok(imageResponse.ok(),'Stage image HTTP failure');
+                    assert.ok((imageResponse.headers()['content-type']||'').includes('image/png'),'Expected PNG content type');
                     const description=await page.locator('#'+tid).innerText();
                     assert.ok(description.trim(),'Missing physiological explanation');
                     seen[i].add(data.src);descriptions[i].add(description);
