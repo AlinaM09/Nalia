@@ -4,8 +4,16 @@ on:
     branches: [main]
     paths:
       - 'server/nalia-professional-demo.py'
+      - 'server/nalia_professional_scoring.py'
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-demo-test.py'
+      - 'tests/nalia-professional-browser.mjs'
+      - 'nalia-prof-*.html'
+      - 'nalia-prof-client-demo.js'
+      - 'nalia-amf-demo.html'
+      - 'nalia-bfkt-demo.html'
+      - 'nalia-aml-demo.html'
+      - 'nalia-amg-demo.html'
       - '.github/workflows/nalia-professional-demo.yml'
   workflow_dispatch:
 permissions:
@@ -19,3 +27,17 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tests/nalia-professional-demo-test.py -v
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nalia-professional-browser.mjs
