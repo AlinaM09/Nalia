@@ -1,4 +1,4 @@
-# NALIA Clinical Reasoning Simulation — CRS-0.1.1-demo
+# NALIA Clinical Reasoning Simulation — CRS-0.1.2-demo
 **Propunere de protocol; prototip demonstrativ; nu este o autorizare de recrutare.**
 
 ## Scop și diferențiere

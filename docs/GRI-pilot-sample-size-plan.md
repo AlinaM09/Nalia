@@ -1,6 +1,6 @@
 # NALIA GRI — protocol de pilotare și dimensionarea loturilor
 **Versiune 0.1 | 10 decembrie 2026 | propunere pentru coordonator**
-Acest document nu autorizează recrutarea. Toate valorile numerice de mai jos sunt scenarii de planificare, nu rezultate obținute de la participanți. Instrumentul public GRI-0.1.1-demo conține chei accesibile și nu este un sistem de colectare a datelor reale.
+Acest document nu autorizează recrutarea. Toate valorile numerice de mai jos sunt scenarii de planificare, nu rezultate obținute de la participanți. Instrumentul public GRI-0.1.2-demo conține chei accesibile și nu este un sistem de colectare a datelor reale.
 
 ## 1. Succesiunea etapelor și criterii de progresie
 | Etapă | Obiectiv | Lot propus | Decizie |

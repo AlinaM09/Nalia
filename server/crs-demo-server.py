@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "CRS-0.1.1-demo"
+VERSION = "CRS-0.1.2-demo"
 NOTICE = "CRS-DEMO-INFO-0.1"
 LIMIT = 16384
 TRACKS = {

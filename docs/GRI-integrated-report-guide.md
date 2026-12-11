@@ -1,5 +1,5 @@
 # NALIA GRI — raport statistic integrat (DEMO)
-**GRI-0.1.1-demo | 10 decembrie 2026 | propunere metodologică, fără recrutare autorizată**
+**GRI-0.1.2-demo | 10 decembrie 2026 | propunere metodologică, fără recrutare autorizată**
 
 ## Utilizare
 1. În centralizatorul GRI, validați fișierele demonstrative și descărcați CSV-ul pe itemi (18 coloane, 14 rânduri per sesiune). Nu folosiți fișierele pilot sau evaluările experților.

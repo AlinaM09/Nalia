@@ -92,7 +92,7 @@ if(any(avail))q[avail]<-p.adjust(raw[avail],method="BH",n=2)
 family<-data.frame(hypothesis=c("H2_Brier_ANCOVA","H3_GLMM_arm_phase"),p_raw=raw,q_BH=q,
   family_size=2,status=ifelse(avail,"estimated","not_estimable"))
 write.csv(family,file.path(out,"secondary_BH.csv"),row.names=FALSE,na="")
-writeLines(c("NALIA GRI INTEGRATED REPORT — SYNTHETIC DEMO ONLY",paste("version: GRI-0.1.1-demo"),
+writeLines(c("NALIA GRI INTEGRATED REPORT — SYNTHETIC DEMO ONLY",paste("version: GRI-0.1.2-demo"),
   paste("input_md5:",unname(tools::md5sum(args[1]))),paste("sessions:",nrow(s)),paste("item_rows:",nrow(d)),
   paste("cohort_adjustment_requested:",adjust),paste("primary_status:",primary$status),paste("Brier_status:",brier$status),
   paste("GLMM_status:",if(glmm_ok)"estimated" else "not_estimable; inspect glmm-run.log"),
