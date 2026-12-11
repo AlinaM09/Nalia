@@ -1,0 +1,23 @@
+name: NMPI browser molecular smoke test
+on:
+  push:
+    paths:
+      - nalia-predictive-studio.html
+      - server/nalia_browser_package.py
+      - tests/nalia-nmpi-browser.mjs
+      - .github/workflows/nalia-nmpi-browser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save @rdkit/rdkit@2025.3.4-1.0.0 playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nalia-nmpi-browser.mjs
+      - run: python -m py_compile server/nalia_browser_package.py
