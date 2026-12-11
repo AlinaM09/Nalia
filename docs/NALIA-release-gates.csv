@@ -1,7 +1,7 @@
 gate,condition,status,required_evidence,responsible_role,decision_date,decision_reference
 G01,GRI conceptual revision,IMPLEMENTED_DEMO,Commit and independent review still needed,Research lead,,
 G02,IVF and ovarian-stage technical browser audit,PASSED_AT_e600644,Actions run 48789871864 (Chromium and WebKit),Technical lead,2026-12-11,https://github.com/AlinaM09/Nalia/actions/runs/48789871864
-G03,Stimulus scientific review,INTERNAL_REVISIONS_REGISTERED_INDEPENDENT_PENDING,92 registry records including 17 source-mapping-only or pixel-pending records; independent visual review and adjudication required,Expert panel,,
+G03,Stimulus scientific review,INTERNAL_AUDIT_COMPLETE_INDEPENDENT_PENDING,92 scoped registry records; 17 deferred visual checks completed using rendered captures; independent expert review and adjudication required,Expert panel,,https://github.com/AlinaM09/Nalia/actions/runs/48805012389
 G04,New private non-exposed bank,CANDIDATE_QA_OFF_REPO,28 candidate items and key separation checked; private repository and independent review still required,Research lead,,
 G05,Ethical and institutional determination,PENDING,Written applicable approvals and participant information,Institution,,
 G06,Production hosting and data safeguards,PENDING,Approved architecture and independent security assessment,Institution IT,,
