@@ -10,7 +10,8 @@ import time
 from pathlib import Path
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from nalia_statistics import analyze, GROUPS, CONFIG
+from nalia_statistics import GROUPS, CONFIG as V1_CONFIG
+from nalia_statistics_extended import analyze, analyze_for_config, CONFIG
 
 ROOT=Path(__file__).resolve().parents[1]
 VERSION="NALIA-RESEARCH-DEMO-0.1.0"
@@ -73,7 +74,7 @@ class Workspace:
         self.auth(token)
         with self.tx() as db:
             row=self.study(db,sid);state=row["status"]
-            if row["config"]!=jsonstr(CONFIG):raise Error(409,"Protocol version changed; migration review required")
+            if row["config"] not in (jsonstr(CONFIG),jsonstr(V1_CONFIG)):raise Error(409,"Protocol version changed; migration review required")
             if action=="resume" and state=="paused":new="open"
             elif action=="pause" and state=="open":new="paused"
             elif action=="close" and state in ("paused","open"):new="closed"
@@ -81,7 +82,7 @@ class Workspace:
             self.event(db,sid,action)
             if new=="closed":
                 rows=self.rows(db,sid)
-                results=analyze(rows,final=True)
+                results=analyze_for_config(json.loads(row["config"]),rows,final=True)
                 payload=jsonstr({"version":VERSION,"synthetic_only":True,"id":sid,
                     "created":row["created"],"closed":now(),"responses":rows,"results":results,
                     "audit":[dict(r) for r in db.execute("SELECT event,at FROM audit WHERE study=? ORDER BY id",(sid,))]})
@@ -96,7 +97,7 @@ class Workspace:
         with self.tx() as db:
             row=self.study(db,sid)
             if row["status"]!="open":raise Error(409,"Collection is not open")
-            if row["config"]!=jsonstr(CONFIG):raise Error(409,"Protocol version mismatch")
+            if row["config"] not in (jsonstr(CONFIG),jsonstr(V1_CONFIG)):raise Error(409,"Protocol version mismatch")
             pid=secrets.token_hex(16)
             r={"id":pid,"group":group,"static":secrets.randbelow(5)/4,
                "interactive":secrets.randbelow(5)/4,"static_seconds":30+secrets.randbelow(91),
@@ -104,7 +105,7 @@ class Workspace:
             db.execute("INSERT INTO responses VALUES(?,?,?)",(pid,sid,jsonstr(r)))
             # The transaction guarantees the data and the refreshed summary are committed together.
             db.execute("UPDATE studies SET current=? WHERE id=?",
-                (jsonstr(analyze(self.rows(db,sid))),sid))
+                (jsonstr(analyze_for_config(json.loads(row["config"]),self.rows(db,sid))),sid))
             self.event(db,sid,"synthetic_response")
         return {"id":pid,"synthetic_only":True}
     def list(self,token):

@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'server/nalia_statistics.py'
+      - 'server/nalia_statistics_extended.py'
+      - 'tests/nalia-statistics-extended-test.py'
       - 'server/nalia_research.py'
       - 'server/nalia_research_console.html'
       - 'server/nalia-statistics-requirements.txt'
@@ -21,4 +23,5 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r server/nalia-statistics-requirements.txt
       - run: python tests/nalia-research-test.py -v
+      - run: python tests/nalia-statistics-extended-test.py -v
       - run: python tests/research-demo-core-test.py -v
