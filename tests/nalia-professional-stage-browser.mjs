@@ -45,13 +45,15 @@ try{
     await dashboard.getByLabel("Cod lot existent").fill(cohort);
     await dashboard.getByRole("button",{name:"Încarcă lot",exact:true}).click();
     await dashboard.getByRole("heading",{name:d+" · 9 sesiuni complete"}).waitFor();
-    const {token}=await api("admin/invite",admin,{cohort,hours:24});
+    await dashboard.getByRole("button",{name:"Generează link comun",exact:true}).click();
+    const shared=dashboard.getByLabel("Link comun DEMO");await dashboard.waitForFunction(()=>[...document.querySelectorAll("input")].some(el=>el.value.includes("#lot=")));
+    const url=await shared.inputValue();assert.ok(url.startsWith(base+"/nalia-"+d.toLowerCase()+"-demo.html#lot="+cohort));
     const p=await participantContext.newPage();p.on("pageerror",e=>errors.push(String(e)));
-    await p.goto(base+"/nalia-"+d.toLowerCase()+"-demo.html");
+    await p.goto(url);
     assert.ok(await p.locator("#start").isDisabled());
     await p.getByText("Centralizare PostgreSQL — exclusiv test sintetic",{exact:true}).waitFor();
-    await p.getByLabel("Cod lot DEMO").fill(cohort);
-    await p.getByLabel("Token individual DEMO").fill(token);
+    assert.equal(await p.getByLabel("Cod lot DEMO").isVisible(),false);
+    assert.equal(await p.getByLabel("Token individual DEMO").isVisible(),false);
     await p.getByLabel("Confirm transmiterea automată a sesiunii sintetice.").check();
     await p.locator("#participation-consent").check();
     await p.locator("#start").click();
@@ -80,7 +82,7 @@ try{
       assert.ok(download.suggestedFilename().endsWith("."+extension));
       const data=readFileSync(await download.path(),"utf8");
       if(extension==="json"){const report=JSON.parse(data);assert.equal(report.profile.n,10);assert.equal(report.expert_n,1);assert.equal(report.candidate_scoring.score_mean,5);assert.ok(Math.abs(report.candidate_scoring.kr20_exploratory-1)<1e-10);assert.equal(report.cohort,cohort);assert.equal(report.phase,"closed");}else{assert.ok(data.includes("kr20_exploratory"));assert.ok(data.includes("favorable_pct"));assert.ok(data.includes(cohort));}
-      assert.ok(!data.includes(admin)&&!data.includes(expert)&&!data.includes(token));
+      assert.ok(!data.includes(admin)&&!data.includes(expert));
     }
     await ep.close();
     console.log("PASS",d,"browser submission -> PostgreSQL -> dashboard automatic update -> expert -> dashboard");
