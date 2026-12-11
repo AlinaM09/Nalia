@@ -154,4 +154,38 @@ class Test(unittest.TestCase):
                 with self.s.connect() as c:
                     c.execute("SET ROLE nalia_stage_runtime");c.execute(sql)
 
+
+    def test_shared_link_automatic_credentials(self):
+        from urllib.parse import urlsplit,parse_qs
+        admin=secrets.token_urlsafe(32)
+        origin="https://staging.example.test"
+        app=make_app(DSN,stage.token_hash(admin),origin)
+        def request(path,data,token=None,source=origin):
+            b=json.dumps(data).encode()
+            env={"REQUEST_METHOD":"POST","PATH_INFO":"/api/stage/"+path,"CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(b)),"wsgi.input":io.BytesIO(b),"HTTP_ORIGIN":source,"HTTP_AUTHORIZATION":"Bearer "+token if token else ""}
+            result={}
+            def start(status,headers):result["status"]=int(status.split()[0])
+            return_body=json.loads(b"".join(app(env,start)))
+            return result["status"],return_body
+        cid=request("admin/create",{"domain":"AMF"},admin)[1]["cohort"]
+        self.assertEqual(request("admin/share-link",{"cohort":cid})[0],401)
+        link=request("admin/share-link",{"cohort":cid},admin)[1]["url"]
+        sig=parse_qs(urlsplit(link).fragment)["access"][0]
+        data={"cohort":cid,"domain":"AMF","signature":sig,"consent_given":True,"mode":"demo"}
+        self.assertEqual(request("participant/join",data)[0],400)
+        request("admin/control",{"cohort":cid,"phase":"open"},admin)
+        self.assertEqual(request("participant/join",{**data,"consent_given":False})[0],400)
+        self.assertEqual(request("participant/join",{**data,"domain":"AML"})[0],400)
+        self.assertEqual(request("participant/join",data,source="https://other.example")[0],403)
+        a=request("participant/join",data)[1];b=request("participant/join",data)[1]
+        self.assertNotEqual(a["token"],b["token"])
+        self.assertNotEqual(a["invitation"],b["invitation"])
+        self.assertEqual(request("participant/submit",{"cohort":cid,"payload":session("AMF")},a["token"])[0],200)
+        self.assertEqual(request("admin/profile",{"cohort":cid},admin)[1]["profile"]["n"],1)
+        request("admin/control",{"cohort":cid,"phase":"paused"},admin)
+        self.assertEqual(request("participant/join",data)[0],400)
+        request("admin/control",{"cohort":cid,"phase":"open"},admin)
+        request("admin/control",{"cohort":cid,"phase":"closed"},admin)
+        self.assertEqual(request("participant/join",data)[0],400)
+
 if __name__=="__main__":unittest.main()
