@@ -6,3 +6,15 @@ const p=B.pharmacology({header:["id","a","b"],rows:[["x","0.1","1"]]},"id","a","
 const rds={method:"welch",columns:["speed","group"],engine:"test",total:20,eligible:20,excluded_missing:0,metrics:{group1:"HC",group2:"PD",n1:10,n2:10,mean1:1.3,mean2:.85,estimate:.45,t:7.7942286,df:18,p_two_sided:3.5447958e-7,ci95_lower:.32870321,ci95_upper:.57129679}};
 assert.match(R.interpretation(rds),/semnificativ statistic/);assert.match(R.svg(rds),/IC95%/);assert.match(R.html(rds,R.flatten(rds.metrics)),/Valoarea p bilaterală/);assert.match(R.html(rds,R.flatten(rds.metrics)),/<svg/);assert.match(R.interpretation({...rds,metrics:{...rds.metrics,p_two_sided:.2}}),/nu este semnificativ/);assert.equal(R.svg({method:"binary",metrics:{roc_auc:null}}),null);
 console.log("Localized statistics, confidence interval SVG and report tests passed");
+
+const C=require("../nalia-rds-core.js");
+const all={header:["x","y","group","truth","prob"],rows:[["1","2","A","0",".15"],["2","4","A","0",".3"],["3","3","A","1",".55"],["4","7","B","1",".65"],["5","6","B","0",".45"],["6","8","B","1",".85"]]};
+for(const method of ["describe","paired","correlation","regression","welch","paired_t","anova","ols","binary"]){
+ const a=method==="binary"?"truth":"x",b=method==="binary"?"prob":["welch","anova"].includes(method)?"group":"y";
+ const out=(["welch","paired_t","anova","ols"].includes(method)?S:C).analyze(all,method,a,b,".");
+ assert.ok(R.interpretation(out).length>20,method);
+ assert.match(R.svg(out),/<svg/,method);
+ assert.match(R.html(out,R.flatten(out.metrics)),/Interpretare statistică/,method);
+ assert.ok(!/NaN|Infinity/.test(R.svg(out)),method);
+}
+console.log("All 9 analysis methods: interpretation, SVG and HTML verified");
