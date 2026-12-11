@@ -1,0 +1,41 @@
+name: NALIA independent QSAR verification and MAO-B research training
+on:
+  push:
+    paths:
+      - 'server/nalia_qsar.py'
+      - 'server/nalia-qsar-requirements.txt'
+      - 'tests/nalia-qsar-test.py'
+      - '.github/workflows/nalia-qsar.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-qsar-requirements.txt
+      - run: python tests/nalia-qsar-test.py -v
+      - run: python tests/nalia-molecular-test.py -v
+  research-training:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r server/nalia-qsar-requirements.txt
+      - run: python server/nalia_qsar.py --out /tmp/nalia-qsar-result
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nalia-maob-research-audit
+          path: /tmp/nalia-qsar-result/
+          if-no-files-found: warn
+          retention-days: 7
