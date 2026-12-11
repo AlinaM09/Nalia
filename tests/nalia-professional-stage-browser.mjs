@@ -2,10 +2,15 @@ import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {randomBytes,randomUUID} from "node:crypto";
-import {readFileSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 const base="http://127.0.0.1:8770",admin=randomBytes(32).toString("base64url");
 const cat=JSON.parse(readFileSync("server/professional-catalog-demo.json","utf8"));
-const child=spawn("python",["server/professional-stage/serve.py"],{env:{...process.env,NALIA_STAGE_ADMIN_TOKEN:admin},stdio:["ignore","ignore","inherit"]});
+const folder=mkdtempSync(join(tmpdir(),"nalia-stage-ci-"));
+const keys=join(folder,"artificial-key.json");
+writeFileSync(keys,JSON.stringify({schema:"NALIA-PROF-KEY-1",status:"candidate-demo",domains:Object.fromEntries(Object.entries(cat).map(([d,b])=>[d,{instrument:b.instrument,source_blob:b.source_blob,answers:Object.fromEntries(b.items.map(i=>[i.id,"A"]))}]))}),{mode:0o600});
+const child=spawn("python",["server/professional-stage/serve.py"],{env:{...process.env,NALIA_STAGE_ADMIN_TOKEN:admin,NALIA_STAGE_KEYS:keys,PGOPTIONS:"-c role=nalia_stage_runtime"},stdio:["ignore","ignore","inherit"]});
 let browser;
 async function api(path,token,body){
   const res=await fetch(base+"/api/stage/"+path,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token,...(body===undefined?{}:{Origin:base,"Content-Type":"application/json"})},body:body===undefined?undefined:JSON.stringify(body)});
@@ -22,8 +27,9 @@ try{
   for(let i=0;i<60;i++){try{ready=(await fetch(base+"/api/stage/status")).ok}catch{}if(ready)break;await new Promise(r=>setTimeout(r,200))}
   assert.ok(ready);
   browser=await chromium.launch();
-  const context=await browser.newContext();
-  await context.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
+  const contexts=await Promise.all([browser.newContext(),browser.newContext(),browser.newContext()]);
+  const [context,participantContext,expertContext]=contexts;
+  for(const ctx of contexts)await ctx.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
   const errors=[];
   const dashboard=await context.newPage();dashboard.on("pageerror",e=>errors.push(String(e)));
   await dashboard.goto(base+"/stage/admin");
@@ -40,7 +46,7 @@ try{
     await dashboard.getByRole("button",{name:"Încarcă lot",exact:true}).click();
     await dashboard.getByRole("heading",{name:d+" · 9 sesiuni complete"}).waitFor();
     const {token}=await api("admin/invite",admin,{cohort,hours:24});
-    const p=await context.newPage();p.on("pageerror",e=>errors.push(String(e)));
+    const p=await participantContext.newPage();p.on("pageerror",e=>errors.push(String(e)));
     await p.goto(base+"/nalia-"+d.toLowerCase()+"-demo.html");
     assert.ok(await p.locator("#start").isDisabled());
     await p.getByText("Centralizare PostgreSQL — exclusiv test sintetic",{exact:true}).waitFor();
@@ -57,7 +63,7 @@ try{
     await api("admin/control",admin,{cohort,phase:"closed"});
     await api("admin/release",admin,{cohort,minimum_n:10,minimum_cell:5});
     const {token:expert}=await api("admin/assign",admin,{cohort,code:"DEMO-BROWSER",hours:24});
-    const ep=await context.newPage();ep.on("pageerror",e=>errors.push(String(e)));
+    const ep=await expertContext.newPage();ep.on("pageerror",e=>errors.push(String(e)));
     await ep.goto(base+"/stage/expert");
     await ep.locator("#token").fill(expert);await ep.locator("#login").click();
     await ep.locator('input[name="EXP01"][value="4"]').waitFor();
@@ -68,6 +74,14 @@ try{
     await ep.getByRole("button",{name:"Transmite evaluarea DEMO"}).click();
     await ep.getByRole("heading",{name:"Evaluare înregistrată"}).waitFor();
     await dashboard.getByRole("heading",{name:"Evaluatori: 1",exact:true}).waitFor();
+    await dashboard.getByRole("heading",{name:"Psihometrie exploratorie — barem candidat"}).waitFor();
+    for(const [name,extension] of [["Export raport JSON","json"],["Export tabele CSV","csv"]]){
+      const [download]=await Promise.all([dashboard.waitForEvent("download"),dashboard.getByRole("button",{name,exact:true}).click()]);
+      assert.ok(download.suggestedFilename().endsWith("."+extension));
+      const data=readFileSync(await download.path(),"utf8");
+      if(extension==="json"){const report=JSON.parse(data);assert.equal(report.profile.n,10);assert.equal(report.expert_n,1);assert.equal(report.candidate_scoring.score_mean,5);assert.ok(Math.abs(report.candidate_scoring.kr20_exploratory-1)<1e-10);assert.equal(report.cohort,cohort);assert.equal(report.phase,"closed");}else{assert.ok(data.includes("kr20_exploratory"));assert.ok(data.includes("favorable_pct"));assert.ok(data.includes(cohort));}
+      assert.ok(!data.includes(admin)&&!data.includes(expert)&&!data.includes(token));
+    }
     await ep.close();
     console.log("PASS",d,"browser submission -> PostgreSQL -> dashboard automatic update -> expert -> dashboard");
   }
@@ -76,4 +90,5 @@ try{
   await browser?.close();
   child.kill();
   await new Promise(resolve=>{if(child.exitCode!==null||child.signalCode!==null)resolve();else child.once("exit",resolve)});
+  rmSync(folder,{recursive:true,force:true});
 }
