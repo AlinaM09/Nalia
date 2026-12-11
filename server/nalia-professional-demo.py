@@ -125,7 +125,8 @@ class Store:
                 for b in a["blocks"]:
                     vals=[r["ratings"][b["id"]] for r in rr]
                     numeric=[v for v in vals if type(v) is int]
-                    result["agreement"].append({"block":b["id"],"counts":{str(v):vals.count(v) for v in [1,2,3,4,5,"NE"]},"n_evaluable":len(numeric),"median":statistics.median(numeric) if numeric else None,"favorable_pct":100*sum(v>=4 for v in numeric)/len(numeric) if numeric else None})
+                    summary=describe(numeric)
+                    result["agreement"].append({"block":b["id"],"counts":{str(v):vals.count(v) for v in [1,2,3,4,5,"NE"]},"n_evaluable":len(numeric),"median":summary["median"],"q1":summary["q1"],"q3":summary["q3"],"iqr":summary["q3"]-summary["q1"] if numeric else None,"favorable_pct":100*sum(v>=4 for v in numeric)/len(numeric) if numeric else None})
             return result
     def rate(self,d,evaluator,p):
         if not isinstance(p,dict) or set(p)!={"snapshot","ratings","consent_given","mode"} or p["mode"]!="demo" or p["consent_given"] is not True or not isinstance(p["ratings"],dict) or set(p["ratings"])!={b["id"] for b in CAT[d]["blocks"]} or any(not (type(v) is int and 1<=v<=5 or v=="NE") for v in p["ratings"].values()):
