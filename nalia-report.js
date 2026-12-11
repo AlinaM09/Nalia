@@ -8,7 +8,7 @@ function flatten(o,p="",out=[]){for(const [k,v] of Object.entries(o)){if(v!==nul
 function svg(report){
  const genomic=report.method==="normalized_log2_expression_welch_bh";let points;
  if(genomic)points=report.rows.filter(r=>r.q!==null&&Number.isFinite(r.log2_difference)).map(r=>({x:r.log2_difference,y:-Math.log10(Math.max(r.q,1e-300)),label:r.gene,hit:r.q<=.05}));
- else if(report.method==="experimental_ic50_conversion"){points=report.rows.filter(r=>r.pic50!==null).map((r,i)=>({x:i+1,y:r.pic50,label:r.compound,hit:false}))}
+ else if(report.method==="experimental_ic50_conversion"){points=report.rows.map((r,i)=>({x:i+1,y:r.pic50,label:r.compound,hit:false})).filter(p=>p.y!==null)}
  else return null;
  if(!points.length)return null;
  const w=780,h=450,l=92,r=26,t=56,b=76,pw=w-l-r,ph=h-t-b;

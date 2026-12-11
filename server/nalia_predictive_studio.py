@@ -14,7 +14,7 @@ def load_bundle(root,kind):
     raw=(root/kind/NAMES[kind]).read_bytes()
     m=json.loads(raw); digest=q.sha(raw)
     if m.get("version")!="NALIA-NMPI-0.2.0" or (kind!="MAOB" and m.get("endpoint")!=kind):raise ValueError("Model version/endpoint mismatch")
-    if kind=="MAOB" and digest!="fd03ce3bd61fc0bc51830ceefdf9ce6e6ce1165eba7b74c403d3d541f148b5d9":raise ValueError("Frozen MAO-B model mismatch")
+    if digest!={"MAOB":"fd03ce3bd61fc0bc51830ceefdf9ce6e6ce1165eba7b74c403d3d541f148b5d9","BBB":"cd6b5d8a6efe09ff59310775c80f078060baa01c73d1cced5d33cb3ef820d1bb","AMES":"aa1288609564c9b121b3908e0ff2b658918e231c9cc5a58e33b314eef103d475"}[kind]:raise ValueError("Frozen model hash mismatch")
     refraw=(root/kind/"domain-reference.json").read_bytes()
     ref=json.loads(refraw)
     report=json.loads((root/kind/"domain-report.json").read_bytes())

@@ -1,0 +1,79 @@
+name: NALIA frozen model and biomedical browser audit
+on:
+  push:
+    paths:
+      - 'server/nalia_predictive_studio.py'
+      - 'tests/nalia-predictive-real.py'
+      - 'tests/nalia-bio-browser.mjs'
+      - '.github/workflows/nalia-final-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frozen-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r server/nalia-qsar-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48810343731
+          name: nalia-maob-research-audit
+          github-token: ${{ github.token }}
+          path: /tmp/reference
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48811400146
+          name: nalia-maob-calibration
+          github-token: ${{ github.token }}
+          path: /tmp/bundles/MAOB
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48815467790
+          name: nalia-domain-MAOB
+          github-token: ${{ github.token }}
+          path: /tmp/bundles/MAOB
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48811400146
+          name: nalia-BBB-audit
+          github-token: ${{ github.token }}
+          path: /tmp/bundles/BBB
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48815467790
+          name: nalia-domain-BBB
+          github-token: ${{ github.token }}
+          path: /tmp/bundles/BBB
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48811400146
+          name: nalia-AMES-audit
+          github-token: ${{ github.token }}
+          path: /tmp/bundles/AMES
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48815467790
+          name: nalia-domain-AMES
+          github-token: ${{ github.token }}
+          path: /tmp/bundles/AMES
+      - run: python tests/nalia-predictive-real.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/nalia-bio-test.js
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8765 >/tmp/bio-http.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/nalia-bio-data.html >/dev/null && break; sleep 1; done
+          node tests/nalia-bio-browser.mjs

@@ -21,6 +21,7 @@ function expression(d,id,group,genes,control,caseLabel,stats){
  return {engine:version,method:"normalized_log2_expression_welch_bh",control,case:caseLabel,n_control:counts[0],n_case:counts[1],family_size:genes.length,tested:valid.length,significant_q05:valid.filter(r=>r.q<=.05).length,scope:"Exploratory; normalized log2 expression only, independent biological samples, no batch or covariate adjustment; not raw RNA-seq counts. BH family includes all selected genes, unestimable tests conservatively count as p=1.",rows};
 }
 function pharmacology(d,id,ic,unit,other=null,otherUnit=null){
+ if(d.rows.length>20000)throw Error("Maximum 20.000 molecule per analiză.");
  const [ii,vi,oi]=indexes(d,other?[id,ic,other]:[id,ic]);const factor={nM:1,uM:1000,mM:1000000};if(!factor[unit]||other&&!factor[otherUnit])throw Error("Unitate invalidă.");
  const seen=new Set();const rows=d.rows.map(r=>{const key=String(r[ii]).trim();if(missing(key)||seen.has(key))throw Error("ID molecular lipsă sau duplicat; agregați replicile prin protocol.");seen.add(key);
  const value=num(r[vi]),otherValue=other?num(r[oi]):null;if(value!==null&&value<=0||otherValue!==null&&otherValue<=0)throw Error("IC50 trebuie să fie strict pozitiv, necenzurat.");
