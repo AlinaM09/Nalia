@@ -1,0 +1,120 @@
+name: NALIA gene atlas browser verification
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', '.github/workflows/nalia-gene-atlas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gene-atlas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    env:
+      NALIA_URL: https://alinam09.github.io/Nalia/
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Confirm deployed HTML matches checkout
+        shell: bash
+        run: |
+          for i in $(seq 1 24); do
+            if curl -fsSL --max-time 25 "${NALIA_URL}index.html?audit=${GITHUB_SHA}" -o /tmp/nalia-live.html && cmp -s index.html /tmp/nalia-live.html; then
+              echo "PASS exact deployed HTML matches checkout"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Verify all six genes on the public website
+        shell: bash
+        run: |
+          mkdir -p gene-atlas-audit
+          node --input-type=module <<'JS'
+          import { chromium, webkit } from 'playwright';
+          import assert from 'node:assert/strict';
+          import { writeFileSync } from 'node:fs';
+          const genes=[
+            ['LRRK2',12,40224997,40369285,1,120892,'ENSG00000188906'],
+            ['SNCA',4,89724099,89838304,-1,6622,'ENSG00000145335'],
+            ['PRKN',6,161347417,162727766,-1,5071,'ENSG00000185345'],
+            ['PINK1',1,20633458,20651511,1,65018,'ENSG00000158828'],
+            ['GBA1',1,155234452,155244627,-1,2629,'ENSG00000177628'],
+            ['VPS35',16,46656132,46689178,-1,55737,'ENSG00000069329']
+          ];
+          const report=[],failures=[];
+          for(const [name,engine,viewport,mobile] of [['Chromium',chromium,{width:1280,height:900},false],['WebKit-mobile',webkit,{width:390,height:844},true]]){
+            const browser=await engine.launch({headless:true});
+            try{
+              for(const mode of ['live','offline-ensembl']){
+                const page=await browser.newPage({viewport,...(mobile?{isMobile:true,hasTouch:true,deviceScaleFactor:3}:{})});
+                try{
+                  const errors=[];
+                  page.on('pageerror',e=>errors.push(String(e)));
+                  if(mode==='offline-ensembl')await page.route('https://rest.ensembl.org/**',r=>r.abort());
+                  const response=await page.goto(process.env.NALIA_URL+'index.html?audit='+process.env.GITHUB_SHA,{waitUntil:'domcontentloaded',timeout:60000});
+                  assert.ok(response?.ok(),'Public HTTP status');
+                  await page.locator('#nalia-home-cover button[data-nalia-target="genes"]').click();
+                  await page.locator('#genes').waitFor({state:'visible'});
+                  const picker=page.locator('#gene');
+                  assert.deepEqual(await picker.locator('option').evaluateAll(es=>es.map(e=>e.value)),genes.map(g=>g[0]));
+                  for(const locale of ['ro','en']){
+                    await page.locator('button[data-locale="'+locale+'"]').click();
+                    assert.equal(await page.locator('html').getAttribute('lang'),locale);
+                    const seen=new Set(),widths=new Set();
+                    for(const [gene,chr,lo,hi,strand,ncbi,ens] of genes){
+                      await picker.selectOption(gene);
+                      const svg=page.locator('#geneAtlasImage > svg');
+                      await svg.waitFor({state:'visible'});
+                      assert.equal(await svg.getAttribute('data-gene'),gene);
+                      assert.equal(await page.locator('#geneAtlasFigure').getAttribute('data-gene'),gene);
+                      assert.equal(await page.locator('#gname').textContent(),gene);
+                      assert.ok((await page.locator('#gdesc').textContent()).trim());
+                      assert.equal(await svg.getAttribute('aria-label'),(locale==='ro'?'Hartă genomică':'Genomic map')+' '+gene);
+                      await page.waitForFunction(()=>/currently unavailable|nu sunt disponibile|canonical transcript and exon coordinates|transcript canonic și coordonate exonice/i.test(document.getElementById('geneAtlasStatus').textContent),null,{timeout:20000});
+                      const status=await page.locator('#geneAtlasStatus').textContent();
+                      const exons=/canonical transcript and exon coordinates|transcript canonic și coordonate exonice/i.test(status);
+                      if(mode==='offline-ensembl')assert.equal(exons,false);
+                      assert.equal(await svg.getAttribute('data-gene'),gene);
+                      const label=await svg.textContent();
+                      const fmt=n=>n.toLocaleString(locale==='ro'?'ro-RO':'en-US');
+                      for(const n of [lo,hi,hi-lo+1,1500000])assert.ok(label.includes(fmt(n)),gene+' missing coordinate/scale '+n);
+                      assert.ok(label.includes(gene+' '+(strand===1?'→':'←')));
+                      assert.equal(await page.locator('#geneAtlasNcbi').getAttribute('href'),'https://www.ncbi.nlm.nih.gov/gene/'+ncbi);
+                      assert.equal(await page.locator('#geneAtlasEnsembl').getAttribute('href'),'https://www.ensembl.org/Homo_sapiens/Gene/Summary?g='+ens);
+                      const ucsc=new URL(await page.locator('#geneAtlasUCSC').getAttribute('href'));
+                      assert.equal(ucsc.searchParams.get('db'),'hg38');
+                      assert.equal(ucsc.searchParams.get('position'),'chr'+chr+':'+lo+'-'+hi);
+                      const geometry=await svg.evaluate(el=>{const r=el.getBoundingClientRect();const bar=el.querySelector('rect[fill="#a35c70"]');return {width:r.width,height:r.height,left:r.left,right:r.right,viewport:document.documentElement.clientWidth,bar:Number(bar.getAttribute('width'))}});
+                      assert.ok(geometry.width>0&&geometry.height>0&&geometry.left>=-2&&geometry.right<=geometry.viewport+2,'SVG overflow or hidden');
+                      assert.ok(Math.abs(geometry.bar-Math.max(2,716*(hi-lo+1)/1500000))<0.001,'Gene width does not use shared scale');
+                      assert.ok(!seen.has(label),'Duplicate gene graphic');seen.add(label);widths.add(geometry.bar);
+                      if(locale==='ro'&&mode==='live')await svg.screenshot({path:'gene-atlas-audit/'+name+'-'+gene+'.png'});
+                      const item={browser:name,mode,locale,gene,exons,geometry,status:'PASS'};
+                      report.push(item);console.log(JSON.stringify(item));
+                    }
+                    assert.equal(seen.size,6);assert.equal(widths.size,6);
+                  }
+                  for(const gene of ['LRRK2','PRKN','SNCA','GBA1','VPS35','PINK1','LRRK2'])await picker.selectOption(gene);
+                  assert.equal(await page.locator('#geneAtlasImage svg').getAttribute('data-gene'),'LRRK2');
+                  assert.deepEqual(errors,[],'Browser runtime errors');
+                }catch(e){failures.push(name+' '+mode+': '+String(e));console.error(e);}
+                finally{await page.close();}
+              }
+            }finally{await browser.close();}
+          }
+          writeFileSync('gene-atlas-audit/report.json',JSON.stringify({commit:process.env.GITHUB_SHA,report,failures},null,2));
+          assert.deepEqual(failures,[]);
+          assert.equal(report.length,48);
+          console.log('PASS 48 gene/browser/language/network combinations');
+          JS
+      - name: Upload gene atlas evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nalia-gene-atlas-audit
+          path: gene-atlas-audit/
+          if-no-files-found: warn
