@@ -1,8 +1,10 @@
-import copy, importlib.util, os, pathlib, unittest, uuid
+import copy, importlib.util, os, pathlib, unittest, uuid, sys, json, io, secrets
 import psycopg
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location("nalia_stage_core",ROOT/"server/professional-stage/stage.py")
 stage=importlib.util.module_from_spec(spec);spec.loader.exec_module(stage)
+sys.path.insert(0,str(ROOT/"server/professional-stage"))
+from api import make_app
 DSN=os.environ["NALIA_STAGE_TEST_DSN"]
 def session(domain,answer="A"):
     p={"instrument":stage.CAT[domain]["instrument"],"mode":"demo","session_id":str(uuid.uuid4()),"consent_given":True,"consent_version":stage.demo.CONSENT,"records":[{"item_id":i["id"],"response":answer,"confidence_pct":75,"response_ms":1000} for i in stage.CAT[domain]["items"]]}
@@ -72,4 +74,39 @@ class Test(unittest.TestCase):
     def test_small_cohort(self):
         c=self.s.create("AML");self.s.control(c,"open");_,t=self.s.issue(c);self.s.submit(c,t,session("AML"));self.s.control(c,"closed")
         with self.assertRaises(ValueError):self.s.release(c)
+
+    def test_api_two_clients_and_role_boundary(self):
+        admin=secrets.token_urlsafe(32)
+        origin="https://staging.example.test"
+        app=make_app(DSN,stage.token_hash(admin),origin)
+        def request(path,token=None,data=None,origin_value=origin):
+            b=json.dumps(data).encode() if data is not None else b""
+            env={"REQUEST_METHOD":"POST" if data is not None else "GET","PATH_INFO":"/api/stage/"+path,"CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(b)),"wsgi.input":io.BytesIO(b),"HTTP_ORIGIN":origin_value,"HTTP_AUTHORIZATION":"Bearer "+token if token else ""}
+            result={}
+            def start(status,headers):result["status"]=int(status.split()[0]);result["headers"]=dict(headers)
+            body=json.loads(b"".join(app(env,start)))
+            self.assertEqual(result["headers"]["Cache-Control"],"no-store")
+            return result["status"],body
+        self.assertFalse(request("status")[1]["real_collection"])
+        self.assertEqual(request("admin/create",admin,{"domain":"AMF"},"https://wrong.example")[0],403)
+        cid=request("admin/create",admin,{"domain":"AMF"})[1]["cohort"]
+        self.assertEqual(request("admin/control",admin,{"cohort":cid,"phase":"open"})[0],200)
+        for j in range(10):
+            t=request("admin/invite",admin,{"cohort":cid,"hours":24})[1]["token"]
+            self.assertEqual(request("admin/profile",t,{"cohort":cid})[0],403)
+            p=session("AMF","A" if j<5 else "B")
+            self.assertEqual(request("participant/submit",t,{"cohort":cid,"payload":p})[0],200)
+            if j==0:
+                second=request("admin/invite",admin,{"cohort":cid,"hours":24})[1]["token"]
+                self.assertEqual(request("participant/submit",second,{"cohort":cid,"payload":p})[0],400)
+        self.assertEqual(request("admin/profile",admin,{"cohort":cid})[1]["profile"]["n"],10)
+        snap=request("admin/control",admin,{"cohort":cid,"phase":"closed"})[1]["snapshot"]
+        self.assertEqual(request("admin/release",admin,{"cohort":cid,"minimum_n":10,"minimum_cell":5})[0],200)
+        et=request("admin/assign",admin,{"cohort":cid,"code":"DEMO-API","hours":24})[1]["token"]
+        self.assertEqual(request("expert/profile",t)[0],400)
+        self.assertEqual(request("admin/profile",et,{"cohort":cid})[0],403)
+        self.assertEqual(request("expert/profile",et)[1]["snapshot"],snap)
+        self.assertEqual(request("expert/rate",et,{"snapshot":snap,"ratings":{f"EXP0{i}":4 for i in range(1,6)},"consent_given":True,"mode":"demo"})[0],200)
+        self.assertEqual(request("admin/profile",admin,{"cohort":cid})[1]["expert_n"],1)
+
 if __name__=="__main__":unittest.main()
