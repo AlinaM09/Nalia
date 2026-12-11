@@ -7,6 +7,11 @@ on:
       - 'server/nalia-professional-demo.py'
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-stage-test.py'
+      - 'tests/nalia-professional-stage-browser.mjs'
+      - 'nalia-amf-demo.html'
+      - 'nalia-bfkt-demo.html'
+      - 'nalia-aml-demo.html'
+      - 'nalia-amg-demo.html'
       - '.github/workflows/nalia-professional-stage.yml'
   workflow_dispatch:
 permissions:
@@ -44,3 +49,9 @@ jobs:
               c.execute(pathlib.Path('server/professional-stage/001-schema.sql').read_text())
           PY
       - run: python tests/nalia-professional-stage-test.py -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nalia-professional-stage-browser.mjs
