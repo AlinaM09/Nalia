@@ -2,10 +2,10 @@
 import hmac,json,re,uuid
 from stage import Stage,token_hash
 MAX_BODY=65536
-def make_app(dsn,admin_digest,origin):
+def make_app(dsn,admin_digest,origin,keys=None):
     if not re.fullmatch(r"[a-f0-9]{64}",admin_digest):raise ValueError("Invalid administrator digest")
     if not isinstance(origin,str) or not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]+)?|http://127\.0\.0\.1:[0-9]+",origin):raise ValueError("Invalid staging origin")
-    store=Stage(dsn)
+    store=Stage(dsn,keys)
     def app(env,start):
         def send(status,obj):
             body=json.dumps(obj,ensure_ascii=False,separators=(",",":")).encode()
