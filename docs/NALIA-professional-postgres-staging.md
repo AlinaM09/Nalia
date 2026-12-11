@@ -28,8 +28,8 @@ The researcher creates or loads a cohort, opens it, and selects Generate shared 
 
 ## Researcher operating procedure — hosted synthetic environment
 1. Open the hosted researcher dashboard and authenticate using the privately managed staging admin credential. Never send this credential to respondents.
-2. Select AMF, AML, BFKT or AMG and create a synthetic cohort, or load its existing cohort code. Keep one cohort per intended demonstration group; record the cohort identifier privately.
-3. Set the cohort to open, then choose **Generează link comun** and **Copiază linkul**. Distribute only the resulting link to authorized synthetic testers of the selected domain. Never distribute live capabilities in public repository documentation.
+2. Select the AMF, AML, BFKT or AMG card. Existing cohorts are retrieved automatically and selected without typing an identifier. A separate new cohort requires explicit creation.
+3. Choose the link generation button on the selected card (it creates and opens the first cohort, or explicitly reopens a paused cohort), then choose **Copiază linkul**. Closed cohorts cannot be reopened. Distribute only the resulting link to authorized synthetic testers of the selected domain. Never distribute live capabilities in public repository documentation.
 4. A tester opens the link, confirms both demo agreements and starts the questionnaire. No manual cohort code or individual credential entry is needed. The dashboard polls for confirmed synthetic sessions.
 5. Pause the cohort to prevent new issuance; close it only when the synthetic exercise is finished. Closing and release are separate controls. Do not equate issued credentials with completed sessions or unique people.
 6. Rotate any credentials disclosed outside the authorized secret store before sharing links, including database credentials if disclosed. Changing the administrative secret invalidates previously signed shared links; regenerate them after rotation. Existing individual credential expiry and revocation rules remain separate. Verify successful deployment and database connectivity after any rotation.

@@ -35,7 +35,8 @@ try{
   await dashboard.goto(base+"/stage/admin");
   await dashboard.locator("#token").fill(admin);
   await dashboard.locator("#login").click();
-  await dashboard.getByRole("heading",{name:"Registrul loturilor pe specializări"}).waitFor();
+  await dashboard.getByRole("heading",{name:"Distribuire automată către respondenți"}).waitFor();
+  assert.equal(await dashboard.getByLabel("Cod lot existent").count(),0);
   for(const d of Object.keys(cat)){
     const {cohort}=await api("admin/create",admin,{domain:d});
     await api("admin/control",admin,{cohort,phase:"open"});
@@ -43,11 +44,13 @@ try{
       const {token}=await api("admin/invite",admin,{cohort,hours:24});
       await api("participant/submit",token,{cohort,payload:session(d,i<4?"A":"B")});
     }
-    await dashboard.getByLabel("Cod lot existent").fill(cohort);
-    await dashboard.getByRole("button",{name:"Încarcă lot",exact:true}).click();
+    await dashboard.getByRole("button",{name:"Actualizează loturile",exact:true}).click();
+    const card=dashboard.locator('[data-domain="'+d+'"]');
+    await card.locator("select option[value='"+cohort+"']").waitFor({state:"attached"});
+    if(await card.locator("select").isVisible())await card.locator("select").selectOption(cohort);
+    await card.getByRole("button",{name:"Generează linkul",exact:true}).click();
+    const shared=card.getByLabel("Link "+d);await shared.waitFor({state:"visible"});
     await dashboard.getByRole("heading",{name:d+" · 9 sesiuni complete"}).waitFor();
-    await dashboard.getByRole("button",{name:"Generează link comun",exact:true}).click();
-    const shared=dashboard.getByLabel("Link comun DEMO");await dashboard.waitForFunction(()=>[...document.querySelectorAll("input")].some(el=>el.value.includes("#lot=")));
     const url=await shared.inputValue();assert.ok(url.startsWith(base+"/nalia-"+d.toLowerCase()+"-demo.html#lot="+cohort));
     const p=await participantContext.newPage();p.on("pageerror",e=>errors.push(String(e)));
     await p.goto(url);
@@ -78,6 +81,7 @@ try{
     await ep.getByRole("heading",{name:"Evaluare înregistrată"}).waitFor();
     await dashboard.getByRole("heading",{name:"Evaluatori: 1",exact:true}).waitFor();
     await dashboard.getByRole("heading",{name:"Psihometrie exploratorie — barem candidat"}).waitFor();
+    await card.getByRole("button",{name:"Vezi rezultate",exact:true}).click();
     for(const [name,extension] of [["Export raport JSON","json"],["Export tabele CSV","csv"]]){
       const [download]=await Promise.all([dashboard.waitForEvent("download"),dashboard.getByRole("button",{name,exact:true}).click()]);
       assert.ok(download.suggestedFilename().endsWith("."+extension));
