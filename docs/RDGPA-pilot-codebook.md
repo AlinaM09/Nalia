@@ -1,3 +1,7 @@
+# ARCHIVED — NALIA RDGPA (retired 2026-12-11)
+
+**Historical protocol only; do not administer, recruit, collect, or pool data under this instrument.** The 15-item RDGPA questionnaire and its CSV consolidator have been removed from the active JavaScript. Reproductive intentions, PGT-M acceptability, concern and preferences overlap with the original survey/DCE; the post-only factual items overlap with GRI. The educational genetic transmission calculator is retained independently, without a survey linkage. GRI and CRS are separate active demonstration prototypes, not validated or open for recruitment. The historical codebook below is preserved for traceability, not an active study plan.
+
 # NALIA RDGPA — pilot protocol and codebook
 Version: RDGPA-1.1.1-draft. Demonstration only; not a validated instrument or authorization to recruit.
 
