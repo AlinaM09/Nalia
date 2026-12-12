@@ -1,0 +1,44 @@
+name: NALIA validation workbench verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/psychometrics/validation-workbench-template.html
+      - server/nalia_validation_workbench.py
+      - server/nalia_validation_pipeline.py
+      - server/nalia_professional_scoring.py
+      - server/nalia_expert_cvi.py
+      - server/professional-catalog-demo.json
+      - tests/nalia-validation-workbench*
+      - .github/workflows/nalia-validation-workbench.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate release, phase isolation and scoring
+        run: |
+          python tests/nalia-validation-workbench-test.py
+          python tests/nalia-professional-psychometrics-test.py
+      - name: Generate 12 standalone synthetic forms
+        run: python server/nalia_validation_workbench.py --synthetic --out "$RUNNER_TEMP/nalia-validation-demo"
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Test every synthetic form locally
+        run: NALIA_VALIDATION_DEMO="$RUNNER_TEMP/nalia-validation-demo" node tests/nalia-validation-workbench-browser.mjs
+      - name: Attach synthetic-only package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NALIA-validation-SYNTHETIC-only
+          path: ${{ runner.temp }}/nalia-validation-demo/
+          retention-days: 30
