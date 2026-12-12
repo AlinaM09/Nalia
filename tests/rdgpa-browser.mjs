@@ -187,19 +187,53 @@ for(const [name,engine,settings] of [
   assert.equal(await medicalFrame.locator('#refs a').count(),16);
   const medTitles=await medCards.locator('summary strong').allTextContents();
   assert.equal(new Set(medTitles).size,28);
-  const medArt=new Set();
+  const medArt=new Set(), medFailures=[];
+  const expectedMedia=[1,3,2,2,2,3,2,2,3,2,2,1,2,3,2,2,1,1,1,1,3,2,1,2,2,1,2,1];
+  let medIndex=0, medTotal=0;
   for(const item of await medCards.all()){
+    const title=await item.locator('summary strong').innerText();
     await item.locator('summary').click();
     assert.equal(await item.locator('.step').count(),4);
     assert(await item.locator('.step').evaluateAll(nodes=>nodes.every(n=>n.textContent.trim().length>30)));
-    const svg=item.locator('svg[role="img"]');
-    assert.equal(await svg.count(),1);
-    const bounds=await svg.boundingBox();assert(bounds&&bounds.width>0&&bounds.height>0);
-    medArt.add(await svg.innerHTML());
+    assert((await item.locator('.clinical-note').innerText()).trim().length>20);
+    const figures=item.locator('.clinical-grid figure.visual-reference');
+    assert.equal(await figures.count(),expectedMedia[medIndex++],title);
+    const cardSources=new Set();
+    for(const fig of await figures.all()){
+      const media=fig.locator('img,video');
+      assert.equal(await media.count(),1,title);
+      const src=await media.getAttribute('src');
+      assert.match(src,/^https:\/\//);
+      assert(!cardSources.has(src),'Duplicate media within '+title);
+      cardSources.add(src);medArt.add(src);medTotal++;
+      assert((await fig.locator('figcaption strong').innerText()).trim().length>10);
+      assert(await fig.locator('figcaption a[href^="https://"]').count()>=2);
+      const result=await media.evaluate(async el=>{
+        const video=el.tagName==='VIDEO';
+        let timer;
+        try{
+          if(!video)el.loading='eager';
+          const ready=video?new Promise((resolve,reject)=>{
+            if(el.readyState>=1)return resolve();
+            el.addEventListener('loadedmetadata',resolve,{once:true});
+            el.addEventListener('error',()=>reject(new Error('video load error')),{once:true});
+            el.preload='metadata';el.load();
+          }):el.decode();
+          await Promise.race([ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('media timeout')),15000)})]);
+          const w=video?el.videoWidth:el.naturalWidth,h=video?el.videoHeight:el.naturalHeight;
+          const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();
+          return {ok:w>0&&h>0&&b.width>0&&b.height>0&&getComputedStyle(el).display!=='none'&&Math.abs((b.left+b.right-p.left-p.right)/2)<3,width:w,height:h};
+        }catch(e){return {ok:false,error:String(e)}}finally{clearTimeout(timer)}
+      });
+      if(!result.ok)medFailures.push({title,src,...result});
+      console.log(name+': MEDICAL '+JSON.stringify({title,src,...result}));
+    }
     assert.match(await item.locator('.ref a').getAttribute('href'),/^https:\/\//);
     await item.locator('summary').click();
   }
-  assert.equal(medArt.size,18);
+  assert.equal(medTotal,52);
+  assert.equal(medArt.size,31);
+  assert.deepEqual(medFailures,[],'Clinical media load/render failures');
   const medSearch=medicalFrame.locator('#q');
   await medSearch.fill('cariotip');
   assert(await medCards.count()>0);
@@ -211,13 +245,13 @@ for(const [name,engine,settings] of [
   assert.deepEqual(await medCards.locator('summary strong').allTextContents(),unaccentedResults,'Accented and unaccented queries must return identical cards');
   await medSearch.fill('zzzz-no-result');
   assert.equal(await medCards.count(),0);
-  assert.match(await medicalFrame.locator('#atlas').innerText(),/Nicio investigație/);
+  assert.match(await medicalFrame.locator('#atlas').innerText(),/Căutarea curentă are 0 rezultate/);
   await medSearch.clear();
   assert.equal(await medCards.count(),28);
   assert.equal(await page.locator('#nalia-medical-atlas a').getAttribute('href'),'nalia-medical-investigations.html');
   assert.deepEqual(medicalErrors,[]);
   page.off('pageerror',onMedicalError);
-  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 18 distinct conceptual illustrations, filters and accent-insensitive search');
+  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 52 media placements, 31 distinct clinical sources decoded or metadata loaded, filters and accent-insensitive search');
   // Verify direct access in a separate context without disrupting main navigation.
   const directMedical=await browser.newPage(settings);
   try {
