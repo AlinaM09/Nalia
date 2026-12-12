@@ -1,0 +1,35 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage();
+ const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
+ const locales=['fr','tr','es','ru','zh','ja','de'];
+ for(const locale of locales){
+  await page.locator('#rnLanguages [data-locale="'+locale+'"]').evaluate(e=>e.click());
+  assert.equal(await page.locator('html').getAttribute('lang'),locale);
+  const missing=await page.locator('#epi [data-en]').evaluateAll(es=>es.filter(e=>!window.rnTranslationBatch[e.dataset.en]?.[document.documentElement.lang]).map(e=>e.dataset.en));
+  assert.deepEqual(missing,[],locale+' epigenetics static translation coverage');
+  for(const [i,id] of ['1KX5','5L06','1ZBB','8HAL'].entries()){
+   await page.locator('#epipick').selectOption(String(i));
+   const fig=page.locator('[data-nalia-epi-model="'+id+'"]');
+   await fig.waitFor();
+   assert.equal(await fig.locator('img').getAttribute('src'),'assets/epigenetics/'+id.toLowerCase()+'.png');
+   const expected=await page.evaluate(()=>window.rnTranslationBatch['Explanatory teaching diagram'][document.documentElement.lang]);
+   assert.equal(await fig.locator('details > summary').textContent(),expected);
+   await fig.locator('details > summary').click();
+   assert.ok(await fig.locator('details').evaluate(e=>e.open));
+  }
+  assert.equal(await page.locator('#epipick option[value="3"]').textContent(),await page.evaluate(()=>window.rnTranslationBatch['Histone acetylation'][document.documentElement.lang]));
+  assert.equal(await page.locator('#tab-epi').textContent(),await page.evaluate(()=>window.rnTranslationBatch.Epigenetics[document.documentElement.lang]));
+  assert.notEqual(await page.locator('#tab-home').textContent(),await page.locator('#tab-epi').textContent());
+  console.log('PASS epigenetics',locale);
+ }
+ await page.locator('#rnLanguages [data-locale="ro"]').evaluate(e=>e.click());
+ assert.equal(await page.locator('#epipick option[value="3"]').textContent(),'Acetilarea histonelor');
+ await page.locator('#rnLanguages [data-locale="en"]').evaluate(e=>e.click());
+ assert.equal(await page.locator('#epipick option[value="3"]').textContent(),'Histone acetylation');
+ assert.deepEqual(errors,[]);
+}finally{await browser.close()}

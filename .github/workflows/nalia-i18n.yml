@@ -1,0 +1,22 @@
+name: NALIA localization audit
+on:
+  push:
+    branches: [main]
+    paths: ['index.html','nalia-i18n-v2.js','tests/nalia-i18n-browser.mjs','.github/workflows/nalia-i18n.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  localization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/nalia-i18n.log 2>&1 &
+          node tests/nalia-i18n-browser.mjs
