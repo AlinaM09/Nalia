@@ -131,6 +131,8 @@ def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
                 fields("domain","target");out=panels.create(data["domain"],data["target"])
                 for invitation in out["invitations"]:
                     invitation["url"]=origin+"/stage/precollection#token="+invitation.pop("token")
+            elif path=="/api/stage/admin/precollection-report" and method=="POST":
+                fields("panel");out=panels.detail(cid(data["panel"]))
             elif path=="/api/stage/admin/precollection-cancel" and method=="POST":
                 fields("panel");panels.cancel(cid(data["panel"]));out={"cancelled":True}
             elif path=="/api/stage/precollection/profile" and method=="GET":
