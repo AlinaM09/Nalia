@@ -1,0 +1,46 @@
+name: NALIA synthetic psychometric Docker verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/professional-stage/Dockerfile
+      - .github/workflows/nalia-psychometric-docker.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nalia-psych-demo -f server/professional-stage/Dockerfile .
+      - name: Check four methods within free-tier memory envelope
+        run: |
+          docker run --rm -i --memory=512m --cpus=1 --entrypoint python -e PYTHONPATH=/app/server:/app/server/professional-stage nalia-psych-demo - <<'PY'
+          import json, random
+          from psychometrics import run, readiness
+          from pathlib import Path
+          cat=json.loads(Path('/app/server/professional-catalog-demo.json').read_text())
+          ids=[i['id'] for i in cat['AMF']['items']]
+          assert readiness()['rscript_available']
+          def data(seed):
+              r=random.Random(seed)
+              rows=[','.join(ids)]
+              for i in range(180):
+                  z=r.gauss(0,1)
+                  rows.append(','.join(str(int(.8*z+r.gauss(0,1)>.1)) for _ in ids))
+              return '\n'.join(rows)
+          base=dict(mode='demo',synthetic_confirmed=True,domain='AMF',independent_units=True)
+          b=run(dict(base,method='bootstrap',csv=data(19)),cat)
+          assert b['status']=='computed_exploratory'
+          e=run(dict(base,method='efa',csv=data(20),factors=1),cat)
+          assert e['status']=='computed_exploratory',e
+          c=run(dict(base,method='cfa',csv=data(21),model='F =~ '+' + '.join(ids),independent_confirmation=True),cat)
+          assert c['status']=='computed_conditional_confirmation',c
+          v=cat['AMF']; header='specializare,versiune,source_blob,item_id,cod_evaluator,relevanta_1_4,claritate_1_4,corectitudine_1_4,adecvare_vizuala_1_4,observatii'
+          rows=[','.join(['AMF',v['instrument'],v['source_blob'],i,'SYN'+str(j),'4','4','4','4','']) for i in ids for j in range(3)]
+          q=run(dict(mode='demo',synthetic_confirmed=True,domain='AMF',method='cvi',csv='\n'.join([header]+rows)),cat)
+          assert q['result']['s_cvi_ave']==1
+          print('PASS all four methods in 512 MiB / one CPU synthetic container')
+          PY
