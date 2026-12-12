@@ -28,8 +28,21 @@ def factor_model(value,ids):
         names.add(name);used.extend(items);clean.append(name+" =~ "+" + ".join(items))
     if sorted(used)!=sorted(ids):raise ValueError("Includeți fiecare item exact o dată.")
     return "\n".join(clean)
+def numerical_env():
+    env={k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","LC_ALL","R_HOME","R_LIBS","R_LIBS_USER","LD_LIBRARY_PATH")}
+    return {**env,"OPENBLAS_NUM_THREADS":"1","OMP_NUM_THREADS":"1","MKL_NUM_THREADS":"1"}
+from functools import lru_cache
+@lru_cache(maxsize=1)
+def factor_runtime():
+    candidate=ROOT/".nalia-r/bin/Rscript"
+    executable=str(candidate) if candidate.is_file() else shutil.which("Rscript")
+    if not executable:return None
+    try:
+        p=subprocess.run([executable,"--vanilla","-e",'quit(status=if(all(vapply(c("psych","lavaan","jsonlite","GPArotation"),requireNamespace,logical(1),quietly=TRUE))) 0 else 1)'],env=numerical_env(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=12)
+        return executable if p.returncode==0 else None
+    except (OSError,subprocess.TimeoutExpired):return None
 def readiness():
-    return {"bootstrap":True,"cvi":True,"rscript_available":bool(shutil.which("Rscript")),"mode":"synthetic-only","maximum_rows":LIMIT}
+    return {"bootstrap":True,"cvi":True,"rscript_available":bool(factor_runtime()),"mode":"synthetic-only","maximum_rows":LIMIT}
 def finite_json(value):
     if isinstance(value,dict):return {k:finite_json(v) for k,v in value.items()}
     if isinstance(value,list):return [finite_json(v) for v in value]
@@ -38,7 +51,7 @@ def finite_json(value):
 def factors(mode,matrix,ids,setting):
     screen=structure_readiness(matrix)
     if screen["screening_flags"]:return {"status":"screening_rejected","structure_readiness":screen}
-    executable=shutil.which("Rscript")
+    executable=factor_runtime()
     if not executable:return {"status":"runtime_unavailable","message":"Mediul server necesită Rscript, psych, lavaan și jsonlite."}
     with tempfile.TemporaryDirectory(prefix="nalia-psych-") as directory:
         p=Path(directory);source=p/"matrix.csv";output=p/"out"
@@ -49,11 +62,10 @@ def factors(mode,matrix,ids,setting):
         else:
             model=p/"model.txt";model.write_text(factor_model(setting,ids),encoding="utf-8")
             arg=str(model);declaration="independent-confirmation"
-        env={**os.environ,"OPENBLAS_NUM_THREADS":"1","OMP_NUM_THREADS":"1","MKL_NUM_THREADS":"1"}
         # Never pass DB credentials or authentication secrets to the numerical subprocess.
-        env={k:v for k,v in env.items() if k in ("PATH","HOME","LANG","LC_ALL","R_HOME","R_LIBS","R_LIBS_USER","LD_LIBRARY_PATH","OPENBLAS_NUM_THREADS","OMP_NUM_THREADS","MKL_NUM_THREADS")}
+        env=numerical_env()
         try:
-            subprocess.run([executable,str(ROOT/"server/nalia_factor_analysis.R"),mode,str(source),str(output),arg,declaration],cwd=p,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=45,check=True)
+            subprocess.run([executable,"--vanilla",str(ROOT/"server/nalia_factor_analysis.R"),mode,str(source),str(output),arg,declaration],cwd=p,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=45,check=True)
             result=output/"browser-report.json"
             if not result.is_file() or result.stat().st_size>1000000:return {"status":"runtime_unavailable","message":"Exportul numeric JSON necesită pachetul R jsonlite."}
             return {"status":"computed_exploratory" if mode=="efa" else "computed_conditional_confirmation","result":finite_json(json.loads(result.read_text(encoding="utf-8"))),"structure_readiness":screen}
