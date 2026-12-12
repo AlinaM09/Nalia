@@ -261,6 +261,10 @@ for(const [name,engine,settings] of [
   } finally {await directMedical.close();}
 
   // Neurodevelopment atlas: verify actual rendered plates, not just image URLs.
+  // Home-only module menu must be visible before using the public navigation path.
+  const ndHome=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+  assert(ndHome?.ok(),'Atlas home HTTP '+ndHome?.status());
+  await page.locator('#nalia-cover-nav button[data-nalia-category="modules"]').waitFor({state:'visible',timeout:30000});
   await nav('neurodev');
   const nd=page.locator('#nalia-neuro-atlas');
   await nd.waitFor({state:'visible',timeout:30000});
@@ -335,6 +339,8 @@ for(const [name,engine,settings] of [
   }
   await ndSetLang(ndOriginalLang||'ro');page.off('pageerror',ndErrorHandler);
   console.log(name+': NEURO summary '+JSON.stringify({url,stages:14,languages:['ro','en'],renderedConceptualPlates:14,distinctConceptualMarkup:ndSvgs.size,referenceImages:[...ndImages.keys()].filter(x=>!x.includes('/assets/neurodevelopment/')).length,academicImages:[...ndImages.keys()].filter(x=>x.includes('/assets/neurodevelopment/')).length,decoded:[...ndImages.values()].filter(x=>x.ok).length,failures:ndFailures,pageErrors:ndErrors}));
+  console.log(name+': NEURO navigation PASS – 14 stages and bilingual titles, four phases and bibliography');
+  console.log(name+': NEURO reference image totals '+JSON.stringify({expected:10,decoded:[...ndImages.values()].filter(x=>!x.src.includes('/assets/neurodevelopment/')&&x.ok).length,failed:ndFailures.filter(x=>!x.src.includes('/assets/neurodevelopment/'))}));
   assert.deepEqual(ndErrors,[],'Atlas runtime errors');
   assert.deepEqual(ndFailures,[],'Atlas reference image failures (see individual URLs above)');
   console.log(name+': PASS – neurodevelopment atlas, 14 stages, Romanian/English, four phases and all 16 reference and academic images decoded');
