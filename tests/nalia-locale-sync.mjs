@@ -58,6 +58,29 @@ try{
  assert.equal(await page.getByRole('button',{name:'Importieren',exact:true}).count(),1);
  await page.locator('#nalia-page-language').selectOption('en');
  await page.getByRole('button',{name:'Import',exact:true}).waitFor();
+ // Check numeric invariance, visible interpretation, and unmodified imported column labels.
+ await page.locator('#file').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from('Analiză,Reference\n1,2\n2,4\n3,6\n')});
+ await page.locator('#sep').selectOption({label:'Comma'}).catch(()=>{});
+ await page.locator('#load').click();
+ await page.locator('#run').waitFor();
+ await page.waitForFunction(()=>!document.getElementById('run').disabled);
+ assert.equal(await page.locator('#a option').first().textContent(),'Analiză');
+ await page.locator('#method').selectOption('describe');
+ await page.locator('#run').click();
+ await page.locator('#interpretation').waitFor();
+ const values=await page.locator('#results td').allTextContents();
+ for(const code of codes){
+  await page.locator('#nalia-page-language').selectOption(code);
+  assert.equal(await page.locator('#a option').first().textContent(),'Analiză','User column name remains unchanged');
+  assert.deepEqual(await page.locator('#results td').allTextContents(),values,'Displayed numerical results remain unchanged');
+  const label=await page.evaluate(l=>window.NaliaLocale.lookup('Media',l),code);
+  assert.ok((await page.locator('#results th').allTextContents()).includes(label),code+' dynamic statistic label');
+  const chart=await page.evaluate(l=>window.NaliaLocale.lookup('Distribuție – rezumat numeric',l),code);
+  assert.equal(await page.locator('#figure svg').getAttribute('aria-label'),chart,code+' chart title');
+  assert.match(await page.locator('#interpretation').textContent(),/Analiză/);
+ }
+ await page.locator('#nalia-page-language').selectOption('en');
+ assert.match(await page.locator('#interpretation').textContent(),/For Analiză, n = 3, mean = 2/);
  await go('index.html');assert.equal(await language(),'en');assert.equal(await page.locator('html').getAttribute('lang'),'en');
  // Embedded atlas inherits the choice without modifying its source-language metadata.
  await setMain('es');

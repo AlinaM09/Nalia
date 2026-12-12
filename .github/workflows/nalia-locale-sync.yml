@@ -2,7 +2,7 @@ name: NALIA cross-browser locale synchronization
 on:
   push:
     branches: [main]
-    paths: ['nalia-locale-sync.js','nalia-home-navigation.js','index.html','*.html','tests/nalia-locale-sync.mjs','.github/workflows/nalia-locale-sync.yml']
+    paths: ['nalia-locale-sync.js','nalia-home-navigation.js','nalia-report.js','nalia-rds-ui.js','nalia-bio-ui.js','index.html','*.html','tests/nalia-locale-sync.mjs','.github/workflows/nalia-locale-sync.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +28,9 @@ jobs:
         run: |
           node --check nalia-locale-sync.js
           node --check nalia-home-navigation.js
+          node --check nalia-report.js
+          node --check nalia-rds-ui.js
+          node --check nalia-bio-ui.js
           node --check tests/nalia-locale-sync.mjs
           python3 -m http.server 8765 >/tmp/nalia-locale-http.log 2>&1 &
           for i in $(seq 1 15); do

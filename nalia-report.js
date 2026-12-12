@@ -31,21 +31,51 @@ function interpretation(report){
  }
  return s+(["welch","paired_t","anova","ols"].includes(report.method)?" Interpretarea este condiționată de ipotezele metodei și de controlul multiplicității, unde este necesar.":"");
 }
+
+// Display translations never change the canonical analysis, export schema or source language report.
+const local=(s,l)=>l==='ro'?s:(globalThis.NaliaLocale?.lookup(s,l)??s);
+const localFormat=(s,values,l)=>String(local(s,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
+function localizedLabel(k,method,l='ro'){return label(k,method).split(" / ").map(s=>local(s,l)).join(" / ")}
+function localizedInterpretation(report,l='ro'){
+ if(l==='ro'||!globalThis.NaliaLocale)return interpretation(report);
+ const m=report.metrics||{}, f=v=>typeof v==='number'&&Number.isFinite(v)?(v!==0&&Math.abs(v)<.0001?v.toExponential(4):v.toLocaleString(l,{maximumSignificantDigits:7,useGrouping:false})):v==null?local('neestimabil',l):String(v);
+ const fmt=(s,v={})=>localFormat(s,v,l);
+ const sig=p=>local(!valid(p)?'Semnificația nu este estimabilă.':p<.05?'La pragul nominal α = 0,05, rezultatul este semnificativ statistic.':'La pragul nominal α = 0,05, rezultatul nu este semnificativ statistic; aceasta nu demonstrează echivalența.',l);
+ const ci=()=>fmt('IC95% [{lo}; {hi}], p = {p}. {sig}',{lo:f(m.ci95_lower),hi:f(m.ci95_upper),p:f(m.p_two_sided),sig:sig(m.p_two_sided)});
+ let s='';
+ switch(report.method){
+ case 'describe':s=fmt('Pentru {column}, n = {n}, media = {mean}, DS = {sd}, mediana = {median}, Q1–Q3 [{q1}; {q3}].',{column:report.columns[0],n:m.n,mean:f(m.mean),sd:f(m.sd),median:f(m.median),q1:f(m.q1),q3:f(m.q3)});break;
+ case 'welch':s=fmt('Media în {group1} (n = {n1}) este {mean1}, iar în {group2} (n = {n2}) este {mean2}. Diferența estimată ({group1} − {group2}) este {estimate}, t({df}) = {t}, {ci}',{group1:m.group1,group2:m.group2,n1:m.n1,n2:m.n2,mean1:f(m.mean1),mean2:f(m.mean2),estimate:f(m.estimate),df:f(m.df),t:f(m.t),ci:ci()});break;
+ case 'paired_t':s=fmt('Pe {n} perechi, diferența medie după − înainte este {estimate}, t({df}) = {t}, {ci}',{n:m.n,estimate:f(m.estimate),df:f(m.df),t:f(m.t),ci:ci()});break;
+ case 'paired':s=fmt('Pe {n} perechi, diferența medie după − înainte este {mean}. Diferențe pozitive: {positive}, negative: {negative}, nule: {zero}. Rezumat descriptiv.',{n:report.eligible,mean:f(m.difference_after_minus_before.mean),positive:m.positive,negative:m.negative,zero:m.zero});break;
+ case 'correlation':s=fmt('Coeficienții Pearson r = {r} și Spearman ρ = {rho} descriu asocierea liniară, respectiv monotonă. Această analiză nu estimează valori p sau intervale de încredere și nu demonstrează cauzalitate.',{r:f(m.pearson),rho:f(m.spearman)});break;
+ case 'anova':s=fmt('ANOVA: F({df1}, {df2}) = {f}, p = {p}, η² = {eta}. {sig} Testul global nu identifică perechile de grupuri diferite; sunt necesare comparații post-hoc adecvate.',{df1:m.df1,df2:m.df2,f:f(m.f),p:f(m.p),eta:f(m.eta_squared),sig:sig(m.p)});break;
+ case 'ols':s=fmt('Panta estimată pentru {x} este {estimate} unități ale {y} per unitate de predictor; R² = {r2}. {ci} Asocierea nu implică o relație cauzală.',{x:report.columns[0],y:report.columns[1],estimate:f(m.estimate),r2:f(m.r2),ci:ci()});break;
+ case 'regression':s=fmt('MAE = {mae}, RMSE = {rmse}, abatere medie prezis − observat = {bias}, R² = {r2}. R² poate fi negativ pentru predicții mai slabe decât reperul mediei observate.',{mae:f(m.mae),rmse:f(m.rmse),bias:f(m.bias_predicted_minus_observed),r2:f(m.r2)});break;
+ case 'binary':s=fmt('AUC ROC = {auc}, scor Brier = {brier}, prevalență observată = {prev}, probabilitate medie prezisă = {prob}. AUC descrie discriminarea; Brier măsoară eroarea probabilistică. Calibrarea și validarea externă necesită evaluări separate.',{auc:f(m.roc_auc),brier:f(m.brier),prev:f(m.observed_prevalence),prob:f(m.mean_probability)});break;
+ case 'normalized_log2_expression_welch_bh':s=fmt('{k} din {n} gene cu q estimabilă îndeplinesc pragul BH q ≤ 0,05. Diferențele sunt pe scara log2; rezultatele depind de normalizare, design și controlul factorilor de confuzie.',{n:report.rows.filter(r=>valid(r.q)).length,k:report.rows.filter(r=>valid(r.q)&&r.q<=.05).length});break;
+ case 'experimental_ic50_conversion':s=local('Conversia în pIC50 facilitează compararea potenței pe scară logaritmică. Comparațiile sunt interpretabile în condiții experimentale compatibile; selectivitatea este raportul IC50 comparator / IC50 țintă.',l);break;
+ default:return interpretation(report);
+ }
+ return s+(['welch','paired_t','anova','ols'].includes(report.method)?' '+local('Interpretarea este condiționată de ipotezele metodei și de controlul multiplicității, unde este necesar.',l):'');
+}
+
 // Standalone quantitative SVG: all marks derive from the actual analyzed metrics.
-function statFigure(report){
+function statFigure(report,lcode='ro'){
+ const L=s=>local(s,lcode);
  const m=report.metrics;if(!m)return null;
  let title="",axis="",rows=[],bounds=null;
  const point=(name,v,lo=v,hi=v)=>{if(valid(v)&&valid(lo)&&valid(hi))rows.push({name,v,lo,hi})};
  switch(report.method){
- case "describe":title="Distribuție – rezumat numeric";axis=report.columns[0];point("Mediană și interval Q1–Q3",m.median,m.q1,m.q3);point("Medie",m.mean);point("Minim",m.min);point("Maxim",m.max);break;
- case "welch":title="Diferența mediilor și IC95%";axis=report.columns[0]+" · "+m.group1+" − "+m.group2;point("Diferența mediilor",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
- case "paired_t":title="Diferența medie și IC95%";axis="După − înainte";point("Diferență",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
- case "ols":title="Panta regresiei și IC95%";axis=report.columns[1]+" / "+report.columns[0];point("Panta",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
- case "paired":title="Mediana și intervalul interquartil al diferențelor";axis="După − înainte";{const d=m.difference_after_minus_before;point("Mediană și Q1–Q3",d.median,d.q1,d.q3);point("Media diferențelor",d.mean);bounds=[0,0]}break;
- case "correlation":title="Coeficienți de corelație";axis="Coeficient";point("Pearson r",m.pearson);point("Spearman ρ",m.spearman);bounds=[-1,1];break;
- case "anova":title="Mediile grupurilor ± o deviație standard";axis=report.columns[0];for(const g of m.groups)point(g.label,g.mean,g.mean-g.sd,g.mean+g.sd);break;
- case "regression":title="Erorile predicțiilor continue";axis="Unitățile rezultatului";point("MAE",m.mae);point("RMSE",m.rmse);point("Abatere medie",m.bias_predicted_minus_observed);bounds=[0,0];break;
- case "binary":title="Discriminare și eroare probabilistică";axis="Scară 0–1 (indicatori diferiți)";point("AUC ROC",m.roc_auc);point("Scor Brier",m.brier);point("Prevalență",m.observed_prevalence);point("Probabilitate medie",m.mean_probability);bounds=[0,1];break;
+ case "describe":title=L("Distribuție – rezumat numeric");axis=report.columns[0];point(L("Mediană și interval Q1–Q3") ,m.median,m.q1,m.q3);point(L("Medie") ,m.mean);point(L("Minim") ,m.min);point(L("Maxim") ,m.max);break;
+ case "welch":title=L("Diferența mediilor și IC95%");axis=report.columns[0]+" · "+m.group1+" − "+m.group2;point("Diferența mediilor",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
+ case "paired_t":title=L("Diferența medie și IC95%");axis="După − înainte";point("Diferență",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
+ case "ols":title=L("Panta regresiei și IC95%");axis=report.columns[1]+" / "+report.columns[0];point("Panta",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
+ case "paired":title=L("Mediana și intervalul interquartil al diferențelor");axis="După − înainte";{const d=m.difference_after_minus_before;point("Mediană și Q1–Q3",d.median,d.q1,d.q3);point("Media diferențelor",d.mean);bounds=[0,0]}break;
+ case "correlation":title=L("Coeficienți de corelație");axis=L("Coeficient");point("Pearson r",m.pearson);point("Spearman ρ",m.spearman);bounds=[-1,1];break;
+ case "anova":title=L("Mediile grupurilor ± o deviație standard");axis=report.columns[0];for(const g of m.groups)point(g.label,g.mean,g.mean-g.sd,g.mean+g.sd);break;
+ case "regression":title=L("Erorile predicțiilor continue");axis="Unitățile rezultatului";point("MAE",m.mae);point("RMSE",m.rmse);point("Abatere medie",m.bias_predicted_minus_observed);bounds=[0,0];break;
+ case "binary":title=L("Discriminare și eroare probabilistică");axis=L("Scară 0–1 (indicatori diferiți)");point("AUC ROC",m.roc_auc);point("Scor Brier",m.brier);point("Prevalență",m.observed_prevalence);point("Probabilitate medie",m.mean_probability);bounds=[0,1];break;
  }
  if(!rows.length)return null;
  const w=820,l=230,r=95,t=68,h=t+rows.length*46+80,end=w-r;
@@ -59,8 +89,9 @@ function statFigure(report){
  return s+'<text x="410" y="'+(h-16)+'" text-anchor="middle">'+esc(String(axis).slice(0,100))+'</text></g></svg>';
 }
 
-function svg(report){
- if(report.metrics)return statFigure(report);
+function svg(report,lcode='ro'){
+ const L=s=>local(s,lcode);
+ if(report.metrics)return statFigure(report,lcode);
  const genomic=report.method==="normalized_log2_expression_welch_bh";let points;
  if(genomic)points=report.rows.filter(r=>r.q!==null&&Number.isFinite(r.log2_difference)).map(r=>({x:r.log2_difference,y:-Math.log10(Math.max(r.q,1e-300)),label:r.gene,hit:r.q<=.05}));
  else if(report.method==="experimental_ic50_conversion"){points=report.rows.map((r,i)=>({x:i+1,y:r.pic50,label:r.compound,hit:false})).filter(p=>p.y!==null)}
@@ -70,12 +101,12 @@ function svg(report){
  let xmin=genomic?Math.min(0,...points.map(p=>p.x)):0,xmax=Math.max(...points.map(p=>p.x)),ymin=genomic?0:Math.min(...points.map(p=>p.y)),ymax=Math.max(genomic?1.30103:ymin,...points.map(p=>p.y));
  if(xmax===xmin){xmin-=1;xmax+=1}if(ymax===ymin){ymin-=1;ymax+=1}const dx=(xmax-xmin)*.05,dy=(ymax-ymin)*.05;xmin-=dx;xmax+=dx;if(!genomic)ymin-=dy;ymax+=dy;
  const X=x=>l+(x-xmin)/(xmax-xmin)*pw,Y=y=>t+ph-(y-ymin)/(ymax-ymin)*ph;
- let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="white"/><g font-family="Georgia, serif" fill="#682d43" font-size="12"><text x="390" y="29" text-anchor="middle" font-size="20">'+(genomic?"Expresie diferențială · q ajustat":"pIC50 experimental")+'</text>';
+ let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="white"/><g font-family="Georgia, serif" fill="#682d43" font-size="12"><text x="390" y="29" text-anchor="middle" font-size="20">'+esc(L(genomic?"Expresie diferențială · q ajustat":"pIC50 experimental"))+'</text>';
  for(let i=0;i<=5;i++){const x=xmin+(xmax-xmin)*i/5,y=ymin+(ymax-ymin)*i/5;s+='<path d="M'+l+' '+Y(y)+' H'+(w-r)+'" stroke="#ead7d0"/><text x="'+(l-9)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+esc(fmt(y))+'</text><text x="'+X(x)+'" y="'+(h-b+21)+'" text-anchor="middle">'+esc(fmt(x))+'</text>'}
  s+='<path d="M'+l+' '+t+' V'+(h-b)+' H'+(w-r)+'" stroke="#40574e" fill="none"/>';
  if(genomic)s+='<path d="M'+l+' '+Y(1.30103)+' H'+(w-r)+'" stroke="#99744b" stroke-dasharray="5 4"/>';
  for(const p of points)s+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="3.6" fill="'+(p.hit?"#a34f68":"#bc9b7c")+'" opacity=".8"><title>'+esc(p.label)+'</title></circle>';
- return s+'<text x="390" y="427" text-anchor="middle">'+(genomic?"Diferență medie log2 (caz − control)":"Indicele compusului (ordinea importului)")+'</text><text transform="translate(21 220) rotate(-90)" text-anchor="middle">'+(genomic?"−log10 BH q (zero clipped at 300)":"pIC50")+'</text></g></svg>';
+ return s+'<text x="390" y="427" text-anchor="middle">'+esc(L(genomic?"Diferență medie log2 (caz − control)":"Indicele compusului (ordinea importului)"))+'</text><text transform="translate(21 220) rotate(-90)" text-anchor="middle">'+(genomic?"−log10 BH q (zero clipped at 300)":"pIC50")+'</text></g></svg>';
 }
 function html(report,rows,figure=null){
  const keys=[...new Set(rows.flatMap(Object.keys))],meta=Object.fromEntries(Object.entries(report).filter(([k])=>k!=="rows"&&k!=="metrics")),description=interpretation(report);
@@ -83,5 +114,5 @@ function html(report,rows,figure=null){
  return '<!doctype html><html lang="ro"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>NALIA — Raport de cercetare</title><style>body{font:15px/1.55 Georgia,serif;color:#682d43;margin:32px;max-width:1000px}h1{font-size:34px;font-weight:normal;border-bottom:2px solid #bc9561;padding-bottom:12px}h2{font-weight:normal;margin-top:24px}small{letter-spacing:.12em}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e6d3c7;padding:8px;text-align:left;overflow-wrap:anywhere}thead{background:#f1dde1;display:table-header-group}svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px}.interpret{background:#fbf0ef;border-left:3px solid #b98d52;padding:14px}figure{margin:16px 0;break-inside:avoid}summary{cursor:pointer}@media print{body{margin:0}tr{break-inside:avoid}.interpret{background:white}}</style><small>NALIA · INDEPENDENT BIOMEDICAL RESEARCH</small><h1>Raport de cercetare</h1><p>Generat (UTC): '+esc(new Date().toISOString())+'</p><h2>01 · Metodologie și trasabilitate</h2><table>'+summary.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join("")+'</table><h2>02 · Rezultate numerice</h2><table><thead><tr>'+keys.map(k=>'<th>'+esc(k==="indicator"?"Indicator statistic":k==="value"?"Valoare":label(k,report.method))+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td>'+esc(k==="indicator"?label(r[k],report.method):num(r[k]))+'</td>').join("")+'</tr>').join("")+'</tbody></table>'+(description?'<h2>03 · Interpretare statistică</h2><p class="interpret">'+esc(description)+'</p>':'')+((figure||svg(report))?'<h2>04 · Reprezentare grafică</h2><figure>'+(figure||svg(report))+'</figure>':'')+'<h2>05 · Metadate pentru reproducibilitate</h2><details open><summary>Înregistrare tehnică originală</summary><pre>'+esc(JSON.stringify(meta,null,2))+'</pre></details><p>Raport de cercetare exploratorie. Verificarea ipotezelor și interpretarea în contextul protocolului revin cercetătorului.</p></html>';
 }
 function save(name,content,type){const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-return {csv,flatten,svg,html,save,label,num,interpretation,assumptions,methods};
+return {csv,flatten,svg,html,save,label,num,interpretation,localizedLabel,localizedInterpretation,assumptions,methods};
 })();if(typeof module!=="undefined")module.exports=NaliaReport;
