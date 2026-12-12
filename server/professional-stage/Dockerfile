@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r /tmp/nalia-requirements.txt
 COPY server/ /app/server/
 COPY assets/ /app/assets/
 COPY nalia-amf-demo.html nalia-aml-demo.html nalia-bfkt-demo.html nalia-amg-demo.html /app/
+COPY nalia-local-expert-analysis.html /app/
 RUN useradd --system --create-home --uid 10001 nalia && chmod -R a+rX /app
 USER nalia
 RUN Rscript --vanilla -e 'stopifnot(all(vapply(c("psych","lavaan","jsonlite","GPArotation"),requireNamespace,logical(1),quietly=TRUE)))'
