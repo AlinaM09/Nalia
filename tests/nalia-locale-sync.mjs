@@ -119,6 +119,22 @@ try{
  }
  await page.locator('#nalia-page-language').selectOption('en');
  assert.match(await page.locator('#interpretation').textContent(),/For Analiză, n = 3, mean = 2/);
+ await go('molecular-lab.html');
+ await page.locator('#nalia-page-language').selectOption('ro');
+ await page.locator('#scenario').selectOption('snca');
+ await page.locator('#time').evaluate(e=>{e.value='100';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ const molecularSnapshot=()=>page.evaluate(()=>({scenario:document.getElementById('scenario').value,time:document.getElementById('time').value,numbers:['mS','mA','mR','mF','timeLabel'].map(id=>document.getElementById(id)?.textContent)}));
+ const modelBefore=await molecularSnapshot();
+ const romanianInterpretation=await page.locator('#interpretation').textContent();
+ for(const code of codes){
+  await page.locator('#nalia-page-language').selectOption(code);
+  assert.deepEqual(await molecularSnapshot(),modelBefore,code+' molecular experiment invariant');
+  const actual=await page.locator('#interpretation').textContent();
+  if(code==='ro')assert.equal(actual,romanianInterpretation);
+  else assert.notEqual(actual,romanianInterpretation,code+' molecular interpretation localized');
+  assert.deepEqual(actual.match(/\d+(?:\.\d+)?/g),romanianInterpretation.match(/\d+(?:\.\d+)?/g),code+' molecular interpretation numeric invariance');
+ }
+ await page.locator('#nalia-page-language').selectOption('en');
  await go('index.html');assert.equal(await language(),'en');assert.equal(await page.locator('html').getAttribute('lang'),'en');
  // Embedded atlas inherits the choice without modifying its source-language metadata.
  await setMain('es');
