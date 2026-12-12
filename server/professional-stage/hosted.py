@@ -67,6 +67,8 @@ def build_app(dsn,origin,secret,access_master=None,keys=None):
             return core(env,secure_start)
         if method!="GET":return respond("405 Method Not Allowed",b"Method unavailable")
         if path=="/robots.txt":return respond("200 OK",b"User-agent: *\nDisallow: /\n")
+        if path=="/stage/precollection":
+            return respond("200 OK",(HERE/"precollection.html").read_bytes(),"text/html; charset=utf-8")
         if path in ("/stage/admin","/stage/expert","/"):
             html=(HERE/"ui.html").read_text(encoding="utf-8")
             html=html.replace("Interfață de testare exclusiv cu date sintetice.","Interfață online izolată, exclusiv cu date sintetice. Nu invitați participanți reali. Stimulii vizuali originali sunt afișați din sursele documentate ale instrumentelor.")
