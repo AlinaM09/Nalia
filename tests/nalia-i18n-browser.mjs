@@ -57,6 +57,40 @@ try{
   const expectedAlert=await page.evaluate(()=>window.rnTranslationBatch['What risks and warning signs follow retrieval or transfer?'][document.documentElement.lang]);
   assert.ok(alertResult.includes(expectedAlert),locale+' safety FAQ search: '+alertQuery);
   console.log('PASS all 23 IVF FAQ entries and multilingual search',locale);
+  const endoAudit=await page.evaluate(()=>{
+    const dict=window.rnTranslationBatch, locale=document.documentElement.lang;
+    const missing=new Set(), mismatches=[];
+    const lookup=k=>{const v=dict[k]?.[locale];if(!v)missing.add(k);return v;};
+    const check=(id,k)=>{const expected=lookup(k);if(expected&&document.getElementById(id).textContent!==expected)mismatches.push(id+': '+k);};
+    document.querySelectorAll('#endo [data-en]').forEach(e=>{
+      const expected=lookup(e.dataset.en);if(expected&&!e.children.length&&e.textContent!==expected)mismatches.push(e.dataset.en);
+    });
+    const mode=document.getElementById('endoMode'), day=document.getElementById('endoSlider');
+    mode.value='f';mode.dispatchEvent(new Event('change'));
+    for(let i=1;i<=28;i++){
+      day.value=String(i);day.dispatchEvent(new Event('input'));
+      const k=rnDailyEffects[i-1][1],expected=lookup(k);
+      if(expected&&document.querySelector('#endoDaily > p').textContent!==expected)mismatches.push('day '+i);
+      for(const [j,row] of rnRoles.entries()){
+        const v=lookup(row[1]);if(v&&document.querySelectorAll('#endoDaily .rn-endo-hormone span')[j]?.textContent!==v)mismatches.push('role '+j);
+      }
+    }
+    mode.value='m';mode.dispatchEvent(new Event('change'));
+    check('endoExplain','Leydig cells secrete testosterone under LH stimulation. Rhythm also depends on sleep, age and health.');
+    const slider=document.getElementById('ivfEndoStep');
+    for(let i=0;i<ivfEndoStages.length;i++){
+      slider.value=String(i);slider.dispatchEvent(new Event('input'));
+      const row=ivfEndoStages[i];
+      const title=lookup(row[1]);if(title&&!document.getElementById('ivfEndoTitle').textContent.includes(title))mismatches.push('stage '+i);
+      check('naturalText',row[3]);check('stimText',row[5]);
+    }
+    mode.value='f';mode.dispatchEvent(new Event('change'));slider.value='0';slider.dispatchEvent(new Event('input'));
+    return {missing:[...missing],mismatches};
+  });
+  assert.deepEqual(endoAudit.missing,[],locale+' endocrinology missing dictionary keys');
+  assert.deepEqual(endoAudit.mismatches,[],locale+' endocrinology rendered daily and stage content');
+  console.log('PASS endocrine static text, 28 days and five IVF comparison stages',locale);
+
   console.log('PASS batch 3 IVF and inheritance localization',locale);
   console.log('PASS epigenetics and six newer module dictionaries',locale);
  }
