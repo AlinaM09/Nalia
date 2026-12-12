@@ -2,6 +2,8 @@
 import hashlib,hmac,json,re,uuid
 from stage import Stage,token_hash
 from access_word import access_word
+from psychometrics import run as psychometric_run, readiness as psychometric_readiness
+import csv, io
 MAX_BODY=65536
 def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
     if not re.fullmatch(r"[a-f0-9]{64}",admin_digest):raise ValueError("Invalid administrator digest")
@@ -121,6 +123,18 @@ def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
                 fields("cohort","code","hours");a,t=store.assign(cid(data["cohort"]),data["code"],data["hours"]);out={"assignment":str(a),"token":t}
             elif path=="/api/stage/admin/revoke-expert" and method=="POST":
                 fields("cohort","assignment");store.revoke_expert(cid(data["cohort"]),cid(data["assignment"]));out={"revoked":True}
+            elif path=="/api/stage/admin/psychometrics" and method=="GET":
+                out={**psychometric_readiness(),"closed_cohort_scoring_configured":bool(store.keys)}
+            elif path=="/api/stage/admin/psychometrics" and method=="POST":
+                from stage import CAT
+                if data.get("mode")!="demo" or data.get("synthetic_confirmed") is not True:raise ValueError()
+                provenance={"source":"uploaded_synthetic_csv"}
+                if "source_cohort" in data:
+                    if "csv" in data or data.get("method")=="cvi" or data.get("domain") not in CAT:raise ValueError()
+                    ids,matrix,provenance=store.psychometric_matrix(cid(data.pop("source_cohort")),data["domain"])
+                    buffer=io.StringIO();csv.writer(buffer).writerows([ids,*matrix]);data["csv"]=buffer.getvalue()
+                    provenance={"source":"closed_synthetic_cohort",**provenance}
+                out={**psychometric_run(data,CAT),"provenance":provenance}
             elif path=="/api/stage/admin/profile" and method=="POST":
                 fields("cohort");out=store.view_admin(cid(data["cohort"]))
             elif path=="/api/stage/participant/submit" and method=="POST":
