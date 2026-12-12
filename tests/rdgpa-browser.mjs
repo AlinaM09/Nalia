@@ -206,6 +206,9 @@ for(const [name,engine,settings] of [
   assert((await medCards.locator('summary strong').allTextContents()).some(t=>t.includes('Cariotip')));
   await medSearch.fill('sange');
   assert(await medCards.count()>0,'Accent-insensitive search');
+  const unaccentedResults=await medCards.locator('summary strong').allTextContents();
+  await medSearch.fill('sânge');
+  assert.deepEqual(await medCards.locator('summary strong').allTextContents(),unaccentedResults,'Accented and unaccented queries must return identical cards');
   await medSearch.fill('zzzz-no-result');
   assert.equal(await medCards.count(),0);
   assert.match(await medicalFrame.locator('#atlas').innerText(),/Nicio investigație/);
