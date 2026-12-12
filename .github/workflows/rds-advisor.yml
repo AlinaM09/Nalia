@@ -1,0 +1,55 @@
+name: NALIA Statistical Advisor verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - nalia-research-data.html
+      - nalia-rds-*.js
+      - tests/rds-advisor*.mjs
+      - .github/workflows/rds-advisor.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate decision rules
+        run: |
+          node --check nalia-rds-advisor.js
+          node --check nalia-rds-ui.js
+          node tests/rds-advisor.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Browser integration
+        run: |
+          python3 -m http.server 8765 >/tmp/rds-advisor-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/rds-advisor-browser.mjs
+      - name: Published version and browser integration
+        env:
+          NALIA_URL: https://alinam09.github.io/Nalia/
+        run: |
+          for i in $(seq 1 15); do
+            ok=1
+            for f in nalia-research-data.html nalia-rds-advisor.js nalia-rds-ui.js; do
+              if ! curl -fsSL "${NALIA_URL}${f}?audit=${GITHUB_SHA}" -o "/tmp/live-${f}" || ! cmp -s "${f}" "/tmp/live-${f}"; then ok=0; break; fi
+            done
+            if [ "$ok" = 1 ]; then
+              echo "PASS: published advisor files match checked-out source"
+              node tests/rds-advisor-browser.mjs
+              exit $?
+            fi
+            sleep 10
+          done
+          echo "Published advisor version not confirmed"
+          exit 1
