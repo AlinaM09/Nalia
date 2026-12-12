@@ -118,7 +118,9 @@ try{
  for(const locale of ['ro',...locales]){
    const localized=await readAtlas(locale);
    assert.ok(localized.every((x,i)=>x.age!==atlasEnglish[i].age),locale+' all 14 chronology entries localized');
-   assert.ok(localized.every((x,i)=>x.title!==atlasEnglish[i].title),locale+' all 14 titles localized');
+   // Some valid biomedical cognates are identical to the English spelling.
+   const identicalTitles={fr:[1,8],de:[1]}[locale]||[];
+   assert.ok(localized.every((x,i)=>identicalTitles.includes(i)?x.title===atlasEnglish[i].title:x.title!==atlasEnglish[i].title),locale+' all 14 titles localized');
    console.log('PASS neurodevelopment 14 stage titles and age ranges',locale);
  }
  await page.locator('#rnLanguages [data-locale="ro"]').evaluate(e=>e.click());
