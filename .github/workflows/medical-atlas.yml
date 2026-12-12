@@ -54,29 +54,25 @@ jobs:
             assert.equal(await page.locator('#refs a').count(),16);
             const titles=cards.locator('summary strong');
             assert.equal(new Set(await titles.allTextContents()).size,28);
-            const art=new Set();
+            const documentary=new Set();
             for(const card of await cards.all()){
               await card.locator('summary').click();
               assert.equal(await card.locator('.step').count(),4);
-              const svg=card.locator('svg[role="img"]');
-              assert.equal(await svg.count(),1);
-              const size=await svg.boundingBox();assert(size?.width>0&&size?.height>0);
-              art.add(await svg.innerHTML());
+              assert.equal(await card.locator('svg[role="img"]').count(),0);
+              assert.equal(await card.locator('.clinical-gallery').count(),1);
+              const media=await card.locator('.visual-reference img,.visual-reference video').evaluateAll(nodes=>nodes.map(el=>({src:el.getAttribute('src'),label:el.getAttribute('alt')||el.getAttribute('aria-label')})));
+              assert(media.length>0&&media.every(x=>x.label&&x.src.startsWith('https://')));
+              media.forEach(x=>documentary.add(x.src));
+              assert.equal(await card.locator('.visual-reference a').count()>0,true);
               await card.locator('summary').click();
             }
-            assert.equal(art.size,18);
-            // Check documentary images without depending on external network availability.
-            assert.equal(await page.locator('#atlas .visual-reference img').count(),11);
-            const documentary=await page.locator('#atlas .visual-reference img').evaluateAll(imgs=>imgs.map(img=>({src:img.getAttribute('src'),alt:img.getAttribute('alt')})));
-            assert.equal(new Set(documentary.map(x=>x.src)).size,4);
-            assert(documentary.every(x=>x.alt&&x.src.startsWith('https://')));
+            assert(documentary.size>=25);
             const clinical=cards.filter({has:page.locator('summary strong',{hasText:'DaT-SPECT'})});
             await clinical.locator('summary').click();
             assert.equal(await clinical.locator('.visual-reference a[href="https://creativecommons.org/licenses/by/4.0/"]').count(),1);
             const docImage=clinical.locator('.visual-reference img');
             await docImage.dispatchEvent('error');
             assert(await clinical.locator('.visual-fallback').isVisible());
-            assert(await clinical.locator('svg[role="img"]').isVisible());
             await clinical.locator('summary').click();
             await page.locator('#q').fill('sange');
             const unaccented=await titles.allTextContents();assert(unaccented.length>0);
@@ -86,8 +82,8 @@ jobs:
             const karyo=cards.filter({has:page.locator('summary strong',{hasText:'Cariotip constituțional'})});
             assert.equal(await karyo.count(),1);
             await karyo.locator('summary').click();
-            assert.equal(await karyo.locator('.visual-reference img').count(),1);
-            assert.match(await karyo.locator('.visual-reference a').getAttribute('href'),/commons\.wikimedia\.org/);
+            assert.equal(await karyo.locator('.visual-reference img').count(),2);
+            assert.match(await karyo.locator('.visual-reference a').first().getAttribute('href'),/commons\.wikimedia\.org/);
             await page.locator('#q').fill('zzzz-no-result');
             assert.equal(await cards.count(),0);
             await page.locator('#q').clear();assert.equal(await cards.count(),28);
@@ -98,7 +94,7 @@ jobs:
             await frame.waitFor({state:'attached',timeout:30000});
             assert.match(await frame.getAttribute('src'),/nalia-medical-investigations\.html/);
             assert.equal(await page.locator('#nalia-medical-atlas a').getAttribute('href'),'nalia-medical-investigations.html');
-            console.log(process.env.ENGINE+': PASS medical atlas standalone, 28 cards, 18 conceptual diagrams, references, search, responsive width and main integration markup');
+            console.log(process.env.ENGINE+': PASS medical atlas standalone, 28 cards, documentary galleries, references, search, responsive width and main integration markup');
           } finally {await browser.close()}
           JS
       - name: Verify published medical atlas bytes
