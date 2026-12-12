@@ -46,7 +46,7 @@
       coverHome.insertAdjacentHTML('afterbegin',icon);
     }
     function sync() {
-      const language = (document.documentElement.lang || 'ro').toLowerCase().split('-')[0];
+      const language = (internal ? document.documentElement.lang : (window.NaliaLocale?.getPreference() || document.documentElement.lang) || 'ro').toLowerCase().split('-')[0];
       const label = labels[language] || labels.en;
       link.querySelector('span').textContent = label;
       link.setAttribute('aria-label', label);
@@ -65,6 +65,7 @@
       new MutationObserver(sync).observe(home,{attributes:true,attributeFilter:['hidden']});
     }
     new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    window.addEventListener('nalia:localechange',sync);
     sync();
     document.body.prepend(bar);
     if (!document.getElementById('nalia-legal-footer')) {
@@ -81,3 +82,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
+
+/* Shared language runtime, same-origin and compatible with self-only script CSP. */
+(()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js',current.src).href;document.head.append(s)})();

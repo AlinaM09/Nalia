@@ -1,0 +1,43 @@
+name: NALIA cross-browser locale synchronization
+on:
+  push:
+    branches: [main]
+    paths: ['nalia-locale-sync.js','nalia-home-navigation.js','index.html','*.html','tests/nalia-locale-sync.mjs','.github/workflows/nalia-locale-sync.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  locale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [chromium, webkit, firefox]
+    env:
+      NALIA_ENGINE: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps "$NALIA_ENGINE"
+      - name: Validate source and execute browser checks
+        run: |
+          node --check nalia-locale-sync.js
+          node --check nalia-home-navigation.js
+          node --check tests/nalia-locale-sync.mjs
+          python3 -m http.server 8765 >/tmp/nalia-locale-http.log 2>&1 &
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/nalia-locale-sync.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: locale-sync-${{ matrix.browser }}
+          path: nalia-locale-sync-*.json
+          if-no-files-found: warn

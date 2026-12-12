@@ -20,4 +20,87 @@ function cell(x){let s=String(x??"");if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"
 $("export").onclick=()=>{update();if($("export").disabled)return;const d=$("domain").value,b=BANK[d],code=$("code").value.trim();const rows=forms.map(f=>[d,b.instrument,b.source_blob,f.i.id,f.i.title,code,...f.scores.map(s=>s.value),f.answer.value,f.why.value.trim(),f.source.value.trim(),f.note.value.trim()]);const content="\uFEFF"+[header,...rows].map(r=>r.map(cell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="NALIA-"+d+"-expert-review.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="Export generat. Trimiteți fișierul numai prin canalul privat autorizat; nu îl publicați."};
 $("reset").onclick=()=>{if(confirm("Ștergeți datele din formular?")){$("code").value="";render()}};
 render();
-</script></body></html>
+</script><script id="nalia-offline-locale">/* NALIA — offline locale preference and reviewed-label candidates. */
+(function(catalog){
+'use strict';
+const codes=['ro','en','fr','de','es','tr','ru','zh','ja'];
+const names=['Română','English','Français','Deutsch','Español','Türkçe','Русский','中文','日本語'];
+const key='nalia.locale.v1';
+const pageName=decodeURIComponent(location.pathname.split('/').pop()||'index.html');
+const valid=x=>codes.includes(x);
+const main=!!document.querySelector('#rnLanguages');
+const protectedPage=/^(?:crs(?:[-.]|$)|gri-(?:pilot|expert-review)|nalia-(?:amf|amg|aml|bfkt|prof-|sus|expert-precollection))/i.test(pageName);
+const originalLang=document.documentElement.lang||'ro';
+const partial=['Traducere parțială; textele neacoperite rămân în limba originală.','Partial localization; untranslated text remains in its source language.','Localisation partielle ; les textes non traduits restent dans leur langue source.','Teilweise Lokalisierung; nicht übersetzte Texte bleiben in der Ausgangssprache.','Localización parcial; los textos no traducidos permanecen en su idioma original.','Kısmi yerelleştirme; çevrilmemiş metinler kaynak dilinde kalır.','Частичная локализация: непереведённые тексты остаются на языке оригинала.','部分本地化；未翻译文本保留原始语言。','部分的なローカライズです。未翻訳の文章は原文の言語で表示されます。'];
+const protectedNote=['Instrumentul păstrează versiunea lingvistică originală până la validarea adaptării.','The instrument retains its original language version pending adaptation validation.','L’instrument conserve sa version linguistique d’origine en attendant la validation de l’adaptation.','Das Instrument behält bis zur Validierung der Adaptation seine ursprüngliche Sprachversion.','El instrumento conserva su versión lingüística original hasta validar la adaptación.','Uyarlama doğrulanana kadar araç özgün dil sürümünü korur.','До валидации адаптации инструмент сохраняет исходную языковую версию.','在适配验证完成前，工具保留原始语言版本。','適応版の検証が完了するまで、評価尺度は元の言語版を保持します。'];
+let pref='ro',selector,note,scheduled=false,observer;
+try{const param=new URL(location.href).searchParams.get('lang');const saved=localStorage.getItem(key);pref=valid(param)?param:valid(saved)?saved:valid(originalLang)?originalLang:'ro';}catch{pref=valid(originalLang)?originalLang:'ro'}
+const lookup=(source,l=pref)=>catalog[source.trim()]?.[l]??source;
+const labels=['Limbă','Language','Langue','Sprache','Idioma','Dil','Язык','语言','言語'];
+const nodes=new WeakMap(),attrs=new WeakMap();
+const scope='h1,h2,h3,h4,button,label,legend,th,caption,figcaption,summary strong,svg text,option[value],#nalia-legal-footer a';
+function refresh(){
+ if(main||protectedPage)return;
+ for(const el of document.querySelectorAll(scope)){
+  if(el.closest('#nalia-locale-control,textarea,[contenteditable],tbody,script,style,[data-nalia-no-translate]'))continue;
+  if(el.children.length)continue;
+  const n=el.firstChild;if(!n||n.nodeType!==3||el.childNodes.length!==1)continue;
+  const cur=n.nodeValue;let state=nodes.get(n);
+  if(!state||cur!==state.last){state={source:cur,last:cur,lang:el.getAttribute('lang')};nodes.set(n,state);}
+  const raw=state.source.trim(),row=catalog[raw];if(!row)continue;
+  const translated=row[pref]||raw,next=state.source.replace(raw,()=>translated);
+  state.last=next;if(cur!==next)n.nodeValue=next;
+  if(pref!=='ro')el.setAttribute('lang',pref);else if(state.lang===null)el.removeAttribute('lang');else el.setAttribute('lang',state.lang);
+ }
+ for(const el of document.querySelectorAll('[placeholder],[aria-label],[title],img[alt]')){
+  if(el.closest('#nalia-locale-control,textarea,[contenteditable],[data-nalia-no-translate]'))continue;
+  let map=attrs.get(el);if(!map){map={};attrs.set(el,map)}
+  for(const a of ['placeholder','aria-label','title','alt']){
+   if(!el.hasAttribute(a))continue;
+   const cur=el.getAttribute(a);let state=map[a];if(!state||cur!==state.last)state=map[a]={source:cur,last:cur};
+   if(!catalog[state.source.trim()])continue;
+   const next=lookup(state.source);state.last=next;if(cur!==next)el.setAttribute(a,next);
+  }
+ }
+}
+function broadcast(){
+ window.dispatchEvent(new CustomEvent('nalia:localechange',{detail:{locale:pref}}));
+ if(main)for(const f of document.querySelectorAll('iframe')){try{if(new URL(f.src,location.href).origin===location.origin)f.contentWindow?.postMessage({type:'NALIA_LOCALE',locale:pref},location.origin)}catch{}}
+}
+function setLocale(l,{persist=true,applyMain=true}={}){
+ if(!valid(l))return false;
+ pref=l;document.documentElement.dataset.naliaLocale=l;
+ if(persist)try{localStorage.setItem(key,l)}catch{}
+ if(main&&applyMain&&document.documentElement.lang!==l)document.querySelector('#rnLanguages [data-locale="'+l+'"]')?.click();
+ if(selector){selector.value=l;selector.setAttribute('aria-label',labels[codes.indexOf(l)]);selector.parentElement.querySelector('span').textContent=labels[codes.indexOf(l)];}
+ if(note){note.textContent=(protectedPage?protectedNote:partial)[codes.indexOf(l)];note.lang=l;note.hidden=l==='ro';}
+ refresh();broadcast();return true;
+}
+function init(){
+ if(main){
+  document.querySelector('#rnLanguages').addEventListener('click',e=>{const b=e.target.closest('[data-locale]');if(b&&valid(b.dataset.locale))setLocale(b.dataset.locale,{applyMain:false});});
+ }else if(window.self===window.top){
+  const wrapper=document.createElement('div');wrapper.id='nalia-locale-control';wrapper.style.cssText='max-width:1100px;margin:6px auto;padding:6px 12px;box-sizing:border-box;font:14px/1.45 Georgia,serif;color:#684451;text-align:right';
+  const label=document.createElement('label');label.style.cssText='display:inline-flex;align-items:center;gap:8px;margin:0;font:inherit';
+  const span=document.createElement('span');span.textContent='Limbă';
+  selector=document.createElement('select');selector.id='nalia-page-language';selector.style.cssText='font:inherit;max-width:150px;padding:4px 8px;border:1px solid #cfa8b1;border-radius:5px;background:#fff8f1;color:#684451';
+  codes.forEach((c,i)=>{const o=document.createElement('option');o.value=c;o.textContent=names[i];selector.append(o)});
+  label.append(span,selector);wrapper.append(label);
+  note=document.createElement('p');note.setAttribute('role','status');note.style.cssText='margin:5px 0;font:inherit';wrapper.append(note);
+  const bar=document.getElementById('nalia-home-topbar');if(bar)bar.after(wrapper);else document.body.prepend(wrapper);
+  selector.addEventListener('change',()=>setLocale(selector.value));
+ }else{
+  note=document.createElement('p');note.id='nalia-embedded-locale-note';note.setAttribute('role','status');note.style.cssText='font:14px/1.45 Georgia,serif;color:#684451;padding:5px 12px;margin:0';document.querySelector('main')?.prepend(note);
+ }
+ if(!main&&!protectedPage){
+  observer=new MutationObserver(()=>{if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;refresh()})}});
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ }
+ window.addEventListener('storage',e=>{if(e.key===key&&valid(e.newValue)&&e.newValue!==pref)setLocale(e.newValue,{persist:false})});
+ window.addEventListener('message',e=>{if(window.parent!==window&&e.source===window.parent&&e.origin===location.origin&&e.data?.type==='NALIA_LOCALE'&&valid(e.data.locale)&&e.data.locale!==pref)setLocale(e.data.locale,{persist:false})});
+ setLocale(pref);
+ window.NaliaLocale.ready=true;
+}
+window.NaliaLocale={ready:false,getPreference:()=>pref,setLocale,lookup,locales:codes.slice(),coverage:'partial',protectedInstrument:protectedPage};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})({});</script></body></html>
