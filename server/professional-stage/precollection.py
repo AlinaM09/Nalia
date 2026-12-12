@@ -21,8 +21,13 @@ class Panels:
         return {"panel":str(p),"domain":domain,"target":target,"invitations":links}
     def list(self):
         with self.store.connect() as c:
-            rows=c.execute("SELECT id,domain,target,created_at,cancelled,report FROM nalia_stage.precollection_panels ORDER BY created_at DESC LIMIT 100").fetchall()
+            rows=c.execute("SELECT id,domain,target,created_at,cancelled,report - 'review_evidence' FROM nalia_stage.precollection_panels ORDER BY created_at DESC LIMIT 100").fetchall()
         return [{"panel":str(p),"domain":d,"target":n,"created_at":t.isoformat(),"cancelled":x,"report":r} for p,d,n,t,x,r in rows]
+    def detail(self,p):
+        with self.store.connect() as c:
+            r=c.execute("SELECT report FROM nalia_stage.precollection_panels WHERE id=%s",(p,)).fetchone()
+        if not r or r[0] is None:raise ValueError("Report unavailable")
+        return r[0]
     def cancel(self,p):
         with self.store.connect() as c:
             if c.execute("UPDATE nalia_stage.precollection_panels SET cancelled=true WHERE id=%s AND cancelled=false AND (report IS NULL OR (report->>'panel_complete')::boolean=false)",(p,)).rowcount!=1:raise ValueError("Panel cannot be cancelled")
