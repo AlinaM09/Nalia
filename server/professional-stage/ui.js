@@ -57,6 +57,26 @@ function mountPsychometricLab(parent,valid){
  api("admin/psychometrics").then(v=>{if(!valid())return;capabilities=v;template.disabled=cviTemplate.disabled=false;cap.textContent="Bootstrap și CVI disponibile. Motor R: "+(v.rscript_available?"Rscript detectat; dependențele se verifică la calcul.":"indisponibil în acest mediu; EFA/CFA necesită instalarea R.")+" Barem privat: "+(v.closed_cohort_scoring_configured?"configurat":"neconfigurat; folosiți exclusiv CSV sintetic.");show()}).catch(err=>{if(valid())cap.textContent=err.message});
  show();
 }
+function mountPrecollection(parent,valid){
+ const root=el("section",parent);root.id="precollection-auto";el("h2",root,"Evaluare independentă — calcul automat");
+ el("p",root,"Exclusiv paneluri sintetice, separate de evaluările pe blocuri. După fiecare trimitere, serverul recalculează CVI și concordanța. Nu este necesară importarea fișierelor sau comanda Calculează. Raportul panelului este finalizat automat la ultima evaluare așteptată; nicio decizie asupra baremului nu este aprobată automat.");
+ const domain=el("select",label(root,"Specializare "));domain.id="precollection-domain";for(const d of ["AMF","AML","BFKT","AMG"]){const o=el("option",domain,d);o.value=d}
+ const target=el("input",label(root,"Numărul planificat de evaluatori (1–20; S-CVI necesită minimum 3) "));target.type="number";target.min="1";target.max="20";target.step="1";target.value="3";target.id="precollection-target";
+ const links=el("div",root);links.id="precollection-links";const status=el("p",root);status.setAttribute("role","status");const list=el("div",root);list.id="precollection-panels";let loading=false,creating=false,last="";
+ const fmt=x=>x==null?"—":Number(x).toFixed(3);
+ async function refresh(){
+  if(loading||!valid())return;loading=true;
+  try{const v=await api("admin/precollection-panels");if(!valid())return;const snap=JSON.stringify(v.panels);if(snap===last)return;last=snap;list.replaceChildren();
+   if(!v.panels.length)el("p",list,"Niciun panel de test pregătit.");
+   for(const p of v.panels){const card=el("article",list);card.dataset.panel=p.panel;el("h3",card,p.domain+" · "+new Date(p.created_at).toLocaleString("ro-RO"));const r=p.report;el("p",card,(p.cancelled?"Anulat":r?.panel_complete?"Panel complet — calcul final automat":"În colectare — raport provizoriu")+" · "+(r?.completed||0)+" / "+p.target+" evaluatori");
+    if(r){el("p",card,"S-CVI/Ave "+fmt(r.cvi.s_cvi_ave)+" · S-CVI/UA "+fmt(r.cvi.s_cvi_ua));if(!r.panel_complete)el("p",card,"S-CVI final se afișează numai după completarea panelului planificat (minimum trei evaluatori).");else if(p.target<3)el("p",card,"Panel complet, dar sub trei evaluatori; S-CVI nu se raportează.");const t=el("table",card),head=el("tr",t);for(const h of ["Item","I-CVI","Kappa modificat","A/B/C/D","Semnal"])el("th",head,h);for(const i of r.items){const tr=el("tr",t),a=r.cvi.items.find(x=>x.item_id===i.item_id)?.ratings.relevanta_1_4;for(const x of [i.item_id,fmt(a?.proportion),fmt(a?.modified_kappa),Array.from("ABCD",a=>i.proposed_option_counts[a]||0).join(" / "),i.review_signal==="unanimous_candidate_requires_signoff"?"Unanimitate — necesită confirmare":"Adjudecare necesară"])el("td",tr,x)}button(card,"Descarcă raportul privat",async()=>{try{const v=await api("admin/precollection-report",{panel:p.panel});if(valid())saveFile("NALIA-"+p.domain+"-panel-"+p.panel+".json","application/json",JSON.stringify(v,null,2))}catch(e){if(valid())status.textContent=e.message}})}
+    if(!p.cancelled&&!r?.panel_complete)button(card,"Anulează panelul sintetic",async()=>{if(!confirm("Anulați panelul? Evaluările deja primite rămân în registrul privat."))return;try{await api("admin/precollection-cancel",{panel:p.panel});await refresh()}catch(e){if(valid())status.textContent=e.message}});
+   }
+  }catch(e){if(valid())status.textContent="Actualizare panel: "+e.message}finally{loading=false}
+ }
+ const create=button(root,"Pregătește linkurile individuale de test",async()=>{if(creating||!valid())return;const n=Number(target.value);if(!Number.isInteger(n)||n<1||n>20){status.textContent="Introduceți 1–20 evaluatori.";return}creating=true;create.disabled=true;try{const v=await api("admin/precollection-create",{domain:domain.value,target:n});if(!valid())return;links.replaceChildren();el("p",links,"Salvați linkurile private acum; nu sunt afișate din nou. Expiră în 7 zile. Exclusiv date fictive.");for(const i of v.invitations){const l=el("input",label(links,i.code+" "));l.type="text";l.readOnly=true;l.value=i.url;l.setAttribute("aria-label","Link "+i.code);button(links,"Copiază "+i.code,async()=>{try{await navigator.clipboard.writeText(i.url)}catch{l.focus();l.select()}})}button(links,"Salvează registrul privat de invitații",()=>saveFile("NALIA-"+v.domain+"-synthetic-invitations.json","application/json",JSON.stringify(v,null,2)));status.textContent="Panel pregătit. Rezultatele se vor actualiza automat.";await refresh()}catch(e){if(valid())status.textContent=e.message}finally{creating=false;create.disabled=false}});create.id="precollection-create";
+ refresh();const timer=setInterval(()=>{if(!valid()){clearInterval(timer);return}refresh()},6000);
+}
 function adminWork(initialCohorts){
  const p=$("work"),e=generation;p.replaceChildren();
  const section=el("section",p);el("h2",section,"Distribuire automată către respondenți");el("p",section,"Alege specializarea și pregătește linkul de test. Codurile individuale sunt generate automat la începerea evaluării.");
@@ -69,6 +89,7 @@ function adminWork(initialCohorts){
  const domains={AMF:"Asistență medicală de farmacie",AML:"Asistență medicală de laborator",BFKT:"Balneofiziokinetoterapie",AMG:"Asistență medicală generală"};
  const phases={open:"Deschis",paused:"Suspendat",closed:"Închis definitiv"};
  const valid=()=>e===generation;
+ mountPrecollection(p,valid);
  function paint(){
   for(const [d,c] of cards){
    const list=saved.filter(v=>v.domain===d),old=chosen.get(d);
