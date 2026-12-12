@@ -179,19 +179,24 @@ for(const [name,engine,settings] of [
   await medCards.first().waitFor({state:'visible',timeout:30000});
   assert.equal(await medCards.count(),28);
   await medicalFrame.locator('[data-filter="FIV"]').click();
+  await medicalFrame.locator('#count').filter({hasText:/^16 fișe/}).waitFor({state:'visible',timeout:12000});
   assert.equal(await medCards.count(),16);
   const medicalErrors=[];
   const onMedicalError=e=>medicalErrors.push(String(e));page.on('pageerror',onMedicalError);
   await medicalFrame.locator('[data-filter="Parkinson"]').click();
+  await medicalFrame.locator('#count').filter({hasText:/^12 fișe/}).waitFor({state:'visible',timeout:12000});
   assert.equal(await medCards.count(),12);
   await medicalFrame.locator('[data-filter="all"]').click();
+  await medicalFrame.locator('#count').filter({hasText:/^28 fișe/}).waitFor({state:'visible',timeout:12000});
   assert.equal(await medCards.count(),28);
   assert.equal(await medicalFrame.locator('#refs a').count(),16);
   const medTitles=await medCards.locator('summary strong').allTextContents();
   assert.equal(new Set(medTitles).size,28);
-  const medArt=new Set(), medFailures=[];
-  const expectedMedia=[1,3,2,2,2,3,2,2,3,2,2,1,2,3,2,2,1,1,1,1,3,2,1,2,2,1,2,1];
-  let medIndex=0, medTotal=0;
+  const medArt=new Set(), medReferences=new Set(), medFailures=[];
+  // Current rights-aware atlas: five original-source-only placements, never embedded.
+  const expectedMedia=[1,1,1,1,1,3,1,1,3,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1];
+  const linkOnlyCards=new Set([6,24,25,26,27]);
+  let medIndex=0, medTotal=0, medLinkOnly=0;
   for(const item of await medCards.all()){
     const title=await item.locator('summary strong').innerText();
     await item.locator('summary').click();
@@ -199,10 +204,19 @@ for(const [name,engine,settings] of [
     assert(await item.locator('.step').evaluateAll(nodes=>nodes.every(n=>n.textContent.trim().length>30)));
     assert((await item.locator('.clinical-note').innerText()).trim().length>20);
     const figures=item.locator('.clinical-grid figure.visual-reference');
-    assert.equal(await figures.count(),expectedMedia[medIndex++],title);
+    const cardIndex=medIndex++;
+    assert.equal(await figures.count(),expectedMedia[cardIndex],title);
     const cardSources=new Set();
     for(const fig of await figures.all()){
       const media=fig.locator('img,video');
+      assert((await fig.locator('figcaption strong').innerText()).trim().length>10);
+      assert(await fig.locator('figcaption a[href^="https://"]').count()>=2);
+      const source=await fig.locator('figcaption a').first().getAttribute('href');
+      assert.match(source,/^https:\/\//);assert(!medReferences.has(source),'Duplicate source '+source);medReferences.add(source);
+      if(linkOnlyCards.has(cardIndex)){
+        assert.equal(await media.count(),0,title+' must remain source-only');
+        const link=fig.locator('p.note a');assert(await link.isVisible());assert.equal(await link.getAttribute('href'),source);medLinkOnly++;continue;
+      }
       assert.equal(await media.count(),1,title);
       const src=await media.getAttribute('src');
       assert.match(src,/^https:\/\//);
@@ -233,8 +247,10 @@ for(const [name,engine,settings] of [
     assert.match(await item.locator('.ref a').getAttribute('href'),/^https:\/\//);
     await item.locator('summary').click();
   }
-  assert.equal(medTotal,52);
-  assert.equal(medArt.size,31);
+  assert.equal(medTotal,29);
+  assert.equal(medArt.size,29);
+  assert.equal(medLinkOnly,5);
+  assert.equal(medReferences.size,34);
   assert.deepEqual(medFailures,[],'Clinical media load/render failures');
   const medSearch=medicalFrame.locator('#q');
   await medSearch.fill('cariotip');
@@ -253,7 +269,7 @@ for(const [name,engine,settings] of [
   assert.equal(await page.locator('#nalia-medical-atlas a').getAttribute('href'),'nalia-medical-investigations.html');
   assert.deepEqual(medicalErrors,[]);
   page.off('pageerror',onMedicalError);
-  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 52 media placements, 31 distinct clinical sources decoded or metadata loaded, filters and accent-insensitive search');
+  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 29 embedded media decoded or metadata loaded, 5 source-only references, 34 distinct clinical sources, filters and accent-insensitive search');
   // Verify direct access in a separate context without disrupting main navigation.
   const directMedical=await browser.newPage(settings);
   try {
@@ -261,6 +277,7 @@ for(const [name,engine,settings] of [
     assert(medicalResponse?.ok());
     assert.equal(await directMedical.locator('#atlas details').count(),28);
     await directMedical.locator('[data-filter="FIV"]').click();
+  await directMedical.locator('#count').filter({hasText:/^16 fișe/}).waitFor({state:'visible',timeout:12000});
     assert.equal(await directMedical.locator('#atlas details').count(),16);
   } finally {await directMedical.close();}
 
