@@ -25,7 +25,8 @@ try{
   assert.equal(await page.locator('#epipick option[value="3"]').textContent(),await page.evaluate(()=>window.rnTranslationBatch['Histone acetylation'][document.documentElement.lang]));
   assert.equal(await page.locator('#tab-epi').textContent(),await page.evaluate(()=>window.rnTranslationBatch.Epigenetics[document.documentElement.lang]));
   assert.notEqual(await page.locator('#tab-home').textContent(),await page.locator('#tab-epi').textContent());
-  console.log('PASS epigenetics',locale);
+  const missingNew=await page.evaluate(()=>rnNewModules.flatMap(([id,ro,en,d,de,opts])=>[en,de,...opts.flatMap(o=>[o[1],o[3]])]).filter(key=>!window.rnTranslationBatch[key]?.[document.documentElement.lang]));assert.deepEqual(missingNew,[],locale+' six newer module dynamic dictionaries');
+  console.log('PASS epigenetics and six newer module dictionaries',locale);
  }
  await page.locator('#rnLanguages [data-locale="ro"]').evaluate(e=>e.click());
  assert.equal(await page.locator('#epipick option[value="3"]').textContent(),'Acetilarea histonelor');

@@ -595,3 +595,601 @@ Object.assign(window.rnTranslationBatch,{
     "de": "SNCA und LRRK2-assoziierte Parkinson-Erkrankung (2025)"
   }
 });
+
+/* Additional biomedical modules. Identifiers remain invariant. */
+Object.assign(window.rnTranslationBatch,{
+  "From codon to protein": {
+    "fr": "Du codon à la protéine",
+    "tr": "Kodondan proteine",
+    "es": "Del codón a la proteína",
+    "ru": "От кодона к белку",
+    "zh": "从密码子到蛋白质",
+    "ja": "コドンからタンパク質へ",
+    "de": "Vom Codon zum Protein"
+  },
+  "c.6055G>A: GGC → AGC; glycine → serine. Kinase activity may increase.": {
+    "fr": "c.6055G>A : GGC → AGC ; glycine → sérine. L’activité kinase peut augmenter.",
+    "tr": "c.6055G>A: GGC → AGC; glisin → serin. Kinaz aktivitesi artabilir.",
+    "es": "c.6055G>A: GGC → AGC; glicina → serina. La actividad quinasa puede aumentar.",
+    "ru": "c.6055G>A: GGC → AGC; глицин → серин. Активность киназы может повышаться.",
+    "zh": "c.6055G>A：GGC → AGC；甘氨酸 → 丝氨酸。激酶活性可能升高。",
+    "ja": "c.6055G>A：GGC → AGC、グリシン → セリン。キナーゼ活性が上昇する可能性がある。",
+    "de": "c.6055G>A: GGC → AGC; Glycin → Serin. Die Kinaseaktivität kann steigen."
+  },
+  "c.157G>A: alanine → threonine; the change may promote alpha-synuclein aggregation.": {
+    "fr": "c.157G>A : alanine → thréonine ; cette modification peut favoriser l’agrégation de l’alpha-synucléine.",
+    "tr": "c.157G>A: alanin → treonin; değişiklik alfa-sinüklein agregasyonunu artırabilir.",
+    "es": "c.157G>A: alanina → treonina; el cambio puede favorecer la agregación de alfa-sinucleína.",
+    "ru": "c.157G>A: аланин → треонин; изменение может способствовать агрегации альфа-синуклеина.",
+    "zh": "c.157G>A：丙氨酸 → 苏氨酸；该变化可能促进α-突触核蛋白聚集。",
+    "ja": "c.157G>A：アラニン → スレオニン。この変化はαシヌクレインの凝集を促進し得る。",
+    "de": "c.157G>A: Alanin → Threonin; die Veränderung kann die Aggregation von Alpha-Synuclein fördern."
+  },
+  "LRRK2 and SNCA": {
+    "fr": "LRRK2 et SNCA",
+    "tr": "LRRK2 ve SNCA",
+    "es": "LRRK2 y SNCA",
+    "ru": "LRRK2 и SNCA",
+    "zh": "LRRK2与SNCA",
+    "ja": "LRRK2とSNCA",
+    "de": "LRRK2 und SNCA"
+  },
+  "LRRK2 G2019S affects the kinase domain. SNCA encodes alpha-synuclein; variants and gene multiplications have distinct effects.": {
+    "fr": "LRRK2 G2019S affecte le domaine kinase. SNCA code l’alpha-synucléine ; les variants et les multiplications du gène ont des effets distincts.",
+    "tr": "LRRK2 G2019S kinaz bölgesini etkiler. SNCA alfa-sinükleini kodlar; varyantlar ve gen kopya sayısı artışlarının etkileri farklıdır.",
+    "es": "LRRK2 G2019S afecta al dominio quinasa. SNCA codifica alfa-sinucleína; las variantes y las multiplicaciones del gen tienen efectos distintos.",
+    "ru": "LRRK2 G2019S затрагивает киназный домен. SNCA кодирует альфа-синуклеин; варианты и увеличение числа копий гена имеют разные эффекты.",
+    "zh": "LRRK2 G2019S影响激酶结构域。SNCA编码α-突触核蛋白；变异与基因拷贝数增加具有不同效应。",
+    "ja": "LRRK2 G2019Sはキナーゼドメインに影響する。SNCAはαシヌクレインをコードし、バリアントと遺伝子コピー数増加の作用は異なる。",
+    "de": "LRRK2 G2019S betrifft die Kinasedomäne. SNCA kodiert Alpha-Synuclein; Varianten und Genvervielfachungen haben unterschiedliche Effekte."
+  },
+  "Recessive forms generally involve biallelic pathogenic variants. PRKN and PINK1 participate in mitochondrial quality control.": {
+    "fr": "Les formes récessives impliquent généralement des variants pathogènes bialléliques. PRKN et PINK1 participent au contrôle de qualité mitochondrial.",
+    "tr": "Resesif biçimler genellikle iki alelde patojenik varyantlar içerir. PRKN ve PINK1 mitokondriyal kalite kontrolüne katılır.",
+    "es": "Las formas recesivas suelen implicar variantes patogénicas bialélicas. PRKN y PINK1 participan en el control de calidad mitocondrial.",
+    "ru": "Рецессивные формы обычно связаны с биаллельными патогенными вариантами. PRKN и PINK1 участвуют в контроле качества митохондрий.",
+    "zh": "隐性形式通常涉及双等位基因致病变异。PRKN与PINK1参与线粒体质量控制。",
+    "ja": "劣性型は一般に両アレルの病的バリアントを伴う。PRKNとPINK1はミトコンドリアの品質管理に関与する。",
+    "de": "Rezessive Formen umfassen meist biallelische pathogene Varianten. PRKN und PINK1 sind an der mitochondrialen Qualitätskontrolle beteiligt."
+  },
+  "GBA1 and VPS35": {
+    "fr": "GBA1 et VPS35",
+    "tr": "GBA1 ve VPS35",
+    "es": "GBA1 y VPS35",
+    "ru": "GBA1 и VPS35",
+    "zh": "GBA1与VPS35",
+    "ja": "GBA1とVPS35",
+    "de": "GBA1 und VPS35"
+  },
+  "GBA1 is associated with variable susceptibility; VPS35 participates in endosomal trafficking.": {
+    "fr": "GBA1 est associé à une susceptibilité variable ; VPS35 participe au trafic endosomal.",
+    "tr": "GBA1 değişken yatkınlıkla ilişkilidir; VPS35 endozomal taşınmaya katılır.",
+    "es": "GBA1 se asocia con susceptibilidad variable; VPS35 participa en el tráfico endosomal.",
+    "ru": "GBA1 связан с вариабельной предрасположенностью; VPS35 участвует в эндосомальном транспорте.",
+    "zh": "GBA1与不同程度的易感性相关；VPS35参与内体运输。",
+    "ja": "GBA1は多様な感受性と関連し、VPS35はエンドソーム輸送に関与する。",
+    "de": "GBA1 ist mit variabler Suszeptibilität assoziiert; VPS35 ist am endosomalen Transport beteiligt."
+  },
+  "Age-related reproductive changes": {
+    "fr": "Modifications reproductives liées à l’âge",
+    "tr": "Yaşa bağlı üreme değişiklikleri",
+    "es": "Cambios reproductivos relacionados con la edad",
+    "ru": "Возрастные изменения репродуктивной функции",
+    "zh": "年龄相关生殖变化",
+    "ja": "加齢に伴う生殖機能の変化",
+    "de": "Altersbedingte reproduktive Veränderungen"
+  },
+  "Female: under 35": {
+    "fr": "Femme : moins de 35 ans",
+    "tr": "Kadın: 35 yaş altı",
+    "es": "Mujer: menor de 35 años",
+    "ru": "Женщина: до 35 лет",
+    "zh": "女性：35岁以下",
+    "ja": "女性：35歳未満",
+    "de": "Frau: unter 35 Jahren"
+  },
+  "Female: 35–39": {
+    "fr": "Femme : 35–39 ans",
+    "tr": "Kadın: 35–39 yaş",
+    "es": "Mujer: 35–39 años",
+    "ru": "Женщина: 35–39 лет",
+    "zh": "女性：35–39岁",
+    "ja": "女性：35～39歳",
+    "de": "Frau: 35–39 Jahre"
+  },
+  "Female: 40+": {
+    "fr": "Femme : 40 ans et plus",
+    "tr": "Kadın: 40 yaş ve üzeri",
+    "es": "Mujer: 40 años o más",
+    "ru": "Женщина: от 40 лет",
+    "zh": "女性：40岁及以上",
+    "ja": "女性：40歳以上",
+    "de": "Frau: ab 40 Jahren"
+  },
+  "Male: advanced age": {
+    "fr": "Homme : âge avancé",
+    "tr": "Erkek: ileri yaş",
+    "es": "Hombre: edad avanzada",
+    "ru": "Мужчина: старший возраст",
+    "zh": "男性：高龄",
+    "ja": "男性：高年齢",
+    "de": "Mann: fortgeschrittenes Alter"
+  },
+  "Ovarian reserve varies individually; age does not directly measure reserve.": {
+    "fr": "La réserve ovarienne varie individuellement ; l’âge ne mesure pas directement la réserve.",
+    "tr": "Over rezervi bireyler arasında değişir; yaş rezervi doğrudan ölçmez.",
+    "es": "La reserva ovárica varía individualmente; la edad no mide directamente la reserva.",
+    "ru": "Овариальный резерв индивидуально варьирует; возраст не измеряет его напрямую.",
+    "zh": "卵巢储备存在个体差异；年龄不能直接衡量储备。",
+    "ja": "卵巣予備能には個人差があり、年齢は予備能を直接測定する指標ではない。",
+    "de": "Die ovarielle Reserve variiert individuell; das Alter misst sie nicht direkt."
+  },
+  "Oocyte aneuploidy frequency increases with age.": {
+    "fr": "La fréquence de l’aneuploïdie ovocytaire augmente avec l’âge.",
+    "tr": "Oosit anöploidi sıklığı yaşla artar.",
+    "es": "La frecuencia de aneuploidía ovocitaria aumenta con la edad.",
+    "ru": "Частота анеуплоидии ооцитов увеличивается с возрастом.",
+    "zh": "卵母细胞非整倍体发生率随年龄上升。",
+    "ja": "卵母細胞の異数性頻度は年齢とともに上昇する。",
+    "de": "Die Häufigkeit von Oozytenaneuploidien steigt mit dem Alter."
+  },
+  "Fertility decline is generally more pronounced.": {
+    "fr": "Le déclin de la fertilité est généralement plus marqué.",
+    "tr": "Doğurganlıktaki azalma genellikle daha belirgindir.",
+    "es": "El descenso de la fertilidad suele ser más pronunciado.",
+    "ru": "Снижение фертильности обычно более выражено.",
+    "zh": "生育力下降通常更为明显。",
+    "ja": "妊孕性の低下は一般により顕著となる。",
+    "de": "Der Fruchtbarkeitsrückgang ist meist stärker ausgeprägt."
+  },
+  "Semen parameters may change and de novo variants may increase; individual variability exists.": {
+    "fr": "Les paramètres spermatiques peuvent changer et les variants de novo augmenter ; il existe une variabilité individuelle.",
+    "tr": "Semen parametreleri değişebilir ve de novo varyantlar artabilir; bireysel farklılıklar vardır.",
+    "es": "Los parámetros seminales pueden cambiar y las variantes de novo aumentar; existe variabilidad individual.",
+    "ru": "Параметры спермы могут изменяться, а число вариантов de novo — расти; существует индивидуальная вариабельность.",
+    "zh": "精液参数可能改变，新生变异可能增加；存在个体差异。",
+    "ja": "精液所見が変化し、de novoバリアントが増える可能性がある。個人差がある。",
+    "de": "Samenparameter können sich verändern und De-novo-Varianten zunehmen; es gibt individuelle Unterschiede."
+  },
+  "Ovarian reserve": {
+    "fr": "Réserve ovarienne",
+    "tr": "Over rezervi",
+    "es": "Reserva ovárica",
+    "ru": "Овариальный резерв",
+    "zh": "卵巢储备",
+    "ja": "卵巣予備能",
+    "de": "Ovarielle Reserve"
+  },
+  "AMH and AFC mainly inform follicle quantity and stimulation response. They do not independently predict natural conception.": {
+    "fr": "L’AMH et le CFA renseignent principalement sur la quantité folliculaire et la réponse à la stimulation. Ils ne prédisent pas à eux seuls la conception naturelle.",
+    "tr": "AMH ve AFC esas olarak folikül sayısı ve stimülasyon yanıtı hakkında bilgi verir. Doğal gebeliği tek başlarına öngörmezler.",
+    "es": "La AMH y el RFA informan principalmente sobre cantidad folicular y respuesta a la estimulación. No predicen por sí solos la concepción natural.",
+    "ru": "АМГ и число антральных фолликулов отражают прежде всего количество фолликулов и ответ на стимуляцию. Они не предсказывают естественное зачатие самостоятельно.",
+    "zh": "AMH和AFC主要反映卵泡数量及刺激反应，不能独立预测自然受孕。",
+    "ja": "AMHとAFCは主に卵胞数と刺激反応の指標である。単独で自然妊娠を予測するものではない。",
+    "de": "AMH und AFC informieren vor allem über die Follikelzahl und Stimulationsantwort. Sie sagen eine natürliche Empfängnis nicht eigenständig voraus."
+  },
+  "Reproductive age": {
+    "fr": "Âge reproductif",
+    "tr": "Üreme yaşı",
+    "es": "Edad reproductiva",
+    "ru": "Репродуктивный возраст",
+    "zh": "生殖年龄",
+    "ja": "生殖年齢",
+    "de": "Reproduktives Alter"
+  },
+  "Oocyte age influences aneuploidy risk. In men, semen and DNA changes vary considerably between individuals.": {
+    "fr": "L’âge ovocytaire influence le risque d’aneuploïdie. Chez l’homme, les modifications du sperme et de l’ADN varient considérablement selon les individus.",
+    "tr": "Oosit yaşı anöploidi riskini etkiler. Erkeklerde semen ve DNA değişiklikleri bireyler arasında önemli ölçüde farklılık gösterir.",
+    "es": "La edad ovocitaria influye en el riesgo de aneuploidía. En los hombres, los cambios seminales y del ADN varían considerablemente entre individuos.",
+    "ru": "Возраст ооцитов влияет на риск анеуплоидии. У мужчин изменения спермы и ДНК значительно варьируют между людьми.",
+    "zh": "卵母细胞年龄影响非整倍体风险。男性的精液和DNA变化存在显著个体差异。",
+    "ja": "卵母細胞の年齢は異数性リスクに影響する。男性では精液とDNAの変化に大きな個人差がある。",
+    "de": "Das Alter der Oozyten beeinflusst das Aneuploidierisiko. Bei Männern variieren Veränderungen des Spermas und der DNA erheblich."
+  },
+  "Nervous system across the lifespan": {
+    "fr": "Système nerveux tout au long de la vie",
+    "tr": "Yaşam boyunca sinir sistemi",
+    "es": "Sistema nervioso a lo largo de la vida",
+    "ru": "Нервная система на протяжении жизни",
+    "zh": "全生命周期的神经系统",
+    "ja": "生涯にわたる神経系",
+    "de": "Nervensystem im Lebensverlauf"
+  },
+  "Weeks 3–4": {
+    "fr": "Semaines 3–4",
+    "tr": "3–4. haftalar",
+    "es": "Semanas 3–4",
+    "ru": "3–4-я недели",
+    "zh": "第3–4周",
+    "ja": "第3～4週",
+    "de": "Wochen 3–4"
+  },
+  "Neurulation and neural tube closure.": {
+    "fr": "Neurulation et fermeture du tube neural.",
+    "tr": "Nörülasyon ve nöral tüpün kapanması.",
+    "es": "Neurulación y cierre del tubo neural.",
+    "ru": "Нейруляция и закрытие нервной трубки.",
+    "zh": "神经胚形成与神经管闭合。",
+    "ja": "神経胚形成と神経管の閉鎖。",
+    "de": "Neurulation und Verschluss des Neuralrohrs."
+  },
+  "Fetal period": {
+    "fr": "Période fœtale",
+    "tr": "Fetal dönem",
+    "es": "Período fetal",
+    "ru": "Плодный период",
+    "zh": "胎儿期",
+    "ja": "胎児期",
+    "de": "Fetalperiode"
+  },
+  "Neuronal proliferation, migration and differentiation.": {
+    "fr": "Prolifération, migration et différenciation neuronales.",
+    "tr": "Nöronal proliferasyon, göç ve farklılaşma.",
+    "es": "Proliferación, migración y diferenciación neuronal.",
+    "ru": "Пролиферация, миграция и дифференцировка нейронов.",
+    "zh": "神经元增殖、迁移与分化。",
+    "ja": "神経細胞の増殖、移動、分化。",
+    "de": "Neuronale Proliferation, Migration und Differenzierung."
+  },
+  "Childhood": {
+    "fr": "Enfance",
+    "tr": "Çocukluk",
+    "es": "Infancia",
+    "ru": "Детство",
+    "zh": "儿童期",
+    "ja": "小児期",
+    "de": "Kindheit"
+  },
+  "Synaptic maturation and myelination.": {
+    "fr": "Maturation synaptique et myélinisation.",
+    "tr": "Sinaptik olgunlaşma ve miyelinizasyon.",
+    "es": "Maduración sináptica y mielinización.",
+    "ru": "Созревание синапсов и миелинизация.",
+    "zh": "突触成熟与髓鞘形成。",
+    "ja": "シナプスの成熟と髄鞘形成。",
+    "de": "Synaptische Reifung und Myelinisierung."
+  },
+  "Adulthood and aging": {
+    "fr": "Âge adulte et vieillissement",
+    "tr": "Yetişkinlik ve yaşlanma",
+    "es": "Edad adulta y envejecimiento",
+    "ru": "Взрослый возраст и старение",
+    "zh": "成年与衰老",
+    "ja": "成人期と加齢",
+    "de": "Erwachsenenalter und Altern"
+  },
+  "Parkinson involves degeneration of neuronal circuits including dopaminergic circuits; it is not inevitable with aging.": {
+    "fr": "La maladie de Parkinson implique la dégénérescence de circuits neuronaux, notamment dopaminergiques ; elle n’est pas inévitable avec le vieillissement.",
+    "tr": "Parkinson, dopaminerjik devreler dâhil nöronal devrelerin dejenerasyonunu içerir; yaşlanmanın kaçınılmaz sonucu değildir.",
+    "es": "El Parkinson implica la degeneración de circuitos neuronales, incluidos los dopaminérgicos; no es inevitable con el envejecimiento.",
+    "ru": "Болезнь Паркинсона связана с дегенерацией нейронных цепей, в том числе дофаминергических; она не является неизбежным следствием старения.",
+    "zh": "帕金森病涉及包括多巴胺能回路在内的神经回路退变；并非衰老的必然结果。",
+    "ja": "パーキンソン病ではドパミン作動性回路を含む神経回路が変性するが、加齢の必然的な結果ではない。",
+    "de": "Parkinson umfasst die Degeneration neuronaler, einschließlich dopaminerger Schaltkreise; die Erkrankung ist keine zwangsläufige Folge des Alterns."
+  },
+  "Neurulation": {
+    "fr": "Neurulation",
+    "tr": "Nörülasyon",
+    "es": "Neurulación",
+    "ru": "Нейруляция",
+    "zh": "神经胚形成",
+    "ja": "神経胚形成",
+    "de": "Neurulation"
+  },
+  "The neural tube forms the precursor of the brain and spinal cord.": {
+    "fr": "Le tube neural constitue le précurseur de l’encéphale et de la moelle épinière.",
+    "tr": "Nöral tüp beyin ve omuriliğin öncülünü oluşturur.",
+    "es": "El tubo neural forma el precursor del encéfalo y de la médula espinal.",
+    "ru": "Нервная трубка является предшественником головного и спинного мозга.",
+    "zh": "神经管是脑和脊髓的前体。",
+    "ja": "神経管は脳と脊髄の前駆構造となる。",
+    "de": "Das Neuralrohr bildet die Vorstufe von Gehirn und Rückenmark."
+  },
+  "Dopaminergic system": {
+    "fr": "Système dopaminergique",
+    "tr": "Dopaminerjik sistem",
+    "es": "Sistema dopaminérgico",
+    "ru": "Дофаминергическая система",
+    "zh": "多巴胺能系统",
+    "ja": "ドパミン作動性システム",
+    "de": "Dopaminerges System"
+  },
+  "Nigrostriatal dopaminergic neurons contribute to movement regulation. Their degeneration contributes to bradykinesia and rigidity.": {
+    "fr": "Les neurones dopaminergiques nigrostriés contribuent à la régulation des mouvements. Leur dégénérescence contribue à la bradykinésie et à la rigidité.",
+    "tr": "Nigrostriatal dopaminerjik nöronlar hareket düzenlenmesine katkı sağlar. Dejenerasyonları bradikinezi ve rijiditeye katkıda bulunur.",
+    "es": "Las neuronas dopaminérgicas nigroestriatales contribuyen a la regulación del movimiento. Su degeneración contribuye a la bradicinesia y la rigidez.",
+    "ru": "Нигростриарные дофаминергические нейроны участвуют в регуляции движений. Их дегенерация способствует брадикинезии и ригидности.",
+    "zh": "黑质纹状体多巴胺能神经元参与运动调节。其退变促成运动迟缓与强直。",
+    "ja": "黒質線条体ドパミン作動性ニューロンは運動調節に関与する。その変性は動作緩慢と筋強剛に寄与する。",
+    "de": "Nigrostriatale dopaminerge Neurone tragen zur Bewegungsregulation bei. Ihre Degeneration trägt zu Bradykinese und Rigor bei."
+  },
+  "What do tests measure?": {
+    "fr": "Que mesurent les examens ?",
+    "tr": "Testler neyi ölçer?",
+    "es": "¿Qué miden las pruebas?",
+    "ru": "Что измеряют исследования?",
+    "zh": "检查测量什么？",
+    "ja": "検査では何を測定するか？",
+    "de": "Was messen die Untersuchungen?"
+  },
+  "Ovarian reserve marker; does not independently predict natural fertility.": {
+    "fr": "Marqueur de la réserve ovarienne ; ne prédit pas à lui seul la fertilité naturelle.",
+    "tr": "Over rezervi belirteci; doğal doğurganlığı tek başına öngörmez.",
+    "es": "Marcador de reserva ovárica; no predice por sí solo la fertilidad natural.",
+    "ru": "Маркер овариального резерва; самостоятельно не предсказывает естественную фертильность.",
+    "zh": "卵巢储备标志物；不能独立预测自然生育力。",
+    "ja": "卵巣予備能のマーカーであり、自然妊孕性を単独で予測しない。",
+    "de": "Marker der ovariellen Reserve; sagt natürliche Fruchtbarkeit nicht eigenständig voraus."
+  },
+  "Interpretation depends on cycle day and clinical context.": {
+    "fr": "L’interprétation dépend du jour du cycle et du contexte clinique.",
+    "tr": "Yorum, döngü gününe ve klinik bağlama bağlıdır.",
+    "es": "La interpretación depende del día del ciclo y del contexto clínico.",
+    "ru": "Интерпретация зависит от дня цикла и клинического контекста.",
+    "zh": "解读取决于周期日期与临床背景。",
+    "ja": "解釈は周期日と臨床的背景に依存する。",
+    "de": "Die Interpretation hängt vom Zyklustag und klinischen Kontext ab."
+  },
+  "Semen analysis": {
+    "fr": "Spermogramme",
+    "tr": "Semen analizi",
+    "es": "Seminograma",
+    "ru": "Спермограмма",
+    "zh": "精液分析",
+    "ja": "精液検査",
+    "de": "Spermiogramm"
+  },
+  "Assesses sperm concentration, motility and morphology.": {
+    "fr": "Évalue la concentration, la motilité et la morphologie des spermatozoïdes.",
+    "tr": "Sperm konsantrasyonunu, motilitesini ve morfolojisini değerlendirir.",
+    "es": "Evalúa la concentración, movilidad y morfología espermáticas.",
+    "ru": "Оценивает концентрацию, подвижность и морфологию сперматозоидов.",
+    "zh": "评估精子浓度、运动能力与形态。",
+    "ja": "精子濃度、運動率、形態を評価する。",
+    "de": "Bewertet Spermienkonzentration, Motilität und Morphologie."
+  },
+  "Karyotype": {
+    "fr": "Caryotype",
+    "tr": "Karyotip",
+    "es": "Cariotipo",
+    "ru": "Кариотип",
+    "zh": "核型",
+    "ja": "核型",
+    "de": "Karyotyp"
+  },
+  "Detects large chromosomal changes, not most single nucleotide variants.": {
+    "fr": "Détecte les grandes anomalies chromosomiques, non la plupart des variants mononucléotidiques.",
+    "tr": "Büyük kromozomal değişiklikleri saptar; tek nükleotid varyantlarının çoğunu saptamaz.",
+    "es": "Detecta grandes alteraciones cromosómicas, no la mayoría de las variantes de un solo nucleótido.",
+    "ru": "Выявляет крупные хромосомные изменения, но не большинство однонуклеотидных вариантов.",
+    "zh": "检测大型染色体变化，而非大多数单核苷酸变异。",
+    "ja": "大きな染色体変化を検出するが、大半の一塩基バリアントは検出しない。",
+    "de": "Erkennt große Chromosomenveränderungen, nicht die meisten Einzelnukleotidvarianten."
+  },
+  "Tests for a specific familial variant in IVF.": {
+    "fr": "Recherche un variant familial précis dans le cadre de la FIV.",
+    "tr": "Tüp bebek kapsamında belirli bir ailesel varyantı araştırır.",
+    "es": "Analiza una variante familiar específica en el contexto de la FIV.",
+    "ru": "Исследует конкретный семейный вариант при ЭКО.",
+    "zh": "在体外受精中检测特定家族变异。",
+    "ja": "体外受精で特定の家族性バリアントを検査する。",
+    "de": "Untersucht eine spezifische familiäre Variante im Rahmen der IVF."
+  },
+  "Assesses chromosome copy number; does not specifically test Parkinson variants.": {
+    "fr": "Évalue le nombre de copies chromosomiques ; ne recherche pas spécifiquement les variants liés à Parkinson.",
+    "tr": "Kromozom kopya sayısını değerlendirir; Parkinson varyantlarını özel olarak test etmez.",
+    "es": "Evalúa el número de copias cromosómicas; no analiza específicamente variantes asociadas al Parkinson.",
+    "ru": "Оценивает число копий хромосом; не тестирует специально варианты болезни Паркинсона.",
+    "zh": "评估染色体拷贝数；并非特异性检测帕金森病相关变异。",
+    "ja": "染色体コピー数を評価するが、パーキンソン病関連バリアントを特異的に検査しない。",
+    "de": "Bewertet die chromosomale Kopienzahl; testet nicht gezielt Parkinson-Varianten."
+  },
+  "Hormone tests": {
+    "fr": "Dosages hormonaux",
+    "tr": "Hormon testleri",
+    "es": "Pruebas hormonales",
+    "ru": "Гормональные анализы",
+    "zh": "激素检测",
+    "ja": "ホルモン検査",
+    "de": "Hormontests"
+  },
+  "Basal FSH and estradiol are interpreted in the early follicular phase; AMH can be measured throughout the cycle.": {
+    "fr": "La FSH basale et l’estradiol sont interprétés en début de phase folliculaire ; l’AMH peut être mesurée tout au long du cycle.",
+    "tr": "Bazal FSH ve estradiol erken foliküler fazda yorumlanır; AMH döngü boyunca ölçülebilir.",
+    "es": "La FSH basal y el estradiol se interpretan al inicio de la fase folicular; la AMH puede medirse durante todo el ciclo.",
+    "ru": "Базальные ФСГ и эстрадиол интерпретируют в ранней фолликулярной фазе; АМГ можно измерять в течение всего цикла.",
+    "zh": "基础FSH与雌二醇在卵泡早期解读；AMH可在整个周期测量。",
+    "ja": "基礎FSHとエストラジオールは卵胞期早期に解釈され、AMHは周期を通じて測定可能である。",
+    "de": "Basales FSH und Estradiol werden in der frühen Follikelphase interpretiert; AMH kann während des gesamten Zyklus gemessen werden."
+  },
+  "Genetic investigations": {
+    "fr": "Examens génétiques",
+    "tr": "Genetik incelemeler",
+    "es": "Pruebas genéticas",
+    "ru": "Генетические исследования",
+    "zh": "遗传学检查",
+    "ja": "遺伝学的検査",
+    "de": "Genetische Untersuchungen"
+  },
+  "Karyotyping examines chromosomes; sequencing identifies sequence variants. A variant of uncertain significance does not establish disease.": {
+    "fr": "Le caryotypage examine les chromosomes ; le séquençage identifie les variants de séquence. Un variant de signification incertaine n’établit pas une maladie.",
+    "tr": "Karyotipleme kromozomları inceler; dizileme dizi varyantlarını belirler. Klinik önemi belirsiz bir varyant hastalık tanısını koydurmaz.",
+    "es": "El cariotipo examina los cromosomas; la secuenciación identifica variantes de secuencia. Una variante de significado incierto no establece enfermedad.",
+    "ru": "Кариотипирование исследует хромосомы; секвенирование выявляет варианты последовательности. Вариант неопределённой значимости не устанавливает заболевание.",
+    "zh": "核型分析检查染色体；测序识别序列变异。意义未明的变异不能确立疾病诊断。",
+    "ja": "核型検査は染色体を調べ、シーケンシングは配列バリアントを特定する。意義不明のバリアントは疾患の確定根拠ではない。",
+    "de": "Die Karyotypisierung untersucht Chromosomen; Sequenzierung identifiziert Sequenzvarianten. Eine Variante unklarer Signifikanz belegt keine Erkrankung."
+  },
+  "PGT-M targets a monogenic condition; PGT-A assesses aneuploidy; PGT-SR assesses structural imbalances.": {
+    "fr": "Le PGT-M cible une affection monogénique ; le PGT-A évalue l’aneuploïdie ; le PGT-SR évalue les déséquilibres structuraux.",
+    "tr": "PGT-M monogenik bir hastalığı hedefler; PGT-A anöploidiyi, PGT-SR yapısal dengesizlikleri değerlendirir.",
+    "es": "El PGT-M se dirige a una afección monogénica; el PGT-A evalúa aneuploidías; el PGT-SR evalúa desequilibrios estructurales.",
+    "ru": "ПГТ-М нацелено на моногенное заболевание; ПГТ-А оценивает анеуплоидии; ПГТ-SR — структурные дисбалансы.",
+    "zh": "PGT-M针对单基因病；PGT-A评估非整倍体；PGT-SR评估结构性失衡。",
+    "ja": "PGT-Mは単一遺伝子疾患を対象とし、PGT-Aは異数性、PGT-SRは構造的不均衡を評価する。",
+    "de": "PGT-M zielt auf eine monogene Erkrankung; PGT-A bewertet Aneuploidien; PGT-SR bewertet strukturelle Ungleichgewichte."
+  },
+  "Autosomal dominant inheritance": {
+    "fr": "Transmission autosomique dominante",
+    "tr": "Otozomal dominant kalıtım",
+    "es": "Herencia autosómica dominante",
+    "ru": "Аутосомно-доминантное наследование",
+    "zh": "常染色体显性遗传",
+    "ja": "常染色体顕性遺伝",
+    "de": "Autosomal-dominanter Erbgang"
+  },
+  "One heterozygous parent, partner without the variant. Hypothetical penetrance by a given age.": {
+    "fr": "Un parent hétérozygote, partenaire sans le variant. Pénétrance hypothétique à un âge donné.",
+    "tr": "Bir heterozigot ebeveyn, varyantı taşımayan eş. Belirli bir yaşa kadar varsayımsal penetrans.",
+    "es": "Un progenitor heterocigoto, pareja sin la variante. Penetrancia hipotética hasta una edad determinada.",
+    "ru": "Один гетерозиготный родитель, партнёр без варианта. Гипотетическая пенетрантность к определённому возрасту.",
+    "zh": "一方亲本为杂合子，另一方不携带变异。至特定年龄的假设外显率。",
+    "ja": "一方の親がヘテロ接合体で、パートナーはバリアントを持たない。一定年齢までの仮定の浸透率。",
+    "de": "Ein heterozygoter Elternteil, Partner ohne Variante. Hypothetische Penetranz bis zu einem bestimmten Alter."
+  },
+  "Transmission versus manifestation": {
+    "fr": "Transmission et manifestation",
+    "tr": "Aktarım ve ortaya çıkış",
+    "es": "Transmisión frente a manifestación",
+    "ru": "Передача и проявление",
+    "zh": "遗传传递与表型表现",
+    "ja": "遺伝と発症",
+    "de": "Vererbung und Manifestation"
+  },
+  "For a heterozygous parent with a dominant variant and a partner without it, transmission probability is 1/2 per pregnancy. Penetrance depends on variant and age.": {
+    "fr": "Pour un parent hétérozygote porteur d’un variant dominant et un partenaire non porteur, la probabilité de transmission est de 1/2 par grossesse. La pénétrance dépend du variant et de l’âge.",
+    "tr": "Dominant varyant taşıyan heterozigot ebeveyn ile varyantı taşımayan eş için aktarım olasılığı her gebelikte 1/2’dir. Penetrans varyanta ve yaşa bağlıdır.",
+    "es": "Para un progenitor heterocigoto con una variante dominante y una pareja sin ella, la probabilidad de transmisión es de 1/2 por embarazo. La penetrancia depende de la variante y la edad.",
+    "ru": "Для гетерозиготного родителя с доминантным вариантом и партнёра без него вероятность передачи составляет 1/2 на беременность. Пенетрантность зависит от варианта и возраста.",
+    "zh": "携带显性变异的杂合亲本与不携带该变异的伴侣，每次妊娠的传递概率为1/2。外显率取决于变异与年龄。",
+    "ja": "顕性バリアントを持つヘテロ接合体の親と非保有のパートナーでは、妊娠ごとの伝達確率は1/2である。浸透率はバリアントと年齢に依存する。",
+    "de": "Bei einem heterozygoten Elternteil mit dominanter Variante und einem Partner ohne Variante beträgt die Übertragungswahrscheinlichkeit pro Schwangerschaft 1/2. Die Penetranz hängt von Variante und Alter ab."
+  },
+  "Recessive inheritance": {
+    "fr": "Transmission récessive",
+    "tr": "Resesif kalıtım",
+    "es": "Herencia recesiva",
+    "ru": "Рецессивное наследование",
+    "zh": "隐性遗传",
+    "ja": "潜性遺伝",
+    "de": "Rezessiver Erbgang"
+  },
+  "Two heterozygous parents for the same recessive condition have a 1/4 probability of a biallelic genotype in the simple Mendelian model.": {
+    "fr": "Deux parents hétérozygotes pour la même affection récessive ont une probabilité de 1/4 d’un génotype biallélique dans le modèle mendélien simple.",
+    "tr": "Aynı resesif hastalık için iki heterozigot ebeveynde, basit Mendel modeline göre bialelik genotip olasılığı 1/4’tür.",
+    "es": "Dos progenitores heterocigotos para la misma afección recesiva tienen una probabilidad de 1/4 de un genotipo bialélico en el modelo mendeliano simple.",
+    "ru": "У двух гетерозиготных родителей по одному рецессивному заболеванию вероятность биаллельного генотипа в простой менделевской модели составляет 1/4.",
+    "zh": "在简单孟德尔模型中，同一隐性疾病的两个杂合亲本产生双等位基因基因型的概率为1/4。",
+    "ja": "同じ潜性疾患のヘテロ接合体である両親では、単純なメンデルモデルで両アレルの遺伝子型を持つ確率は1/4である。",
+    "de": "Bei zwei heterozygoten Elternteilen für dieselbe rezessive Erkrankung beträgt die Wahrscheinlichkeit eines biallelischen Genotyps im einfachen Mendel-Modell 1/4."
+  },
+  "Hypothetical penetrance": {
+    "fr": "Pénétrance hypothétique",
+    "tr": "Varsayımsal penetrans",
+    "es": "Penetrancia hipotética",
+    "ru": "Гипотетическая пенетрантность",
+    "zh": "假设外显率",
+    "ja": "仮定の浸透率",
+    "de": "Hypothetische Penetranz"
+  },
+  "Transmission per pregnancy": {
+    "fr": "Transmission par grossesse",
+    "tr": "Her gebelikte aktarım",
+    "es": "Transmisión por embarazo",
+    "ru": "Передача на беременность",
+    "zh": "每次妊娠的传递",
+    "ja": "妊娠ごとの伝達",
+    "de": "Übertragung pro Schwangerschaft"
+  },
+  "Transmission and manifestation by the specified age": {
+    "fr": "Transmission et manifestation à l’âge spécifié",
+    "tr": "Belirtilen yaşa kadar aktarım ve ortaya çıkış",
+    "es": "Transmisión y manifestación hasta la edad indicada",
+    "ru": "Передача и проявление к указанному возрасту",
+    "zh": "至指定年龄的传递与表现",
+    "ja": "指定年齢までの伝達と発症",
+    "de": "Übertragung und Manifestation bis zum angegebenen Alter"
+  },
+  "Not the total risk of Parkinson disease.": {
+    "fr": "Il ne s’agit pas du risque total de maladie de Parkinson.",
+    "tr": "Bu, toplam Parkinson hastalığı riski değildir.",
+    "es": "No es el riesgo total de enfermedad de Parkinson.",
+    "ru": "Это не общий риск болезни Паркинсона.",
+    "zh": "这并非帕金森病的总体风险。",
+    "ja": "パーキンソン病の総リスクではない。",
+    "de": "Dies ist nicht das gesamte Parkinson-Risiko."
+  },
+  "LRRK2 G2019S": {
+    "fr": "LRRK2 G2019S",
+    "tr": "LRRK2 G2019S",
+    "es": "LRRK2 G2019S",
+    "ru": "LRRK2 G2019S",
+    "zh": "LRRK2 G2019S",
+    "ja": "LRRK2 G2019S",
+    "de": "LRRK2 G2019S"
+  },
+  "SNCA A53T": {
+    "fr": "SNCA A53T",
+    "tr": "SNCA A53T",
+    "es": "SNCA A53T",
+    "ru": "SNCA A53T",
+    "zh": "SNCA A53T",
+    "ja": "SNCA A53T",
+    "de": "SNCA A53T"
+  },
+  "PRKN, PINK1, PARK7": {
+    "fr": "PRKN, PINK1, PARK7",
+    "tr": "PRKN, PINK1, PARK7",
+    "es": "PRKN, PINK1, PARK7",
+    "ru": "PRKN, PINK1, PARK7",
+    "zh": "PRKN, PINK1, PARK7",
+    "ja": "PRKN, PINK1, PARK7",
+    "de": "PRKN, PINK1, PARK7"
+  },
+  "AMH": {
+    "fr": "AMH",
+    "tr": "AMH",
+    "es": "AMH",
+    "ru": "AMH",
+    "zh": "AMH",
+    "ja": "AMH",
+    "de": "AMH"
+  },
+  "FSH / LH / E2 / P4": {
+    "fr": "FSH / LH / E2 / P4",
+    "tr": "FSH / LH / E2 / P4",
+    "es": "FSH / LH / E2 / P4",
+    "ru": "FSH / LH / E2 / P4",
+    "zh": "FSH / LH / E2 / P4",
+    "ja": "FSH / LH / E2 / P4",
+    "de": "FSH / LH / E2 / P4"
+  },
+  "PGT-M": {
+    "fr": "PGT-M",
+    "tr": "PGT-M",
+    "es": "PGT-M",
+    "ru": "PGT-M",
+    "zh": "PGT-M",
+    "ja": "PGT-M",
+    "de": "PGT-M"
+  },
+  "PGT-A": {
+    "fr": "PGT-A",
+    "tr": "PGT-A",
+    "es": "PGT-A",
+    "ru": "PGT-A",
+    "zh": "PGT-A",
+    "ja": "PGT-A",
+    "de": "PGT-A"
+  },
+  "PGT": {
+    "fr": "PGT",
+    "tr": "PGT",
+    "es": "PGT",
+    "ru": "PGT",
+    "zh": "PGT",
+    "ja": "PGT",
+    "de": "PGT"
+  }
+});
