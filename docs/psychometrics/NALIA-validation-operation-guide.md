@@ -22,6 +22,7 @@ Raportul include relevanță I-CVI, S-CVI/Ave, S-CVI/UA dacă panelul este compl
 `python server/nalia_validation_pipeline.py --catalog /private/catalog.json --release /private/release-AMF-pilot.json --inputs /private/pilot/*.json --output /private/report-pilot-AMF`
 Raportul sintetizează înțelegerea sarcinilor și problemele vizuale; moderatorul analizează observațiile originale separat. Pilotul nu intră în analiza principală.
 `python server/nalia_validation_pipeline.py --catalog /private/catalog.json --release /private/release-AMF-main.json --key /private/key-AMF.json --sampling independent --inputs /private/main/*.json --output /private/report-main-AMF`
+Exporturile agregate sunt JSON, CSV și HTML imprimabil în PDF, cu matrice binară privată separată pentru studiul principal.
 Raport: număr primit/complet/exclus, scoruri, distribuție distractori, dificultate, corelație item–total, KR-20, eliminare item, Brier descriptiv, efecte podea/plafon și bootstrap 2.000 replicări pentru unități independente. Matricea binară privată poate fi transmisă procedurii EFA/CFA condiționate. Dacă designul este dependent, indicați dependent în plan și comandă; bootstrap individual și IC Wilson sunt suspendate. Analiza pe clustere necesită plan și date despre structură. Nu combinați formele sau specializările. Pentru validarea de construct, utilizați `server/nalia_factor_analysis.R` conform protocolului, numai după verificarea eșantionului.
 ## 5. Documente necesare înainte de distribuire
 - Protocolul statistic și matricea itemilor existente, revizuite și datate.
