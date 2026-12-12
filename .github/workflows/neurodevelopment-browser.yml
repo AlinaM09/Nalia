@@ -1,0 +1,71 @@
+name: NALIA isolated neurodevelopment validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'nalia-neurodevelopment-atlas.js'
+      - 'assets/neurodevelopment/**'
+      - 'tests/neurodevelopment-browser.mjs'
+      - '.github/workflows/neurodevelopment-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  atlas:
+    name: ${{ matrix.engine }} / ${{ matrix.phase }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        engine: [chromium, webkit]
+        phase: [navigation, local-images, external-images]
+    env:
+      NALIA_ENGINE: ${{ matrix.engine }}
+      NALIA_PHASE: ${{ matrix.phase }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser and check syntax
+        id: setup
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps "$NALIA_ENGINE"
+          node --check tests/neurodevelopment-browser.mjs
+          node --check nalia-neurodevelopment-atlas.js
+      - name: Test checked-out atlas
+        if: matrix.phase != 'external-images'
+        run: |
+          python3 -m http.server 8765 > /tmp/nalia-neuro-http.log 2>&1 &
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/neurodevelopment-browser.mjs
+      - name: Test published atlas independently
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          NALIA_URL: https://alinam09.github.io/Nalia/
+          NALIA_TARGET: published
+        run: |
+          ready=0
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 10 "${NALIA_URL}index.html?audit=${GITHUB_SHA}" -o /tmp/neuro-index.html && cmp -s index.html /tmp/neuro-index.html && curl -fsSL --max-time 10 "${NALIA_URL}nalia-neurodevelopment-atlas.js?audit=${GITHUB_SHA}" -o /tmp/neuro-atlas.js && cmp -s nalia-neurodevelopment-atlas.js /tmp/neuro-atlas.js; then
+              ready=1
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ready" != 1 ]; then echo "Published revision not confirmed"; exit 1; fi
+          node tests/neurodevelopment-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neuro-${{ matrix.engine }}-${{ matrix.phase }}
+          path: artifacts/neuro-*
+          if-no-files-found: warn
+          retention-days: 14
