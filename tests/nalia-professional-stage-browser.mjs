@@ -87,8 +87,8 @@ try{
     await ep.locator("#token").fill(expert);await ep.locator("#login").click();
     await ep.locator('input[name="EXP01"][value="4"]').waitFor();
     assert.equal(await ep.locator("#work fieldset").count(),5);
-    assert.equal(await ep.locator("#work details").count(),10);
-    for(let i=1;i<=5;i++)await ep.locator('input[name="EXP0'+i+'"][value="4"]').check();
+    assert.equal(await ep.locator("#work .original-stimuli").count(),10);assert.ok(await ep.locator("#work .zoomable").count()>0);
+    for(let i=1;i<=5;i++){for(const suffix of ["","_scientific_accuracy","_visual_relevance"])await ep.locator('input[name="EXP0'+i+suffix+'"][value="4"]').check();await ep.locator('textarea[name="EXP0'+i+'_notes"]').fill("Observație sintetică "+i);}
     await ep.locator('#work input[type="checkbox"]').check();
     await ep.getByRole("button",{name:"Transmite evaluarea DEMO"}).click();
     await ep.getByRole("heading",{name:"Evaluare înregistrată"}).waitFor();
@@ -99,7 +99,7 @@ try{
       const [download]=await Promise.all([dashboard.waitForEvent("download"),dashboard.getByRole("button",{name,exact:true}).click()]);
       assert.ok(download.suggestedFilename().endsWith("."+extension));
       const data=readFileSync(await download.path(),"utf8");
-      if(extension==="json"){const report=JSON.parse(data);assert.equal(report.profile.n,10);assert.equal(report.expert_n,1);assert.equal(report.candidate_scoring.score_mean,5);assert.ok(Math.abs(report.candidate_scoring.kr20_exploratory-1)<1e-10);assert.equal(report.cohort,cohort);assert.equal(report.phase,"closed");}else{assert.ok(data.includes("kr20_exploratory"));assert.ok(data.includes("favorable_pct"));assert.ok(data.includes(cohort));}
+      if(extension==="json"){const report=JSON.parse(data);assert.equal(report.profile.n,10);assert.equal(report.expert_n,1);assert.equal(report.visual_assessment.length,10);assert.equal(report.visual_assessment[0].median,4);assert.equal(report.expert_notes.length,5);assert.equal(report.candidate_scoring.score_mean,5);assert.ok(Math.abs(report.candidate_scoring.kr20_exploratory-1)<1e-10);assert.equal(report.cohort,cohort);assert.equal(report.phase,"closed");}else{assert.ok(data.includes("kr20_exploratory"));assert.ok(data.includes("favorable_pct"));assert.ok(data.includes("scientific_accuracy"));assert.ok(data.includes("visual_relevance"));assert.ok(data.includes("Observație sintetică"));assert.ok(data.includes(cohort));}
       assert.ok(!data.includes(admin)&&!data.includes(expert));
     }
     await ep.close();

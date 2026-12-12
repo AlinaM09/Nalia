@@ -23,6 +23,13 @@ def expires(hours):
     return datetime.now(timezone.utc)+timedelta(hours=hours)
 def audit(c,cohort,event):
     c.execute("INSERT INTO nalia_stage.audit(cohort_id,event) VALUES (%s,%s)",(cohort,event))
+EXPERT_CRITERIA=("agreement","scientific_accuracy","visual_relevance")
+def rating_value(v):
+    return type(v) is int and 1<=v<=5 or v=="NE"
+def rating_summary(vals):
+    numeric=[v for v in vals if type(v) is int]
+    summary=demo.describe(numeric)
+    return {"counts":{str(v):vals.count(v) for v in [1,2,3,4,5,"NE"]},"n_evaluable":len(numeric),"median":summary["median"],"q1":summary["q1"],"q3":summary["q3"],"iqr":summary["q3"]-summary["q1"] if numeric else None,"favorable_pct":100*sum(v>=4 for v in numeric)/len(numeric) if numeric else None}
 def restricted_profile(profile,minimum_n=10,minimum_cell=5):
     """Conservative staging example, not an approved anonymization guarantee.
     Withhold whole item distributions if any nonzero cell is too small.
@@ -154,17 +161,20 @@ class Stage:
         with self.connect() as c:
             d,phase=self.cohort(c,cid,True)
             r=c.execute("SELECT id,profile,digest FROM nalia_stage.snapshots WHERE cohort_id=%s",(cid,)).fetchone()
-            result={"phase":phase,"profile":r[1] if r else self.profile(c,cid,d),"snapshot":str(r[0]) if r else None,"digest":r[2] if r else None,"expert_n":0,"agreement":[]}
+            result={"phase":phase,"profile":r[1] if r else self.profile(c,cid,d),"snapshot":str(r[0]) if r else None,"digest":r[2] if r else None,"expert_n":0,"agreement":[],"visual_assessment":[],"expert_notes":[]}
             result["candidate_scoring"]=r[1].get("candidate_scoring",{"status":"unavailable","reason":"Lot arhivat fără punctare."}) if r else self.scoring(c,cid,d)
             result["profile"].pop("candidate_scoring",None)
             if r:
                 ratings=[x[0]["ratings"] for x in c.execute("SELECT payload FROM nalia_stage.ratings WHERE snapshot_id=%s",(r[0],))]
                 result["expert_n"]=len(ratings)
                 for b in result["profile"]["blocks"]:
-                    vals=[a[b["id"]] for a in ratings]
-                    numeric=[v for v in vals if type(v) is int]
-                    summary=demo.describe(numeric)
-                    result["agreement"].append({"block":b["id"],"counts":{str(v):vals.count(v) for v in [1,2,3,4,5,"NE"]},"n_evaluable":len(numeric),"median":summary["median"],"q1":summary["q1"],"q3":summary["q3"],"iqr":summary["q3"]-summary["q1"] if numeric else None,"favorable_pct":100*sum(v>=4 for v in numeric)/len(numeric) if numeric else None})
+                    values=[a[b["id"]] for a in ratings]
+                    vals=[v["agreement"] if isinstance(v,dict) else v for v in values]
+                    result["agreement"].append({"block":b["id"],**rating_summary(vals)})
+                    for criterion in EXPERT_CRITERIA[1:]:
+                        vals=[v[criterion] for v in values if isinstance(v,dict)]
+                        result["visual_assessment"].append({"block":b["id"],"criterion":criterion,"n_reported":len(vals),"n_missing":len(values)-len(vals),**rating_summary(vals)})
+                    result["expert_notes"].extend({"block":b["id"],"note":v["notes"]} for v in values if isinstance(v,dict) and v["notes"])
             return result
     def release(self,cid,minimum_n=10,minimum_cell=5):
         with self.connect() as c:
@@ -206,9 +216,14 @@ class Stage:
             aid,snap,p,_=self.expert(c,token,True)
             if not isinstance(payload,dict) or set(payload)!={"snapshot","ratings","consent_given","mode"} or payload["mode"]!="demo" or payload["consent_given"] is not True or payload["snapshot"]!=str(snap):raise ValueError("Invalid evaluation")
             r=payload["ratings"]
-            if not isinstance(r,dict) or set(r)!={b["id"] for b in p["blocks"]} or any(not(type(v) is int and 1<=v<=5 or v=="NE") for v in r.values()):raise ValueError("Invalid ratings")
+            if not isinstance(r,dict) or set(r)!={b["id"] for b in p["blocks"]}:raise ValueError("Invalid ratings")
+            extended=all(isinstance(v,dict) for v in r.values())
+            if extended:
+                for v in r.values():
+                    if set(v)!=set(EXPERT_CRITERIA)|{"notes"} or not all(rating_value(v[k]) for k in EXPERT_CRITERIA) or not isinstance(v["notes"],str) or len(v["notes"])>500 or "\x00" in v["notes"]:raise ValueError("Invalid extended ratings")
+            elif not all(rating_value(v) for v in r.values()):raise ValueError("Invalid legacy ratings")
             suppressed={i["id"] for i in p["items"] if i["suppressed"]}
-            if any(set(b["items"]) & suppressed and r[b["id"]]!="NE" for b in p["blocks"]):raise ValueError("Withheld blocks must be NE")
+            if any(set(b["items"]) & suppressed and (r[b["id"]]["agreement"] if extended else r[b["id"]])!="NE" for b in p["blocks"]):raise ValueError("Withheld blocks must be NE")
             pd=digest(payload)
             old=c.execute("SELECT submission_digest FROM nalia_stage.ratings WHERE assignment_id=%s",(aid,)).fetchone()
             if old:

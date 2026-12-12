@@ -66,6 +66,18 @@ class Test(unittest.TestCase):
             self.assertFalse(self.s.rate(et,r)["duplicate"])
             self.assertTrue(self.s.rate(et,r)["duplicate"])
             self.assertEqual(self.s.view_admin(cid)["agreement"][0]["favorable_pct"],100)
+            _,et2=self.s.assign(cid,"DEMO-EXTENDED")
+            r2={**r,"ratings":{f"EXP0{i}":{"agreement":4,"scientific_accuracy":5,"visual_relevance":3,"notes":"Observație fictivă"} for i in range(1,6)}}
+            invalid=copy.deepcopy(r2);invalid["ratings"]["EXP01"]["notes"]="x"*501
+            with self.assertRaises(ValueError):self.s.rate(et2,invalid)
+            self.assertFalse(self.s.rate(et2,r2)["duplicate"])
+            self.assertTrue(self.s.rate(et2,r2)["duplicate"])
+            report=self.s.view_admin(cid)
+            self.assertEqual(report["expert_n"],2)
+            self.assertEqual(report["visual_assessment"][0]["median"],5)
+            self.assertEqual(report["visual_assessment"][0]["n_missing"],1)
+            self.assertEqual(report["visual_assessment"][1]["median"],3)
+            self.assertEqual(len(report["expert_notes"]),5)
             self.s.revoke_expert(cid,aid)
             with self.assertRaises(ValueError):self.s.view_expert(et)
     def test_privacy_and_tokens(self):
