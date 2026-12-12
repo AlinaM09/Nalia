@@ -6,6 +6,8 @@ on:
       - 'server/professional-stage/**'
       - 'server/nalia-professional-demo.py'
       - 'server/nalia_professional_scoring.py'
+      - 'server/nalia_expert_cvi.py'
+      - 'server/nalia_factor_analysis.R'
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-stage-test.py'
       - 'tests/nalia-professional-stage-browser.mjs'
@@ -43,6 +45,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'psycopg[binary]>=3.2,<4'
+      - name: Install categorical psychometric runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-psych r-cran-lavaan r-cran-jsonlite r-cran-gparotation
       - name: Apply staging schema
         run: |
           python - <<'PY'
