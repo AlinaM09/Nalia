@@ -68,6 +68,31 @@ try{
   }else assert.equal(await dashboard.locator("#psych-run").isDisabled(),true);
   await dashboard.locator("#psych-method").selectOption("cfa");
   assert.equal(await dashboard.locator("#psych-confirmation").isVisible(),true);
+  if(cap.rscript_available){
+    function synthetic(seed){
+      let state=seed>>>0;
+      const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return (state+.5)/4294967296};
+      const normal=()=>Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random());
+      return [ids.join(","),...Array.from({length:180},()=>{const z=normal();return ids.map(()=>Number(.8*z+normal()>.1)).join(",")})].join("\n");
+    }
+    await dashboard.locator("#psych-method").selectOption("efa");
+    await dashboard.locator("#psych-file").setInputFiles({name:"synthetic-exploration.csv",mimeType:"text/csv",buffer:Buffer.from(synthetic(20261212))});
+    await dashboard.locator("#psych-run").click();
+    await dashboard.locator("#psych-result").getByText(/computed_exploratory/).waitFor({timeout:60000});
+    const [efaDl]=await Promise.all([dashboard.waitForEvent("download"),lab.getByRole("button",{name:"Export raport psihometric JSON"}).click()]);
+    const efa=JSON.parse(readFileSync(await efaDl.path(),"utf8"));
+    assert.equal(efa.result.n,180);assert.equal(efa.result.requested_factors,1);assert.equal(efa.result.items.length,10);
+    await dashboard.locator("#psych-method").selectOption("cfa");
+    await dashboard.locator("#psych-file").setInputFiles({name:"synthetic-independent-confirmation.csv",mimeType:"text/csv",buffer:Buffer.from(synthetic(20261213))});
+    await dashboard.locator("#psych-model").fill("F =~ "+ids.join(" + "));
+    await dashboard.locator("#psych-confirmation").check();
+    await dashboard.locator("#psych-run").click();
+    await dashboard.locator("#psych-result").getByText(/computed_conditional_confirmation/).waitFor({timeout:60000});
+    const [cfaDl]=await Promise.all([dashboard.waitForEvent("download"),lab.getByRole("button",{name:"Export raport psihometric JSON"}).click()]);
+    const cfa=JSON.parse(readFileSync(await cfaDl.path(),"utf8"));
+    assert.equal(cfa.result.n,180);assert.ok(Number.isFinite(cfa.result.fit["cfi.scaled"]));assert.ok(cfa.result.parameters.length>0);
+    console.log("PASS actual EFA and CFA from private browser, separate synthetic samples");
+  }
   console.log("PASS private psychometric lab: bootstrap, CVI, export, EFA readiness, CFA confirmation");
 
   for(const d of Object.keys(cat)){
