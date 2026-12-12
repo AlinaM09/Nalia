@@ -9,20 +9,20 @@ try {
  const page = await browser.newPage(mobile ? {viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3} : {viewport:{width:1280,height:900}});
  const visit = async path => { const r=await page.goto(new URL(path,origin).href,{waitUntil:'domcontentloaded',timeout:45000}); assert(r?.ok(),path); };
  const link=page.locator('#nalia-global-home');
- const check=async()=>{await link.waitFor({state:'visible'}); assert.equal(await link.count(),1); assert.equal(await link.evaluate(a=>getComputedStyle(a).position),'fixed'); const rect=await link.boundingBox(); assert(rect && rect.x>=0 && rect.y>=0 && rect.y+rect.height<=page.viewportSize().height+1 && rect.height>=44,'home button viewport/touch target');};
+ const check=async()=>{await link.waitFor({state:'visible'}); assert.equal(await link.count(),1); assert.equal(await link.evaluate(a=>getComputedStyle(a.parentElement).position),'sticky'); assert.equal(await link.evaluate(a=>a.parentElement.id),'nalia-home-topbar'); assert.equal(await link.locator('svg.nalia-home-emblem').count(),1); assert.match(await link.evaluate(a=>getComputedStyle(a).backgroundImage),/linear-gradient/); const rect=await link.boundingBox(); assert(rect && rect.x>=0 && rect.y>=0 && rect.y<80 && rect.x+rect.width<=page.viewportSize().width+1 && rect.y+rect.height<=page.viewportSize().height+1 && rect.height>=44,'home button viewport/touch target');};
  if (process.env.NALIA_HOME_SUITE==='main') {
   await visit('index.html');
   await link.waitFor({state:'attached'});
-  assert.equal(await link.isVisible(),false);
+  assert.equal(await link.isVisible(),false); await page.locator('#nalia-cover-nav .nalia-gold-home').waitFor({state:'visible'}); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-emblem').count(),1);
   const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(bs=>bs.map(b=>b.id).filter(id=>id!=='tab-home'));
-  assert(tabs.length>=19);
+  assert(tabs.length>=18); assert(tabs.includes('tab-neurodev')); assert(tabs.includes('tab-epi'));
   for(const id of tabs){
    await page.locator('#'+id).evaluate(b=>b.click());
    await check();
-   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight)); await page.waitForFunction(()=>Math.abs(document.querySelector('#nalia-home-topbar').getBoundingClientRect().top)<2);
    await check();
    await link.click();
-   await page.locator('#home').waitFor({state:'visible'});
+   await page.locator('#nalia-home-cover').waitFor({state:'visible'}); assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('rn-home')),true);
    await link.waitFor({state:'hidden'});
    assert.equal(await page.evaluate(()=>window.scrollY),0);
    console.log('PASS',id);
@@ -36,7 +36,7 @@ try {
    await visit(path); await check();
    await link.click();
    await page.waitForURL(u=>u.pathname.endsWith('/index.html'),{timeout:45000});
-   await page.locator('#home').waitFor({state:'visible'});
+   await page.locator('#nalia-home-cover').waitFor({state:'visible'}); assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('rn-home')),true);
    console.log('PASS',path);
   }
  }
