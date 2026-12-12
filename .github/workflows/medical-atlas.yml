@@ -65,6 +65,19 @@ jobs:
               await card.locator('summary').click();
             }
             assert.equal(art.size,18);
+            // Check documentary images without depending on external network availability.
+            assert.equal(await page.locator('#atlas .visual-reference img').count(),11);
+            const documentary=await page.locator('#atlas .visual-reference img').evaluateAll(imgs=>imgs.map(img=>({src:img.getAttribute('src'),alt:img.getAttribute('alt')})));
+            assert.equal(new Set(documentary.map(x=>x.src)).size,4);
+            assert(documentary.every(x=>x.alt&&x.src.startsWith('https://')));
+            const clinical=cards.filter({has:page.locator('summary strong',{hasText:'DaT-SPECT'})});
+            await clinical.locator('summary').click();
+            assert.equal(await clinical.locator('.visual-reference a[href="https://creativecommons.org/licenses/by/4.0/"]').count(),1);
+            const docImage=clinical.locator('.visual-reference img');
+            await docImage.dispatchEvent('error');
+            assert(await clinical.locator('.visual-fallback').isVisible());
+            assert(await clinical.locator('svg[role="img"]').isVisible());
+            await clinical.locator('summary').click();
             await page.locator('#q').fill('sange');
             const unaccented=await titles.allTextContents();assert(unaccented.length>0);
             await page.locator('#q').fill('sânge');
