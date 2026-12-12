@@ -1,0 +1,54 @@
+"""Synthetic tests only. No actual participants, no actual answer keys."""
+import sys, unittest, statistics
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"server"))
+from nalia_professional_scoring import analyze, kr20
+class Psychometrics(unittest.TestCase):
+    def fixture(self, matrix):
+        items=[{"id":f"I{j}"} for j in range(len(matrix[0]))]
+        key={i["id"]:"A" for i in items}
+        sessions=[{"records":[{"item_id":i["id"],"response":"A" if bit else "B","confidence_pct":80} for i,bit in zip(items,row)]} for row in matrix]
+        return items,key,sessions
+    def test_numeric_reference(self):
+        matrix=[[1,1,1,1],[1,1,1,0],[1,0,1,0],[0,1,0,1],[0,0,0,0],[0,0,1,0]]
+        items,key,sessions=self.fixture(matrix)
+        sc=analyze("synthetic",sessions,key,items)
+        # Independent sample-variance form of Cronbach alpha, equivalent to KR-20 for binary scores.
+        def reference(m):
+            k=len(m[0])
+            return k/(k-1)*(1-sum(statistics.variance(c) for c in zip(*m))/statistics.variance([sum(r) for r in m]))
+        self.assertAlmostEqual(sc["kr20_exploratory"],reference(matrix))
+        self.assertAlmostEqual(sc["score_floor_fraction"],1/6)
+        self.assertAlmostEqual(sc["score_ceiling_fraction"],1/6)
+        for j,i in enumerate(sc["item_statistics"]):
+            self.assertAlmostEqual(i["kr20_if_deleted"],reference([r[:j]+r[j+1:] for r in matrix]))
+            self.assertAlmostEqual(i["corrected_item_total_r"],statistics.correlation([r[j] for r in matrix],[sum(r)-r[j] for r in matrix]))
+        self.assertEqual(sc["brier_n_responses"],24)
+        self.assertAlmostEqual(sc["brier_descriptive"],sum((.8-x)**2 for row in matrix for x in row)/24)
+        for p in sessions:p["records"].reverse()
+        self.assertEqual(sc,analyze("synthetic",sessions,key,items))
+    def test_degenerate_cases(self):
+        items,key,sessions=self.fixture([[1,1,1],[1,1,1]])
+        sc=analyze("synthetic",sessions,key,items)
+        self.assertIsNone(sc["kr20_exploratory"])
+        self.assertEqual(sc["score_ceiling_fraction"],1)
+        self.assertIn("high_proportion_correct",sc["item_statistics"][0]["review_flags"])
+        self.assertIn("discrimination_not_estimable",sc["item_statistics"][0]["review_flags"])
+        empty=analyze("synthetic",[],key,items)
+        self.assertIsNone(empty["score_floor_fraction"])
+        self.assertIsNone(empty["kr20_exploratory"])
+        self.assertIsNone(empty["item_statistics"][0]["wilson_95"])
+    def test_negative_discrimination(self):
+        items,key,sessions=self.fixture([[0,1,1],[0,1,1],[1,0,0],[1,0,0]])
+        sc=analyze("synthetic",sessions,key,items)
+        self.assertIn("negative_discrimination",sc["item_statistics"][0]["review_flags"])
+        self.assertLess(sc["kr20_exploratory"],0)
+    def test_invalid_records(self):
+        items,key,sessions=self.fixture([[1,0,1],[0,1,0]])
+        sessions[0]["records"][1]["item_id"]=items[0]["id"]
+        with self.assertRaises(ValueError):analyze("synthetic",sessions,key,items)
+        items,key,sessions=self.fixture([[1,0,1]])
+        sessions[0]["records"][0]["confidence_pct"]=101
+        with self.assertRaises(ValueError):analyze("synthetic",sessions,key,items)
+        with self.assertRaises(ValueError):analyze("synthetic",sessions,{},items)
+if __name__=="__main__":unittest.main(verbosity=2)
