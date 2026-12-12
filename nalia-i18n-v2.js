@@ -1193,3 +1193,286 @@ Object.assign(window.rnTranslationBatch,{
     "de": "PGT"
   }
 });
+
+/* Localization batch 3: IVF pathway and inheritance terminology. */
+Object.assign(window.rnTranslationBatch,{
+  "Home": {
+    "fr": "Accueil",
+    "tr": "Ana sayfa",
+    "es": "Inicio",
+    "ru": "Главная",
+    "zh": "首页",
+    "ja": "ホーム",
+    "de": "Startseite"
+  },
+  "Resources": {
+    "fr": "Ressources",
+    "tr": "Kaynaklar",
+    "es": "Recursos",
+    "ru": "Ресурсы",
+    "zh": "资源",
+    "ja": "資料",
+    "de": "Ressourcen"
+  },
+  "In vitro fertilization (IVF)": {
+    "fr": "Fécondation in vitro (FIV)",
+    "tr": "İn vitro fertilizasyon (IVF)",
+    "es": "Fecundación in vitro (FIV)",
+    "ru": "Экстракорпоральное оплодотворение (ЭКО)",
+    "zh": "体外受精（IVF）",
+    "ja": "体外受精（IVF）",
+    "de": "In-vitro-Fertilisation (IVF)"
+  },
+  "Parkinson genetics": {
+    "fr": "Génétique de la maladie de Parkinson",
+    "tr": "Parkinson hastalığının genetiği",
+    "es": "Genética de la enfermedad de Parkinson",
+    "ru": "Генетика болезни Паркинсона",
+    "zh": "帕金森病遗传学",
+    "ja": "パーキンソン病の遺伝学",
+    "de": "Genetik der Parkinson-Krankheit"
+  },
+  "Embryonic development": {
+    "fr": "Développement embryonnaire",
+    "tr": "Embriyonik gelişim",
+    "es": "Desarrollo embrionario",
+    "ru": "Эмбриональное развитие",
+    "zh": "胚胎发育",
+    "ja": "胚発生",
+    "de": "Embryonalentwicklung"
+  },
+  "Stages of in vitro fertilization": {
+    "fr": "Étapes de la fécondation in vitro",
+    "tr": "İn vitro fertilizasyon aşamaları",
+    "es": "Etapas de la fecundación in vitro",
+    "ru": "Этапы экстракорпорального оплодотворения",
+    "zh": "体外受精的各阶段",
+    "ja": "体外受精の各段階",
+    "de": "Phasen der In-vitro-Fertilisation"
+  },
+  "Ovarian stimulation": {
+    "fr": "Stimulation ovarienne",
+    "tr": "Over stimülasyonu",
+    "es": "Estimulación ovárica",
+    "ru": "Стимуляция яичников",
+    "zh": "卵巢刺激",
+    "ja": "卵巣刺激",
+    "de": "Ovarielle Stimulation"
+  },
+  "Gonadotropins support antral follicle growth.": {
+    "fr": "Les gonadotrophines favorisent la croissance des follicules antraux.",
+    "tr": "Gonadotropinler antral foliküllerin büyümesini destekler.",
+    "es": "Las gonadotropinas favorecen el crecimiento de los folículos antrales.",
+    "ru": "Гонадотропины способствуют росту антральных фолликулов.",
+    "zh": "促性腺激素促进窦卵泡生长。",
+    "ja": "ゴナドトロピンは胞状卵胞の発育を促進する。",
+    "de": "Gonadotropine unterstützen das Wachstum der Antralfollikel."
+  },
+  "Monitoring and trigger": {
+    "fr": "Suivi et déclenchement",
+    "tr": "İzlem ve tetikleme",
+    "es": "Monitorización y desencadenamiento",
+    "ru": "Мониторинг и триггер",
+    "zh": "监测与触发",
+    "ja": "モニタリングとトリガー",
+    "de": "Monitoring und Auslösung"
+  },
+  "Ultrasound monitors response; final maturation is triggered individually.": {
+    "fr": "L’échographie suit la réponse ; le déclenchement de la maturation finale est individualisé.",
+    "tr": "Yanıt ultrasonla izlenir; son olgunlaşma bireysel olarak tetiklenir.",
+    "es": "La ecografía monitoriza la respuesta; la maduración final se desencadena de forma individualizada.",
+    "ru": "Ответ контролируют с помощью УЗИ; финальное созревание индуцируют индивидуально.",
+    "zh": "超声监测反应；最终成熟的触发方案因人而异。",
+    "ja": "超音波で反応を評価し、最終成熟の誘起は個別に行う。",
+    "de": "Die Reaktion wird sonografisch überwacht; die finale Reifung wird individuell ausgelöst."
+  },
+  "Oocyte retrieval": {
+    "fr": "Ponction ovocytaire",
+    "tr": "Oosit toplama",
+    "es": "Obtención de ovocitos",
+    "ru": "Забор ооцитов",
+    "zh": "取卵",
+    "ja": "採卵",
+    "de": "Eizellentnahme"
+  },
+  "Ultrasound-guided follicular aspiration.": {
+    "fr": "Aspiration folliculaire échoguidée.",
+    "tr": "Ultrason eşliğinde folikül aspirasyonu.",
+    "es": "Aspiración folicular guiada por ecografía.",
+    "ru": "Аспирация фолликулов под контролем УЗИ.",
+    "zh": "超声引导下卵泡抽吸。",
+    "ja": "超音波ガイド下の卵胞吸引。",
+    "de": "Ultraschallgesteuerte Follikelaspiration."
+  },
+  "Fertilization": {
+    "fr": "Fécondation",
+    "tr": "Döllenme",
+    "es": "Fecundación",
+    "ru": "Оплодотворение",
+    "zh": "受精",
+    "ja": "受精",
+    "de": "Befruchtung"
+  },
+  "Conventional IVF or ICSI; the image illustrates ICSI.": {
+    "fr": "FIV conventionnelle ou ICSI ; l’image illustre l’ICSI.",
+    "tr": "Konvansiyonel IVF veya ICSI; görsel ICSI’yi göstermektedir.",
+    "es": "FIV convencional o ICSI; la imagen ilustra la ICSI.",
+    "ru": "Классическое ЭКО или ИКСИ; на изображении показано ИКСИ.",
+    "zh": "常规IVF或ICSI；图示为ICSI。",
+    "ja": "通常の体外受精またはICSI。図はICSIを示す。",
+    "de": "Konventionelle IVF oder ICSI; die Abbildung zeigt eine ICSI."
+  },
+  "Embryo culture": {
+    "fr": "Culture embryonnaire",
+    "tr": "Embriyo kültürü",
+    "es": "Cultivo embrionario",
+    "ru": "Культивирование эмбрионов",
+    "zh": "胚胎培养",
+    "ja": "胚培養",
+    "de": "Embryokultur"
+  },
+  "Successive divisions produce blastomeres, followed by morula and blastocyst.": {
+    "fr": "Les divisions successives produisent des blastomères, puis la morula et le blastocyste.",
+    "tr": "Ardışık bölünmeler blastomerleri, ardından morula ve blastosisti oluşturur.",
+    "es": "Las divisiones sucesivas generan blastómeros, seguidos de la mórula y el blastocisto.",
+    "ru": "Последовательные деления образуют бластомеры, затем морулу и бластоцисту.",
+    "zh": "连续分裂形成卵裂球，随后发育为桑椹胚和囊胚。",
+    "ja": "連続する卵割で割球が形成され、その後桑実胚、胚盤胞へと発育する。",
+    "de": "Aufeinanderfolgende Teilungen erzeugen Blastomeren, gefolgt von Morula und Blastozyste."
+  },
+  "Blastocyst assessment": {
+    "fr": "Évaluation du blastocyste",
+    "tr": "Blastosist değerlendirmesi",
+    "es": "Evaluación del blastocisto",
+    "ru": "Оценка бластоцисты",
+    "zh": "囊胚评估",
+    "ja": "胚盤胞の評価",
+    "de": "Blastozystenbeurteilung"
+  },
+  "Embryo development assessment supports decisions about subsequent management.": {
+    "fr": "L’évaluation du développement embryonnaire aide à décider de la prise en charge ultérieure.",
+    "tr": "Embriyo gelişiminin değerlendirilmesi sonraki yönetim kararlarını destekler.",
+    "es": "La evaluación del desarrollo embrionario orienta las decisiones sobre el manejo posterior.",
+    "ru": "Оценка развития эмбриона помогает принимать решения о дальнейшей тактике.",
+    "zh": "胚胎发育评估为后续处理决策提供依据。",
+    "ja": "胚の発育評価はその後の管理方針の決定に役立つ。",
+    "de": "Die Beurteilung der Embryonalentwicklung unterstützt Entscheidungen zum weiteren Vorgehen."
+  },
+  "Embryo transfer": {
+    "fr": "Transfert embryonnaire",
+    "tr": "Embriyo transferi",
+    "es": "Transferencia embrionaria",
+    "ru": "Перенос эмбриона",
+    "zh": "胚胎移植",
+    "ja": "胚移植",
+    "de": "Embryotransfer"
+  },
+  "The embryo is placed in the uterine cavity using a catheter.": {
+    "fr": "L’embryon est déposé dans la cavité utérine à l’aide d’un cathéter.",
+    "tr": "Embriyo bir kateter aracılığıyla rahim boşluğuna yerleştirilir.",
+    "es": "El embrión se deposita en la cavidad uterina mediante un catéter.",
+    "ru": "Эмбрион помещают в полость матки с помощью катетера.",
+    "zh": "通过导管将胚胎置入宫腔。",
+    "ja": "カテーテルを用いて胚を子宮腔内に移植する。",
+    "de": "Der Embryo wird mithilfe eines Katheters in die Gebärmutterhöhle eingebracht."
+  },
+  "Pregnancy follow-up": {
+    "fr": "Suivi de grossesse",
+    "tr": "Gebelik takibi",
+    "es": "Seguimiento del embarazo",
+    "ru": "Наблюдение за беременностью",
+    "zh": "妊娠随访",
+    "ja": "妊娠経過観察",
+    "de": "Schwangerschaftskontrolle"
+  },
+  "β-hCG provides biochemical information; ultrasound assesses pregnancy location and development.": {
+    "fr": "La β-hCG fournit des informations biochimiques ; l’échographie évalue la localisation et le développement de la grossesse.",
+    "tr": "β-hCG biyokimyasal bilgi sağlar; ultrason gebeliğin yerleşimini ve gelişimini değerlendirir.",
+    "es": "La β-hCG aporta información bioquímica; la ecografía evalúa la localización y el desarrollo del embarazo.",
+    "ru": "β-ХГЧ даёт биохимическую информацию; УЗИ оценивает локализацию и развитие беременности.",
+    "zh": "β-hCG提供生化信息；超声评估妊娠位置和发育情况。",
+    "ja": "β-hCGは生化学的情報を提供し、超音波で妊娠の部位と発育を評価する。",
+    "de": "β-hCG liefert biochemische Informationen; der Ultraschall beurteilt Lage und Entwicklung der Schwangerschaft."
+  },
+  "All NALIA modules": {
+    "fr": "Tous les modules NALIA",
+    "tr": "Tüm NALIA modülleri",
+    "es": "Todos los módulos de NALIA",
+    "ru": "Все модули NALIA",
+    "zh": "NALIA全部模块",
+    "ja": "NALIAの全モジュール",
+    "de": "Alle NALIA-Module"
+  },
+  "IVF and genetic probability in offspring": {
+    "fr": "FIV et probabilité génétique chez la descendance",
+    "tr": "IVF ve çocuklarda genetik olasılık",
+    "es": "FIV y probabilidad genética en la descendencia",
+    "ru": "ЭКО и генетическая вероятность у потомства",
+    "zh": "IVF与后代遗传概率",
+    "ja": "IVFと子の遺伝的確率",
+    "de": "IVF und genetische Wahrscheinlichkeit bei Nachkommen"
+  },
+  "All parental genotype combinations": {
+    "fr": "Toutes les combinaisons de génotypes parentaux",
+    "tr": "Tüm ebeveyn genotipi kombinasyonları",
+    "es": "Todas las combinaciones de genotipos parentales",
+    "ru": "Все комбинации родительских генотипов",
+    "zh": "所有亲本基因型组合",
+    "ja": "親の遺伝子型の全組み合わせ",
+    "de": "Alle Kombinationen elterlicher Genotypen"
+  },
+  "At least one a allele": {
+    "fr": "Au moins un allèle a",
+    "tr": "En az bir a aleli",
+    "es": "Al menos un alelo a",
+    "ru": "Не менее одного аллеля a",
+    "zh": "至少一个a等位基因",
+    "ja": "少なくとも1つのaアレル",
+    "de": "Mindestens ein a-Allel"
+  },
+  "Two a alleles": {
+    "fr": "Deux allèles a",
+    "tr": "İki a aleli",
+    "es": "Dos alelos a",
+    "ru": "Два аллеля a",
+    "zh": "两个a等位基因",
+    "ja": "2つのaアレル",
+    "de": "Zwei a-Allele"
+  },
+  "Genetic transmission and disease manifestation (penetrance)": {
+    "fr": "Transmission génétique et manifestation de la maladie (pénétrance)",
+    "tr": "Genetik aktarım ve hastalığın ortaya çıkışı (penetrans)",
+    "es": "Transmisión genética y manifestación de la enfermedad (penetrancia)",
+    "ru": "Генетическая передача и проявление заболевания (пенетрантность)",
+    "zh": "遗传传递与疾病表现（外显率）",
+    "ja": "遺伝的伝達と疾患の発症（浸透率）",
+    "de": "Genetische Übertragung und Krankheitsmanifestation (Penetranz)"
+  },
+  "Physiological model": {
+    "fr": "Modèle physiologique",
+    "tr": "Fizyolojik model",
+    "es": "Modelo fisiológico",
+    "ru": "Физиологическая модель",
+    "zh": "生理模型",
+    "ja": "生理学的モデル",
+    "de": "Physiologisches Modell"
+  },
+  "Illustrative ovarian cycle (28 days)": {
+    "fr": "Cycle ovarien illustratif (28 jours)",
+    "tr": "Örnek over döngüsü (28 gün)",
+    "es": "Ciclo ovárico ilustrativo (28 días)",
+    "ru": "Иллюстративный овариальный цикл (28 дней)",
+    "zh": "示例卵巢周期（28天）",
+    "ja": "例示的な卵巣周期（28日）",
+    "de": "Beispielhafter Ovarialzyklus (28 Tage)"
+  },
+  "Male circadian rhythm (24 hours)": {
+    "fr": "Rythme circadien masculin (24 heures)",
+    "tr": "Erkek sirkadiyen ritmi (24 saat)",
+    "es": "Ritmo circadiano masculino (24 horas)",
+    "ru": "Мужской циркадный ритм (24 часа)",
+    "zh": "男性昼夜节律（24小时）",
+    "ja": "男性の概日リズム（24時間）",
+    "de": "Männlicher zirkadianer Rhythmus (24 Stunden)"
+  }
+});
