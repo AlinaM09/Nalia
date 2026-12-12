@@ -1,6 +1,6 @@
 # NALIA — Protocol de evaluare independentă a atlasului medical
 
-**Stadiu:** propunere pentru evaluatori, fără validare clinică efectuată. Versiunea conținutului evaluat: blob Git `4d40a2ad21cf0e6a82a9d17d7c164d389a3cb2cd` al fișierului `nalia-medical-investigations.html`.
+**Stadiu:** propunere pentru evaluatori, fără validare clinică efectuată. Versiunea conținutului evaluat: blob Git `dc6a3766d312fe48cfddc1e629555b0adeb8dd6b` al fișierului `nalia-medical-investigations.html`.
 
 ## Procedură
 
@@ -62,3 +62,12 @@ ID / versiune: ___; evaluator / specialitate: ___; data: ___; conflict de intere
 Decizie: aprobare / revizie minoră / revizie majoră / respingere. Eroare critică de siguranță: da / nu. Semnătură: ___
 
 Nu se colectează date medicale ale pacienților în acest registru. Păstrați formularele nominale într-un spațiu privat, separat de repository-ul public.
+
+## Anexă: resurse vizuale documentare — revizie 12 decembrie 2026
+
+- [CDC PHIL 13504](https://wwwn.cdc.gov/phil/Details.aspx?pid=13504) — CDC / Amanda Mills, 2011; domeniu public, atribuire. Recoltare venoasă, nu protocol pentru o analiză anume.
+- [Cariotip 46,XY](https://commons.wikimedia.org/wiki/File:Karyotype_(normal).jpg) — National Cancer Institute, 1997; domeniu public.
+- [DaT-SPECT](https://commons.wikimedia.org/wiki/File:Fp-cit_examples.jpg) — Nichols, Chen, Tomas și Palestro, 2018; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); imagine nemodificată. Exemple comparative, fără interpretare individuală.
+- [Ecografie ovariană](https://commons.wikimedia.org/wiki/File:Ultrasound_image_110304115639_1201010.jpg) — © Nevit Dilmen, 2010; [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); imagine nemodificată. Exemplu ecografic, fără scor AFC.
+
+Proveniența, licențele și aspectul imaginilor au fost verificate editorial la sursă. Integrarea folosește adrese externe, text alternativ și mecanism de rezervă către sursă. Evaluarea concordanței clinice și aprobarea independentă rămân de efectuat.
