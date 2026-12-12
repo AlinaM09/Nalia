@@ -21,6 +21,11 @@
       #nalia-global-home:focus-visible,#nalia-cover-nav .nalia-nav-links button.nalia-gold-home:focus-visible{outline:3px solid #79501b;outline-offset:3px}
       #nalia-global-home .nalia-home-emblem,#nalia-cover-nav .nalia-gold-home .nalia-home-emblem{display:block;width:24px;height:24px;max-width:none;flex:none;margin:0}
       @media(prefers-reduced-motion:reduce){#nalia-global-home,#nalia-cover-nav .nalia-nav-links button.nalia-gold-home{transition:none!important}}
+      #nalia-cover-nav .nalia-nav-links button:not(.nalia-gold-home),#nalia-cover-nav .nalia-nav-links a:not(.nalia-gold-home){display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:5px 15px!important;border:1px solid #cfa8b1!important;border-radius:5px!important;background:#eed6dc!important;color:#633945!important;box-shadow:inset 0 0 0 2px #f8e9ed;text-decoration:none!important;transition:background-color .18s ease}
+      #nalia-cover-nav .nalia-nav-links button:not(.nalia-gold-home):hover,#nalia-cover-nav .nalia-nav-links a:not(.nalia-gold-home):hover{background:#e5c1cb!important}
+      #nalia-cover-nav .nalia-nav-links button:not(.nalia-gold-home):focus-visible,#nalia-cover-nav .nalia-nav-links a:not(.nalia-gold-home):focus-visible{outline:2px solid #92596a;outline-offset:3px}
+      @media(max-width:600px){#nalia-cover-nav .nalia-nav-links button:not(.nalia-gold-home),#nalia-cover-nav .nalia-nav-links a:not(.nalia-gold-home){padding:5px 9px!important}}
+      @media(prefers-reduced-motion:reduce){#nalia-cover-nav .nalia-nav-links button,#nalia-cover-nav .nalia-nav-links a{transition:none!important}}
       body.nalia-home-nav-enhanced #nav #tab-home{display:none!important}
       @media(max-width:600px){#nalia-home-topbar{min-height:52px;padding-left:12px;padding-right:12px}#nalia-home-topbar .nalia-home-brand{font-size:16px}#nalia-global-home,#nalia-cover-nav .nalia-nav-links button.nalia-gold-home{font-size:14px!important;padding:5px 9px!important;gap:4px}#nalia-global-home .nalia-home-emblem,#nalia-cover-nav .nalia-gold-home .nalia-home-emblem{width:21px;height:21px}}
     `;
@@ -37,6 +42,7 @@
     bar.append(brand,link);
     if (coverHome) {
       coverHome.classList.add('nalia-gold-home');
+      coverHome.querySelectorAll('svg.nalia-home-emblem').forEach(emblem => emblem.remove());
       coverHome.insertAdjacentHTML('afterbegin',icon);
     }
     function sync() {
