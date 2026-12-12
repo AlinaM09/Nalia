@@ -36,6 +36,65 @@ def kr20(matrix):
     ps=[sum(r[j] for r in matrix)/n for j in range(k)]
     return k/(k-1)*(1-sum(p*(1-p) for p in ps)/v)
 
+def bootstrap_precision(matrix, replicates=2000, seed=20261212):
+    """Participant-row percentile bootstrap; requires independent sampling units.
+    Intended for frozen synthetic or authorized research exports, not live polling."""
+    import random
+    if isinstance(replicates,bool) or not isinstance(replicates,int) or not 1<=replicates<=10000:
+        raise ValueError("Număr de replicări incompatibil.")
+    n=len(matrix)
+    k=len(matrix[0]) if n else 0
+    if any(len(r)!=k or any(x not in (0,1) for x in r) for r in matrix):
+        raise ValueError("Matrice de scoruri binare incompatibilă.")
+    if n>10000 or k>100:
+        raise ValueError("Matrice prea mare pentru acest algoritm local.")
+    def interval(values):
+        values.sort()
+        valid=len(values)
+        ci=None
+        if n>=3 and valid>=math.ceil(.95*replicates):
+            def quantile(p):
+                pos=(valid-1)*p; i=int(pos)
+                return values[i]+(pos-i)*(values[min(i+1,valid-1)]-values[i])
+            ci=[quantile(.025),quantile(.975)]
+        return {"valid_replicates":valid,"invalid_replicates":replicates-valid,"ci95":ci}
+    rng=random.Random(seed)
+    alphas=[]; correlations=[[] for _ in range(k)]
+    if n>=3 and k>=2:
+        for _ in range(replicates):
+            rows=[matrix[rng.randrange(n)] for _ in range(n)]
+            a=kr20(rows)
+            if a is not None and math.isfinite(a):alphas.append(a)
+            totals=[sum(row) for row in rows]
+            for j in range(k):
+                x=[row[j] for row in rows]
+                r=corr(x,[t-v for t,v in zip(totals,x)])
+                if r is not None and math.isfinite(r):correlations[j].append(r)
+    return {"method":"participant_percentile","seed":seed,"replicates":replicates,"n":n,"minimum_valid_fraction":.95,"kr20":interval(alphas),"corrected_item_total":[interval(v) for v in correlations],"caution":"Unități independente; nu utilizați pentru clase/centre dependente fără resampling pe clustere. IC absent dacă n < 3 sau sub 95% replicări valide. Eșantioanele mici pot produce intervale instabile."}
+
+def structure_readiness(matrix):
+    """Conservative numerical screening, never an EFA/CFA approval."""
+    n=len(matrix); k=len(matrix[0]) if n else 0
+    if any(len(r)!=k or any(x not in (0,1) for x in r) for r in matrix):
+        raise ValueError("Matrice binară incompatibilă.")
+    constant=[]; sparse=[]
+    for j in range(k):
+        a=sum(r[j] for r in matrix)
+        if a in (0,n):constant.append(j)
+        elif min(a,n-a)<10:sparse.append(j)
+    zero_cells=[]
+    for i in range(k):
+        for j in range(i+1,k):
+            cells={(r[i],r[j]) for r in matrix}
+            if len(cells)<4:zero_cells.append([i,j])
+    reasons=[]
+    if n<max(100,10*k):reasons.append("small_sample_screen")
+    if k<3:reasons.append("too_few_items")
+    if constant:reasons.append("constant_items")
+    if sparse:reasons.append("sparse_marginals")
+    if zero_cells:reasons.append("zero_bivariate_cells")
+    return {"n":n,"items":k,"constant_item_indices":constant,"sparse_item_indices":sparse,"zero_cell_pairs":zero_cells,"screening_flags":reasons,"status":"review_required" if reasons else "numerical_screen_passed_not_approved","caution":"Praguri prudente orientative, nu justificare a mărimii eșantionului. EFA/CFA necesită model teoretic, matrice tetracorică adecvată, identificare, estimator categorial și validare independentă."}
+
 def analyze(domain,sessions,key,items):
     ids=[i["id"] for i in items]
     if len(set(ids))!=len(ids) or set(key)!=set(ids) or any(v not in ("A","B","C","D") for v in key.values()):
@@ -77,4 +136,4 @@ def analyze(domain,sessions,key,items):
             if c is not None:calibrated.append(((c/100)-matrix[i][j])**2)
     kr=kr20(matrix)
     sd=statistics.stdev(totals) if n>1 else None
-    return {"status":"candidate-demo","domain":domain,"n":n,"score_distribution":hist,"score_mean":statistics.mean(totals) if n else None,"score_sd":sd,"score_median":statistics.median(totals) if n else None,"item_statistics":item_stats,"kr20_exploratory":kr,"brier_descriptive":statistics.mean(calibrated) if calibrated else None,"brier_n_responses":len(calibrated),"psychometric_version":"NALIA-CTT-0.2-demo","score_floor_fraction":hist["0"]/n if n else None,"score_ceiling_fraction":hist[str(k)]/n if n else None,"review_thresholds":{"p_correct_low":.20,"p_correct_high":.90,"corrected_item_total_low":.20},"caution":"Barem candidat; KR-20 descriptiv, fără validare a unidimensionalității. Itemii aparțin unor persoane; intervalele per item nu se combină ca observații independente. Brier presupune că încrederea exprimă probabilitatea de corectitudine. Pragurile sunt semnale exploratorii, nu criterii automate de eliminare sau validare. Nu se calculează teste confirmatorii."}
+    return {"status":"candidate-demo","domain":domain,"n":n,"score_distribution":hist,"score_mean":statistics.mean(totals) if n else None,"score_sd":sd,"score_median":statistics.median(totals) if n else None,"item_statistics":item_stats,"kr20_exploratory":kr,"brier_descriptive":statistics.mean(calibrated) if calibrated else None,"brier_n_responses":len(calibrated),"psychometric_version":"NALIA-CTT-0.3-demo","structure_readiness":structure_readiness(matrix),"score_floor_fraction":hist["0"]/n if n else None,"score_ceiling_fraction":hist[str(k)]/n if n else None,"review_thresholds":{"p_correct_low":.20,"p_correct_high":.90,"corrected_item_total_low":.20},"caution":"Barem candidat; KR-20 descriptiv, fără validare a unidimensionalității. Itemii aparțin unor persoane; intervalele per item nu se combină ca observații independente. Brier presupune că încrederea exprimă probabilitatea de corectitudine. Pragurile sunt semnale exploratorii, nu criterii automate de eliminare sau validare. Nu se calculează teste confirmatorii."}
