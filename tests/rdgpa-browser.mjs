@@ -177,6 +177,8 @@ for(const [name,engine,settings] of [
   const medicalFrame=page.frameLocator('#nalia-medical-atlas-frame');
   const medCards=medicalFrame.locator('#atlas details');
   await medCards.first().waitFor({state:'visible',timeout:30000});
+  assert.equal(await medCards.count(),28);
+  await medicalFrame.locator('[data-filter="FIV"]').click();
   assert.equal(await medCards.count(),16);
   const medicalErrors=[];
   const onMedicalError=e=>medicalErrors.push(String(e));page.on('pageerror',onMedicalError);
@@ -257,6 +259,8 @@ for(const [name,engine,settings] of [
   try {
     const medicalResponse=await directMedical.goto(new URL('nalia-medical-investigations.html',url).href,{waitUntil:'domcontentloaded'});
     assert(medicalResponse?.ok());
+    assert.equal(await directMedical.locator('#atlas details').count(),28);
+    await directMedical.locator('[data-filter="FIV"]').click();
     assert.equal(await directMedical.locator('#atlas details').count(),16);
   } finally {await directMedical.close();}
 
