@@ -32,3 +32,7 @@ Raport: număr primit/complet/exclus, scoruri, distribuție distractori, dificul
 - Decizie explicită de lansare pentru faza și versiunea respectivă. Păstrați documentele semnate privat.
 ## 6. Limitele
 Nu există aici validare empirică, autorizație acordată, automatizare a recrutării, adjudecare automată a cheilor sau dovadă de securitate pentru o colectare reală. Formularele locale sunt un flux alternativ propus; identitatea metodologică față de interfața originală trebuie confirmată în pilot. Nu modificați instrumentele GRI/CRS sau atlasul pe baza acestui pachet: ele au protocoale distincte.
+
+## Barem privat după adjudecare
+Utilizați [registrul gol de adjudecare](NALIA-key-adjudication-template.csv), câte un fișier privat per specializare. După decizia umană documentată pentru fiecare item, rulați `python server/nalia_finalize_key.py --catalog /private/catalog.json --domain AMF --decisions /private/adjudication-AMF.csv --output /private/key-AMF.json`. Copiați digestul SHA256 afișat în registrul privat pentru faza principală. Utilitarul respinge itemi lipsă, decizii pending, duplicate și versiuni incompatibile; nu stabilește răspunsurile corecte și nu acordă aprobări.
+Consultați și [dosarul candidat de informare/consimțământ](NALIA-ethics-and-consent-draft.md) și [registrul JSON de autorizare](NALIA-private-release-template.json).
