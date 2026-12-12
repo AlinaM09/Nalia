@@ -24,8 +24,8 @@ def browser_app(dsn,admin_digest,keys=None):
         if path.startswith("/api/stage/"):return backend(env,start)
         if env.get("REQUEST_METHOD")!="GET":return respond("405 Method Not Allowed",b"Method unavailable","text/plain")
         if path=="/stage/precollection":
-                return respond("200 OK",(HERE/"precollection.html").read_bytes(),"text/html; charset=utf-8")
-            if path in ("/stage/admin","/stage/expert","/"):
+            return respond("200 OK",(HERE/"precollection.html").read_bytes(),"text/html; charset=utf-8")
+        if path in ("/stage/admin","/stage/expert","/"):
             return respond("200 OK",(HERE/"ui.html").read_bytes(),"text/html; charset=utf-8")
         if path in ("/stage/ui.js","/stage/participant.js"):
             return respond("200 OK",(HERE/path.rsplit("/",1)[1]).read_bytes(),"text/javascript; charset=utf-8")
