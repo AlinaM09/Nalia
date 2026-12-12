@@ -66,3 +66,12 @@ jobs:
           NALIA_BROWSER: webkit
           NALIA_HOSTED_URL: https://nalia-research-synthetic-ah06.onrender.com
         run: node tests/nalia-panel-focused-browser.mjs
+      - name: Render fallback — exact source identity and local-only analysis
+        if: always()
+        env:
+          NALIA_URL: https://nalia-research-synthetic-ah06.onrender.com/
+        run: |
+          set -e
+          curl --retry 3 --max-time 90 -fsSL "${NALIA_URL}nalia-local-expert-analysis.html" -o /tmp/nalia-live-local-cvi.html
+          cmp nalia-local-expert-analysis.html /tmp/nalia-live-local-cvi.html
+          node tests/nalia-local-expert-analysis-browser.mjs
