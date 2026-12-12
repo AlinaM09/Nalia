@@ -24,3 +24,8 @@ Proposed workflow: claimant provides exact URL, asset identifier, ownership/auth
 
 ## Open release gates
 Full repository/media inventory, individual source rights, exact package notices, model data agreements, full network/hosting audit, controller/contact/retention/transfers, ethics approvals where applicable, final policy approval, legal review and browser retesting. No certification of international compliance.
+
+## Follow-up — same-day evidence update
+- Gate 01: tracked multimedia inventory created ([CSV](NALIA-multimedia-rights-register.csv)); 40 assets recorded at inventory time. Five embryology source statements verified; public attribution section added. Embedded images, actual external requests, rights in specific reproductions and outstanding privacy checks are not cleared.
+- Gates 02–07: [evidence and operational controls](NALIA-legal-gates-02-07-evidence.md) records dataset/model release restrictions, all four Python requirement files, additional hosted/R dependencies, observed data flows, draft terms, original-IP register requirements and private permission/removal process. Technical and legal release gates remain open where evidence is missing.
+- No real data collection, new license assignment, personal contact publication, model distribution or image replacement authorized by this audit. Public deployment and browser behavior need separate confirmation.
