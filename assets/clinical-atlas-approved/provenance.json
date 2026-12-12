@@ -1,0 +1,74 @@
+[
+  {
+    "investigation": "elisa",
+    "file": "assets/clinical-atlas-approved/elisa-1.jpg",
+    "source_image": "https://wwwn.cdc.gov/phil/PHIL_Images/19320/19320_lores.jpg",
+    "source": "https://wwwn.cdc.gov/phil/Details.aspx?pid=19320",
+    "credit": "Pamela Cassiday, CDC/CDC Connects (2013), PHIL 19320",
+    "license": "Domeniu public (CDC)",
+    "license_url": "https://www.cdc.gov/other/agencymaterials.html",
+    "sha256": "9f63facc6ed42d054bd3564a9dba19b2f25936d881364de270513f64f6f3174e",
+    "width": 700,
+    "height": 466
+  },
+  {
+    "investigation": "karyo",
+    "file": "assets/clinical-atlas-approved/karyo-1.jpg",
+    "source_image": "https://upload.wikimedia.org/wikipedia/commons/8/86/Karyotype_%28normal%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Karyotype_(normal).jpg",
+    "credit": "National Cancer Institute (1997), ID 2721",
+    "license": "Domeniu public",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sha256": "8bae5a7185900fa8eb958b8708a3697abbf3cda21d01a8ec815053285e309efe",
+    "width": 2350,
+    "height": 1800
+  },
+  {
+    "investigation": "tug",
+    "file": "assets/clinical-atlas-approved/tug-1.jpg",
+    "source_image": "https://mdpi-res.com/ijerph/ijerph-17-04123/article_deploy/html/images/ijerph-17-04123-g001-550.jpg",
+    "source": "https://doi.org/10.3390/ijerph17114123",
+    "credit": "Serra-Añó et al. (2020), Figura 1, IJERPH 17, 4123",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "3c9732b97e2c80cb1d5a8897a60d2b3907dbe43d148398c331414077977a461c",
+    "width": 550,
+    "height": 430
+  },
+  {
+    "investigation": "bp",
+    "file": "assets/clinical-atlas-approved/bp-1.png",
+    "source_image": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1007%2Fs41999-025-01339-0/MediaObjects/41999_2025_1339_Fig1_HTML.png",
+    "source": "https://doi.org/10.1007/s41999-025-01339-0",
+    "credit": "Hassona et al. (2026), Figura 1, European Geriatric Medicine 17, 641–653",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "8330625bcb0e2cf9a994690e24052c888de69c2ac323b4385c1968b20911ca9a",
+    "width": 685,
+    "height": 415
+  },
+  {
+    "investigation": "lcr",
+    "file": "assets/clinical-atlas-approved/lcr-1.jpg",
+    "source_image": "https://mdpi-res.com/biomolecules/biomolecules-12-00576/article_deploy/html/images/biomolecules-12-00576-g001-550.jpg",
+    "source": "https://doi.org/10.3390/biom12040576",
+    "credit": "Biomolecules (2022), 12, 576, Figura 1",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "6d5c49d4a7f72381bb5cbab41cc0e5967dde17476035024868c8696b6c240f7b",
+    "width": 550,
+    "height": 479
+  },
+  {
+    "investigation": "lcr",
+    "file": "assets/clinical-atlas-approved/lcr-2.png",
+    "source_image": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1007%2Fs00401-020-02160-8/MediaObjects/401_2020_2160_Fig2_HTML.png",
+    "source": "https://doi.org/10.1007/s00401-020-02160-8",
+    "credit": "Rossi et al. (2020), Figura 2, Acta Neuropathologica 140, 49–62",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "036e4e7e29d812b68e97a9dbddf6af1ee584af3b5778dab80a346c42b0738407",
+    "width": 685,
+    "height": 500
+  }
+]
