@@ -5,6 +5,8 @@ on:
     paths:
       - 'server/nalia-professional-demo.py'
       - 'server/nalia_professional_scoring.py'
+      - 'server/nalia_psychometric_precision.py'
+      - 'server/nalia_expert_cvi.py'
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-demo-test.py'
       - 'tests/nalia-professional-psychometrics-test.py'
