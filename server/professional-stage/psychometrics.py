@@ -65,11 +65,11 @@ def factors(mode,matrix,ids,setting):
         # Never pass DB credentials or authentication secrets to the numerical subprocess.
         env=numerical_env()
         try:
-            subprocess.run([executable,"--vanilla",str(ROOT/"server/nalia_factor_analysis.R"),mode,str(source),str(output),arg,declaration],cwd=p,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=45,check=True)
+            subprocess.run([executable,"--vanilla",str(ROOT/"server/nalia_factor_analysis.R"),mode,str(source),str(output),arg,declaration],cwd=p,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=180 if mode=="efa" else 60,check=True)
             result=output/"browser-report.json"
             if not result.is_file() or result.stat().st_size>1000000:return {"status":"runtime_unavailable","message":"Exportul numeric JSON necesită pachetul R jsonlite."}
             return {"status":"computed_exploratory" if mode=="efa" else "computed_conditional_confirmation","result":finite_json(json.loads(result.read_text(encoding="utf-8"))),"structure_readiness":screen}
-        except subprocess.TimeoutExpired:return {"status":"timeout","message":"Calculul a depășit limita de 45 secunde."}
+        except subprocess.TimeoutExpired:return {"status":"timeout","message":"Calculul a depășit limita de "+str(180 if mode=="efa" else 60)+" secunde."}
         except (subprocess.CalledProcessError,OSError,json.JSONDecodeError):return {"status":"analysis_not_estimable","message":"Model inadmisibil, dependență R indisponibilă sau calcul neconvergent. Verificați ipotezele și mediul."}
 def run(data,cat):
     if not isinstance(data,dict) or data.get("mode")!="demo" or data.get("synthetic_confirmed") is not True:raise ValueError("Date sintetice obligatorii.")
