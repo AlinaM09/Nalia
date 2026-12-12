@@ -133,6 +133,15 @@ try{
   await page.locator('#nalia-page-language').selectOption(code);
   assert.equal(await page.locator('#a option').first().textContent(),'Analiză','User column name remains unchanged');
   assert.deepEqual(await page.locator('#results td').allTextContents(),values,'Displayed numerical results remain unchanged');
+  const expectedStatus=await page.evaluate(l=>window.NaliaLocale.format('{n} observații · {p} variabile. Previzualizare: primele 5 rânduri.',{n:3,p:2},l),code);
+  assert.equal(await page.locator('#status').textContent(),expectedStatus,code+' import status');
+  const expectedHint=await page.evaluate(l=>window.NaliaLocale.lookup('Rezumat numeric, deviație standard de eșantion și quartile.',l),code);
+  assert.equal(await page.locator('#hint').textContent(),expectedHint,code+' method hint');
+  const guide=await page.evaluate(l=>['purpose','columns','check','read','limit','example'].map(k=>window.NaliaLocale.lookup(NaliaAdvisor.methods.describe[k],l)),code);
+  assert.deepEqual(await page.locator('#advisor-method-guide dd').allTextContents(),guide,code+' advisor guide');
+  const structural=await page.evaluate(l=>window.NaliaLocale.format('{eligible} rânduri numeric eligibile din {total}; {excluded} incomplete.',{eligible:3,total:3,excluded:0},l)+' '+window.NaliaLocale.lookup('Verificare structurală, nu confirmare a ipotezelor statistice.',l),code);
+  assert.equal(await page.locator('#advisor-structural').textContent(),structural,code+' localized advisor diagnostics');
+
   const label=await page.evaluate(l=>window.NaliaLocale.lookup('Media',l),code);
   assert.ok((await page.locator('#results th').allTextContents()).includes(label),code+' dynamic statistic label');
   const chart=await page.evaluate(l=>window.NaliaLocale.lookup('Distribuție – rezumat numeric',l),code);
