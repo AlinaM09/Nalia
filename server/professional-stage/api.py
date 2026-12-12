@@ -89,7 +89,8 @@ def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
             data={}
             if method=="POST":
                 length=int(env.get("CONTENT_LENGTH") or "0")
-                if not 0<length<=MAX_BODY or env.get("CONTENT_TYPE","").split(";")[0]!="application/json":raise ValueError()
+                limit=262144 if path=="/api/stage/precollection/submit" else MAX_BODY
+                if not 0<length<=limit or env.get("CONTENT_TYPE","").split(";")[0]!="application/json":raise ValueError()
                 data=json.loads(env["wsgi.input"].read(length))
                 if not isinstance(data,dict):raise ValueError()
             def fields(*names):
