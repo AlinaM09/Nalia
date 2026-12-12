@@ -51,10 +51,12 @@ function advise(v={}){
 }
 const missing=v=>["","na","n/a","nan","null"].includes(String(v??"").trim().toLowerCase());
 function numeric(v,decimal){let s=String(v).trim();if(decimal===",")s=s.replace(",",".");return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)&&Number.isFinite(Number(s))?Number(s):null}
-function inspect(d,method,a,b,decimal="."){
- if(!d)return {status:"unknown",message:"Importați baza de date pentru verificarea structurii."};
+function inspect(d,method,a,b,decimal=".",locale="ro"){
+ const T=s=>globalThis.NaliaLocale?.lookup(s,locale)??s;
+ const F=(s,v)=>globalThis.NaliaLocale?.format(s,v,locale)??s.replace(/\{(\w+)\}/g,(_,k)=>String(v[k]));
+ if(!d)return {status:"unknown",message:T("Importați baza de date pentru verificarea structurii.")};
  const i=d.header.indexOf(a),j=d.header.indexOf(b),two=method!=="describe",group=["welch","anova"].includes(method);
- if(i<0||two&&(j<0||i===j))return {status:"error",message:"Selectați coloane valide și distincte."};
+ if(i<0||two&&(j<0||i===j))return {status:"error",message:T("Selectați coloane valide și distincte.")};
  let eligible=0,excluded=0,invalid=0,badBinary=0,classes=new Set(),counts=new Map(),xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
  const limit=["welch","anova","paired_t","ols"].includes(method)?1e50:1e100;
  for(const r of d.rows){if(missing(r[i])||two&&missing(r[j])){excluded++;continue}const x=numeric(r[i],decimal),y=two&&!group?numeric(r[j],decimal):0;if(x===null||Math.abs(x)>limit||y===null||Math.abs(y)>limit){invalid++;continue}
@@ -63,19 +65,24 @@ function inspect(d,method,a,b,decimal="."){
   if(method==="binary"){if(![0,1].includes(x)||y<0||y>1)badBinary++;classes.add(x)}
  }
  let issues=[],warnings=[];const min=method==="ols"?3:["welch","paired_t","anova","correlation"].includes(method)?2:1;
- if(invalid)issues.push(invalid+" rânduri cu valori numerice invalide.");
- if(eligible<min)issues.push("Observații eligibile insuficiente.");
- if(group&&(counts.size<2||counts.size>(method==="welch"?2:20)||[...counts.values()].some(n=>n<2)))issues.push("Număr incompatibil de grupuri sau sub două observații într-un grup.");
- if(method==="binary"&&badBinary)issues.push("Rezultatul trebuie să fie 0/1 și predicția între 0 și 1.");
- if(method==="binary"&&classes.size<2)warnings.push("O singură clasă: AUC nu poate fi estimată.");
- if(["correlation","ols"].includes(method)&&(xmin===xmax||ymin===ymax))warnings.push("Variabilitate nulă într-o coloană: unul sau mai mulți indicatori pot fi neestimabili.");
- if(excluded)warnings.push("Analiza elimină cazurile incomplete; verificați mecanismul datelor lipsă.");
- return {status:issues.length?"error":warnings.length?"warning":"ok",eligible,excluded,invalid,groups:group?counts.size:null,message:[eligible+" rânduri numeric eligibile din "+d.rows.length+"; "+excluded+" incomplete.",...issues,...warnings,"Verificare structurală, nu confirmare a ipotezelor statistice."].join(" ")};
+ if(invalid)issues.push(F("{invalid} rânduri cu valori numerice invalide.",{invalid}));
+ if(eligible<min)issues.push(T("Observații eligibile insuficiente."));
+ if(group&&(counts.size<2||counts.size>(method==="welch"?2:20)||[...counts.values()].some(n=>n<2)))issues.push(T("Număr incompatibil de grupuri sau sub două observații într-un grup."));
+ if(method==="binary"&&badBinary)issues.push(T("Rezultatul trebuie să fie 0/1 și predicția între 0 și 1."));
+ if(method==="binary"&&classes.size<2)warnings.push(T("O singură clasă: AUC nu poate fi estimată."));
+ if(["correlation","ols"].includes(method)&&(xmin===xmax||ymin===ymax))warnings.push(T("Variabilitate nulă într-o coloană: unul sau mai mulți indicatori pot fi neestimabili."));
+ if(excluded)warnings.push(T("Analiza elimină cazurile incomplete; verificați mecanismul datelor lipsă."));
+ return {status:issues.length?"error":warnings.length?"warning":"ok",eligible,excluded,invalid,groups:group?counts.size:null,message:[F("{eligible} rânduri numeric eligibile din {total}; {excluded} incomplete.",{eligible,total:d.rows.length,excluded}),...issues,...warnings,T("Verificare structurală, nu confirmare a ipotezelor statistice.")].join(" ")};
 }
 let refresh=()=>{};
 function mount(getContext){
  const root=document.getElementById("nalia-advisor");if(!root)return;
- const add=(tag,p,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;p.append(e);return e;};
+ const labels=new Map();
+ const locale=()=>globalThis.NaliaLocale?.getPreference()||"ro";
+ const T=s=>globalThis.NaliaLocale?.lookup(s,locale())??s;
+ const F=(s,v)=>globalThis.NaliaLocale?.format(s,v,locale())??s.replace(/\{(\w+)\}/g,(_,k)=>String(v[k]));
+ root.setAttribute("data-nalia-no-translate","");
+ const add=(tag,p,t)=>{const e=document.createElement(tag);if(t!==undefined){e.textContent=T(t.trim())+(t.endsWith(" ")?" ":"");labels.set(e,t);}p.append(e);return e;};
  const h=add("h3",root,"NALIA Statistical Advisor");h.id="advisor-heading";
  add("p",root,"Alegeți metoda în funcție de întrebarea de cercetare. Recomandarea este orientativă și independentă de semnificația rezultatelor.");
  const grid=add("div",root);grid.className="advisor-grid";const fields={},wrappers={};
@@ -98,14 +105,15 @@ function mount(getContext){
  refresh=()=>{
   const v=Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value]));const g=v.goal;
   wrappers.units.hidden=!g||g==="describe";wrappers.design.hidden=g!=="compare";wrappers.compareTarget.hidden=g!=="compare";wrappers.predictor.hidden=!["association","fit"].includes(g);wrappers.assumptions.hidden=!(g==="fit"||g==="compare"&&v.compareTarget==="means"&&v.type==="numeric");wrappers.predictions.hidden=g!=="evaluate";
-  current=advise(v);recTitle.textContent=current.method?"Metodă candidată: "+methods[current.method].title:"Orientare metodologică";recText.textContent=current.message;recExtra.textContent=current.next||"";apply.disabled=!current.method;
+  current=advise(v);recTitle.textContent=current.method?F("Metodă candidată: {method}",{method:T(methods[current.method].title)}):T("Orientare metodologică");recText.textContent=T(current.message);recExtra.textContent=T(current.next||"");apply.disabled=!current.method;
   const m=document.getElementById("method").value,info=methods[m];if(!info)return;
-  gh.textContent="Fișa metodei selectate: "+info.title;gd.replaceChildren();
-  for(const [label,k] of [["Când o folosesc","purpose"],["Variabile","columns"],["Ce verific înainte","check"],["Ce raportez","read"],["Limitări","limit"],["Exemplu","example"]]){add("dt",gd,label);add("dd",gd,info[k]);}
-  const c=getContext(),check=inspect(c.data,m,document.getElementById("a").value,document.getElementById("b").value,c.decimal);structural.textContent=check.message;structural.dataset.status=check.status;
+  gh.textContent=F("Fișa metodei selectate: {method}",{method:T(info.title)});gd.replaceChildren();
+  for(const [label,k] of [["Când o folosesc","purpose"],["Variabile","columns"],["Ce verific înainte","check"],["Ce raportez","read"],["Limitări","limit"],["Exemplu","example"]]){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=T(label);dd.textContent=T(info[k]);gd.append(dt,dd);}
+  const c=getContext(),check=inspect(c.data,m,document.getElementById("a").value,document.getElementById("b").value,c.decimal,locale());structural.textContent=check.message;structural.dataset.status=check.status;
  };
  apply.addEventListener("click",()=>{if(current?.method){const el=document.getElementById("method");el.value=current.method;el.dispatchEvent(new Event("change",{bubbles:true}));document.getElementById("a").focus();refresh();}});
  for(const id of ["method","a","b","decimal"])document.getElementById(id).addEventListener("change",()=>refresh());
+ window.addEventListener("nalia:localechange",()=>{for(const [el,t] of labels){if(el.isConnected&&el.tagName!=="SMALL")el.textContent=T(t.trim())+(t.endsWith(" ")?" ":"");else if(el.tagName==="SMALL"&&el.firstChild?.nodeType===3)el.firstChild.nodeValue=T(t.trim())+" ";}refresh();});
  refresh();
 }
 return {version,methods,advise,inspect,mount,refresh:()=>refresh()};
