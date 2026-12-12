@@ -48,8 +48,8 @@ def build_app(dsn,origin,secret,access_master=None,keys=None):
     def app(env,start):
         path=env.get("PATH_INFO","")
         method=env.get("REQUEST_METHOD","")
-        def respond(status,body,kind="text/plain; charset=utf-8"):
-            start(status,[("Content-Type",kind),("Content-Length",str(len(body))),("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),("X-Content-Type-Options","nosniff"),("X-Robots-Tag","noindex, nofollow, noarchive"),("X-Frame-Options","DENY"),("Strict-Transport-Security","max-age=31536000"),("Content-Security-Policy",PAGE_CSP)])
+        def respond(status,body,kind="text/plain; charset=utf-8",csp=PAGE_CSP):
+            start(status,[("Content-Type",kind),("Content-Length",str(len(body))),("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),("X-Content-Type-Options","nosniff"),("X-Robots-Tag","noindex, nofollow, noarchive"),("X-Frame-Options","DENY"),("Strict-Transport-Security","max-age=31536000"),("Content-Security-Policy",csp)])
             return [body]
         if env.get("HTTP_HOST")!=u.hostname:
             return respond("403 Forbidden",b"Invalid host")
@@ -67,6 +67,9 @@ def build_app(dsn,origin,secret,access_master=None,keys=None):
             return core(env,secure_start)
         if method!="GET":return respond("405 Method Not Allowed",b"Method unavailable")
         if path=="/robots.txt":return respond("200 OK",b"User-agent: *\nDisallow: /\n")
+        if path=="/stage/local-expert-analysis":
+            # Standalone offline calculator; never posts imported files to this service.
+            return respond("200 OK",(ROOT/"nalia-local-expert-analysis.html").read_bytes(),"text/html; charset=utf-8","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         if path=="/stage/precollection":
             return respond("200 OK",(HERE/"precollection.html").read_bytes(),"text/html; charset=utf-8")
         if path in ("/stage/admin","/stage/expert","/"):
