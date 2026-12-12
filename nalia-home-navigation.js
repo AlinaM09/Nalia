@@ -67,6 +67,17 @@
     new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     sync();
     document.body.prepend(bar);
+    if (!document.getElementById('nalia-legal-footer')) {
+      const footer = document.createElement('footer');
+      footer.id = 'nalia-legal-footer';
+      footer.style.cssText = 'text-align:center;padding:18px 12px;color:#684451;font:14px/1.5 Georgia,serif';
+      const legal = document.createElement('a');
+      legal.href = new URL('nalia-legal-transparency.html', destination).href;
+      legal.style.color = 'inherit';
+      legal.textContent = 'Transparență juridică / Legal transparency';
+      footer.append(legal);
+      document.body.append(footer);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
