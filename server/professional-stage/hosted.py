@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 import psycopg
 from api import make_app
 from stage import CAT
+from psychometrics import readiness as psychometric_readiness
 ROOT=Path(__file__).resolve().parents[2]
 HERE=Path(__file__).resolve().parent
 DOMAINS=("amf","bfkt","aml","amg")
@@ -32,6 +33,7 @@ def build_app(dsn,origin,secret,access_master=None):
     if not isinstance(secret,str) or not re.fullmatch(r"[A-Za-z0-9_+/=-]{32,128}",secret):
         raise RuntimeError("A private generated admin secret is required")
     core=make_app(dsn,hashlib.sha256(secret.encode("ascii")).hexdigest(),origin,access_master=access_master)
+    print("NALIA synthetic psychometric runtime: R packages "+("available" if psychometric_readiness()["rscript_available"] else "unavailable"),flush=True)
     # A bounded, process-local protective throttle for the test sandbox only.
     lock=threading.Lock()
     times=[]
