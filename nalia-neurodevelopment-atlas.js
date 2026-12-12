@@ -941,6 +941,189 @@ Object.assign(ndLocale,{
     "de": "Makroskopische Anatomie eines menschlichen fetalen Gehirns; das genaue Alter des Präparats ist in der Quelle nicht angegeben."
   }
 });
+/* Full scientific translations: postnatal and adult stages 6–10. */
+Object.assign(ndLocale,{
+  "Sensory systems and brainstem support postnatal adaptation. Dendrites, synapses and white matter grow rapidly; circuit reorganization is influenced by neural activity.": {
+    "fr": "Les systèmes sensoriels et le tronc cérébral soutiennent l’adaptation postnatale. Les dendrites, les synapses et la substance blanche se développent rapidement ; l’activité neuronale influence la réorganisation des circuits.",
+    "tr": "Duyu sistemleri ve beyin sapı doğum sonrası adaptasyonu destekler. Dendritler, sinapslar ve beyaz madde hızla gelişir; nöronal aktivite devrelerin yeniden düzenlenmesini etkiler.",
+    "es": "Los sistemas sensoriales y el tronco encefálico sustentan la adaptación posnatal. Las dendritas, las sinapsis y la sustancia blanca crecen rápidamente; la actividad neuronal influye en la reorganización de los circuitos.",
+    "ru": "Сенсорные системы и ствол мозга обеспечивают постнатальную адаптацию. Дендриты, синапсы и белое вещество быстро развиваются; нейронная активность влияет на реорганизацию цепей.",
+    "zh": "感觉系统和脑干支持出生后的适应。树突、突触和白质迅速发育；神经元活动影响回路重组。",
+    "ja": "感覚系と脳幹は出生後の適応を支える。樹状突起、シナプス、白質が急速に発達し、神経活動は回路の再編成に影響する。",
+    "de": "Sensorische Systeme und Hirnstamm unterstützen die postnatale Anpassung. Dendriten, Synapsen und weiße Substanz entwickeln sich rasch; neuronale Aktivität beeinflusst die Reorganisation der Schaltkreise."
+  },
+  "Synaptogenesis, experience-dependent activity and astrocyte and oligodendrocyte maturation contribute to network function.": {
+    "fr": "La synaptogenèse, l’activité dépendante de l’expérience et la maturation des astrocytes et des oligodendrocytes contribuent au fonctionnement des réseaux.",
+    "tr": "Sinaptogenez, deneyime bağlı aktivite, astrosit ve oligodendrosit olgunlaşması ağ işlevine katkıda bulunur.",
+    "es": "La sinaptogénesis, la actividad dependiente de la experiencia y la maduración de astrocitos y oligodendrocitos contribuyen a la función de las redes.",
+    "ru": "Синаптогенез, активность, зависящая от опыта, и созревание астроцитов и олигодендроцитов способствуют функционированию сетей.",
+    "zh": "突触发生、经验依赖性活动以及星形胶质细胞和少突胶质细胞的成熟有助于网络功能。",
+    "ja": "シナプス形成、経験依存性活動、アストロサイトとオリゴデンドロサイトの成熟がネットワーク機能に寄与する。",
+    "de": "Synaptogenese, erfahrungsabhängige Aktivität sowie die Reifung von Astrozyten und Oligodendrozyten tragen zur Netzwerkfunktion bei."
+  },
+  "Reflexes, respiratory control, sleep and sensory responses integrate into maturing networks.": {
+    "fr": "Les réflexes, la régulation respiratoire, le sommeil et les réponses sensorielles s’intègrent dans les réseaux en maturation.",
+    "tr": "Refleksler, solunum kontrolü, uyku ve duyusal yanıtlar olgunlaşan ağlara entegre olur.",
+    "es": "Los reflejos, el control respiratorio, el sueño y las respuestas sensoriales se integran en redes en maduración.",
+    "ru": "Рефлексы, регуляция дыхания, сон и сенсорные реакции интегрируются в созревающие сети.",
+    "zh": "反射、呼吸调节、睡眠及感觉反应整合到逐渐成熟的网络中。",
+    "ja": "反射、呼吸調節、睡眠、感覚応答が成熟途上のネットワークに統合される。",
+    "de": "Reflexe, Atemregulation, Schlaf und sensorische Reaktionen werden in reifende Netzwerke integriert."
+  },
+  "Coronal T1 MRI: anatomical examples from one week to 10 years; illustrative scans at the indicated ages.": {
+    "fr": "IRM T1 coronale : exemples anatomiques d’une semaine à dix ans ; images illustratives aux âges indiqués.",
+    "tr": "Koronal T1 MRG: bir haftadan on yaşa kadar anatomik örnekler; belirtilen yaşlara ait örnek görüntüler.",
+    "es": "RM T1 coronal: ejemplos anatómicos desde una semana hasta diez años; imágenes ilustrativas de las edades indicadas.",
+    "ru": "Корональные Т1-взвешенные МРТ: анатомические примеры от одной недели до десяти лет; иллюстративные снимки указанных возрастов.",
+    "zh": "冠状位T1加权MRI：一周至十岁的解剖示例，图像展示所标示年龄。",
+    "ja": "冠状断T1強調MRI：生後1週から10歳までの解剖学的例。表示年齢における例示画像。",
+    "de": "Koronale T1-MRT: anatomische Beispiele von einer Woche bis zehn Jahren; illustrative Aufnahmen der angegebenen Altersstufen."
+  },
+  "Synaptic connections form and remodel intensively. Sensory, social and motor experiences influence network consolidation; sensitive periods differ across functions and regions.": {
+    "fr": "Les connexions synaptiques se forment et se remodèlent intensément. Les expériences sensorielles, sociales et motrices influencent la consolidation des réseaux ; les périodes sensibles varient selon les fonctions et régions.",
+    "tr": "Sinaptik bağlantılar yoğun biçimde oluşur ve yeniden düzenlenir. Duyusal, sosyal ve motor deneyimler ağların pekişmesini etkiler; duyarlı dönemler işlev ve bölgeye göre değişir.",
+    "es": "Las conexiones sinápticas se forman y remodelan intensamente. Las experiencias sensoriales, sociales y motoras influyen en la consolidación de las redes; los períodos sensibles varían según las funciones y regiones.",
+    "ru": "Синаптические связи интенсивно формируются и перестраиваются. Сенсорный, социальный и двигательный опыт влияет на укрепление сетей; чувствительные периоды различаются по функциям и областям.",
+    "zh": "突触连接密集形成并重塑。感觉、社交和运动经验影响网络巩固；敏感期随功能和脑区而异。",
+    "ja": "シナプス結合が盛んに形成され、再編成される。感覚、社会的、運動経験がネットワークの強化に影響し、感受性期は機能や領域によって異なる。",
+    "de": "Synaptische Verbindungen werden intensiv gebildet und umgebaut. Sensorische, soziale und motorische Erfahrungen beeinflussen die Festigung der Netzwerke; sensible Phasen unterscheiden sich nach Funktion und Region."
+  },
+  "Synaptic plasticity, activity-dependent signaling and myelin maturation contribute to efficient neural communication.": {
+    "fr": "La plasticité synaptique, la signalisation dépendante de l’activité et la maturation de la myéline contribuent à l’efficacité de la communication neuronale.",
+    "tr": "Sinaptik plastisite, aktiviteye bağlı sinyalleşme ve miyelin olgunlaşması etkin nöronal iletişime katkıda bulunur.",
+    "es": "La plasticidad sináptica, la señalización dependiente de la actividad y la maduración de la mielina contribuyen a una comunicación neuronal eficiente.",
+    "ru": "Синаптическая пластичность, активностно-зависимая сигнализация и созревание миелина обеспечивают эффективность нейронной коммуникации.",
+    "zh": "突触可塑性、活动依赖性信号及髓鞘成熟有助于高效的神经元通信。",
+    "ja": "シナプス可塑性、活動依存性シグナル、髄鞘の成熟は効率的な神経伝達に寄与する。",
+    "de": "Synaptische Plastizität, aktivitätsabhängige Signalübertragung und Myelinreifung tragen zur effizienten neuronalen Kommunikation bei."
+  },
+  "Motor coordination, language and social interactions develop with individual variability.": {
+    "fr": "La coordination motrice, le langage et les interactions sociales se développent avec une variabilité individuelle.",
+    "tr": "Motor koordinasyon, dil ve sosyal etkileşimler bireysel farklılıklarla gelişir.",
+    "es": "La coordinación motora, el lenguaje y las interacciones sociales se desarrollan con variabilidad individual.",
+    "ru": "Двигательная координация, речь и социальное взаимодействие развиваются с индивидуальной вариабельностью.",
+    "zh": "运动协调、语言和社会互动的发展存在个体差异。",
+    "ja": "運動協調、言語、社会的相互作用は個人差を伴って発達する。",
+    "de": "Motorische Koordination, Sprache und soziale Interaktionen entwickeln sich mit individuellen Unterschieden."
+  },
+  "Dendritic growth and synapse formation: conceptual cellular diagram.": {
+    "fr": "Croissance dendritique et formation des synapses : schéma cellulaire conceptuel.",
+    "tr": "Dendrit büyümesi ve sinaps oluşumu: kavramsal hücresel şema.",
+    "es": "Crecimiento dendrítico y formación de sinapsis: esquema celular conceptual.",
+    "ru": "Рост дендритов и образование синапсов: концептуальная клеточная схема.",
+    "zh": "树突生长与突触形成：概念性细胞示意图。",
+    "ja": "樹状突起の成長とシナプス形成：概念的細胞模式図。",
+    "de": "Dendritenwachstum und Synapsenbildung: konzeptionelles Zellschema."
+  },
+  "Oligodendrocytes wrap axon segments with myelin. Nodes of Ranvier enable saltatory conduction. Synapses are selectively remodeled while motor, sensory and cognitive circuits specialize.": {
+    "fr": "Les oligodendrocytes entourent des segments axonaux de myéline. Les nœuds de Ranvier permettent la conduction saltatoire. Les synapses sont remodelées sélectivement tandis que les circuits moteurs, sensoriels et cognitifs se spécialisent.",
+    "tr": "Oligodendrositler akson segmentlerini miyelinle sarar. Ranvier düğümleri sıçrayıcı iletimi sağlar. Motor, duyusal ve bilişsel devreler özelleşirken sinapslar seçici olarak yeniden düzenlenir.",
+    "es": "Los oligodendrocitos envuelven segmentos axonales con mielina. Los nodos de Ranvier permiten la conducción saltatoria. Las sinapsis se remodelan selectivamente mientras se especializan los circuitos motores, sensoriales y cognitivos.",
+    "ru": "Олигодендроциты покрывают сегменты аксонов миелином. Перехваты Ранвье обеспечивают скачкообразное проведение импульса. Синапсы избирательно перестраиваются по мере специализации двигательных, сенсорных и когнитивных цепей.",
+    "zh": "少突胶质细胞以髓鞘包裹轴突节段。郎飞结使跳跃式传导成为可能。运动、感觉和认知回路逐渐专门化，突触发生选择性重塑。",
+    "ja": "オリゴデンドロサイトが軸索の一部を髄鞘で包む。ランビエ絞輪は跳躍伝導を可能にする。運動、感覚、認知回路の特化に伴い、シナプスが選択的に再編成される。",
+    "de": "Oligodendrozyten umhüllen Axonabschnitte mit Myelin. Ranvier-Schnürringe ermöglichen die saltatorische Erregungsleitung. Synapsen werden selektiv umgebaut, während sich motorische, sensorische und kognitive Schaltkreise spezialisieren."
+  },
+  "Myelin, axonal activity and glia–neuron interactions support synchronization. Physiological elimination of selected synapses differs from pathological neuronal loss.": {
+    "fr": "La myéline, l’activité axonale et les interactions glie-neurones favorisent la synchronisation. L’élimination physiologique de certaines synapses diffère de la perte neuronale pathologique.",
+    "tr": "Miyelin, aksonal aktivite ve glia-nöron etkileşimleri senkronizasyonu destekler. Bazı sinapsların fizyolojik eliminasyonu patolojik nöron kaybından farklıdır.",
+    "es": "La mielina, la actividad axonal y las interacciones glía-neurona favorecen la sincronización. La eliminación fisiológica de determinadas sinapsis difiere de la pérdida neuronal patológica.",
+    "ru": "Миелин, аксональная активность и взаимодействия глии с нейронами способствуют синхронизации. Физиологическое устранение отдельных синапсов отличается от патологической гибели нейронов.",
+    "zh": "髓鞘、轴突活动及胶质细胞与神经元的相互作用支持同步化。选定突触的生理性消除不同于病理性神经元丢失。",
+    "ja": "髄鞘、軸索活動、グリアとニューロンの相互作用は同期を支える。一部のシナプスの生理的除去は病的な神経細胞喪失とは異なる。",
+    "de": "Myelin, axonale Aktivität und Glia-Neuron-Interaktionen unterstützen die Synchronisation. Die physiologische Elimination ausgewählter Synapsen unterscheidet sich vom pathologischen Neuronenverlust."
+  },
+  "Information transfer becomes more efficient; learning and motor control consolidate.": {
+    "fr": "La transmission de l’information gagne en efficacité ; l’apprentissage et le contrôle moteur se consolident.",
+    "tr": "Bilgi aktarımı daha verimli hale gelir; öğrenme ve motor kontrol pekişir.",
+    "es": "La transmisión de información se vuelve más eficiente; el aprendizaje y el control motor se consolidan.",
+    "ru": "Передача информации становится эффективнее; укрепляются обучение и двигательный контроль.",
+    "zh": "信息传递效率提高；学习与运动控制得到巩固。",
+    "ja": "情報伝達が効率化し、学習と運動制御が強化される。",
+    "de": "Die Informationsübertragung wird effizienter; Lernen und motorische Kontrolle festigen sich."
+  },
+  "Myelinated neuron, OpenStax anatomical illustration.": {
+    "fr": "Neurone myélinisé, illustration anatomique OpenStax.",
+    "tr": "Miyelinli nöron, OpenStax anatomik çizimi.",
+    "es": "Neurona mielinizada, ilustración anatómica de OpenStax.",
+    "ru": "Миелинизированный нейрон, анатомическая иллюстрация OpenStax.",
+    "zh": "有髓神经元，OpenStax解剖学插图。",
+    "ja": "有髄ニューロン：OpenStaxの解剖学的イラスト。",
+    "de": "Myelinisiertes Neuron, anatomische Illustration von OpenStax."
+  },
+  "Frontoparietal, limbic and executive-control networks reorganize along different trajectories. White matter maturation and synaptic remodeling continue; there is no universal completion age.": {
+    "fr": "Les réseaux frontopariétaux, limbiques et de contrôle exécutif se réorganisent selon des trajectoires différentes. La maturation de la substance blanche et le remodelage synaptique se poursuivent ; il n’existe pas d’âge universel d’achèvement.",
+    "tr": "Frontopariyetal, limbik ve yürütücü kontrol ağları farklı seyirlerle yeniden düzenlenir. Beyaz madde olgunlaşması ve sinaptik yeniden yapılanma sürer; evrensel bir tamamlanma yaşı yoktur.",
+    "es": "Las redes frontoparietales, límbicas y de control ejecutivo se reorganizan siguiendo trayectorias diferentes. Continúan la maduración de la sustancia blanca y la remodelación sináptica; no existe una edad universal de finalización.",
+    "ru": "Лобно-теменные, лимбические сети и сети исполнительного контроля перестраиваются по различным траекториям. Созревание белого вещества и перестройка синапсов продолжаются; универсального возраста завершения нет.",
+    "zh": "额顶叶网络、边缘系统和执行控制网络沿不同轨迹重组。白质成熟和突触重塑持续进行；不存在普遍适用的完成年龄。",
+    "ja": "前頭頭頂ネットワーク、辺縁系、実行制御ネットワークは異なる軌跡で再編成される。白質の成熟とシナプスの再構築は続き、一律の完了年齢は存在しない。",
+    "de": "Frontoparietale, limbische und exekutive Kontrollnetzwerke reorganisieren sich entlang unterschiedlicher Entwicklungsverläufe. Die Reifung der weißen Substanz und der synaptische Umbau setzen sich fort; ein allgemeingültiges Abschlussalter existiert nicht."
+  },
+  "Activity-dependent plasticity and changes in functional and structural connectivity refine networks.": {
+    "fr": "La plasticité dépendante de l’activité et les modifications de la connectivité fonctionnelle et structurelle affinent les réseaux.",
+    "tr": "Aktiviteye bağlı plastisite ile işlevsel ve yapısal bağlantısallıktaki değişiklikler ağları geliştirir.",
+    "es": "La plasticidad dependiente de la actividad y los cambios de conectividad funcional y estructural refinan las redes.",
+    "ru": "Активностно-зависимая пластичность и изменения функциональных и структурных связей совершенствуют сети.",
+    "zh": "活动依赖性可塑性及功能和结构连接的变化使网络更加精细。",
+    "ja": "活動依存性可塑性と機能的・構造的結合性の変化がネットワークを洗練する。",
+    "de": "Aktivitätsabhängige Plastizität und Veränderungen funktioneller und struktureller Konnektivität verfeinern die Netzwerke."
+  },
+  "Cognitive flexibility, self-regulation and planning develop in interaction with the environment.": {
+    "fr": "La flexibilité cognitive, l’autorégulation et la planification se développent en interaction avec l’environnement.",
+    "tr": "Bilişsel esneklik, öz düzenleme ve planlama çevre ile etkileşim içinde gelişir.",
+    "es": "La flexibilidad cognitiva, la autorregulación y la planificación se desarrollan en interacción con el entorno.",
+    "ru": "Когнитивная гибкость, саморегуляция и планирование развиваются во взаимодействии со средой.",
+    "zh": "认知灵活性、自我调节和计划能力在与环境的相互作用中发展。",
+    "ja": "認知的柔軟性、自己調整、計画能力は環境との相互作用を通じて発達する。",
+    "de": "Kognitive Flexibilität, Selbstregulation und Planung entwickeln sich in Wechselwirkung mit der Umwelt."
+  },
+  "NIMH MRI-based animation, ages 5–20: colors represent gray-matter differences, not direct synapse counts.": {
+    "fr": "Animation du NIMH fondée sur l’IRM, de 5 à 20 ans : les couleurs représentent des différences de substance grise, non des comptages directs de synapses.",
+    "tr": "NIMH MRG temelli animasyonu, 5–20 yaş: renkler doğrudan sinaps sayılarını değil, gri madde farklılıklarını gösterir.",
+    "es": "Animación del NIMH basada en RM, de 5 a 20 años: los colores representan diferencias de sustancia gris, no recuentos directos de sinapsis.",
+    "ru": "МРТ-анимация NIMH, возраст 5–20 лет: цвета обозначают различия серого вещества, а не прямой подсчёт синапсов.",
+    "zh": "NIMH基于MRI的动画，5–20岁：颜色表示灰质差异，而非直接的突触计数。",
+    "ja": "NIMHのMRIに基づく動画、5～20歳：色は灰白質の差を示し、シナプス数を直接示すものではない。",
+    "de": "MRT-basierte NIMH-Animation, 5–20 Jahre: Farben zeigen Unterschiede der grauen Substanz, keine direkten Synapsenzählungen."
+  },
+  "Mature networks retain plasticity and adaptability. Cellular homeostasis depends on energy supply, proteostasis, axonal transport, synaptic function and glial and vascular support.": {
+    "fr": "Les réseaux matures conservent plasticité et adaptabilité. L’homéostasie cellulaire dépend de l’apport énergétique, de la protéostasie, du transport axonal, du fonctionnement synaptique et du soutien glial et vasculaire.",
+    "tr": "Olgun ağlar plastisite ve uyum yeteneğini korur. Hücresel homeostaz enerji teminine, proteostaza, aksonal taşımaya, sinaptik işleve, glial ve vasküler desteğe bağlıdır.",
+    "es": "Las redes maduras conservan plasticidad y adaptabilidad. La homeostasis celular depende del suministro energético, la proteostasis, el transporte axonal, la función sináptica y el apoyo glial y vascular.",
+    "ru": "Зрелые сети сохраняют пластичность и адаптивность. Клеточный гомеостаз зависит от энергоснабжения, протеостаза, аксонального транспорта, синаптической функции, глиальной и сосудистой поддержки.",
+    "zh": "成熟网络仍保持可塑性和适应能力。细胞稳态依赖能量供应、蛋白质稳态、轴突运输、突触功能以及胶质和血管支持。",
+    "ja": "成熟したネットワークは可塑性と適応性を維持する。細胞の恒常性はエネルギー供給、タンパク質恒常性、軸索輸送、シナプス機能、グリアと血管の支持に依存する。",
+    "de": "Reife Netzwerke behalten Plastizität und Anpassungsfähigkeit. Die zelluläre Homöostase hängt von Energieversorgung, Proteostase, axonalem Transport, synaptischer Funktion sowie glialer und vaskulärer Unterstützung ab."
+  },
+  "Mitochondria produce ATP; autophagy–lysosome and ubiquitin–proteasome systems contribute to protein and organelle quality control.": {
+    "fr": "Les mitochondries produisent de l’ATP ; les systèmes autophagie-lysosome et ubiquitine-protéasome contribuent au contrôle de la qualité des protéines et organites.",
+    "tr": "Mitokondriler ATP üretir; otofaji-lizozom ve ubikuitin-proteazom sistemleri protein ve organel kalite kontrolüne katkıda bulunur.",
+    "es": "Las mitocondrias producen ATP; los sistemas autofagia-lisosoma y ubiquitina-proteasoma contribuyen al control de calidad de proteínas y orgánulos.",
+    "ru": "Митохондрии вырабатывают АТФ; аутофагически-лизосомная и убиквитин-протеасомная системы участвуют в контроле качества белков и органелл.",
+    "zh": "线粒体产生ATP；自噬–溶酶体及泛素–蛋白酶体系统参与蛋白质与细胞器的质量控制。",
+    "ja": "ミトコンドリアはATPを産生し、オートファジー・リソソーム系とユビキチン・プロテアソーム系はタンパク質や細胞小器官の品質管理に寄与する。",
+    "de": "Mitochondrien erzeugen ATP; Autophagie-Lysosom- und Ubiquitin-Proteasom-Systeme tragen zur Qualitätskontrolle von Proteinen und Organellen bei."
+  },
+  "Cortical, cerebellar and basal ganglia circuits sustain cognition and motor control across life.": {
+    "fr": "Les circuits corticaux, cérébelleux et des ganglions de la base soutiennent la cognition et le contrôle moteur tout au long de la vie.",
+    "tr": "Kortikal, serebellar ve bazal gangliyon devreleri yaşam boyunca bilişi ve motor kontrolü destekler.",
+    "es": "Los circuitos corticales, cerebelosos y de los ganglios basales sustentan la cognición y el control motor durante toda la vida.",
+    "ru": "Корковые, мозжечковые цепи и цепи базальных ганглиев обеспечивают когнитивные функции и двигательный контроль на протяжении жизни.",
+    "zh": "皮层、小脑和基底神经节回路在整个生命过程中支持认知和运动控制。",
+    "ja": "大脳皮質、小脳、大脳基底核の回路は生涯にわたり認知と運動制御を支える。",
+    "de": "Kortikale, zerebelläre und Basalganglien-Schaltkreise unterstützen Kognition und motorische Kontrolle über die Lebensspanne."
+  },
+  "High-resolution T1 MRI (7 T), example of healthy brain anatomy.": {
+    "fr": "IRM T1 haute résolution (7 T), exemple d’anatomie cérébrale saine.",
+    "tr": "Yüksek çözünürlüklü T1 MRG (7 T), sağlıklı beyin anatomisi örneği.",
+    "es": "RM T1 de alta resolución (7 T), ejemplo de anatomía cerebral sana.",
+    "ru": "Т1-взвешенная МРТ высокого разрешения (7 Тл), пример анатомии здорового мозга.",
+    "zh": "高分辨率T1加权MRI（7 T），健康脑解剖示例。",
+    "ja": "高解像度T1強調MRI（7 T）：健常脳の解剖学的例。",
+    "de": "Hochauflösende T1-MRT (7 T), Beispiel gesunder Hirnanatomie."
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
