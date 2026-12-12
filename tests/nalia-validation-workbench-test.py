@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"server"))
 from nalia_validation_workbench import check_bank,validate_release,make_html,digest,CATALOG
-from nalia_validation_pipeline import main_report,pilot_report,expert_report,load_key
+from nalia_validation_pipeline import main_report,pilot_report,expert_report,load_key,report_table
 
 class Validation(unittest.TestCase):
     def setUp(self):
@@ -69,4 +69,12 @@ class Validation(unittest.TestCase):
             self.m["approved_key_sha256"]=digest(keyfile)
             self.assertEqual(load_key(keyfile,self.m,self.ids),self.key)
             with self.assertRaises(ValueError):load_key(keyfile,{**self.m,"approved_key_sha256":"bad"},self.ids)
+    def test_aggregate_rendering(self):
+        table,page=report_table({"a":"<script>unsafe</script>","b":"=HYPERLINK(1)","c":-0.3,"d":None,"provenance":{"secret":"PRIVATE"}})
+        self.assertIn("&lt;script&gt;",page)
+        self.assertNotIn("<script>unsafe",page)
+        self.assertIn("'=HYPERLINK(1)",table)
+        self.assertIn("-0.3",table)
+        self.assertIn("neestimabil",table)
+        self.assertNotIn("PRIVATE",page+table)
 if __name__=="__main__":unittest.main(verbosity=2)
