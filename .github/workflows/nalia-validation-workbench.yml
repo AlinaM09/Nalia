@@ -6,6 +6,7 @@ on:
       - docs/psychometrics/validation-workbench-template.html
       - server/nalia_validation_workbench.py
       - server/nalia_validation_pipeline.py
+      - server/nalia_finalize_key.py
       - server/nalia_professional_scoring.py
       - server/nalia_expert_cvi.py
       - server/professional-catalog-demo.json
