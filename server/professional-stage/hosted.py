@@ -109,4 +109,10 @@ def create_hosted_app():
     # Invalid or version-mismatched files fail closed. No approved real key is created here.
     key_path=os.environ.get("NALIA_STAGE_KEYS")
     keys=load_keys(key_path,CAT,ROOT) if key_path else None
-    return build_app(dsn,os.environ["RENDER_EXTERNAL_URL"].rstrip("/"),os.environ["NALIA_STAGE_ADMIN_TOKEN"],os.environ.get("NALIA_STAGE_ACCESS_MASTER"),keys=keys)
+    origin=os.environ["RENDER_EXTERNAL_URL"].rstrip("/")
+    secret=os.environ["NALIA_STAGE_ADMIN_TOKEN"]
+    app=build_app(dsn,origin,secret,os.environ.get("NALIA_STAGE_ACCESS_MASTER"),keys=keys)
+    if os.environ.get("NALIA_STAGE_AUTH_SMOKE")=="1":
+        from hosted_smoke import run
+        threading.Thread(target=run,args=(origin,secret,CAT),name="synthetic-auth-smoke",daemon=True).start()
+    return app
