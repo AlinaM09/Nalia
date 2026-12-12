@@ -124,7 +124,8 @@ def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
             elif path=="/api/stage/admin/revoke-expert" and method=="POST":
                 fields("cohort","assignment");store.revoke_expert(cid(data["cohort"]),cid(data["assignment"]));out={"revoked":True}
             elif path=="/api/stage/admin/psychometrics" and method=="GET":
-                out={**psychometric_readiness(),"closed_cohort_scoring_configured":bool(store.keys)}
+                from stage import CAT
+                out={**psychometric_readiness(),"closed_cohort_scoring_configured":bool(store.keys),"instruments":{d:{"instrument":v["instrument"],"source_blob":v["source_blob"],"items":[i["id"] for i in v["items"]]} for d,v in CAT.items()}}
             elif path=="/api/stage/admin/psychometrics" and method=="POST":
                 from stage import CAT
                 if data.get("mode")!="demo" or data.get("synthetic_confirmed") is not True:raise ValueError()
