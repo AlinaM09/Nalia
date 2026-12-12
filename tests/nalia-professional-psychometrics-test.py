@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"server"))
 from nalia_professional_scoring import analyze, kr20, bootstrap_precision, structure_readiness
 from nalia_expert_cvi import summarize, FIELDS
+from nalia_expert_adjudication import prepare
 class Psychometrics(unittest.TestCase):
     def fixture(self, matrix):
         items=[{"id":f"I{j}"} for j in range(len(matrix[0]))]
@@ -92,4 +93,18 @@ class Psychometrics(unittest.TestCase):
         with self.assertRaises(ValueError):run(rows+[rows[0]])
         with self.assertRaises(ValueError):run([dict(rows[0],versiune="wrong")])
         with self.assertRaises(ValueError):run([dict(rows[0],observatii="")])
+    def test_adjudication_never_auto_approves(self):
+        rows=[]
+        for i in ("I1","I2"):
+            for e in range(3):
+                rows.append(dict(specializare="DEMO",versiune="v1",source_blob="synthetic",item_id=i,cod_evaluator=str(e),relevanta_1_4="4",claritate_1_4="4",corectitudine_1_4="4",adecvare_vizuala_1_4="NA",observatii="No visual",raspuns_corect_A_D="B" if i=="I2" and e==0 else "A",justificare="Synthetic rationale",sursa="Synthetic source"))
+        def run(r):return prepare(r,"DEMO","v1","synthetic",["I1","I2"])
+        report=run(rows)
+        self.assertEqual(report["items"][0]["review_signal"],"unanimous_candidate_requires_signoff")
+        self.assertEqual(report["items"][1]["review_signal"],"adjudication_required")
+        self.assertTrue(all(i["final_answer"] is None and i["approval"] is None for i in report["items"]))
+        self.assertEqual(run(rows[:-1])["items"][1]["review_signal"],"adjudication_required")
+        with self.assertRaises(ValueError):run(rows+[rows[0]])
+        with self.assertRaises(ValueError):run([dict(rows[0],raspuns_corect_A_D="")])
+        with self.assertRaises(ValueError):run([dict(rows[0],justificare="")])
 if __name__=="__main__":unittest.main(verbosity=2)
