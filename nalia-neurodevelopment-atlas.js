@@ -1124,6 +1124,351 @@ Object.assign(ndLocale,{
     "de": "Hochauflösende T1-MRT (7 T), Beispiel gesunder Hirnanatomie."
   }
 });
+/* Localized SVG labels and external image status. */
+Object.assign(ndLocale,{
+  "Neural plate / neuroectoderm": {
+    "fr": "Plaque neurale / neuroectoderme",
+    "tr": "Nöral plak / nöroektoderm",
+    "es": "Placa neural / neuroectodermo",
+    "ru": "Нервная пластинка / нейроэктодерма",
+    "zh": "神经板／神经外胚层",
+    "ja": "神経板／神経外胚葉",
+    "de": "Neuralplatte / Neuroektoderm"
+  },
+  "Notochord • inductive signals": {
+    "fr": "Notochorde • signaux inducteurs",
+    "tr": "Notokord • indüktif sinyaller",
+    "es": "Notocorda • señales inductoras",
+    "ru": "Хорда • индуктивные сигналы",
+    "zh": "脊索 • 诱导信号",
+    "ja": "脊索 • 誘導シグナル",
+    "de": "Chorda dorsalis • Induktionssignale"
+  },
+  "Ectoderm": {
+    "fr": "Ectoderme",
+    "tr": "Ektoderm",
+    "es": "Ectodermo",
+    "ru": "Эктодерма",
+    "zh": "外胚层",
+    "ja": "外胚葉",
+    "de": "Ektoderm"
+  },
+  "Neural plate": {
+    "fr": "Plaque neurale",
+    "tr": "Nöral plak",
+    "es": "Placa neural",
+    "ru": "Нервная пластинка",
+    "zh": "神经板",
+    "ja": "神経板",
+    "de": "Neuralplatte"
+  },
+  "Neural groove": {
+    "fr": "Gouttière neurale",
+    "tr": "Nöral oluk",
+    "es": "Surco neural",
+    "ru": "Нервный желобок",
+    "zh": "神经沟",
+    "ja": "神経溝",
+    "de": "Neuralrinne"
+  },
+  "Neural tube": {
+    "fr": "Tube neural",
+    "tr": "Nöral tüp",
+    "es": "Tubo neural",
+    "ru": "Нервная трубка",
+    "zh": "神经管",
+    "ja": "神経管",
+    "de": "Neuralrohr"
+  },
+  "Notochord": {
+    "fr": "Notochorde",
+    "tr": "Notokord",
+    "es": "Notocorda",
+    "ru": "Хорда",
+    "zh": "脊索",
+    "ja": "脊索",
+    "de": "Chorda dorsalis"
+  },
+  "Forebrain": {
+    "fr": "Prosencéphale",
+    "tr": "Ön beyin",
+    "es": "Prosencéfalo",
+    "ru": "Передний мозг",
+    "zh": "前脑",
+    "ja": "前脳",
+    "de": "Vorderhirn"
+  },
+  "Midbrain": {
+    "fr": "Mésencéphale",
+    "tr": "Orta beyin",
+    "es": "Mesencéfalo",
+    "ru": "Средний мозг",
+    "zh": "中脑",
+    "ja": "中脳",
+    "de": "Mittelhirn"
+  },
+  "Hindbrain": {
+    "fr": "Rhombencéphale",
+    "tr": "Arka beyin",
+    "es": "Rombencéfalo",
+    "ru": "Ромбовидный мозг",
+    "zh": "菱脑",
+    "ja": "菱脳",
+    "de": "Rautenhirn"
+  },
+  "Cranial end → spinal cord": {
+    "fr": "Extrémité crâniale → moelle épinière",
+    "tr": "Kraniyal uç → omurilik",
+    "es": "Extremo craneal → médula espinal",
+    "ru": "Краниальный конец → спинной мозг",
+    "zh": "头端 → 脊髓",
+    "ja": "頭側端 → 脊髄",
+    "de": "Kraniales Ende → Rückenmark"
+  },
+  "Pial surface": {
+    "fr": "Surface piale",
+    "tr": "Pial yüzey",
+    "es": "Superficie pial",
+    "ru": "Пиальная поверхность",
+    "zh": "软脑膜面",
+    "ja": "軟膜面",
+    "de": "Piale Oberfläche"
+  },
+  "Ventricular zone • radial migration": {
+    "fr": "Zone ventriculaire • migration radiale",
+    "tr": "Ventriküler bölge • radyal göç",
+    "es": "Zona ventricular • migración radial",
+    "ru": "Вентрикулярная зона • радиальная миграция",
+    "zh": "脑室区 • 放射状迁移",
+    "ja": "脳室帯 • 放射状移動",
+    "de": "Ventrikuläre Zone • radiale Migration"
+  },
+  "Selectively strengthened connections": {
+    "fr": "Connexions renforcées sélectivement",
+    "tr": "Seçici güçlenen bağlantılar",
+    "es": "Conexiones reforzadas selectivamente",
+    "ru": "Избирательно укреплённые связи",
+    "zh": "选择性增强的连接",
+    "ja": "選択的に強化された結合",
+    "de": "Selektiv verstärkte Verbindungen"
+  },
+  "Axons, dendrites and synaptic contacts": {
+    "fr": "Axones, dendrites et contacts synaptiques",
+    "tr": "Aksonlar, dendritler ve sinaptik temaslar",
+    "es": "Axones, dendritas y contactos sinápticos",
+    "ru": "Аксоны, дендриты и синаптические контакты",
+    "zh": "轴突、树突和突触接触",
+    "ja": "軸索、樹状突起とシナプス接触",
+    "de": "Axone, Dendriten und synaptische Kontakte"
+  },
+  "Cell body": {
+    "fr": "Corps cellulaire",
+    "tr": "Hücre gövdesi",
+    "es": "Cuerpo celular",
+    "ru": "Тело клетки",
+    "zh": "胞体",
+    "ja": "細胞体",
+    "de": "Zellkörper"
+  },
+  "Axon": {
+    "fr": "Axone",
+    "tr": "Akson",
+    "es": "Axón",
+    "ru": "Аксон",
+    "zh": "轴突",
+    "ja": "軸索",
+    "de": "Axon"
+  },
+  "Myelin and nodes of Ranvier": {
+    "fr": "Myéline et nœuds de Ranvier",
+    "tr": "Miyelin ve Ranvier düğümleri",
+    "es": "Mielina y nodos de Ranvier",
+    "ru": "Миелин и перехваты Ранвье",
+    "zh": "髓鞘和郎飞结",
+    "ja": "髄鞘とランビエ絞輪",
+    "de": "Myelin und Ranvier-Schnürringe"
+  },
+  "Homeostasis: ATP • proteostasis • synapse": {
+    "fr": "Homéostasie : ATP • protéostasie • synapse",
+    "tr": "Homeostaz: ATP • proteostaz • sinaps",
+    "es": "Homeostasis: ATP • proteostasis • sinapsis",
+    "ru": "Гомеостаз: АТФ • протеостаз • синапс",
+    "zh": "稳态：ATP • 蛋白质稳态 • 突触",
+    "ja": "恒常性：ATP • タンパク質恒常性 • シナプス",
+    "de": "Homöostase: ATP • Proteostase • Synapse"
+  },
+  "Circuit growth and maturation": {
+    "fr": "Croissance et maturation des circuits",
+    "tr": "Devre büyümesi ve olgunlaşması",
+    "es": "Crecimiento y maduración de circuitos",
+    "ru": "Рост и созревание цепей",
+    "zh": "回路生长与成熟",
+    "ja": "回路の成長と成熟",
+    "de": "Wachstum und Reifung der Schaltkreise"
+  },
+  "Physiological trajectory": {
+    "fr": "Trajectoire physiologique",
+    "tr": "Fizyolojik seyir",
+    "es": "Trayectoria fisiológica",
+    "ru": "Физиологическая траектория",
+    "zh": "生理性轨迹",
+    "ja": "生理的軌跡",
+    "de": "Physiologischer Verlauf"
+  },
+  "Pathological example": {
+    "fr": "Exemple pathologique",
+    "tr": "Patolojik örnek",
+    "es": "Ejemplo patológico",
+    "ru": "Патологический пример",
+    "zh": "病理性示例",
+    "ja": "病的経過の例",
+    "de": "Pathologisches Beispiel"
+  },
+  "Time / age": {
+    "fr": "Temps / âge",
+    "tr": "Zaman / yaş",
+    "es": "Tiempo / edad",
+    "ru": "Время / возраст",
+    "zh": "时间／年龄",
+    "ja": "時間／年齢",
+    "de": "Zeit / Alter"
+  },
+  "Proteostasis / SNCA": {
+    "fr": "Protéostasie / SNCA",
+    "tr": "Proteostaz / SNCA",
+    "es": "Proteostasis / SNCA",
+    "ru": "Протеостаз / SNCA",
+    "zh": "蛋白质稳态／SNCA",
+    "ja": "タンパク質恒常性／SNCA",
+    "de": "Proteostase / SNCA"
+  },
+  "Mitochondria / PINK1–PRKN": {
+    "fr": "Mitochondries / PINK1–PRKN",
+    "tr": "Mitokondriler / PINK1–PRKN",
+    "es": "Mitocondrias / PINK1–PRKN",
+    "ru": "Митохондрии / PINK1–PRKN",
+    "zh": "线粒体／PINK1–PRKN",
+    "ja": "ミトコンドリア／PINK1–PRKN",
+    "de": "Mitochondrien / PINK1–PRKN"
+  },
+  "Lysosomes / GBA1": {
+    "fr": "Lysosomes / GBA1",
+    "tr": "Lizozomlar / GBA1",
+    "es": "Lisosomas / GBA1",
+    "ru": "Лизосомы / GBA1",
+    "zh": "溶酶体／GBA1",
+    "ja": "リソソーム／GBA1",
+    "de": "Lysosomen / GBA1"
+  },
+  "Synaptic dysfunction • oxidative stress • vesicle traffic": {
+    "fr": "Dysfonction synaptique • stress oxydant • trafic vésiculaire",
+    "tr": "Sinaptik işlev bozukluğu • oksidatif stres • vezikül trafiği",
+    "es": "Disfunción sináptica • estrés oxidativo • tráfico vesicular",
+    "ru": "Синаптическая дисфункция • окислительный стресс • транспорт везикул",
+    "zh": "突触功能障碍 • 氧化应激 • 囊泡运输",
+    "ja": "シナプス機能障害 • 酸化ストレス • 小胞輸送",
+    "de": "Synaptische Dysfunktion • oxidativer Stress • Vesikeltransport"
+  },
+  "Risk": {
+    "fr": "Risque",
+    "tr": "Risk",
+    "es": "Riesgo",
+    "ru": "Риск",
+    "zh": "风险",
+    "ja": "リスク",
+    "de": "Risiko"
+  },
+  "Preclinical": {
+    "fr": "Préclinique",
+    "tr": "Preklinik",
+    "es": "Preclínico",
+    "ru": "Доклиническая фаза",
+    "zh": "临床前期",
+    "ja": "前臨床期",
+    "de": "Präklinisch"
+  },
+  "Prodromal": {
+    "fr": "Prodromal",
+    "tr": "Prodromal",
+    "es": "Prodrómico",
+    "ru": "Продромальная фаза",
+    "zh": "前驱期",
+    "ja": "前駆期",
+    "de": "Prodromal"
+  },
+  "Clinical": {
+    "fr": "Clinique",
+    "tr": "Klinik",
+    "es": "Clínico",
+    "ru": "Клиническая фаза",
+    "zh": "临床期",
+    "ja": "臨床期",
+    "de": "Klinisch"
+  },
+  "Variable trajectories; phases without fixed duration": {
+    "fr": "Trajectoires variables ; phases sans durée fixe",
+    "tr": "Değişken seyirler; sabit süresi olmayan evreler",
+    "es": "Trayectorias variables; fases sin duración fija",
+    "ru": "Различные траектории; фазы без фиксированной длительности",
+    "zh": "轨迹多样；各阶段无固定时长",
+    "ja": "多様な経過；各段階の期間は一定でない",
+    "de": "Variable Verläufe; Phasen ohne feste Dauer"
+  },
+  "Parkinson": {
+    "fr": "Parkinson",
+    "tr": "Parkinson",
+    "es": "Parkinson",
+    "ru": "Болезнь Паркинсона",
+    "zh": "帕金森病",
+    "ja": "パーキンソン病",
+    "de": "Parkinson"
+  },
+  "Physiological circuit": {
+    "fr": "Circuit physiologique",
+    "tr": "Fizyolojik devre",
+    "es": "Circuito fisiológico",
+    "ru": "Физиологическая цепь",
+    "zh": "生理性回路",
+    "ja": "生理的回路",
+    "de": "Physiologischer Schaltkreis"
+  },
+  "Substantia nigra → striatum": {
+    "fr": "Substance noire → striatum",
+    "tr": "Substantia nigra → striatum",
+    "es": "Sustancia negra → estriado",
+    "ru": "Чёрная субстанция → стриатум",
+    "zh": "黑质 → 纹状体",
+    "ja": "黒質 → 線条体",
+    "de": "Substantia nigra → Striatum"
+  },
+  "Reduced dopaminergic modulation": {
+    "fr": "Modulation dopaminergique réduite",
+    "tr": "Azalmış dopaminerjik modülasyon",
+    "es": "Modulación dopaminérgica reducida",
+    "ru": "Сниженная дофаминергическая модуляция",
+    "zh": "多巴胺能调节减弱",
+    "ja": "ドパミン作動性調節の低下",
+    "de": "Verminderte dopaminerge Modulation"
+  },
+  "Dopaminergic modulation": {
+    "fr": "Modulation dopaminergique",
+    "tr": "Dopaminerjik modülasyon",
+    "es": "Modulación dopaminérgica",
+    "ru": "Дофаминергическая модуляция",
+    "zh": "多巴胺能调节",
+    "ja": "ドパミン作動性調節",
+    "de": "Dopaminerge Modulation"
+  },
+  "Academic image unavailable; open the credited original below.": {
+    "fr": "Image scientifique indisponible ; ouvrir l’original crédité ci-dessous.",
+    "tr": "Akademik görsel yüklenemedi; aşağıdaki kaynak bağlantısını açın.",
+    "es": "Imagen académica no disponible; abra el original acreditado abajo.",
+    "ru": "Научное изображение недоступно; откройте оригинал по ссылке ниже.",
+    "zh": "学术图像暂不可用；请打开下方署名原图。",
+    "ja": "学術画像を読み込めません。下記の出典リンクから原画像をご覧ください。",
+    "de": "Wissenschaftliche Abbildung nicht verfügbar; bitte das unten verlinkte Original öffnen."
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
@@ -1173,7 +1518,7 @@ root.innerHTML='<div class="nd-eyebrow">NALIA • NEUROSCIENCE ATLAS</div><p cla
 (current===4?'<figure class="nd-plate"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://bioart.niaid.nih.gov/api/bioarts/420/files/633838" alt="'+L("Făt în uter","Fetus in uterus")+'"><figcaption>'+L("Context intrauterin: ilustrație anatomică, fără vârstă fetală specificată.","Intrauterine context: anatomical illustration, with no specified fetal age.")+' · Courtesy of NIAID, Ryan Kissinger (2024) · <a href="https://bioart.niaid.nih.gov/bioart/420" target="_blank" rel="noopener noreferrer">NIH BioArt</a></figcaption></figure>':"")+
 (other?'<figure class="nd-plate"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(other[0].replace(/ /g,"_"))+'" alt="'+esc(tr(st.k))+'"><figcaption>'+esc(tr(st.k))+'<br>'+esc(other[1])+' · <a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(other[0].replace(/ /g,"_"))+'">'+L("Imagine originală și atribuire","Original image and attribution")+'</a> · <a href="'+other[2]+'" target="_blank" rel="noopener noreferrer">'+other[3]+'</a></figcaption></figure>':"")+
 '<div class="nd-grid"><div class="nd-card"><h4>'+L("Mecanisme celulare și moleculare","Cellular and molecular mechanisms")+'</h4><p>'+esc(tr(st.c))+'</p></div><div class="nd-card"><h4>'+L("Semnificație funcțională","Functional significance")+'</h4><p>'+esc(tr(st.f))+'</p></div></div><div class="nd-controls"><button type="button" data-nd-prev '+(current===0?"disabled":"")+'>'+L("← Etapa anterioară","← Previous stage")+'</button><button type="button" data-nd-next '+(current===stages.length-1?"disabled":"")+'>'+L("Etapa următoare →","Next stage →")+'</button></div><details class="nd-source"><summary>'+L("Bibliografia etapei","Stage references")+'</summary><ol>'+st.refs.map(i=>'<li><a href="'+sources[i][1]+'" target="_blank" rel="noopener noreferrer">'+esc(sources[i][0])+'</a></li>').join("")+'</ol></details></article><p class="nd-note">'+L("Perspectiva pe durata vieții: maturizarea și îmbătrânirea nu constituie o succesiune obligatorie către Parkinson. Vulnerabilitatea prenatală și riscul ulterior sunt teme de cercetare distincte de cauzalitatea demonstrată.","Lifespan perspective: maturation and aging do not constitute an obligatory progression to Parkinson disease. Prenatal vulnerability and later risk are research topics distinct from demonstrated causality.")+'</p>';
-root.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{img.hidden=true;img.style.display="none";},{once:true}));
+root.querySelectorAll("img").forEach(img=>{const showFailure=()=>{if(img.dataset.ndFailed)return;img.dataset.ndFailed="true";img.hidden=true;img.style.display="none";const message=document.createElement("p");message.className="nd-note";message.setAttribute("role","status");message.textContent=tr(["Imaginea academică nu este disponibilă; accesează originalul atribuit mai jos.","Academic image unavailable; open the credited original below."]);img.after(message);};img.addEventListener("error",showFailure,{once:true});if(img.complete&&!img.naturalWidth)showFailure();});
 }
 root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ndPhase!==undefined)current=stages.findIndex(x=>x.p===Number(b.dataset.ndPhase));else if(b.dataset.ndStep!==undefined)current=Number(b.dataset.ndStep);else if(b.hasAttribute("data-nd-prev"))current=Math.max(0,current-1);else if(b.hasAttribute("data-nd-next"))current=Math.min(stages.length-1,current+1);else return;draw();});
 new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
