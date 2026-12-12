@@ -255,10 +255,17 @@ for(const [name,engine,settings] of [
     assert.equal(await nd.locator('[data-nd-step="'+i+'"]').getAttribute('aria-pressed'),'true');
     assert.equal(await nd.locator('.nd-card').count(),2);
     assert(await nd.locator('.nd-source a').count()>0);
-    const svg=nd.locator('svg[role="img"]');
-    assert.equal(await svg.count(),1);
-    const box=await svg.boundingBox();assert(box&&box.width>0&&box.height>0);
-    ndSvgs.add(await svg.innerHTML());
+    const primary=nd.locator('article .nd-primary');
+    assert.equal(await primary.count(),1);
+    const expectedAcademic=[0,4,5,6,7,12,13].includes(i);
+    const svg=primary.locator('svg[role="img"]'),academic=primary.locator('img[data-nd-academic]');
+    assert.equal(await svg.count(),expectedAcademic?0:1);
+    assert.equal(await academic.count(),expectedAcademic?1:0);
+    const box=await (expectedAcademic?academic:svg).boundingBox();assert(box&&box.width>0&&box.height>0);
+    ndSvgs.add(expectedAcademic?await academic.getAttribute('src'):await svg.innerHTML());
+    const caption=await primary.locator('figcaption').innerText();
+    assert.match(caption,expectedAcademic?/Planșă academică NALIA/:/Planșă conceptuală NALIA/);
+    assert(!/\bnu\b|fără scară/i.test(caption));
     const pics=nd.locator('article img');
     for(let j=0;j<await pics.count();j++){
       const img=pics.nth(j);
@@ -283,7 +290,7 @@ for(const [name,engine,settings] of [
     if(i===13)assert(await nd.locator('[data-nd-next]').isDisabled());
     else await nd.locator('[data-nd-next]').click();
   }
-  assert.equal(ndImages.size,10,'All ten reference images must be exercised');
+  assert.equal(ndImages.size,16,'All ten reference images and six academic plates must be exercised');
   await nd.locator('[data-nd-prev]').click();
   assert.equal(await nd.locator('article h3').innerText(),ndTitles[12][0]);
   for(const p of [0,1,2,3]){
@@ -293,10 +300,10 @@ for(const [name,engine,settings] of [
     assert.equal(await steps.last().getAttribute('aria-pressed'),'true');
   }
   await ndSetLang(ndOriginalLang||'ro');page.off('pageerror',ndErrorHandler);
-  console.log(name+': NEURO summary '+JSON.stringify({url,stages:14,languages:['ro','en'],renderedConceptualPlates:14,distinctConceptualMarkup:ndSvgs.size,referenceImages:ndImages.size,decoded:[...ndImages.values()].filter(x=>x.ok).length,failures:ndFailures,pageErrors:ndErrors}));
+  console.log(name+': NEURO summary '+JSON.stringify({url,stages:14,languages:['ro','en'],renderedConceptualPlates:14,distinctConceptualMarkup:ndSvgs.size,referenceImages:[...ndImages.keys()].filter(x=>!x.includes('/assets/neurodevelopment/')).length,academicImages:[...ndImages.keys()].filter(x=>x.includes('/assets/neurodevelopment/')).length,decoded:[...ndImages.values()].filter(x=>x.ok).length,failures:ndFailures,pageErrors:ndErrors}));
   assert.deepEqual(ndErrors,[],'Atlas runtime errors');
   assert.deepEqual(ndFailures,[],'Atlas reference image failures (see individual URLs above)');
-  console.log(name+': PASS – neurodevelopment atlas, 14 stages, Romanian/English, four phases and all 10 reference images decoded');
+  console.log(name+': PASS – neurodevelopment atlas, 14 stages, Romanian/English, four phases and all 16 reference and academic images decoded');
 
   const centralURL=new URL('gri-centralizer.html',url).href;
   let centralResponse;

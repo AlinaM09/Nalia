@@ -3,7 +3,7 @@
 "use strict";
 const section=document.getElementById("neurodev"); if(!section||document.getElementById("nalia-neuro-atlas"))return;
 const root=document.createElement("div");root.id="nalia-neuro-atlas";section.append(root);
-const styles=document.createElement("style");styles.textContent="#neurodev>#neurodevpick,#neurodev>label[for=neurodevpick],#neurodev>#neurodevresult,#neurodev>.rnexpand,#neurodev>p{display:none!important}#nalia-neuro-atlas{color:#49343b;max-width:1100px;margin:auto}#nalia-neuro-atlas .nd-eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:.75rem;color:#79505b}#nalia-neuro-atlas .nd-intro{font-size:1.04rem;max-width:84ch}#nalia-neuro-atlas .nd-phase{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:18px 0}#nalia-neuro-atlas button{white-space:normal;text-align:left;line-height:1.35}#nalia-neuro-atlas button[aria-pressed=true]{background:#79505b;color:white}#nalia-neuro-atlas .nd-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:7px;margin:12px 0 22px}#nalia-neuro-atlas .nd-steps button{font-size:.87rem;min-height:54px}#nalia-neuro-atlas .nd-plate{margin:18px 0;background:white;border:1px solid #e2d6d3;border-radius:12px;padding:clamp(12px,3vw,26px);text-align:center}#nalia-neuro-atlas .nd-plate img{display:block;width:100%;max-height:620px;object-fit:contain;margin:auto;background:white}#nalia-neuro-atlas .nd-plate svg{display:block;width:100%;height:auto;margin:auto;max-width:900px}#nalia-neuro-atlas figcaption{font-size:.86rem;line-height:1.55;text-align:left;margin-top:12px;color:#604a50}#nalia-neuro-atlas .nd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}#nalia-neuro-atlas .nd-card{background:#fff;border:1px solid #e5d7d4;border-radius:10px;padding:16px}#nalia-neuro-atlas .nd-card h4{margin:0 0 8px;color:#79505b;font:600 1.05rem Georgia,serif}#nalia-neuro-atlas .nd-card p{margin:0}#nalia-neuro-atlas .nd-controls{display:flex;justify-content:space-between;gap:12px;margin:18px 0}#nalia-neuro-atlas .nd-source{font-size:.86rem}#nalia-neuro-atlas .nd-note{border-left:3px solid #a35c70;padding:10px 15px;background:#f9f0ee;margin:15px 0}#nalia-neuro-atlas .nd-bar{height:5px;background:#ead9d7;border-radius:5px;overflow:hidden}#nalia-neuro-atlas .nd-bar i{display:block;height:100%;background:#79505b}#nalia-neuro-atlas a{overflow-wrap:anywhere}";document.head.append(styles);
+const styles=document.createElement("style");styles.textContent="#neurodev>#neurodevpick,#neurodev>label[for=neurodevpick],#neurodev>#neurodevresult,#neurodev>.rnexpand,#neurodev>p{display:none!important}#nalia-neuro-atlas{color:#49343b;max-width:1100px;margin:auto}#nalia-neuro-atlas .nd-eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:.75rem;color:#79505b}#nalia-neuro-atlas .nd-intro{font-size:1.04rem;max-width:84ch}#nalia-neuro-atlas .nd-phase{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:18px 0}#nalia-neuro-atlas button{white-space:normal;text-align:left;line-height:1.35}#nalia-neuro-atlas button[aria-pressed=true]{background:#79505b;color:white}#nalia-neuro-atlas .nd-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:7px;margin:12px 0 22px}#nalia-neuro-atlas .nd-steps button{font-size:.87rem;min-height:54px}#nalia-neuro-atlas .nd-plate{margin:18px 0;background:white;border:1px solid #e2d6d3;border-radius:12px;padding:clamp(12px,3vw,26px);text-align:center}#nalia-neuro-atlas .nd-plate img{display:block;width:100%;max-height:620px;object-fit:contain;margin:auto;background:white}#nalia-neuro-atlas .nd-plate svg{display:block;width:100%;height:auto;margin:auto;max-width:900px}#nalia-neuro-atlas figcaption{font-size:.86rem;line-height:1.55;text-align:left;margin-top:12px;color:#604a50}#nalia-neuro-atlas .nd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}#nalia-neuro-atlas .nd-card{background:#fff;border:1px solid #e5d7d4;border-radius:10px;padding:16px}#nalia-neuro-atlas .nd-card h4{margin:0 0 8px;color:#79505b;font:600 1.05rem Georgia,serif}#nalia-neuro-atlas .nd-card p{margin:0}#nalia-neuro-atlas .nd-controls{display:flex;justify-content:space-between;gap:12px;margin:18px 0}#nalia-neuro-atlas .nd-source{font-size:.86rem}#nalia-neuro-atlas .nd-note{border-left:3px solid #a35c70;padding:10px 15px;background:#f9f0ee;margin:15px 0}#nalia-neuro-atlas .nd-bar{height:5px;background:#ead9d7;border-radius:5px;overflow:hidden}#nalia-neuro-atlas .nd-bar i{display:block;height:100%;background:#79505b}#nalia-neuro-atlas a{overflow-wrap:anywhere}#nalia-neuro-atlas .nd-primary .nd-academic-image{width:100%;max-height:none;object-fit:contain;background:#fff}#nalia-neuro-atlas .nd-comparison-head{display:grid;grid-template-columns:1fr 1fr;gap:12px;font:600 clamp(14px,2.4vw,25px) Georgia,serif;color:#49343b;padding:8px 0}#nalia-neuro-atlas .nd-comparison-crop{aspect-ratio:1448/560;overflow:hidden;background:#fff}#nalia-neuro-atlas .nd-comparison-crop .nd-academic-image{transform:translateY(-48.4%)}#nalia-neuro-atlas .nd-provenance{font-size:.8rem;color:#6b5960}";document.head.append(styles);
 const sources=[
 ["Stiles & Jernigan (2010), The Basics of Brain Development","https://doi.org/10.1007/s11065-010-9148-4"],
 ["Tau & Peterson (2010), Normal Development of Brain Circuits","https://doi.org/10.1038/npp.2009.115"],
@@ -1469,6 +1469,117 @@ Object.assign(ndLocale,{
     "de": "Wissenschaftliche Abbildung nicht verfügbar; bitte das unten verlinkte Original öffnen."
   }
 });
+/* Academic plate captions and accessibility text. */
+Object.assign(ndLocale,{
+  "NALIA academic plate": {
+    "fr": "Planche scientifique NALIA",
+    "tr": "NALIA akademik görseli",
+    "es": "Lámina académica NALIA",
+    "ru": "Научная иллюстрация NALIA",
+    "zh": "NALIA 学术图版",
+    "ja": "NALIA 学術図版",
+    "de": "NALIA-Fachillustration"
+  },
+  "AI-generated biomedical illustration": {
+    "fr": "Illustration biomédicale générée par IA",
+    "tr": "Yapay zekâ ile üretilen biyomedikal illüstrasyon",
+    "es": "Ilustración biomédica generada con IA",
+    "ru": "Биомедицинская иллюстрация, созданная ИИ",
+    "zh": "AI 生成的生物医学插图",
+    "ja": "AI生成の生物医学イラスト",
+    "de": "KI-generierte biomedizinische Illustration"
+  },
+  "The embryonic cross-section illustrates the relationship between ectoderm, neural plate and notochord during neural induction.": {
+    "fr": "Cette coupe embryonnaire illustre les relations entre ectoderme, plaque neurale et notochorde lors de l’induction neurale.",
+    "tr": "Embriyonik kesit nöral indüksiyon sırasında ektoderm, nöral plak ve notokord arasındaki ilişkiyi gösterir.",
+    "es": "El corte embrionario ilustra la relación entre el ectodermo, la placa neural y la notocorda durante la inducción neural.",
+    "ru": "Эмбриональный срез иллюстрирует взаимосвязь эктодермы, нервной пластинки и хорды при нейральной индукции.",
+    "zh": "胚胎横切面展示神经诱导过程中外胚层、神经板与脊索的关系。",
+    "ja": "胚の横断面は神経誘導における外胚葉、神経板、脊索の関係を示す。",
+    "de": "Der Embryonalquerschnitt veranschaulicht die Beziehung zwischen Ektoderm, Neuralplatte und Chorda dorsalis bei der Neuralinduktion."
+  },
+  "The illustration highlights the neuronal soma, dendritic arbor and axon, structures involved in the organization of maturing neural circuits.": {
+    "fr": "L’illustration met en évidence le soma neuronal, l’arborisation dendritique et l’axone, impliqués dans l’organisation des circuits nerveux en maturation.",
+    "tr": "İllüstrasyon olgunlaşan sinir devrelerinin organizasyonunda rol alan nöron gövdesini, dendritik dallanmayı ve aksonu gösterir.",
+    "es": "La ilustración destaca el soma neuronal, las arborizaciones dendríticas y el axón, estructuras implicadas en la organización de los circuitos nerviosos en maduración.",
+    "ru": "Иллюстрация показывает тело нейрона, дендритное дерево и аксон, участвующие в организации созревающих нервных цепей.",
+    "zh": "插图展示参与成熟中神经回路组织的神经元胞体、树突分支与轴突。",
+    "ja": "成熟途上の神経回路の構築に関わる細胞体、樹状突起の分枝、軸索を示す。",
+    "de": "Die Illustration zeigt Zellkörper, dendritische Verzweigungen und Axon als Strukturen der sich entwickelnden neuronalen Schaltkreise."
+  },
+  "The illustrative network highlights axons, dendritic arbors and synaptic contacts involved in neural information transfer.": {
+    "fr": "Ce réseau illustratif met en évidence les axones, arborisations dendritiques et contacts synaptiques impliqués dans la transmission de l’information neuronale.",
+    "tr": "Örnek ağ, nöral bilgi aktarımında rol alan aksonları, dendritik dalları ve sinaptik temasları gösterir.",
+    "es": "La red ilustrativa destaca los axones, las arborizaciones dendríticas y los contactos sinápticos implicados en la transmisión de información neuronal.",
+    "ru": "Иллюстративная сеть показывает аксоны, дендритные деревья и синаптические контакты, участвующие в передаче нейронной информации.",
+    "zh": "示意网络展示参与神经信息传递的轴突、树突分支与突触接触。",
+    "ja": "例示ネットワークは神経情報伝達に関わる軸索、樹状突起の分枝、シナプス接触を示す。",
+    "de": "Das illustrative Netzwerk zeigt Axone, dendritische Verzweigungen und synaptische Kontakte bei der neuronalen Informationsübertragung."
+  },
+  "The plate illustrates the general organization of a myelinated axon, with peripheral-type sheaths, and the role of nodes of Ranvier in saltatory conduction. In the CNS, oligodendrocytes form myelin.": {
+    "fr": "La planche illustre l’organisation générale d’un axone myélinisé, avec des gaines de type périphérique, et le rôle des nœuds de Ranvier dans la conduction saltatoire. Dans le SNC, les oligodendrocytes forment la myéline.",
+    "tr": "Görsel periferik tip kılıfları olan miyelinli bir aksonun genel yapısını ve Ranvier düğümlerinin sıçrayıcı iletimdeki rolünü gösterir. MSS’de miyelini oligodendrositler oluşturur.",
+    "es": "La lámina ilustra la organización general de un axón mielinizado, con vainas de tipo periférico, y el papel de los nodos de Ranvier en la conducción saltatoria. En el SNC, los oligodendrocitos forman la mielina.",
+    "ru": "Иллюстрация показывает общее строение миелинизированного аксона с оболочками периферического типа и роль перехватов Ранвье в скачкообразном проведении. В ЦНС миелин образуют олигодендроциты.",
+    "zh": "图版展示具有外周型髓鞘的有髓轴突的一般结构及郎飞结在跳跃式传导中的作用。中枢神经系统的髓鞘由少突胶质细胞形成。",
+    "ja": "末梢型の髄鞘を持つ有髄軸索の一般的構造と、跳躍伝導におけるランビエ絞輪の役割を示す。中枢神経系ではオリゴデンドロサイトが髄鞘を形成する。",
+    "de": "Die Tafel veranschaulicht den allgemeinen Aufbau eines myelinisierten Axons mit peripher anmutenden Myelinscheiden und die Rolle der Ranvier-Schnürringe bei der saltatorischen Erregungsleitung. Im ZNS bilden Oligodendrozyten das Myelin."
+  },
+  "The integrated illustration presents examples of biological susceptibility, preclinical changes, prodromal and clinical manifestations. Individual trajectories vary; PRKN and GBA1 are the current gene symbols for PARK2 and GBA.": {
+    "fr": "La représentation intégrée présente des exemples de susceptibilité biologique, de modifications précliniques et de manifestations prodromales et cliniques. Les trajectoires individuelles varient ; PRKN et GBA1 sont les symboles géniques actuels de PARK2 et GBA.",
+    "tr": "Bütünleşik görsel biyolojik yatkınlık, preklinik değişiklikler, prodromal ve klinik belirtilerin örneklerini sunar. Bireysel seyirler değişkendir; PRKN ve GBA1, PARK2 ve GBA için güncel gen sembolleridir.",
+    "es": "La representación integrada presenta ejemplos de susceptibilidad biológica, cambios preclínicos y manifestaciones prodrómicas y clínicas. Las trayectorias individuales varían; PRKN y GBA1 son los símbolos génicos actuales de PARK2 y GBA.",
+    "ru": "Интегративная иллюстрация представляет примеры биологической предрасположенности, доклинических изменений, продромальных и клинических проявлений. Индивидуальные траектории различаются; PRKN и GBA1 — современные символы генов PARK2 и GBA.",
+    "zh": "综合图展示生物易感性、临床前变化、前驱期和临床表现的示例。个体病程存在差异；PRKN 和 GBA1 分别为 PARK2 和 GBA 的现行基因符号。",
+    "ja": "統合図は生物学的感受性、前臨床期の変化、前駆期と臨床期の症状の例を示す。個人の経過は多様であり、PRKN と GBA1 は PARK2 と GBA の現在の遺伝子記号である。",
+    "de": "Die integrierte Darstellung zeigt Beispiele biologischer Anfälligkeit, präklinischer Veränderungen sowie prodromaler und klinischer Manifestationen. Individuelle Verläufe variieren; PRKN und GBA1 sind die aktuellen Gensymbole für PARK2 und GBA."
+  },
+  "The cellular and synaptic comparison illustrates physiological dopaminergic modulation and the reduction of striatal dopaminergic input associated with Parkinson disease.": {
+    "fr": "La comparaison cellulaire et synaptique illustre la modulation dopaminergique physiologique et la réduction des afférences dopaminergiques striatales associée à la maladie de Parkinson.",
+    "tr": "Hücresel ve sinaptik karşılaştırma fizyolojik dopaminerjik modülasyonu ve Parkinson hastalığıyla ilişkili striatal dopaminerjik girdinin azalmasını gösterir.",
+    "es": "La comparación celular y sináptica ilustra la modulación dopaminérgica fisiológica y la reducción de aferencias dopaminérgicas estriatales asociada a la enfermedad de Parkinson.",
+    "ru": "Сравнение на клеточном и синаптическом уровне иллюстрирует физиологическую дофаминергическую модуляцию и снижение дофаминергического входа в стриатум при болезни Паркинсона.",
+    "zh": "细胞和突触层面的比较展示生理性多巴胺能调节及帕金森病相关纹状体多巴胺能输入的减少。",
+    "ja": "細胞・シナプスレベルの比較は生理的ドパミン作動性調節と、パーキンソン病に関連する線条体へのドパミン作動性入力の低下を示す。",
+    "de": "Der zelluläre und synaptische Vergleich zeigt die physiologische dopaminerge Modulation und den bei Parkinson verminderten dopaminergen Input ins Striatum."
+  },
+  "Explanatory representation of biological organization and functional relationships.": {
+    "fr": "Représentation explicative de l’organisation biologique et des relations fonctionnelles.",
+    "tr": "Biyolojik organizasyon ve işlevsel ilişkilerin açıklayıcı gösterimi.",
+    "es": "Representación explicativa de la organización biológica y las relaciones funcionales.",
+    "ru": "Пояснительное изображение биологической организации и функциональных связей.",
+    "zh": "生物组织与功能关系的解释性图示。",
+    "ja": "生物学的構築と機能的関係を示す説明図。",
+    "de": "Erklärende Darstellung biologischer Organisation und funktioneller Beziehungen."
+  },
+  "Romanian image labels; localized caption.": {
+    "fr": "Libellés de l’image en roumain ; légende localisée.",
+    "tr": "Görsel etiketleri Romence; açıklama yerelleştirilmiştir.",
+    "es": "Etiquetas en rumano; leyenda localizada.",
+    "ru": "Подписи внутри изображения на румынском; легенда локализована.",
+    "zh": "图内标签为罗马尼亚语；图注已本地化。",
+    "ja": "図中ラベルはルーマニア語、キャプションは現地語。",
+    "de": "Bildbeschriftung auf Rumänisch; lokalisierte Legende."
+  },
+  "Intrauterine context: reference anatomical illustration.": {
+    "fr": "Contexte intra-utérin : illustration anatomique de référence.",
+    "tr": "Rahim içi bağlam: referans anatomik illüstrasyon.",
+    "es": "Contexto intrauterino: ilustración anatómica de referencia.",
+    "ru": "Внутриутробный контекст: справочная анатомическая иллюстрация.",
+    "zh": "宫内环境：参考解剖插图。",
+    "ja": "胎内の状況：参考解剖図。",
+    "de": "Intrauteriner Kontext: anatomische Referenzillustration."
+  },
+  "Consult the credited source below for the academic image.": {
+    "fr": "Consulter la source créditée ci-dessous pour l’image scientifique.",
+    "tr": "Akademik görsel için aşağıdaki kaynak bağlantısını açın.",
+    "es": "Consulte la fuente acreditada de abajo para ver la imagen académica.",
+    "ru": "Для просмотра научного изображения откройте указанный ниже источник.",
+    "zh": "请通过下方注明的来源查看学术图像。",
+    "ja": "学術画像は下記の出典リンクから参照できる。",
+    "de": "Die wissenschaftliche Abbildung ist über die unten angegebene Quelle abrufbar."
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
@@ -1511,14 +1622,16 @@ const nodes=[[450,72,["Proteostazie / SNCA","Proteostasis / SNCA"]],[220,250,["M
 }
 return '<svg role="img" aria-label="'+esc(T(stages[n].k))+'" viewBox="0 0 900 365" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ndarrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6Z" fill="#79505b"/></marker></defs><rect width="900" height="365" fill="white"/>'+s+'</svg>';
 };
+const academicPlates={0:{src:"assets/neurodevelopment/neural-induction.png",note:["Secțiunea embrionară ilustrează relația dintre ectoderm, placa neurală și notocord în inducția neurală.","The embryonic cross-section illustrates the relationship between ectoderm, neural plate and notochord during neural induction."]},4:{src:"assets/neurodevelopment/synaptic-network.png",note:["Rețeaua ilustrativă evidențiază axonii, arborizațiile dendritice și contactele sinaptice implicate în transmiterea informației neuronale.","The illustrative network highlights axons, dendritic arbors and synaptic contacts involved in neural information transfer."]},5:{src:"assets/neurodevelopment/neuron-maturation.png",note:["Ilustrația evidențiază corpul neuronal, arborizațiile dendritice și axonul, structuri implicate în organizarea circuitelor nervoase în curs de maturizare.","The illustration highlights the neuronal soma, dendritic arbor and axon, structures involved in the organization of maturing neural circuits."]},6:{src:"assets/neurodevelopment/synaptic-network.png",note:["Rețeaua ilustrativă evidențiază axonii, arborizațiile dendritice și contactele sinaptice implicate în transmiterea informației neuronale.","The illustrative network highlights axons, dendritic arbors and synaptic contacts involved in neural information transfer."]},7:{src:"assets/neurodevelopment/myelinated-neuron.png",note:["Planșa ilustrează organizarea generală a unui axon mielinizat, cu aspect periferic al tecilor, și rolul nodurilor Ranvier în conducerea saltatorie. În SNC, oligodendrocitele formează mielina.","The plate illustrates the general organization of a myelinated axon, with peripheral-type sheaths, and the role of nodes of Ranvier in saltatory conduction. In the CNS, oligodendrocytes form myelin."]},12:{src:"assets/neurodevelopment/parkinson-trajectories.png",note:["Reprezentarea integrată prezintă exemple de susceptibilitate biologică, modificări preclinice, manifestări prodromale și clinice. Traiectoriile individuale sunt variabile; PRKN și GBA1 sunt simbolurile genice actuale pentru PARK2 și GBA.","The integrated illustration presents examples of biological susceptibility, preclinical changes, prodromal and clinical manifestations. Individual trajectories vary; PRKN and GBA1 are the current gene symbols for PARK2 and GBA."]},13:{src:"assets/neurodevelopment/nigrostriatal-comparison.png",note:["Comparația celulară și sinaptică ilustrează modularea dopaminergică fiziologică și reducerea aferențelor dopaminergice striatale asociată bolii Parkinson.","The cellular and synaptic comparison illustrates physiological dopaminergic modulation and the reduction of striatal dopaminergic input associated with Parkinson disease."],crop:true}};
+function academicPlate(st){const a=academicPlates[st.art];if(!a)return '<figure class="nd-plate nd-primary">'+diagram(st.art)+'<figcaption><strong>'+esc(T(["Planșă conceptuală NALIA","NALIA conceptual plate"]))+'</strong> · '+esc(T(["Reprezentare explicativă a organizării biologice și a relațiilor funcționale.","Explanatory representation of biological organization and functional relationships."]))+'</figcaption></figure>';const img='<img class="nd-academic-image" data-nd-academic="'+st.art+'" loading="eager" decoding="async" src="'+esc(a.src)+'" alt="'+esc(T(a.note))+'">';const visual=a.crop?'<div class="nd-comparison-head"><span>'+esc(T(["Circuit fiziologic","Physiological circuit"]))+'</span><span>'+esc(T(["Parkinson","Parkinson"]))+'</span></div><div class="nd-comparison-crop">'+img+'</div>':img;return '<figure class="nd-plate nd-primary">'+visual+'<figcaption><strong>'+esc(T(["Planșă academică NALIA","NALIA academic plate"]))+'</strong> · '+esc(T(a.note))+'<br><span class="nd-provenance">'+esc(T(["Ilustrație biomedicală generată cu IA","AI-generated biomedical illustration"]))+(document.documentElement.lang==="ro"?'':' · '+esc(T(["Etichete în limba română; legendă localizată.","Romanian image labels; localized caption."])))+'</span></figcaption></figure>';}
 let current=0;
 function draw(){
 const st=stages[current],tr=T;const L=(a,b)=>esc(tr([a,b]));const other=st.img===undefined?null:images[st.img];const context=images[9];
-root.innerHTML='<div class="nd-eyebrow">NALIA • NEUROSCIENCE ATLAS</div><p class="nd-intro">'+L("Explorează dezvoltarea sistemului nervos din perioada intrauterină până la vârsta adultă, îmbătrânirea fiziologică și mecanismele neurodegenerative asociate bolii Parkinson.","Explore nervous system development from intrauterine life through adulthood, physiological aging and Parkinson-related neurodegenerative mechanisms.")+'</p><p class="nd-note">'+L("Cronologia prenatală folosește vârsta după fecundație (aproximativ cu două săptămâni mai mică decât vârsta gestațională obstetricală). Procesele se suprapun. Neurodegenerarea patologică are traiectorii distincte de maturizare și îmbătrânire.","Prenatal timing uses postfertilization age (approximately two weeks less than obstetric gestational age). Processes overlap. Pathological neurodegeneration has trajectories distinct from maturation and aging.")+'</p><div class="nd-phase" role="group" aria-label="'+L("Perioade","Periods")+'">'+phases.map((p,i)=>'<button type="button" data-nd-phase="'+i+'" aria-pressed="'+(i===st.p)+'">'+esc(tr(p))+'</button>').join("")+'</div><div class="nd-steps" role="group" aria-label="'+L("Etape","Stages")+'">'+stages.map((a,i)=>a.p===st.p?'<button type="button" data-nd-step="'+i+'" aria-pressed="'+(i===current)+'">'+(i+1)+'. '+esc(tr(a.t))+'</button>':"").join("")+'</div><div class="nd-bar"><i style="width:'+((current+1)/stages.length*100)+'%"></i></div><article aria-live="polite"><p class="nd-eyebrow">'+L("Etapa","Stage")+' '+(current+1)+' / '+stages.length+' • '+esc(tr(st.age))+'</p><h3>'+esc(tr(st.t))+'</h3><p>'+esc(tr(st.d))+'</p><figure class="nd-plate">'+diagram(st.art)+'<figcaption><strong>'+L("Planșă conceptuală NALIA","NALIA conceptual plate")+'</strong> · '+L("Schemă explicativă, fără scară cantitativă.","Explanatory diagram, not quantitatively scaled.")+'</figcaption></figure>'+
-(current===4?'<figure class="nd-plate"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://bioart.niaid.nih.gov/api/bioarts/420/files/633838" alt="'+L("Făt în uter","Fetus in uterus")+'"><figcaption>'+L("Context intrauterin: ilustrație anatomică, fără vârstă fetală specificată.","Intrauterine context: anatomical illustration, with no specified fetal age.")+' · Courtesy of NIAID, Ryan Kissinger (2024) · <a href="https://bioart.niaid.nih.gov/bioart/420" target="_blank" rel="noopener noreferrer">NIH BioArt</a></figcaption></figure>':"")+
+root.innerHTML='<div class="nd-eyebrow">NALIA • NEUROSCIENCE ATLAS</div><p class="nd-intro">'+L("Explorează dezvoltarea sistemului nervos din perioada intrauterină până la vârsta adultă, îmbătrânirea fiziologică și mecanismele neurodegenerative asociate bolii Parkinson.","Explore nervous system development from intrauterine life through adulthood, physiological aging and Parkinson-related neurodegenerative mechanisms.")+'</p><p class="nd-note">'+L("Cronologia prenatală folosește vârsta după fecundație (aproximativ cu două săptămâni mai mică decât vârsta gestațională obstetricală). Procesele se suprapun. Neurodegenerarea patologică are traiectorii distincte de maturizare și îmbătrânire.","Prenatal timing uses postfertilization age (approximately two weeks less than obstetric gestational age). Processes overlap. Pathological neurodegeneration has trajectories distinct from maturation and aging.")+'</p><div class="nd-phase" role="group" aria-label="'+L("Perioade","Periods")+'">'+phases.map((p,i)=>'<button type="button" data-nd-phase="'+i+'" aria-pressed="'+(i===st.p)+'">'+esc(tr(p))+'</button>').join("")+'</div><div class="nd-steps" role="group" aria-label="'+L("Etape","Stages")+'">'+stages.map((a,i)=>a.p===st.p?'<button type="button" data-nd-step="'+i+'" aria-pressed="'+(i===current)+'">'+(i+1)+'. '+esc(tr(a.t))+'</button>':"").join("")+'</div><div class="nd-bar"><i style="width:'+((current+1)/stages.length*100)+'%"></i></div><article aria-live="polite"><p class="nd-eyebrow">'+L("Etapa","Stage")+' '+(current+1)+' / '+stages.length+' • '+esc(tr(st.age))+'</p><h3>'+esc(tr(st.t))+'</h3><p>'+esc(tr(st.d))+'</p>'+academicPlate(st)+''+
+(current===4?'<figure class="nd-plate"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://bioart.niaid.nih.gov/api/bioarts/420/files/633838" alt="'+L("Făt în uter","Fetus in uterus")+'"><figcaption>'+L("Context intrauterin: ilustrație anatomică de referință.","Intrauterine context: reference anatomical illustration.")+' · Courtesy of NIAID, Ryan Kissinger (2024) · <a href="https://bioart.niaid.nih.gov/bioart/420" target="_blank" rel="noopener noreferrer">NIH BioArt</a></figcaption></figure>':"")+
 (other?'<figure class="nd-plate"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(other[0].replace(/ /g,"_"))+'" alt="'+esc(tr(st.k))+'"><figcaption>'+esc(tr(st.k))+'<br>'+esc(other[1])+' · <a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(other[0].replace(/ /g,"_"))+'">'+L("Imagine originală și atribuire","Original image and attribution")+'</a> · <a href="'+other[2]+'" target="_blank" rel="noopener noreferrer">'+other[3]+'</a></figcaption></figure>':"")+
 '<div class="nd-grid"><div class="nd-card"><h4>'+L("Mecanisme celulare și moleculare","Cellular and molecular mechanisms")+'</h4><p>'+esc(tr(st.c))+'</p></div><div class="nd-card"><h4>'+L("Semnificație funcțională","Functional significance")+'</h4><p>'+esc(tr(st.f))+'</p></div></div><div class="nd-controls"><button type="button" data-nd-prev '+(current===0?"disabled":"")+'>'+L("← Etapa anterioară","← Previous stage")+'</button><button type="button" data-nd-next '+(current===stages.length-1?"disabled":"")+'>'+L("Etapa următoare →","Next stage →")+'</button></div><details class="nd-source"><summary>'+L("Bibliografia etapei","Stage references")+'</summary><ol>'+st.refs.map(i=>'<li><a href="'+sources[i][1]+'" target="_blank" rel="noopener noreferrer">'+esc(sources[i][0])+'</a></li>').join("")+'</ol></details></article><p class="nd-note">'+L("Perspectiva pe durata vieții: maturizarea și îmbătrânirea nu constituie o succesiune obligatorie către Parkinson. Vulnerabilitatea prenatală și riscul ulterior sunt teme de cercetare distincte de cauzalitatea demonstrată.","Lifespan perspective: maturation and aging do not constitute an obligatory progression to Parkinson disease. Prenatal vulnerability and later risk are research topics distinct from demonstrated causality.")+'</p>';
-root.querySelectorAll("img").forEach(img=>{const showFailure=()=>{if(img.dataset.ndFailed)return;img.dataset.ndFailed="true";img.hidden=true;img.style.display="none";const message=document.createElement("p");message.className="nd-note";message.setAttribute("role","status");message.textContent=tr(["Imaginea academică nu este disponibilă; accesează originalul atribuit mai jos.","Academic image unavailable; open the credited original below."]);img.after(message);};img.addEventListener("error",showFailure,{once:true});if(img.complete&&!img.naturalWidth)showFailure();});
+root.querySelectorAll("img").forEach(img=>{const showFailure=()=>{if(img.dataset.ndFailed)return;img.dataset.ndFailed="true";img.hidden=true;img.style.display="none";const message=document.createElement("p");message.className="nd-note";message.setAttribute("role","status");message.textContent=tr(["Pentru consultarea imaginii academice, accesează sursa atribuită mai jos.","Consult the credited source below for the academic image."]);img.after(message);};img.addEventListener("error",showFailure,{once:true});if(img.complete&&!img.naturalWidth)showFailure();});
 }
 root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ndPhase!==undefined)current=stages.findIndex(x=>x.p===Number(b.dataset.ndPhase));else if(b.dataset.ndStep!==undefined)current=Number(b.dataset.ndStep);else if(b.hasAttribute("data-nd-prev"))current=Math.max(0,current-1);else if(b.hasAttribute("data-nd-next"))current=Math.min(stages.length-1,current+1);else return;draw();});
 new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
