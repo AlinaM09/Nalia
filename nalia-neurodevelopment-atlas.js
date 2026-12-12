@@ -758,6 +758,189 @@ Object.assign(ndLocale,{
     "de": "Histopathologische Mikrofotografien: Substantia nigra, Lewy-Neuriten und Lewy-Körperchen; echtes klinisches Material, keine synthetische Bildgebung."
   }
 });
+/* Full scientific translations: prenatal stages 1–5. */
+Object.assign(ndLocale,{
+  "During gastrulation, dorsal ectoderm acquires neural identity under the influence of axial tissues. The neural plate appears around day 18 and supplies the neuroepithelium that forms the CNS.": {
+    "fr": "Pendant la gastrulation, l’ectoderme dorsal acquiert une identité neurale sous l’influence des tissus axiaux. La plaque neurale apparaît vers le 18e jour et fournit le neuroépithélium qui formera le SNC.",
+    "tr": "Gastrulasyon sırasında dorsal ektoderm, aksiyal dokuların etkisiyle nöral kimlik kazanır. Nöral plak yaklaşık 18. günde ortaya çıkar ve MSS’yi oluşturacak nöroepiteli sağlar.",
+    "es": "Durante la gastrulación, el ectodermo dorsal adquiere identidad neural bajo la influencia de los tejidos axiales. La placa neural aparece hacia el día 18 y origina el neuroepitelio que formará el SNC.",
+    "ru": "Во время гаструляции дорсальная эктодерма приобретает нейральную идентичность под влиянием осевых тканей. Нервная пластинка появляется примерно на 18-й день и даёт начало нейроэпителию, формирующему ЦНС.",
+    "zh": "原肠胚形成期间，背侧外胚层在轴向组织的影响下获得神经命运。神经板约在第18天出现，并产生形成中枢神经系统的神经上皮。",
+    "ja": "原腸形成期には、背側外胚葉が軸性組織の影響を受けて神経としての性質を獲得する。神経板は約18日目に現れ、中枢神経系を形成する神経上皮の起源となる。",
+    "de": "Während der Gastrulation erlangt das dorsale Ektoderm unter dem Einfluss axialer Gewebe neurale Identität. Die Neuralplatte erscheint etwa am 18. Tag und bildet das Neuroepithel, aus dem das ZNS entsteht."
+  },
+  "The notochord and embryonic organizers modulate BMP, WNT and SHH; BMP inhibition contributes to neural induction.": {
+    "fr": "La notochorde et les organisateurs embryonnaires modulent BMP, WNT et SHH ; l’inhibition de BMP contribue à l’induction neurale.",
+    "tr": "Notokord ve embriyonik düzenleyiciler BMP, WNT ve SHH’yi modüle eder; BMP sinyalinin baskılanması nöral indüksiyona katkıda bulunur.",
+    "es": "La notocorda y los organizadores embrionarios modulan BMP, WNT y SHH; la inhibición de BMP contribuye a la inducción neural.",
+    "ru": "Хорда и эмбриональные организаторы модулируют BMP, WNT и SHH; подавление сигнального пути BMP способствует нейральной индукции.",
+    "zh": "脊索和胚胎组织者调节BMP、WNT和SHH信号；抑制BMP信号有助于神经诱导。",
+    "ja": "脊索と胚性オーガナイザーはBMP、WNT、SHHを調節し、BMPシグナルの抑制は神経誘導に寄与する。",
+    "de": "Chorda dorsalis und embryonale Organisatoren modulieren BMP, WNT und SHH; die Hemmung der BMP-Signalübertragung trägt zur Neuralinduktion bei."
+  },
+  "The future nervous system axis is established. Neural crest contributes to peripheral structures.": {
+    "fr": "L’axe du futur système nerveux se met en place. La crête neurale contribue aux structures périphériques.",
+    "tr": "Gelecekteki sinir sisteminin ekseni belirlenir. Nöral krest periferik yapıların oluşumuna katkıda bulunur.",
+    "es": "Se establece el eje del futuro sistema nervioso. La cresta neural contribuye a las estructuras periféricas.",
+    "ru": "Закладывается ось будущей нервной системы. Нервный гребень участвует в формировании периферических структур.",
+    "zh": "未来神经系统的轴向结构得以建立。神经嵴参与外周结构的形成。",
+    "ja": "将来の神経系の軸が確立される。神経堤は末梢構造の形成に寄与する。",
+    "de": "Die Achse des künftigen Nervensystems wird angelegt. Die Neuralleiste trägt zur Bildung peripherer Strukturen bei."
+  },
+  "Transverse section: neural plate above the notochord.": {
+    "fr": "Coupe transversale : plaque neurale au-dessus de la notochorde.",
+    "tr": "Enine kesit: notokordun üzerindeki nöral plak.",
+    "es": "Corte transversal: placa neural por encima de la notocorda.",
+    "ru": "Поперечный срез: нервная пластинка над хордой.",
+    "zh": "横切面：脊索上方的神经板。",
+    "ja": "横断面：脊索の上方にある神経板。",
+    "de": "Querschnitt: Neuralplatte oberhalb der Chorda dorsalis."
+  },
+  "The neural plate bends into a groove and forms the neural tube as folds approach and fuse. Neuropores usually close around days 25–28; timing is approximate.": {
+    "fr": "La plaque neurale se courbe en gouttière puis forme le tube neural par rapprochement et fusion des plis. Les neuropores se ferment habituellement vers les jours 25 à 28 ; ces dates sont approximatives.",
+    "tr": "Nöral plak kıvrılarak nöral oluğu, ardından kıvrımların yaklaşması ve birleşmesiyle nöral tüpü oluşturur. Nöroporlar genellikle 25–28. günlerde kapanır; zamanlama yaklaşık değerlerdir.",
+    "es": "La placa neural se curva formando un surco y después el tubo neural al aproximarse y fusionarse los pliegues. Los neuroporos suelen cerrarse hacia los días 25–28; las fechas son aproximadas.",
+    "ru": "Нервная пластинка изгибается, образуя желобок, а затем нервную трубку при сближении и слиянии складок. Нейропоры обычно закрываются примерно на 25–28-й день; сроки приблизительны.",
+    "zh": "神经板弯曲形成神经沟，随后神经褶靠拢并融合形成神经管。神经孔通常于第25–28天左右闭合；时间为近似值。",
+    "ja": "神経板は湾曲して神経溝を形成し、神経ひだが接近・癒合して神経管となる。神経孔は通常25～28日頃に閉鎖するが、時期はおおよその目安である。",
+    "de": "Die Neuralplatte krümmt sich zur Neuralrinne und bildet durch Annäherung und Verschmelzung der Falten das Neuralrohr. Die Neuroporen schließen sich gewöhnlich etwa am 25.–28. Tag; die Zeitangaben sind Näherungswerte."
+  },
+  "Planar cell polarity, adhesion, cytoskeletal remodeling and folate-dependent pathways contribute to morphogenesis.": {
+    "fr": "La polarité cellulaire planaire, l’adhésion, le remodelage du cytosquelette et les voies dépendantes des folates participent à la morphogenèse.",
+    "tr": "Düzlemsel hücre polaritesi, adezyon, hücre iskeletinin yeniden düzenlenmesi ve folata bağımlı yollar morfogeneze katkıda bulunur.",
+    "es": "La polaridad celular planar, la adhesión, la remodelación del citoesqueleto y las vías dependientes del folato contribuyen a la morfogénesis.",
+    "ru": "Плоскостная полярность клеток, адгезия, перестройка цитоскелета и фолат-зависимые пути участвуют в морфогенезе.",
+    "zh": "平面细胞极性、细胞黏附、细胞骨架重塑及叶酸依赖性通路参与形态发生。",
+    "ja": "平面内細胞極性、細胞接着、細胞骨格の再構築、葉酸依存性経路が形態形成に寄与する。",
+    "de": "Planare Zellpolarität, Adhäsion, Umbau des Zytoskeletts und folatabhängige Signalwege tragen zur Morphogenese bei."
+  },
+  "The neural tube forms the brain and spinal cord; neural crest cells migrate to other territories.": {
+    "fr": "Le tube neural forme l’encéphale et la moelle épinière ; les cellules de la crête neurale migrent vers d’autres territoires.",
+    "tr": "Nöral tüp beyin ve omuriliği oluşturur; nöral krest hücreleri diğer bölgelere göç eder.",
+    "es": "El tubo neural forma el encéfalo y la médula espinal; las células de la cresta neural migran hacia otros territorios.",
+    "ru": "Нервная трубка формирует головной и спинной мозг; клетки нервного гребня мигрируют в другие области.",
+    "zh": "神经管形成脑和脊髓；神经嵴细胞迁移至其他区域。",
+    "ja": "神経管は脳と脊髄を形成し、神経堤細胞は他の領域へ移動する。",
+    "de": "Das Neuralrohr bildet Gehirn und Rückenmark; Neuralleistenzellen wandern in andere Gebiete."
+  },
+  "Neural tube formation in transverse section.": {
+    "fr": "Formation du tube neural en coupe transversale.",
+    "tr": "Enine kesitte nöral tüp oluşumu.",
+    "es": "Formación del tubo neural en corte transversal.",
+    "ru": "Формирование нервной трубки на поперечном срезе.",
+    "zh": "横切面中的神经管形成。",
+    "ja": "横断面における神経管の形成。",
+    "de": "Neuralrohrbildung im Querschnitt."
+  },
+  "The cranial tube forms forebrain, midbrain and hindbrain. The forebrain divides into telencephalon and diencephalon; the hindbrain into metencephalon and myelencephalon.": {
+    "fr": "La partie crâniale du tube forme le prosencéphale, le mésencéphale et le rhombencéphale. Le prosencéphale se divise en télencéphale et diencéphale ; le rhombencéphale en métencéphale et myélencéphale.",
+    "tr": "Tüpün kraniyal bölümü ön beyin, orta beyin ve arka beyni oluşturur. Ön beyin telensefalon ve diensefalona; arka beyin metensefalon ve miyelensefalona ayrılır.",
+    "es": "La porción craneal del tubo forma el prosencéfalo, mesencéfalo y rombencéfalo. El prosencéfalo se divide en telencéfalo y diencéfalo; el rombencéfalo en metencéfalo y mielencéfalo.",
+    "ru": "Краниальная часть трубки образует передний, средний и ромбовидный мозг. Передний мозг разделяется на конечный и промежуточный; ромбовидный — на задний и продолговатый мозг.",
+    "zh": "神经管头端形成前脑、中脑和菱脑。前脑分为端脑和间脑，菱脑分为后脑和髓脑。",
+    "ja": "神経管の頭側は前脳、中脳、菱脳を形成する。前脳は終脳と間脳に、菱脳は後脳と髄脳に分かれる。",
+    "de": "Der kraniale Abschnitt des Neuralrohrs bildet Vorderhirn, Mittelhirn und Rautenhirn. Das Vorderhirn gliedert sich in Telencephalon und Diencephalon, das Rautenhirn in Metencephalon und Myelencephalon."
+  },
+  "SHH, BMP, WNT, FGF and retinoic acid gradients contribute to regional and dorsoventral identity.": {
+    "fr": "Les gradients de SHH, BMP, WNT, FGF et d’acide rétinoïque contribuent aux identités régionales et dorsoventrales.",
+    "tr": "SHH, BMP, WNT, FGF ve retinoik asit gradyanları bölgesel ve dorsoventral kimliğe katkıda bulunur.",
+    "es": "Los gradientes de SHH, BMP, WNT, FGF y ácido retinoico contribuyen a la identidad regional y dorsoventral.",
+    "ru": "Градиенты SHH, BMP, WNT, FGF и ретиноевой кислоты участвуют в формировании региональной и дорсовентральной идентичности.",
+    "zh": "SHH、BMP、WNT、FGF和视黄酸梯度参与区域和背腹侧身份的建立。",
+    "ja": "SHH、BMP、WNT、FGF、レチノイン酸の濃度勾配は領域および背腹軸のアイデンティティー形成に寄与する。",
+    "de": "Gradienten von SHH, BMP, WNT, FGF und Retinsäure tragen zur regionalen und dorsoventralen Identität bei."
+  },
+  "Precursors of hemispheres, thalamus, hypothalamus, brainstem and cerebellum emerge; the lumen becomes the ventricular system.": {
+    "fr": "Les précurseurs des hémisphères, du thalamus, de l’hypothalamus, du tronc cérébral et du cervelet apparaissent ; la lumière devient le système ventriculaire.",
+    "tr": "Hemisferlerin, talamusun, hipotalamusun, beyin sapının ve beyinciğin öncülleri ortaya çıkar; lümen ventriküler sistemi oluşturur.",
+    "es": "Surgen los precursores de los hemisferios, tálamo, hipotálamo, tronco encefálico y cerebelo; la luz se convierte en el sistema ventricular.",
+    "ru": "Появляются зачатки полушарий, таламуса, гипоталамуса, ствола мозга и мозжечка; просвет превращается в желудочковую систему.",
+    "zh": "大脑半球、丘脑、下丘脑、脑干和小脑的原基出现；管腔发育为脑室系统。",
+    "ja": "大脳半球、視床、視床下部、脳幹、小脳の原基が現れ、管腔は脳室系となる。",
+    "de": "Die Anlagen der Hemisphären, des Thalamus, Hypothalamus, Hirnstamms und Kleinhirns entstehen; aus dem Lumen wird das Ventrikelsystem."
+  },
+  "Brain vesicles and embryonic molecular patterning.": {
+    "fr": "Vésicules cérébrales et organisation moléculaire embryonnaire.",
+    "tr": "Beyin vezikülleri ve embriyonik moleküler örüntülenme.",
+    "es": "Vesículas cerebrales y organización molecular embrionaria.",
+    "ru": "Мозговые пузыри и эмбриональная молекулярная регионализация.",
+    "zh": "脑泡及胚胎分子模式形成。",
+    "ja": "脳胞と胚の分子パターニング。",
+    "de": "Hirnbläschen und embryonale molekulare Musterbildung."
+  },
+  "Neuroepithelial progenitors and radial glia divide. Cortical excitatory neurons migrate predominantly radially, while many interneurons migrate tangentially from ganglionic eminences. Deep neocortical layers generally form before superficial layers.": {
+    "fr": "Les progéniteurs neuroépithéliaux et la glie radiaire se divisent. Les neurones corticaux excitateurs migrent principalement de façon radiale, tandis que de nombreux interneurones migrent tangentiellement depuis les éminences ganglionnaires. Les couches profondes du néocortex se forment généralement avant les couches superficielles.",
+    "tr": "Nöroepitelyal progenitörler ve radyal glia bölünür. Kortikal uyarıcı nöronlar ağırlıklı olarak radyal yönde, birçok internöron ise gangliyonik eminenslerden teğetsel yönde göç eder. Neokorteksin derin tabakaları genellikle yüzeyel tabakalardan önce oluşur.",
+    "es": "Los progenitores neuroepiteliales y la glía radial se dividen. Las neuronas excitadoras corticales migran principalmente de forma radial, mientras que numerosas interneuronas migran tangencialmente desde las eminencias ganglionares. Las capas profundas de la neocorteza suelen formarse antes que las superficiales.",
+    "ru": "Нейроэпителиальные клетки-предшественники и радиальная глия делятся. Возбуждающие нейроны коры мигрируют преимущественно радиально, а многие интернейроны — тангенциально из ганглионарных возвышений. Глубокие слои неокортекса обычно формируются раньше поверхностных.",
+    "zh": "神经上皮祖细胞和放射状胶质细胞进行分裂。皮层兴奋性神经元主要沿放射方向迁移，而许多中间神经元从神经节隆起沿切向迁移。新皮层深层通常先于浅层形成。",
+    "ja": "神経上皮前駆細胞と放射状グリアが分裂する。皮質の興奮性ニューロンは主に放射状に移動し、多くの介在ニューロンは神経節隆起から接線方向に移動する。新皮質の深層は一般に表層より先に形成される。",
+    "de": "Neuroepitheliale Vorläuferzellen und radiale Glia teilen sich. Exzitatorische kortikale Neuronen wandern überwiegend radial, viele Interneuronen dagegen tangential aus den ganglionären Eminenzen. Tiefe neokortikale Schichten entstehen meist vor den oberflächlichen."
+  },
+  "PAX6, EOMES/TBR2, NOTCH signaling and REELIN contribute to progenitor identity, differentiation and cortical organization.": {
+    "fr": "PAX6, EOMES/TBR2, la signalisation NOTCH et REELIN contribuent à l’identité des progéniteurs, à la différenciation et à l’organisation corticale.",
+    "tr": "PAX6, EOMES/TBR2, NOTCH sinyali ve REELIN, progenitör kimliğine, farklılaşmaya ve kortikal organizasyona katkıda bulunur.",
+    "es": "PAX6, EOMES/TBR2, la señalización NOTCH y REELIN contribuyen a la identidad de los progenitores, la diferenciación y la organización cortical.",
+    "ru": "PAX6, EOMES/TBR2, сигнальный путь NOTCH и REELIN участвуют в определении идентичности клеток-предшественников, дифференцировке и организации коры.",
+    "zh": "PAX6、EOMES/TBR2、NOTCH信号和REELIN参与祖细胞身份、分化和皮层组织的建立。",
+    "ja": "PAX6、EOMES/TBR2、NOTCHシグナル、REELINは前駆細胞のアイデンティティー、分化、皮質の構築に寄与する。",
+    "de": "PAX6, EOMES/TBR2, NOTCH-Signalübertragung und REELIN tragen zur Vorläuferzellidentität, Differenzierung und kortikalen Organisation bei."
+  },
+  "Neuronal populations and laminar architecture emerge to support sensory, motor and cognitive circuits.": {
+    "fr": "Des populations neuronales et une architecture laminaire se mettent en place pour soutenir les circuits sensoriels, moteurs et cognitifs.",
+    "tr": "Duyusal, motor ve bilişsel devreleri destekleyecek nöronal popülasyonlar ve tabakalı mimari ortaya çıkar.",
+    "es": "Surgen poblaciones neuronales y una arquitectura laminar que sustentará los circuitos sensoriales, motores y cognitivos.",
+    "ru": "Формируются популяции нейронов и слоистая архитектура, обеспечивающие сенсорные, двигательные и когнитивные сети.",
+    "zh": "神经元群体和层状结构逐渐形成，为感觉、运动和认知回路提供基础。",
+    "ja": "感覚、運動、認知回路を支える神経細胞集団と層構造が形成される。",
+    "de": "Neuronale Populationen und eine laminare Architektur entstehen als Grundlage sensorischer, motorischer und kognitiver Schaltkreise."
+  },
+  "Progenitors and fetal neocortical organization, figure from academic literature.": {
+    "fr": "Progéniteurs et organisation du néocortex fœtal, figure de la littérature scientifique.",
+    "tr": "Progenitörler ve fetal neokorteksin organizasyonu; akademik literatürden şekil.",
+    "es": "Progenitores y organización de la neocorteza fetal, figura de la literatura científica.",
+    "ru": "Клетки-предшественники и организация неокортекса плода: рисунок из научной литературы.",
+    "zh": "祖细胞与胎儿新皮层组织：学术文献中的图示。",
+    "ja": "前駆細胞と胎児新皮質の構築：学術文献の図。",
+    "de": "Vorläuferzellen und Organisation des fetalen Neokortex; Abbildung aus der Fachliteratur."
+  },
+  "Axons follow guidance cues, dendrites grow and synapses form. The transient cortical subplate helps organize thalamocortical connections. Gyri and sulci become progressively more apparent.": {
+    "fr": "Les axones suivent des signaux de guidage, les dendrites croissent et les synapses se forment. La sous-plaque corticale transitoire contribue à l’organisation des connexions thalamocorticales. Les gyri et sillons deviennent progressivement plus visibles.",
+    "tr": "Aksonlar yönlendirme sinyallerini izler, dendritler büyür ve sinapslar oluşur. Geçici kortikal alt plak talamokortikal bağlantıların düzenlenmesine yardımcı olur. Giruslar ve sulkuslar giderek belirginleşir.",
+    "es": "Los axones siguen señales de guía, las dendritas crecen y se forman sinapsis. La subplaca cortical transitoria ayuda a organizar las conexiones talamocorticales. Las circunvoluciones y los surcos se hacen cada vez más evidentes.",
+    "ru": "Аксоны следуют направляющим сигналам, дендриты растут и формируются синапсы. Временная субпластинка коры способствует организации таламокортикальных связей. Извилины и борозды постепенно становятся более выраженными.",
+    "zh": "轴突沿导向信号生长，树突发育并形成突触。暂时性皮层下板有助于组织丘脑皮层连接。脑回和脑沟逐渐变得明显。",
+    "ja": "軸索はガイダンスシグナルに従い、樹状突起が成長し、シナプスが形成される。一過性の皮質サブプレートは視床皮質結合の構築を助ける。脳回と脳溝が次第に明瞭になる。",
+    "de": "Axone folgen Leitsignalen, Dendriten wachsen und Synapsen entstehen. Die vorübergehende kortikale Subplatte unterstützt die Organisation thalamokortikaler Verbindungen. Gyri und Sulci treten zunehmend deutlicher hervor."
+  },
+  "Netrins, semaphorins and neurotrophins participate in guidance and survival; glial proliferation and myelination in selected regions begin prenatally.": {
+    "fr": "Les nétrines, sémaphorines et neurotrophines participent au guidage et à la survie ; la prolifération gliale et la myélinisation de certaines régions commencent avant la naissance.",
+    "tr": "Netrinler, semaforinler ve nörotrofinler yönlendirme ve sağkalıma katkıda bulunur; glial proliferasyon ve belirli bölgelerde miyelinizasyon doğum öncesinde başlar.",
+    "es": "Las netrinas, semaforinas y neurotrofinas participan en la guía y la supervivencia; la proliferación glial y la mielinización de determinadas regiones comienzan antes del nacimiento.",
+    "ru": "Нетрины, семафорины и нейротрофины участвуют в направлении роста и выживании клеток; пролиферация глии и миелинизация отдельных областей начинаются пренатально.",
+    "zh": "Netrin、Semaphorin和神经营养因子参与导向与存活；胶质细胞增殖及某些区域的髓鞘形成在出生前开始。",
+    "ja": "ネトリン、セマフォリン、神経栄養因子は誘導と生存に関与し、グリアの増殖と一部領域の髄鞘形成は出生前から始まる。",
+    "de": "Netrine, Semaphorine und Neurotrophine sind an der Wegfindung und am Überleben beteiligt; Gliazellproliferation und Myelinisierung bestimmter Regionen beginnen pränatal."
+  },
+  "Sensorimotor circuits and early functional networks develop at region-dependent rates.": {
+    "fr": "Les circuits sensorimoteurs et les premiers réseaux fonctionnels se développent à des rythmes variables selon les régions.",
+    "tr": "Sensorimotor devreler ve erken işlevsel ağlar bölgeye bağlı hızlarda gelişir.",
+    "es": "Los circuitos sensoriomotores y las primeras redes funcionales se desarrollan a ritmos que dependen de la región.",
+    "ru": "Сенсомоторные цепи и ранние функциональные сети развиваются с различной скоростью в зависимости от области.",
+    "zh": "感觉运动回路和早期功能网络以区域特异性的速度发育。",
+    "ja": "感覚運動回路と初期の機能的ネットワークは領域に応じた速度で発達する。",
+    "de": "Sensomotorische Schaltkreise und frühe funktionelle Netzwerke entwickeln sich mit regional unterschiedlicher Geschwindigkeit."
+  },
+  "Gross anatomy of a human fetal brain; exact specimen age is unspecified in the source.": {
+    "fr": "Anatomie macroscopique d’un cerveau fœtal humain ; l’âge exact du spécimen n’est pas précisé dans la source.",
+    "tr": "İnsan fetal beyninin makroskopik anatomisi; örneğin kesin yaşı kaynakta belirtilmemiştir.",
+    "es": "Anatomía macroscópica de un cerebro fetal humano; la fuente no especifica la edad exacta de la muestra.",
+    "ru": "Макроскопическая анатомия головного мозга плода человека; точный возраст образца в источнике не указан.",
+    "zh": "人类胎儿脑的大体解剖；来源未注明标本的确切胎龄。",
+    "ja": "ヒト胎児脳の肉眼解剖：標本の正確な胎齢は出典に記載されていない。",
+    "de": "Makroskopische Anatomie eines menschlichen fetalen Gehirns; das genaue Alter des Präparats ist in der Quelle nicht angegeben."
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
