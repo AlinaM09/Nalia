@@ -23,11 +23,34 @@ try{
   assert.equal(await language(),code,'home reload '+code);
   assert.equal(await page.locator('html').getAttribute('lang'),code);
  }
+ // Check every explicitly authored main-page data-en dictionary key without executing source HTML.
+ const mainSource=await fs.readFile('index.html','utf8');
+ const rawKeys=[...new Set([...mainSource.matchAll(/<[^>]*\bdata-en=(?:"([^"]*)"|'([^']*)')[^>]*>/g)].map(m=>m[1]??m[2]))];
+ const mainCoverage=await page.evaluate(keys=>{
+  const decoder=document.createElement('textarea');
+  const locales=['fr','de','es','tr','ru','zh','ja'];
+  const unique=[...new Set(keys.map(key=>{decoder.innerHTML=key;return decoder.value;}))];
+  const missing=unique.flatMap(key=>locales.filter(l=>!window.rnTranslationBatch?.[key]?.[l]).map(locale=>({key,locale})));
+  return {keys:unique.length,missing};
+ },rawKeys);
+ report.mainStaticDictionary=mainCoverage;
+ assert.deepEqual(mainCoverage.missing,[],'Main static data-en dictionary coverage');
  await setMain('fr');
  await go('nalia-medical-investigations.html');
  assert.equal(await language(),'fr');
  assert.equal(await page.locator('[data-filter="FIV"]').innerText(),'FIV / fertilité (16)');
  assert.equal(await page.locator('#atlas summary strong').first().innerText(),'Consultation du couple');
+ // These are actual DOM assertions, not merely dictionary-presence checks.
+ const atlasIntro='Două trasee: evaluarea reproductivă înainte și în timpul FIV, respectiv diagnosticul și monitorizarea bolii Parkinson. Fiecare fișă explică scopul, pregătirea pacientului, recoltarea sau examinarea, tehnologia de laborator și semnificația rezultatului.';
+ for(const code of codes){
+  await page.locator('#nalia-page-language').selectOption(code);
+  const expected=await page.evaluate(([source,locale])=>window.NaliaLocale.lookup(source,locale),[atlasIntro,code]);
+  await page.waitForFunction(value=>document.querySelector('.intro > p')?.textContent===value,expected);
+  assert.equal(await page.locator('.intro > p').first().textContent(),expected);
+  if(code!=='ro')assert.notEqual(expected,atlasIntro);
+ }
+ await page.locator('#nalia-page-language').selectOption('fr');
+
  await page.locator('[data-filter="Parkinson"]').click();
  await page.waitForFunction(()=>document.querySelectorAll('#atlas details').length===12);
  assert.equal(await page.locator('#atlas summary strong').first().innerText(),'Consultation neurologique et examen moteur');
@@ -61,6 +84,16 @@ try{
  await go('index.html');assert.equal(await language(),'ro');
  await setMain('de');await go('nalia-research-data.html');assert.equal(await language(),'de');
  assert.equal(await page.getByRole('button',{name:'Importieren',exact:true}).count(),1);
+ const dataIntro='Analiza reproductibilă a seturilor de date proprii, cu selecția variabilelor și calculul indicatorilor numerici în browser.';
+ for(const code of codes){
+  await page.locator('#nalia-page-language').selectOption(code);
+  const expected=await page.evaluate(([source,locale])=>window.NaliaLocale.lookup(source,locale),[dataIntro,code]);
+  await page.waitForFunction(value=>document.querySelector('main > h1 + p')?.textContent===value,expected);
+  assert.equal(await page.locator('main > h1 + p').textContent(),expected);
+  if(code!=='ro')assert.notEqual(expected,dataIntro);
+ }
+ await page.locator('#nalia-page-language').selectOption('de');
+
  await page.locator('#nalia-page-language').selectOption('en');
  await page.getByRole('button',{name:'Import',exact:true}).waitFor();
  // Check numeric invariance, visible interpretation, and unmodified imported column labels.
