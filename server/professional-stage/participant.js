@@ -5,7 +5,7 @@ if(!["127.0.0.1","localhost"].includes(location.hostname))return;
 const start=$("start"),finish=$("finish");
 if(!start||!finish)return;
 let active=null,saved=null,busy=false,epoch=0,joining=false,bypass=false;
-const params=new URLSearchParams(location.hash.slice(1)),autoLink=params.has('lot')&&params.has('access'),domain=location.pathname.match(/nalia-(amf|bfkt|aml|amg)-demo\.html$/i)?.[1]?.toUpperCase();
+const params=new URLSearchParams(location.hash.slice(1)),stableLink=params.get('stable')==='1'&&params.has('access'),autoLink=stableLink||(params.has('lot')&&params.has('access')),domain=location.pathname.match(/nalia-(amf|bfkt|aml|amg)-demo\.html$/i)?.[1]?.toUpperCase();
 function add(tag,p,text){const e=document.createElement(tag);if(text)e.textContent=text;p.append(e);return e}
 const panel=document.createElement("fieldset");panel.className="consent-panel";add("legend",panel,"Centralizare PostgreSQL — exclusiv test sintetic");
 add("p",panel,autoLink?"La final, răspunsurile sintetice sunt transmise automat în baza de test. Utilizați exclusiv date fictive.":"Introduceți invitația de test alocată de cercetător. La final, răspunsurile sintetice sunt transmise automat în baza de test. Utilizați exclusiv date fictive.");
@@ -25,7 +25,7 @@ if(joining)return;
 if(!document.getElementById("participation-consent").checked||!consent.checked){joinStatus.textContent="Bifați ambele acorduri pentru a începe.";return}
 joining=true;start.disabled=true;const e=++epoch;
 joinStatus.textContent="Se generează codul individual…";
-try{const res=await fetch("/api/stage/participant/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cohort:params.get("lot"),domain,signature:params.get("access"),consent_given:true,mode:"demo"}),cache:"no-store"});const data=await res.json();if(!res.ok||!data.token)throw Error(data.error||"Link indisponibil.");
+try{const res=await fetch("/api/stage/participant/"+(stableLink?"stable-join":"join"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(stableLink?{domain,code:params.get("access"),consent_given:true,mode:"demo"}:{cohort:params.get("lot"),domain,signature:params.get("access"),consent_given:true,mode:"demo"}),cache:"no-store"});const data=await res.json();if(!res.ok||!data.token)throw Error(data.error||"Link indisponibil.");
 if(e!==epoch)return;
 if(!document.getElementById("participation-consent").checked||!consent.checked){joinStatus.textContent="Acordul a fost retras; reluați dacă doriți.";return}
 active={cohort:data.cohort,token:data.token};saved=null;status.textContent="";retry.hidden=true;joinStatus.textContent="Cod individual alocat.";start.disabled=false;bypass=true;start.click();

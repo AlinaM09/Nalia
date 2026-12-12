@@ -193,6 +193,38 @@ class Test(unittest.TestCase):
                     c.execute("SET ROLE nalia_stage_runtime");c.execute(sql)
 
 
+    def test_stable_access(self):
+        admin=secrets.token_urlsafe(32);origin="https://staging.example.test"
+        app=make_app(DSN,stage.token_hash(admin),origin,access_master=secrets.token_hex(32))
+        def req(path,data=None,token=""):
+            b=json.dumps(data).encode() if data is not None else b""
+            env={"REQUEST_METHOD":"POST" if data is not None else "GET","PATH_INFO":"/api/stage/"+path,"CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(b)),"wsgi.input":io.BytesIO(b),"HTTP_ORIGIN":origin,"HTTP_AUTHORIZATION":"Bearer "+token if token else ""}
+            result={}
+            def start(status,headers):result["status"]=int(status.split()[0])
+            out=json.loads(b"".join(app(env,start)))
+            return result["status"],out
+        self.assertEqual(req("admin/access-registry")[0],401)
+        reg=req("admin/access-registry",token=admin)[1]["routes"]
+        self.assertEqual(len({r[k]["code"] for r in reg for k in ("participant","expert")}),8)
+        d=reg[0]["domain"];cid=self.s.create(d);self.s.control(cid,"open")
+        self.assertEqual(req("admin/bind-access",{"role":"participant","cohort":str(cid)},admin)[0],200)
+        join={"domain":d,"code":reg[0]["participant"]["code"],"consent_given":True,"mode":"demo"}
+        self.assertEqual(req("expert/stable-join",join)[0],400)
+        self.assertEqual(req("participant/stable-join",{**join,"domain":"AML"})[0],400)
+        a=req("participant/stable-join",join)[1];b=req("participant/stable-join",join)[1]
+        self.assertNotEqual(a["token"],b["token"]);self.assertEqual(a["cohort"],str(cid))
+        self.s.control(cid,"paused");self.assertEqual(req("participant/stable-join",join)[0],400)
+        self.s.control(cid,"open")
+        for j in range(10):
+            _,t=self.s.issue(cid);self.s.submit(cid,t,session(d,"A" if j<5 else "B"))
+        self.s.control(cid,"closed");self.s.release(cid)
+        self.assertEqual(req("admin/bind-access",{"role":"expert","cohort":str(cid)},admin)[0],200)
+        ej={**join,"code":reg[0]["expert"]["code"]}
+        a=req("expert/stable-join",ej)[1];b=req("expert/stable-join",ej)[1]
+        self.assertNotEqual(a["token"],b["token"])
+        self.assertEqual(req("expert/profile",token=a["token"])[1]["profile"]["domain"],d)
+        self.assertEqual(req("admin/access-registry",token=admin)[1]["routes"][0]["expert"]["code"],ej["code"])
+        self.assertEqual(req("participant/stable-join",join)[0],400)
     def test_shared_link_automatic_credentials(self):
         from urllib.parse import urlsplit,parse_qs
         admin=secrets.token_urlsafe(32)

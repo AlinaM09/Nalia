@@ -12,6 +12,12 @@ CREATE TABLE IF NOT EXISTS nalia_stage.cohorts (
  closed_at timestamptz,
  CHECK((phase='closed')=(closed_at IS NOT NULL))
 );
+CREATE TABLE IF NOT EXISTS nalia_stage.access_routes (
+ role text NOT NULL CHECK(role IN ('participant','expert')),
+ domain text NOT NULL CHECK(domain IN ('AMF','BFKT','AML','AMG')),
+ cohort_id uuid NOT NULL REFERENCES nalia_stage.cohorts(id),
+ PRIMARY KEY(role,domain)
+);
 CREATE TABLE IF NOT EXISTS nalia_stage.invitations (
  id uuid PRIMARY KEY,
  cohort_id uuid NOT NULL REFERENCES nalia_stage.cohorts(id),

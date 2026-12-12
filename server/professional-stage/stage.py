@@ -63,6 +63,45 @@ class Stage:
             rows=c.execute("SELECT id,domain,phase,created_at FROM nalia_stage.cohorts ORDER BY domain,created_at DESC,id").fetchall()
             return [{"cohort":str(i),"domain":d,"phase":p,"created_at":t.isoformat()} for i,d,p,t in rows]
 
+    def stable_cohort(self,role,domain):
+        if role not in ("participant","expert") or domain not in CAT:raise ValueError("Invalid access route")
+        with self.connect() as c:
+            row=c.execute("SELECT cohort_id FROM nalia_stage.access_routes WHERE role=%s AND domain=%s",(role,domain)).fetchone()
+            if row:
+                cid=row[0]
+                d,phase=self.cohort(c,cid)
+                if d!=domain or (role=="participant" and phase!="open") or (role=="expert" and (phase!="closed" or not c.execute("SELECT 1 FROM nalia_stage.snapshots s JOIN nalia_stage.releases r ON r.snapshot_id=s.id WHERE s.cohort_id=%s",(cid,)).fetchone())):raise ValueError("Access route inactive")
+                return cid
+            # A unique eligible existing lot is safe; never guess between several lots.
+            if role=="participant":
+                rows=c.execute("SELECT id FROM nalia_stage.cohorts WHERE domain=%s AND phase='open' LIMIT 2",(domain,)).fetchall()
+            else:
+                rows=c.execute("SELECT c.id FROM nalia_stage.cohorts c JOIN nalia_stage.snapshots s ON s.cohort_id=c.id JOIN nalia_stage.releases r ON r.snapshot_id=s.id WHERE c.domain=%s AND c.phase='closed' LIMIT 2",(domain,)).fetchall()
+            if len(rows)!=1:raise ValueError("Select an eligible lot in the researcher portal")
+            self.cohort(c,rows[0][0])
+            return rows[0][0]
+    def bind_access(self,role,cid):
+        if role not in ("participant","expert"):raise ValueError("Invalid access role")
+        with self.connect() as c:
+            domain,phase=self.cohort(c,cid,True)
+            if role=="participant" and phase!="open":raise ValueError("Open lot required")
+            if role=="expert" and (phase!="closed" or not c.execute("SELECT 1 FROM nalia_stage.snapshots s JOIN nalia_stage.releases r ON r.snapshot_id=s.id WHERE s.cohort_id=%s",(cid,)).fetchone()):raise ValueError("Authorized release required")
+            c.execute("INSERT INTO nalia_stage.access_routes(role,domain,cohort_id) VALUES (%s,%s,%s) ON CONFLICT(role,domain) DO UPDATE SET cohort_id=EXCLUDED.cohort_id",(role,domain,cid))
+            return domain
+    def auto_expert(self,domain):
+        cid=self.stable_cohort("expert",domain)
+        token=secrets.token_urlsafe(32)
+        with self.connect() as c:
+            d,phase=self.cohort(c,cid,True)
+            if d!=domain or phase!="closed":raise ValueError("Access inactive")
+            row=c.execute("SELECT s.id FROM nalia_stage.snapshots s JOIN nalia_stage.releases r ON r.snapshot_id=s.id WHERE s.cohort_id=%s",(cid,)).fetchone()
+            if not row:raise ValueError("Release required")
+            if c.execute("SELECT count(*) FROM nalia_stage.expert_assignments WHERE snapshot_id=%s",(row[0],)).fetchone()[0]>=200:raise ValueError("Synthetic assignment limit reached")
+            aid=uuid.uuid4()
+            code="DEMO-"+secrets.token_hex(10).upper()
+            c.execute("INSERT INTO nalia_stage.expert_assignments(id,snapshot_id,evaluator_code,token_digest,expires_at) VALUES (%s,%s,%s,%s,%s)",(aid,row[0],code,token_hash(token),expires(24)))
+            audit(c,cid,"assign")
+        return aid,token
     def create(self,domain):
         if domain not in CAT:raise ValueError("Unknown domain")
         cid=uuid.uuid4()

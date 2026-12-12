@@ -13,6 +13,7 @@ REVOKE ALL ON ALL TABLES IN SCHEMA nalia_stage FROM nalia_stage_runtime;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA nalia_stage FROM nalia_stage_runtime;
 GRANT USAGE ON SCHEMA nalia_stage TO nalia_stage_runtime;
 GRANT SELECT, INSERT ON nalia_stage.cohorts,nalia_stage.invitations,nalia_stage.responses,nalia_stage.snapshots,nalia_stage.releases,nalia_stage.expert_assignments,nalia_stage.ratings TO nalia_stage_runtime;
+GRANT SELECT, INSERT, UPDATE ON nalia_stage.access_routes TO nalia_stage_runtime;
 GRANT UPDATE (phase,closed_at) ON nalia_stage.cohorts TO nalia_stage_runtime;
 GRANT UPDATE (revoked_at,consumed_at) ON nalia_stage.invitations TO nalia_stage_runtime;
 GRANT UPDATE (revoked_at) ON nalia_stage.expert_assignments TO nalia_stage_runtime;

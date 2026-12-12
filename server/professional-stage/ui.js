@@ -19,6 +19,7 @@ function exportReport(format){if(!latest||latest.cohort!==cohort){$("status").te
 function adminWork(initialCohorts){
  const p=$("work"),e=generation;p.replaceChildren();
  const section=el("section",p);el("h2",section,"Distribuire automată către respondenți");el("p",section,"Alege specializarea și pregătește linkul de test. Codurile individuale sunt generate automat la începerea evaluării.");
+ const registry=el("section",p);el("h2",registry,"Registrul accesului standard");const regBody=el("div",registry);let fixedEnabled=false;
  const grid=el("div",section);grid.className="cohort-grid";
  const advanced=el("details",p);el("summary",advanced,"Administrare avansată și rezultate");
  const a=el("section",advanced),selected=el("h3",a,"Selectează o specializare pentru rezultate");
@@ -43,7 +44,8 @@ function adminWork(initialCohorts){
    c.pause.disabled=locked||v?.phase!=="open";
   }
  }
- async function load(){const v=await api("admin/cohorts");if(valid()){saved=v.cohorts;paint()}}
+ async function loadRegistry(){const v=await api("admin/access-registry");if(!valid())return;fixedEnabled=v.enabled;regBody.replaceChildren();if(!v.enabled){el("p",regBody,"Accesul standard nu este configurat.");return}for(const row of v.routes){const a=el("article",regBody);el("h3",a,row.domain);for(const role of ["participant","expert"]){const r=row[role],name=role==="participant"?"Respondenți":"Specialiști";el("p",a,name+" — "+(r.active?"activ":"în așteptarea lotului"));const l=el("input",label(a,"Link standard "+name));l.readOnly=true;l.value=r.url;el("p",a,"Cod standard: "+r.code);button(a,"Copiază "+name,async()=>{try{await navigator.clipboard.writeText(r.url)}catch{l.focus();l.select()}})}}}
+ async function load(){const v=await api("admin/cohorts");if(valid()){saved=v.cohorts;paint();await loadRegistry()}}
  async function act(fn){if(locked||!valid())return;locked=true;paint();try{await fn();if(valid()){$("status").textContent="Operațiune confirmată.";await refresh()}}catch(err){if(valid())$("status").textContent=err.message}finally{locked=false;if(valid())paint()}}
  async function selectLot(id,d){if(!valid())return;const v=await api("admin/profile",{cohort:id});if(!valid())return;cohort=id;selected.textContent="Rezultate — "+v.profile.domain;output.textContent="";renderProfile(id,v)}
  async function prepare(d,forceNew=false){
@@ -57,7 +59,7 @@ function adminWork(initialCohorts){
   if(v.phase==="closed")throw Error("Lotul este închis. Alege un lot deschis sau creează unul nou.");
   if(v.phase==="paused"){await api("admin/control",{cohort:v.cohort,phase:"open"});if(!valid())return;await load()}
   const result=await api("admin/share-link",{cohort:v.cohort});if(!valid())return;
-  links.set(v.cohort,result.url);await selectLot(v.cohort,d);paint();
+  if(fixedEnabled){await api("admin/bind-access",{role:"participant",cohort:v.cohort});await loadRegistry()}links.set(v.cohort,result.url);await selectLot(v.cohort,d);paint();
  }
  for(const [d,name] of Object.entries(domains)){
   const card=el("article",grid);card.className="cohort-card";card.dataset.domain=d;el("h3",card,d+" — "+name);
@@ -73,17 +75,19 @@ function adminWork(initialCohorts){
  }
  button(section,"Actualizează loturile",()=>act(load));
  button(a,"Închide definitiv lotul selectat",()=>{if(cohort&&confirm("Închidere definitivă a lotului sintetic selectat?"))act(async()=>{await api("admin/control",{cohort,phase:"closed"});links.delete(cohort);await load()})});
- button(a,"Autorizează profilul agregat (prag test 10/5)",()=>act(async()=>{if(!cohort)throw Error("Selectează un lot.");await api("admin/release",{cohort,minimum_n:10,minimum_cell:5})}));
+ button(a,"Autorizează profilul agregat (prag test 10/5)",()=>act(async()=>{if(!cohort)throw Error("Selectează un lot.");await api("admin/release",{cohort,minimum_n:10,minimum_cell:5});if(fixedEnabled){await api("admin/bind-access",{role:"expert",cohort});await loadRegistry()}}));
  button(a,"Alocă acces specialist (24 h)",()=>act(async()=>{if(!cohort)throw Error("Selectează un lot.");const bytes=crypto.getRandomValues(new Uint8Array(8)),code="DEMO-"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();const v=await api("admin/assign",{cohort,code,hours:24});output.textContent="Cod specialist: "+code+"\\nAlocare: "+v.assignment+"\\nCheie individuală: "+v.token}));
+ button(a,"Activează accesul standard specialist pentru lotul selectat",()=>act(async()=>{if(!cohort||!fixedEnabled)throw Error("Selectează un lot autorizat.");await api("admin/bind-access",{role:"expert",cohort});await loadRegistry()}));
  const tech=el("details",a);el("summary",tech,"Opțiuni tehnice de securitate");
  button(tech,"Generează invitație individuală (24 h)",()=>act(async()=>{if(!cohort)throw Error("Selectează un lot.");const v=await api("admin/invite",{cohort,hours:24});output.textContent="Lot: "+cohort+"\\nInvitație: "+v.invitation+"\\nToken DEMO: "+v.token}));
  const inv=el("input",label(tech,"Identificator invitație de revocat "));button(tech,"Revocă invitația",()=>act(async()=>{await api("admin/revoke",{cohort,invitation:inv.value.trim()})}));
  const asg=el("input",label(tech,"Identificator alocare specialist de revocat "));button(tech,"Revocă accesul specialistului",()=>act(async()=>{await api("admin/revoke-expert",{cohort,assignment:asg.value.trim()})}));
  button(a,"Export raport JSON",()=>exportReport("json"));button(a,"Export tabele CSV",()=>exportReport("csv"));button(a,"Ascunde credențialele afișate",()=>{output.textContent="";links.clear();paint()});
- paint();
+ paint();loadRegistry().catch(err=>{if(valid())regBody.textContent=err.message});
 }
 function ratingGroup(parent,name,statement,withheld=false){el("p",parent,statement);const g=el("div",parent);g.className="rating";g.setAttribute("role","group");g.setAttribute("aria-label",statement);for(const [value,title] of [["1","Dezacord total"],["2","Dezacord"],["3","Neutru"],["4","Acord"],["5","Acord total"],["NE","Neevaluabil"]]){const l=label(g,""),r=el("input",l);r.type="radio";r.name=name;r.value=value;r.required=true;r.disabled=withheld&&value!=="NE";if(withheld&&value==="NE")r.checked=true;l.append(" "+title)}}
 async function expertWork(){const e=generation,token=credential;const v=await api("expert/profile",undefined,token);if(e!==generation)return;const p=$("work");p.replaceChildren();el("h2",p,v.profile.domain+" · "+v.profile.n+" sesiuni");el("p",p,"Profil fixat, destinat exclusiv testului sintetic. Evaluați separat interpretările și reprezentările. Selectați NE dacă informațiile sau imaginile necesare sunt indisponibile.");const form=el("form",p);for(const b of v.profile.blocks){const f=el("fieldset",form);el("legend",f,b.id+" — "+b.title);const rows=b.items.map(id=>v.profile.items.find(i=>i.id===id));for(const i of rows)drawItem(f,i,true);ratingGroup(f,b.id,b.statement,rows.some(i=>i.suppressed));ratingGroup(f,b.id+"_scientific_accuracy","Reprezentările vizuale sunt corecte din punct de vedere științific.");ratingGroup(f,b.id+"_visual_relevance","Reprezentările vizuale sunt adecvate interpretării biomedicale a blocului.");const notes=el("textarea",label(f,"Observații profesionale (opțional, exclusiv fictive, fără date personale)"));notes.name=b.id+"_notes";notes.maxLength=500;notes.rows=3;}
 const l=label(form,""),c=el("input",l);c.type="checkbox";c.required=true;l.append(" Îmi exprim acordul voluntar pentru evaluarea sintetică demonstrativă. Nu introduc date personale.");const b=el("button",form,"Transmite evaluarea DEMO");b.type="submit";form.onsubmit=async ev=>{ev.preventDefault();if(!c.checked||e!==generation)return;b.disabled=true;const fd=new FormData(form),value=k=>fd.get(k)==="NE"?"NE":Number(fd.get(k)),ratings=Object.fromEntries(v.profile.blocks.map(b=>[b.id,{agreement:value(b.id),scientific_accuracy:value(b.id+"_scientific_accuracy"),visual_relevance:value(b.id+"_visual_relevance"),notes:String(fd.get(b.id+"_notes")||"").trim()}]));try{await api("expert/rate",{snapshot:v.snapshot,ratings,consent_given:true,mode:"demo"},token);if(e===generation){p.replaceChildren();el("h2",p,"Evaluare înregistrată");credential=""}}catch(err){if(e===generation){$("status").textContent=err.message;b.disabled=false}}}}
-$("login").onclick=async()=>{const t=$("token").value.trim();reset();credential=t;try{if(admin){const e=generation;const v=await api("admin/cohorts",undefined,t);if(e!==generation)return;adminWork(v.cohorts);$("status").textContent="Acces cercetător confirmat."}else{await expertWork();$("status").textContent="Profil încărcat."}}catch(e){$("status").textContent=e.message;credential=""}};
+const fixedExpert=!admin?new URLSearchParams(location.hash.slice(1)):null;const fixedExpertLink=fixedExpert?.has("domain")&&fixedExpert?.has("access");if(fixedExpertLink){$("credential-label").parentElement.hidden=true;$("access-help").textContent="Acces standard specialist "+fixedExpert.get("domain")+" — exclusiv test sintetic. Apasă pentru a începe o sesiune individuală."}
+$("login").onclick=async()=>{const t=$("token").value.trim();reset();credential=t;try{if(fixedExpertLink){const e=generation;const v=await api("expert/stable-join",{domain:fixedExpert.get("domain"),code:fixedExpert.get("access"),consent_given:true,mode:"demo"},"");if(e!==generation)return;credential=v.token;}if(admin){const e=generation;const v=await api("admin/cohorts",undefined,t);if(e!==generation)return;adminWork(v.cohorts);$("status").textContent="Acces cercetător confirmat."}else{await expertWork();$("status").textContent="Profil încărcat."}}catch(e){$("status").textContent=e.message;credential=""}};
 setInterval(refresh,3000);

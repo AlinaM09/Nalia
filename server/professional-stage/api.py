@@ -2,12 +2,28 @@
 import hashlib,hmac,json,re,uuid
 from stage import Stage,token_hash
 MAX_BODY=65536
-def make_app(dsn,admin_digest,origin,keys=None):
+def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
     if not re.fullmatch(r"[a-f0-9]{64}",admin_digest):raise ValueError("Invalid administrator digest")
     if not isinstance(origin,str) or not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]+)?|http://127\.0\.0\.1:[0-9]+",origin):raise ValueError("Invalid staging origin")
     store=Stage(dsn,keys)
     def share_signature(cid,domain):
         return hmac.new(bytes.fromhex(admin_digest),("NALIA-SYNTHETIC-LINK-1|"+str(cid)+"|"+domain).encode("ascii"),hashlib.sha256).hexdigest()
+    if access_master is not None and not re.fullmatch(r"[a-f0-9]{64}",access_master):raise ValueError("Invalid stable access master")
+    domains=("AMF","AML","BFKT","AMG")
+    def stable_code(role,domain):
+        return hmac.new(bytes.fromhex(access_master),("NALIA-STABLE-1|"+role+"|"+domain).encode("ascii"),hashlib.sha256).hexdigest()[:32]
+    def stable_registry():
+        rows=[]
+        for d in domains:
+            row={"domain":d}
+            for role in ("participant","expert"):
+                code=stable_code(role,d)
+                url=origin+("/nalia-"+d.lower()+"-demo.html#stable=1&access="+code if role=="participant" else "/stage/expert#domain="+d+"&access="+code)
+                try:target=str(store.stable_cohort(role,d))
+                except ValueError:target=None
+                row[role]={"code":code,"url":url,"cohort":target,"active":target is not None}
+            rows.append(row)
+        return rows
     def app(env,start):
         def send(status,obj):
             body=json.dumps(obj,ensure_ascii=False,separators=(",",":")).encode()
@@ -19,6 +35,26 @@ def make_app(dsn,admin_digest,origin,keys=None):
             return send("200 OK",{"mode":"synthetic-staging","real_collection":False,"version":"NALIA-PROF-STAGE-0.1"})
         if method not in ("GET","POST"):return send("405 Method Not Allowed",{"error":"Method unavailable"})
         if method=="POST" and env.get("HTTP_ORIGIN")!=origin:return send("403 Forbidden",{"error":"Origin refused"})
+        if path in ("/api/stage/participant/stable-join","/api/stage/expert/stable-join") and method=="POST":
+            try:
+                if access_master is None:raise ValueError()
+                length=int(env.get("CONTENT_LENGTH") or "0")
+                if not 0<length<=2048 or env.get("CONTENT_TYPE","").split(";")[0]!="application/json":raise ValueError()
+                data=json.loads(env["wsgi.input"].read(length))
+                if not isinstance(data,dict) or set(data)!={"domain","code","consent_given","mode"} or data["mode"]!="demo" or data["consent_given"] is not True:raise ValueError()
+                role="participant" if "/participant/" in path else "expert"
+                domain=data["domain"];code=data["code"]
+                if domain not in domains or not isinstance(code,str) or not re.fullmatch(r"[a-f0-9]{32}",code) or not hmac.compare_digest(code,stable_code(role,domain)):raise ValueError()
+                if role=="participant":
+                    cid=store.stable_cohort(role,domain);iid,t=store.auto_invite(cid,domain)
+                    out={"cohort":str(cid),"invitation":str(iid),"token":t}
+                else:
+                    aid,t=store.auto_expert(domain);out={"assignment":str(aid),"token":t}
+                return send("200 OK",out)
+            except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+                return send("400 Bad Request",{"error":"Acces DEMO indisponibil. Verificați specializarea, codul și activarea lotului."})
+            except Exception:
+                return send("503 Service Unavailable",{"error":"Serviciul de test este temporar indisponibil."})
         if path=="/api/stage/participant/join" and method=="POST":
             try:
                 length=int(env.get("CONTENT_LENGTH") or "0")
@@ -54,7 +90,13 @@ def make_app(dsn,admin_digest,origin,keys=None):
             def fields(*names):
                 if set(data)!=set(names):raise ValueError()
             def cid(s):return uuid.UUID(s)
-            if path=="/api/stage/admin/cohorts" and method=="GET":
+            if path=="/api/stage/admin/access-registry" and method=="GET":
+                out={"enabled":access_master is not None,"routes":stable_registry() if access_master else []}
+            elif path=="/api/stage/admin/bind-access" and method=="POST":
+                fields("role","cohort")
+                if not access_master:raise ValueError()
+                out={"domain":store.bind_access(data["role"],cid(data["cohort"]))}
+            elif path=="/api/stage/admin/cohorts" and method=="GET":
                 out={"cohorts":store.list_cohorts()}
             elif path=="/api/stage/admin/create" and method=="POST":
                 fields("domain");out={"cohort":str(store.create(data["domain"]))}

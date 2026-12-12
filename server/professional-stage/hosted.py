@@ -24,14 +24,14 @@ def original_image_origins():
 IMAGE_ORIGINS=original_image_origins()
 PAGE_CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: "+" ".join(IMAGE_ORIGINS)+"; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
-def build_app(dsn,origin,secret):
+def build_app(dsn,origin,secret,access_master=None):
     u=urlsplit(origin)
     if u.scheme!="https" or not u.hostname or not u.hostname.endswith(".onrender.com") or u.path not in ("","/") or u.port or u.query or u.fragment or u.username:
         raise RuntimeError("Expected Render HTTPS origin")
     origin="https://"+u.hostname
     if not isinstance(secret,str) or not re.fullmatch(r"[A-Za-z0-9_+/=-]{32,128}",secret):
         raise RuntimeError("A private generated admin secret is required")
-    core=make_app(dsn,hashlib.sha256(secret.encode("ascii")).hexdigest(),origin)
+    core=make_app(dsn,hashlib.sha256(secret.encode("ascii")).hexdigest(),origin,access_master=access_master)
     # A bounded, process-local protective throttle for the test sandbox only.
     lock=threading.Lock()
     times=[]
@@ -102,4 +102,4 @@ def create_hosted_app():
         if c.execute("SELECT current_database()").fetchone()[0]!="nalia_synthetic":
             raise RuntimeError("Wrong database for hosted synthetic service")
         c.execute((HERE/"001-schema.sql").read_text(encoding="utf-8"))
-    return build_app(dsn,os.environ["RENDER_EXTERNAL_URL"].rstrip("/"),os.environ["NALIA_STAGE_ADMIN_TOKEN"])
+    return build_app(dsn,os.environ["RENDER_EXTERNAL_URL"].rstrip("/"),os.environ["NALIA_STAGE_ADMIN_TOKEN"],os.environ.get("NALIA_STAGE_ACCESS_MASTER"))
