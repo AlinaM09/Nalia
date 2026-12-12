@@ -26,6 +26,12 @@ try{
   assert.equal(await page.locator('#tab-epi').textContent(),await page.evaluate(()=>window.rnTranslationBatch.Epigenetics[document.documentElement.lang]));
   assert.notEqual(await page.locator('#tab-home').textContent(),await page.locator('#tab-epi').textContent());
   const missingNew=await page.evaluate(()=>rnNewModules.flatMap(([id,ro,en,d,de,opts])=>[en,de,...opts.flatMap(o=>[o[1],o[3]])]).filter(key=>!window.rnTranslationBatch[key]?.[document.documentElement.lang]));assert.deepEqual(missingNew,[],locale+' six newer module dynamic dictionaries');
+  const batch3Keys=["Home","Resources","In vitro fertilization (IVF)","Parkinson genetics","Embryonic development","Stages of in vitro fertilization","Ovarian stimulation","Gonadotropins support antral follicle growth.","Monitoring and trigger","Ultrasound monitors response; final maturation is triggered individually.","Oocyte retrieval","Ultrasound-guided follicular aspiration.","Fertilization","Conventional IVF or ICSI; the image illustrates ICSI.","Embryo culture","Successive divisions produce blastomeres, followed by morula and blastocyst.","Blastocyst assessment","Embryo development assessment supports decisions about subsequent management.","Embryo transfer","The embryo is placed in the uterine cavity using a catheter.","Pregnancy follow-up","β-hCG provides biochemical information; ultrasound assesses pregnancy location and development.","All NALIA modules","IVF and genetic probability in offspring","All parental genotype combinations","At least one a allele","Two a alleles","Genetic transmission and disease manifestation (penetrance)","Physiological model","Illustrative ovarian cycle (28 days)","Male circadian rhythm (24 hours)"];
+  const missingBatch3=await page.evaluate(keys=>keys.filter(key=>!window.rnTranslationBatch[key]?.[document.documentElement.lang]),batch3Keys);
+  assert.deepEqual(missingBatch3,[],locale+' IVF and inheritance dictionary coverage');
+  const mismatches=await page.evaluate(keys=>[...document.querySelectorAll('[data-en]')].filter(e=>keys.includes(e.dataset.en)&&!e.children.length&&e.textContent.trim()!==window.rnTranslationBatch[e.dataset.en][document.documentElement.lang]).map(e=>e.dataset.en),batch3Keys);
+  assert.deepEqual(mismatches,[],locale+' IVF and inheritance rendered leaf text');
+  console.log('PASS batch 3 IVF and inheritance localization',locale);
   console.log('PASS epigenetics and six newer module dictionaries',locale);
  }
  await page.locator('#rnLanguages [data-locale="ro"]').evaluate(e=>e.click());
