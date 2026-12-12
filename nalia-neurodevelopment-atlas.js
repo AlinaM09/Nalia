@@ -611,6 +611,153 @@ Object.assign(ndLocale,{
     "de": "Klinische Manifestation in unterschiedlichem Alter"
   }
 });
+/* Full scientific translations: physiological aging and Parkinson stages 11–14. */
+Object.assign(ndLocale,{
+  "Volumes and white matter properties change differently across regions. Processing speed and functional reserve may change; extensive progressive neuronal loss is more characteristic of certain diseases than healthy aging.": {
+    "fr": "Les volumes et les propriétés de la substance blanche évoluent différemment selon les régions. La vitesse de traitement et la réserve fonctionnelle peuvent changer ; une perte neuronale progressive étendue caractérise davantage certaines maladies que le vieillissement sain.",
+    "tr": "Hacimler ve beyaz cevher özellikleri bölgelere göre farklı biçimde değişir. İşlem hızı ve işlevsel rezerv değişebilir; yaygın ilerleyici nöron kaybı sağlıklı yaşlanmadan çok bazı hastalıkların özelliğidir.",
+    "es": "Los volúmenes y las propiedades de la sustancia blanca cambian de manera diferente según la región. La velocidad de procesamiento y la reserva funcional pueden cambiar; la pérdida neuronal progresiva extensa es más característica de ciertas enfermedades que del envejecimiento saludable.",
+    "ru": "Объёмы и свойства белого вещества изменяются неодинаково в разных областях. Скорость обработки информации и функциональный резерв могут меняться; обширная прогрессирующая потеря нейронов характернее для некоторых заболеваний, чем для здорового старения.",
+    "zh": "不同脑区的体积和白质特性变化各异。信息处理速度和功能储备可能改变；广泛的进行性神经元丢失更常见于某些疾病，而非健康衰老。",
+    "ja": "脳の体積や白質の特性は領域ごとに異なる変化を示す。情報処理速度や機能的予備能は変化しうる。広範な進行性神経細胞脱落は健康な加齢よりも特定の疾患に特徴的である。",
+    "de": "Volumina und Eigenschaften der weißen Substanz verändern sich regional unterschiedlich. Verarbeitungsgeschwindigkeit und funktionelle Reserve können sich ändern; ein ausgeprägter fortschreitender Neuronenverlust ist eher für bestimmte Erkrankungen als für gesundes Altern charakteristisch."
+  },
+  "Metabolic, inflammatory and repair changes can influence resilience; their extent varies among individuals.": {
+    "fr": "Les modifications métaboliques, inflammatoires et des mécanismes de réparation peuvent influencer la résilience ; leur ampleur varie selon les individus.",
+    "tr": "Metabolik, inflamatuvar ve onarım süreçlerindeki değişiklikler dayanıklılığı etkileyebilir; bunların düzeyi kişiden kişiye değişir.",
+    "es": "Los cambios metabólicos, inflamatorios y de reparación pueden influir en la resiliencia; su magnitud varía entre individuos.",
+    "ru": "Метаболические и воспалительные изменения, а также изменения репарации могут влиять на устойчивость; их выраженность индивидуальна.",
+    "zh": "代谢、炎症和修复过程的变化可能影响韧性，其程度因人而异。",
+    "ja": "代謝、炎症、修復機構の変化はレジリエンスに影響しうる。その程度には個人差がある。",
+    "de": "Metabolische, entzündliche und reparative Veränderungen können die Resilienz beeinflussen; ihr Ausmaß variiert individuell."
+  },
+  "Aging is a physiological trajectory; plasticity and function of many networks persist.": {
+    "fr": "Le vieillissement est une trajectoire physiologique ; la plasticité et la fonction de nombreux réseaux persistent.",
+    "tr": "Yaşlanma fizyolojik bir süreçtir; birçok ağın plastisitesi ve işlevi sürer.",
+    "es": "El envejecimiento es una trayectoria fisiológica; persisten la plasticidad y la función de numerosas redes.",
+    "ru": "Старение — физиологическая траектория; пластичность и функция многих сетей сохраняются.",
+    "zh": "衰老是一种生理过程；许多神经网络仍保持可塑性与功能。",
+    "ja": "加齢は生理的な過程であり、多くのネットワークの可塑性と機能は維持される。",
+    "de": "Altern ist ein physiologischer Verlauf; Plastizität und Funktion vieler Netzwerke bleiben erhalten."
+  },
+  "Distinct conceptual trajectories, without quantitative data or a universal age threshold.": {
+    "fr": "Trajectoires conceptuelles distinctes, sans données quantitatives ni seuil d’âge universel.",
+    "tr": "Nicel veri veya evrensel yaş eşiği içermeyen farklı kavramsal seyirler.",
+    "es": "Trayectorias conceptuales distintas, sin datos cuantitativos ni umbral de edad universal.",
+    "ru": "Различные концептуальные траектории без количественных данных или универсального возрастного порога.",
+    "zh": "不同的概念性轨迹，不含定量数据或统一年龄阈值。",
+    "ja": "異なる概念的経過を示す。定量データや普遍的な年齢閾値はない。",
+    "de": "Unterschiedliche konzeptionelle Verläufe ohne quantitative Daten oder universelle Altersgrenze."
+  },
+  "In Parkinson disease, interactions among genetic susceptibility, age and environmental factors can compromise homeostasis. Synaptic, mitochondrial and lysosomal dysfunction can reinforce one another. No universal initiating sequence has been established.": {
+    "fr": "Dans la maladie de Parkinson, les interactions entre susceptibilité génétique, âge et facteurs environnementaux peuvent compromettre l’homéostasie. Les dysfonctions synaptiques, mitochondriales et lysosomales peuvent se renforcer mutuellement. Aucune séquence initiale universelle n’a été établie.",
+    "tr": "Parkinson hastalığında genetik yatkınlık, yaş ve çevresel faktörler arasındaki etkileşimler homeostazı bozabilir. Sinaptik, mitokondriyal ve lizozomal işlev bozuklukları birbirini güçlendirebilir. Evrensel bir başlangıç dizisi gösterilmemiştir.",
+    "es": "En la enfermedad de Parkinson, las interacciones entre susceptibilidad genética, edad y factores ambientales pueden comprometer la homeostasis. Las disfunciones sináptica, mitocondrial y lisosomal pueden reforzarse mutuamente. No se ha establecido una secuencia inicial universal.",
+    "ru": "При болезни Паркинсона взаимодействие генетической предрасположенности, возраста и факторов среды может нарушать гомеостаз. Синаптическая, митохондриальная и лизосомальная дисфункции могут взаимно усиливаться. Универсальная начальная последовательность не установлена.",
+    "zh": "在帕金森病中，遗传易感性、年龄与环境因素之间的相互作用可能破坏稳态。突触、线粒体和溶酶体功能障碍可能相互加剧。尚未确定普遍适用的起始顺序。",
+    "ja": "パーキンソン病では、遺伝的感受性、年齢、環境因子の相互作用が恒常性を損なう可能性がある。シナプス、ミトコンドリア、リソソームの機能障害は相互に増強しうる。普遍的な発症機序の順序は確立されていない。",
+    "de": "Bei der Parkinson-Krankheit können Wechselwirkungen zwischen genetischer Suszeptibilität, Alter und Umweltfaktoren die Homöostase beeinträchtigen. Synaptische, mitochondriale und lysosomale Funktionsstörungen können einander verstärken. Eine universelle initiale Abfolge ist nicht belegt."
+  },
+  "SNCA, LRRK2, GBA1, PINK1 and PRKN illustrate pathways involving protein aggregation, vesicle traffic, lysosomal function and mitochondrial quality control.": {
+    "fr": "SNCA, LRRK2, GBA1, PINK1 et PRKN illustrent des voies impliquant l’agrégation protéique, le trafic vésiculaire, la fonction lysosomale et le contrôle qualité mitochondrial.",
+    "tr": "SNCA, LRRK2, GBA1, PINK1 ve PRKN protein agregasyonu, vezikül trafiği, lizozomal işlev ve mitokondriyal kalite kontrolünü içeren yolakları örnekler.",
+    "es": "SNCA, LRRK2, GBA1, PINK1 y PRKN ilustran vías relacionadas con la agregación proteica, el tráfico vesicular, la función lisosomal y el control de calidad mitocondrial.",
+    "ru": "SNCA, LRRK2, GBA1, PINK1 и PRKN иллюстрируют пути, связанные с агрегацией белков, везикулярным транспортом, функцией лизосом и контролем качества митохондрий.",
+    "zh": "SNCA、LRRK2、GBA1、PINK1 和 PRKN 体现了涉及蛋白质聚集、囊泡运输、溶酶体功能和线粒体质量控制的通路。",
+    "ja": "SNCA、LRRK2、GBA1、PINK1、PRKNは、タンパク質凝集、小胞輸送、リソソーム機能、ミトコンドリア品質管理に関わる経路を例示する。",
+    "de": "SNCA, LRRK2, GBA1, PINK1 und PRKN veranschaulichen Signal- und Funktionswege der Proteinaggregation, des Vesikeltransports, der lysosomalen Funktion und der mitochondrialen Qualitätskontrolle."
+  },
+  "Energy deficits, oxidative stress and synaptic dysfunction can reduce vulnerable neuronal resilience before motor symptoms.": {
+    "fr": "Les déficits énergétiques, le stress oxydatif et la dysfonction synaptique peuvent réduire la résilience des neurones vulnérables avant les symptômes moteurs.",
+    "tr": "Enerji yetersizliği, oksidatif stres ve sinaptik işlev bozukluğu, motor belirtilerden önce hassas nöronların dayanıklılığını azaltabilir.",
+    "es": "Los déficits energéticos, el estrés oxidativo y la disfunción sináptica pueden reducir la resiliencia de las neuronas vulnerables antes de los síntomas motores.",
+    "ru": "Энергетический дефицит, окислительный стресс и синаптическая дисфункция могут снижать устойчивость уязвимых нейронов до появления двигательных симптомов.",
+    "zh": "能量不足、氧化应激和突触功能障碍可能在运动症状出现前降低易损神经元的韧性。",
+    "ja": "エネルギー不足、酸化ストレス、シナプス機能障害は運動症状に先行して脆弱な神経細胞の抵抗力を低下させうる。",
+    "de": "Energiedefizite, oxidativer Stress und synaptische Funktionsstörungen können die Widerstandsfähigkeit vulnerabler Neuronen bereits vor motorischen Symptomen vermindern."
+  },
+  "Molecular network with reciprocal interactions, not an obligatory causal sequence.": {
+    "fr": "Réseau moléculaire avec interactions réciproques, et non une séquence causale obligatoire.",
+    "tr": "Karşılıklı etkileşimleri gösteren moleküler ağ; zorunlu bir nedensel sıra değildir.",
+    "es": "Red molecular con interacciones recíprocas, no una secuencia causal obligatoria.",
+    "ru": "Молекулярная сеть с взаимными взаимодействиями, а не обязательная причинная последовательность.",
+    "zh": "具有双向相互作用的分子网络，而非必然的因果顺序。",
+    "ja": "相互作用を示す分子ネットワークであり、必然的な因果順序ではない。",
+    "de": "Molekulares Netzwerk mit wechselseitigen Interaktionen, keine zwangsläufige Kausalkette."
+  },
+  "Pathology may precede motor signs. Hyposmia, constipation and REM sleep behavior disorder are possible prodromal markers with differing specificity. Trajectories may initially involve different central or peripheral territories.": {
+    "fr": "La pathologie peut précéder les signes moteurs. L’hyposmie, la constipation et le trouble du comportement en sommeil paradoxal sont des marqueurs prodromaux possibles de spécificité variable. Les trajectoires peuvent initialement impliquer différents territoires centraux ou périphériques.",
+    "tr": "Patoloji motor bulgulardan önce başlayabilir. Hiposmi, kabızlık ve REM uykusu davranış bozukluğu, özgüllükleri farklı olası prodromal belirteçlerdir. Hastalık seyri başlangıçta farklı merkezi veya periferik bölgeleri içerebilir.",
+    "es": "La patología puede preceder a los signos motores. La hiposmia, el estreñimiento y el trastorno de conducta del sueño REM son posibles marcadores prodrómicos con distinta especificidad. Las trayectorias pueden implicar inicialmente diferentes territorios centrales o periféricos.",
+    "ru": "Патология может предшествовать двигательным признакам. Гипосмия, запор и расстройство поведения в фазе быстрого сна — возможные продромальные маркеры различной специфичности. На ранних этапах могут вовлекаться различные центральные или периферические области.",
+    "zh": "病理变化可能早于运动体征。嗅觉减退、便秘和快速眼动睡眠行为障碍是可能的前驱期标志物，其特异性各异。疾病进程最初可能涉及不同的中枢或外周区域。",
+    "ja": "病理変化は運動徴候に先行しうる。嗅覚低下、便秘、REM睡眠行動障害は特異度の異なる前駆期マーカー候補である。初期には異なる中枢または末梢領域が関与する場合がある。",
+    "de": "Die Pathologie kann motorischen Zeichen vorausgehen. Hyposmie, Obstipation und REM-Schlaf-Verhaltensstörung sind mögliche prodromale Marker mit unterschiedlicher Spezifität. Zu Beginn können unterschiedliche zentrale oder periphere Bereiche betroffen sein."
+  },
+  "Alpha-synuclein aggregates and altered synaptic function are relevant in many forms of Parkinson disease; propagation patterns are heterogeneous.": {
+    "fr": "Les agrégats d’alpha-synucléine et l’altération de la fonction synaptique sont pertinents dans de nombreuses formes de maladie de Parkinson ; les schémas de propagation sont hétérogènes.",
+    "tr": "Alfa-sinüklein agregatları ve değişen sinaptik işlev, Parkinson hastalığının birçok formunda önemlidir; yayılım örüntüleri heterojendir.",
+    "es": "Los agregados de alfa-sinucleína y la alteración de la función sináptica son relevantes en muchas formas de enfermedad de Parkinson; los patrones de propagación son heterogéneos.",
+    "ru": "Агрегаты альфа-синуклеина и нарушение синаптической функции значимы при многих формах болезни Паркинсона; паттерны распространения неоднородны.",
+    "zh": "α-突触核蛋白聚集及突触功能改变与多种帕金森病形式相关；其传播模式具有异质性。",
+    "ja": "αシヌクレイン凝集体とシナプス機能の変化は多くのパーキンソン病病型に関連する。伝播パターンは多様である。",
+    "de": "Alpha-Synuclein-Aggregate und veränderte synaptische Funktion sind bei vielen Formen der Parkinson-Krankheit relevant; Ausbreitungsmuster sind heterogen."
+  },
+  "Circuit reserve may partially compensate for early changes; isolated markers do not establish diagnosis.": {
+    "fr": "La réserve des circuits peut compenser partiellement les modifications précoces ; des marqueurs isolés ne permettent pas d’établir le diagnostic.",
+    "tr": "Devre rezervi erken değişiklikleri kısmen telafi edebilir; tek başına belirteçler tanı koydurmaz.",
+    "es": "La reserva de los circuitos puede compensar parcialmente los cambios tempranos; los marcadores aislados no establecen el diagnóstico.",
+    "ru": "Функциональный резерв нейронных контуров может частично компенсировать ранние изменения; отдельные маркеры не позволяют установить диагноз.",
+    "zh": "神经环路储备可能部分补偿早期变化；单独的标志物不足以确立诊断。",
+    "ja": "神経回路の予備能は早期変化を部分的に代償しうる。個々のマーカーのみでは診断は確定しない。",
+    "de": "Die Reserve neuronaler Schaltkreise kann frühe Veränderungen teilweise kompensieren; einzelne Marker sichern keine Diagnose."
+  },
+  "Conceptual phases with individual variability and no mandatory intervals.": {
+    "fr": "Phases conceptuelles avec variabilité individuelle, sans intervalles obligatoires.",
+    "tr": "Bireysel değişkenlik gösteren, zorunlu zaman aralıkları olmayan kavramsal evreler.",
+    "es": "Fases conceptuales con variabilidad individual y sin intervalos obligatorios.",
+    "ru": "Концептуальные фазы с индивидуальной вариабельностью, без обязательных временных интервалов.",
+    "zh": "具有个体差异的概念性阶段，无必然时间间隔。",
+    "ja": "個人差を伴う概念的な病期であり、必須の時間間隔はない。",
+    "de": "Konzeptionelle Phasen mit individueller Variabilität und ohne verbindliche Zeitintervalle."
+  },
+  "Loss of dopaminergic neurons in the substantia nigra pars compacta and their striatal terminals reduces dopaminergic modulation of basal ganglia. Bradykinesia, rigidity and resting tremor can occur in differing combinations.": {
+    "fr": "La perte des neurones dopaminergiques de la substance noire pars compacta et de leurs terminaisons striatales réduit la modulation dopaminergique des ganglions de la base. Bradykinésie, rigidité et tremblement de repos peuvent survenir selon différentes combinaisons.",
+    "tr": "Substantia nigra pars compacta bölgesindeki dopaminerjik nöronların ve striatal uçlarının kaybı bazal gangliyonların dopaminerjik modülasyonunu azaltır. Bradikinezi, rijidite ve istirahat tremoru farklı kombinasyonlarda görülebilir.",
+    "es": "La pérdida de neuronas dopaminérgicas de la sustancia negra pars compacta y de sus terminales estriatales reduce la modulación dopaminérgica de los ganglios basales. La bradicinesia, la rigidez y el temblor de reposo pueden aparecer en distintas combinaciones.",
+    "ru": "Утрата дофаминергических нейронов компактной части чёрной субстанции и их стриарных окончаний снижает дофаминергическую модуляцию базальных ганглиев. Брадикинезия, ригидность и тремор покоя могут наблюдаться в различных сочетаниях.",
+    "zh": "黑质致密部多巴胺能神经元及其纹状体末梢的丢失降低基底神经节的多巴胺能调节。运动迟缓、肌强直和静止性震颤可呈不同组合。",
+    "ja": "黒質緻密部のドパミン作動性神経細胞とその線条体終末の脱落により、大脳基底核のドパミン性調節が低下する。運動緩慢、筋強剛、安静時振戦は様々な組み合わせで出現しうる。",
+    "de": "Der Verlust dopaminerger Neuronen der Substantia nigra pars compacta und ihrer striatalen Endigungen vermindert die dopaminerge Modulation der Basalganglien. Bradykinese, Rigor und Ruhetremor können in unterschiedlichen Kombinationen auftreten."
+  },
+  "Lewy bodies and neurites containing alpha-synuclein occur in many cases; neuroinflammation and impaired proteostasis can participate in pathology. Some genetic forms show different neuropathology.": {
+    "fr": "Les corps et neurites de Lewy contenant de l’alpha-synucléine sont présents dans de nombreux cas ; la neuroinflammation et l’altération de la protéostasie peuvent participer à la pathologie. Certaines formes génétiques présentent une neuropathologie différente.",
+    "tr": "Alfa-sinüklein içeren Lewy cisimcikleri ve nöritleri birçok olguda görülür; nöroinflamasyon ve bozulmuş proteostaz patolojiye katkıda bulunabilir. Bazı genetik formlar farklı nöropatoloji gösterir.",
+    "es": "Los cuerpos y neuritas de Lewy que contienen alfa-sinucleína aparecen en muchos casos; la neuroinflamación y la alteración de la proteostasis pueden participar en la patología. Algunas formas genéticas presentan una neuropatología diferente.",
+    "ru": "Тельца и нейриты Леви, содержащие альфа-синуклеин, выявляются во многих случаях; нейровоспаление и нарушение протеостаза могут участвовать в патологии. Некоторые генетические формы имеют иную нейропатологию.",
+    "zh": "许多病例中存在含α-突触核蛋白的路易小体和路易神经突；神经炎症和蛋白质稳态受损可能参与病理过程。某些遗传型具有不同的神经病理特征。",
+    "ja": "多くの症例ではαシヌクレインを含むレビー小体とレビー神経突起がみられる。神経炎症とタンパク質恒常性障害が病態に関与しうる。一部の遺伝性病型では異なる神経病理像を示す。",
+    "de": "Alpha-Synuclein-haltige Lewy-Körperchen und Lewy-Neuriten finden sich in vielen Fällen; Neuroinflammation und gestörte Proteostase können zur Pathologie beitragen. Einige genetische Formen weisen eine andere Neuropathologie auf."
+  },
+  "Circuit alterations can affect movement initiation and amplitude, gait and balance; nonmotor symptoms also reflect involvement of other systems.": {
+    "fr": "Les altérations des circuits peuvent affecter l’initiation et l’amplitude des mouvements, la marche et l’équilibre ; les symptômes non moteurs reflètent également l’implication d’autres systèmes.",
+    "tr": "Devre değişiklikleri hareketin başlatılmasını ve genliğini, yürüyüşü ve dengeyi etkileyebilir; motor dışı belirtiler başka sistemlerin tutulumunu da yansıtır.",
+    "es": "Las alteraciones de los circuitos pueden afectar al inicio y la amplitud del movimiento, la marcha y el equilibrio; los síntomas no motores también reflejan la implicación de otros sistemas.",
+    "ru": "Изменения нейронных контуров могут влиять на инициацию и амплитуду движений, походку и равновесие; немоторные симптомы также отражают вовлечение других систем.",
+    "zh": "神经环路改变可能影响运动启动与幅度、步态和平衡；非运动症状也反映其他系统的受累。",
+    "ja": "神経回路の変化は運動の開始や振幅、歩行、平衡に影響しうる。非運動症状には他の系の関与も反映される。",
+    "de": "Veränderungen neuronaler Schaltkreise können Bewegungsbeginn und -amplitude, Gang und Gleichgewicht beeinträchtigen; nichtmotorische Symptome spiegeln auch die Beteiligung anderer Systeme wider."
+  },
+  "Histopathology micrographs: substantia nigra, Lewy neurites and bodies; real clinical material, not synthetic imagery.": {
+    "fr": "Microphotographies histopathologiques : substance noire, neurites et corps de Lewy ; matériel clinique réel, et non imagerie synthétique.",
+    "tr": "Histopatolojik mikrograflar: substantia nigra, Lewy nöritleri ve cisimcikleri; sentetik görüntü değil, gerçek klinik materyal.",
+    "es": "Micrografías histopatológicas: sustancia negra, neuritas y cuerpos de Lewy; material clínico real, no imágenes sintéticas.",
+    "ru": "Гистопатологические микрофотографии: чёрная субстанция, нейриты и тельца Леви; реальный клинический материал, не синтетические изображения.",
+    "zh": "组织病理学显微图像：黑质、路易神经突和路易小体；真实临床材料，非合成图像。",
+    "ja": "組織病理学的顕微鏡画像：黒質、レビー神経突起、レビー小体。合成画像ではなく実際の臨床材料。",
+    "de": "Histopathologische Mikrofotografien: Substantia nigra, Lewy-Neuriten und Lewy-Körperchen; echtes klinisches Material, keine synthetische Bildgebung."
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
