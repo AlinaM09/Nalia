@@ -1,0 +1,91 @@
+name: NALIA local clinical atlas media
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/nalia-local-clinical-media.yml']
+permissions:
+  contents: write
+concurrency:
+  group: nalia-local-clinical-media
+  cancel-in-progress: false
+jobs:
+  localize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch and validate all six approved source figures
+        shell: bash
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          import hashlib, io, json, pathlib, re, time, urllib.request
+          from PIL import Image
+          page = pathlib.Path('nalia-medical-investigations.html')
+          s = page.read_text(encoding='utf-8')
+          m = re.search(r'^const selectedAtlasMedia=(.*);$', s, re.M)
+          assert m, 'Approved atlas media configuration missing'
+          data = json.loads(m.group(1))
+          assert set(data) == {'elisa','karyo','tug','bp','lcr'}
+          assert sum(map(len, data.values())) == 6
+          out = pathlib.Path('assets/clinical-atlas-approved')
+          out.mkdir(parents=True, exist_ok=True)
+          manifest = []
+          for key, entries in data.items():
+              for i, a in enumerate(entries, 1):
+                  url = a['src']
+                  err = None
+                  for attempt in range(3):
+                      try:
+                          req = urllib.request.Request(url, headers={'User-Agent':'NALIA educational atlas / contact via https://github.com/AlinaM09/Nalia', 'Accept':'image/*'})
+                          with urllib.request.urlopen(req, timeout=30) as resp:
+                              raw = resp.read(25_000_001)
+                              assert len(raw) <= 25_000_000, 'Image exceeds size limit'
+                          im = Image.open(io.BytesIO(raw))
+                          fmt, (w,h) = im.format, im.size
+                          im.verify()
+                          assert fmt in ('JPEG','PNG') and min(w,h) >= 300
+                          break
+                      except Exception as e:
+                          err = e
+                          time.sleep(2**attempt)
+                  else:
+                      raise RuntimeError(f'{key}/{i}: {err}')
+                  dest = out / (f'{key}-{i}.' + ('jpg' if fmt == 'JPEG' else 'png'))
+                  dest.write_bytes(raw)
+                  a['local'] = dest.as_posix()
+                  manifest.append({'investigation':key,'file':a['local'],'source_image':url,'source':a['source'],'credit':a['author'],'license':a['license'],'license_url':a['rights'],'sha256':hashlib.sha256(raw).hexdigest(),'width':w,'height':h})
+                  print(f'PASS {dest}: {w}x{h}, {len(raw)} bytes')
+          s = s[:m.start(1)] + json.dumps(data, ensure_ascii=False, separators=(',',':')) + s[m.end(1):]
+          old = 'selected-atlas-media"><img src="\'+E(a.src)+\'"'
+          new = 'selected-atlas-media"><img src="\'+E(a.local||a.src)+\'"'
+          if old in s:
+              s = s.replace(old,new,1)
+          assert new in s, 'Local image renderer not found'
+          page.write_text(s,encoding='utf-8')
+          (out/'provenance.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          assert len(manifest)==6 and all(pathlib.Path(x['file']).is_file() for x in manifest)
+          PY
+      - name: Check JavaScript and publish one atomic commit
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re, pathlib, subprocess, tempfile
+          s=pathlib.Path('nalia-medical-investigations.html').read_text()
+          for m in re.finditer(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>',s,re.I):
+              if m.group(1).strip():
+                  with tempfile.NamedTemporaryFile(suffix='.js',mode='w') as f:
+                      f.write(m.group(1)); f.flush()
+                      subprocess.run(['node','--check',f.name],check=True)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nalia-medical-investigations.html assets/clinical-atlas-approved
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Store and render six approved clinical atlas figures locally"
+          git pull --rebase origin main
+          git push origin HEAD:main
