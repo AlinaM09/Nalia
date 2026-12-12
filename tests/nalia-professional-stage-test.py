@@ -206,6 +206,18 @@ class Test(unittest.TestCase):
         self.assertEqual(req("admin/access-registry")[0],401)
         reg=req("admin/access-registry",token=admin)[1]["routes"]
         self.assertEqual(len({r[k]["code"] for r in reg for k in ("participant","expert")}),8)
+        import zipfile
+        env={"REQUEST_METHOD":"GET","PATH_INFO":"/api/stage/admin/access-word","HTTP_AUTHORIZATION":"Bearer "+admin}
+        result={}
+        def start_word(status,headers):result.update(status=status,headers=dict(headers))
+        doc=b"".join(app(env,start_word))
+        self.assertEqual(result["status"],"200 OK")
+        self.assertEqual(result["headers"]["Cache-Control"],"no-store")
+        with zipfile.ZipFile(io.BytesIO(doc)) as z:
+            xml=z.read("word/document.xml").decode()
+            self.assertIn(admin,xml)
+            for row in reg:
+                for k in ("participant","expert"):self.assertIn(row[k]["code"],xml)
         d=reg[0]["domain"];cid=self.s.create(d);self.s.control(cid,"open")
         self.assertEqual(req("admin/bind-access",{"role":"participant","cohort":str(cid)},admin)[0],200)
         join={"domain":d,"code":reg[0]["participant"]["code"],"consent_given":True,"mode":"demo"}

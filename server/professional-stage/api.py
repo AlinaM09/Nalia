@@ -1,6 +1,7 @@
 """Synthetic-only WSGI staging API. No public deployment or real-data switch."""
 import hashlib,hmac,json,re,uuid
 from stage import Stage,token_hash
+from access_word import access_word
 MAX_BODY=65536
 def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
     if not re.fullmatch(r"[a-f0-9]{64}",admin_digest):raise ValueError("Invalid administrator digest")
@@ -90,7 +91,12 @@ def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
             def fields(*names):
                 if set(data)!=set(names):raise ValueError()
             def cid(s):return uuid.UUID(s)
-            if path=="/api/stage/admin/access-registry" and method=="GET":
+            if path=="/api/stage/admin/access-word" and method=="GET":
+                if not access_master:raise ValueError()
+                body=access_word(token,origin,stable_registry())
+                start("200 OK",[("Content-Type","application/vnd.openxmlformats-officedocument.wordprocessingml.document"),("Content-Disposition",'attachment; filename="NALIA_Registru_acces_standard.docx"'),("Content-Length",str(len(body))),("Cache-Control","no-store"),("X-Content-Type-Options","nosniff"),("Referrer-Policy","no-referrer"),("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'")])
+                return [body]
+            elif path=="/api/stage/admin/access-registry" and method=="GET":
                 out={"enabled":access_master is not None,"routes":stable_registry() if access_master else []}
             elif path=="/api/stage/admin/bind-access" and method=="POST":
                 fields("role","cohort")
