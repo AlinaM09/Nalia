@@ -31,6 +31,24 @@ try{
   assert.deepEqual(missingBatch3,[],locale+' IVF and inheritance dictionary coverage');
   const mismatches=await page.evaluate(keys=>[...document.querySelectorAll('[data-en]')].filter(e=>keys.includes(e.dataset.en)&&!e.children.length&&e.textContent.trim()!==window.rnTranslationBatch[e.dataset.en][document.documentElement.lang]).map(e=>e.dataset.en),batch3Keys);
   assert.deepEqual(mismatches,[],locale+' IVF and inheritance rendered leaf text');
+  const faqAudit=await page.evaluate(()=>{
+    rnFaqRender();
+    return rnFAQ.slice(0,9).map((row,i)=>{
+      const card=document.querySelectorAll('#rnFaq > details')[i], dict=window.rnTranslationBatch, lang=document.documentElement.lang;
+      return {translated:!!dict[row[1]]?.[lang]&&!!dict[row[3]]?.[lang], rendered:card?.querySelector('summary')?.textContent===dict[row[1]]?.[lang]&&card?.querySelector('p')?.textContent===dict[row[3]]?.[lang]};
+    });
+  });
+  assert.equal(faqAudit.length,9);
+  assert.ok(faqAudit.every(x=>x.translated&&x.rendered),locale+' foundational FAQ questions and answers');
+  const query={fr:'blastocyste',tr:'blastosist',es:'blastocisto',ru:'бластоциста',zh:'囊胚',ja:'胚盤胞',de:'Blastozyste'}[locale];
+  const result=await page.evaluate(q=>{
+    document.getElementById('rnAsk').value=q;
+    document.getElementById('rnSearch').click();
+    return Array.from(document.querySelectorAll('#rnAnswer summary'),e=>e.textContent);
+  },query);
+  const expectedFaq=await page.evaluate(()=>window.rnTranslationBatch['What is a blastocyst?'][document.documentElement.lang]);
+  assert.ok(result.includes(expectedFaq),locale+' localized FAQ search: '+query);
+  console.log('PASS batch 4 FAQ rendering and Unicode search',locale);
   console.log('PASS batch 3 IVF and inheritance localization',locale);
   console.log('PASS epigenetics and six newer module dictionaries',locale);
  }
