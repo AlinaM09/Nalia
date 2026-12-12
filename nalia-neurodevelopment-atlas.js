@@ -309,6 +309,180 @@ const ndLocale={
     "de": "Originalbild und Urheberangabe"
   }
 };
+/* Chronology and scientific context, original Romanian/English retained. */
+Object.assign(ndLocale,{
+  "Week 3 after fertilization": {
+    "fr": "3e semaine après la fécondation",
+    "tr": "Döllenmeden sonraki 3. hafta",
+    "es": "Semana 3 tras la fecundación",
+    "ru": "3-я неделя после оплодотворения",
+    "zh": "受精后第3周",
+    "ja": "受精後第3週",
+    "de": "3. Woche nach der Befruchtung"
+  },
+  "Weeks 3–4 after fertilization": {
+    "fr": "3e–4e semaines après la fécondation",
+    "tr": "Döllenmeden sonraki 3–4. haftalar",
+    "es": "Semanas 3–4 tras la fecundación",
+    "ru": "3–4-я недели после оплодотворения",
+    "zh": "受精后第3–4周",
+    "ja": "受精後第3〜4週",
+    "de": "3.–4. Woche nach der Befruchtung"
+  },
+  "Weeks 4–8 after fertilization": {
+    "fr": "4e–8e semaines après la fécondation",
+    "tr": "Döllenmeden sonraki 4–8. haftalar",
+    "es": "Semanas 4–8 tras la fecundación",
+    "ru": "4–8-я недели после оплодотворения",
+    "zh": "受精后第4–8周",
+    "ja": "受精後第4〜8週",
+    "de": "4.–8. Woche nach der Befruchtung"
+  },
+  "From embryonic stages, prominent in the first half of fetal development": {
+    "fr": "Dès la période embryonnaire, particulièrement marqué durant la première moitié du développement fœtal",
+    "tr": "Embriyonik dönemden itibaren, fetal gelişimin ilk yarısında belirgin",
+    "es": "Desde la etapa embrionaria, destacado en la primera mitad del desarrollo fetal",
+    "ru": "С эмбрионального периода, особенно выражено в первой половине внутриутробного развития плода",
+    "zh": "始于胚胎期，在胎儿发育前半期尤为显著",
+    "ja": "胚期から始まり、胎児期前半に顕著",
+    "de": "Ab der Embryonalperiode, besonders ausgeprägt in der ersten Hälfte der Fetalentwicklung"
+  },
+  "Second half of fetal development": {
+    "fr": "Seconde moitié du développement fœtal",
+    "tr": "Fetal gelişimin ikinci yarısı",
+    "es": "Segunda mitad del desarrollo fetal",
+    "ru": "Вторая половина развития плода",
+    "zh": "胎儿发育后半期",
+    "ja": "胎児期後半",
+    "de": "Zweite Hälfte der Fetalentwicklung"
+  },
+  "Birth – first months": {
+    "fr": "Naissance – premiers mois",
+    "tr": "Doğum – ilk aylar",
+    "es": "Nacimiento – primeros meses",
+    "ru": "Рождение — первые месяцы",
+    "zh": "出生至最初数月",
+    "ja": "出生〜生後数か月",
+    "de": "Geburt bis zu den ersten Lebensmonaten"
+  },
+  "0–3 years, approximate interval": {
+    "fr": "0–3 ans, intervalle approximatif",
+    "tr": "0–3 yaş, yaklaşık aralık",
+    "es": "0–3 años, intervalo aproximado",
+    "ru": "0–3 года, ориентировочный интервал",
+    "zh": "0–3岁，近似年龄范围",
+    "ja": "0〜3歳（目安）",
+    "de": "0–3 Jahre, ungefährer Zeitraum"
+  },
+  "Childhood – adolescence, overlapping processes": {
+    "fr": "Enfance – adolescence, processus qui se chevauchent",
+    "tr": "Çocukluk – ergenlik, örtüşen süreçler",
+    "es": "Infancia – adolescencia, procesos superpuestos",
+    "ru": "Детство — подростковый возраст, перекрывающиеся процессы",
+    "zh": "儿童期至青春期，过程相互重叠",
+    "ja": "小児期〜思春期（過程は重複）",
+    "de": "Kindheit bis Jugend, überlappende Prozesse"
+  },
+  "Adolescence and early adulthood": {
+    "fr": "Adolescence et début de l’âge adulte",
+    "tr": "Ergenlik ve erken yetişkinlik",
+    "es": "Adolescencia y adultez temprana",
+    "ru": "Подростковый возраст и ранняя взрослость",
+    "zh": "青春期及成年早期",
+    "ja": "思春期および成人期初期",
+    "de": "Jugend und frühes Erwachsenenalter"
+  },
+  "Adulthood": {
+    "fr": "Âge adulte",
+    "tr": "Yetişkinlik",
+    "es": "Edad adulta",
+    "ru": "Взрослый возраст",
+    "zh": "成年期",
+    "ja": "成人期",
+    "de": "Erwachsenenalter"
+  },
+  "Later adulthood, individual trajectory": {
+    "fr": "Âge adulte avancé, trajectoire individuelle",
+    "tr": "İleri yetişkinlik, bireysel seyir",
+    "es": "Adultez tardía, trayectoria individual",
+    "ru": "Поздний взрослый возраст, индивидуальная траектория",
+    "zh": "成年晚期，个体发展轨迹",
+    "ja": "成人期後半（個人差あり）",
+    "de": "Späteres Erwachsenenalter, individueller Verlauf"
+  },
+  "Variable biological onset, no fixed age": {
+    "fr": "Début biologique variable, sans âge fixe",
+    "tr": "Biyolojik başlangıç değişkendir, sabit bir yaş yoktur",
+    "es": "Inicio biológico variable, sin edad fija",
+    "ru": "Вариабельное биологическое начало, без фиксированного возраста",
+    "zh": "生物学起始时间不定，无固定年龄",
+    "ja": "生物学的発症時期は多様で、一定の年齢はない",
+    "de": "Variabler biologischer Beginn, kein festes Alter"
+  },
+  "Variable; sometimes years before diagnosis": {
+    "fr": "Variable ; parfois des années avant le diagnostic",
+    "tr": "Değişken; bazen tanıdan yıllar önce",
+    "es": "Variable; a veces años antes del diagnóstico",
+    "ru": "Вариабельно; иногда за годы до диагностики",
+    "zh": "时间不定；有时在诊断前数年",
+    "ja": "時期は多様で、診断の数年前の場合もある",
+    "de": "Variabel; mitunter Jahre vor der Diagnose"
+  },
+  "Clinical manifestation at variable ages": {
+    "fr": "Manifestation clinique à des âges variables",
+    "tr": "Klinik belirtiler farklı yaşlarda ortaya çıkar",
+    "es": "Manifestación clínica a edades variables",
+    "ru": "Клинические проявления в разном возрасте",
+    "zh": "临床表现出现年龄不定",
+    "ja": "臨床症状の出現年齢は多様",
+    "de": "Klinische Manifestation in unterschiedlichem Alter"
+  },
+  "Explore nervous system development from intrauterine life through adulthood, physiological aging and Parkinson-related neurodegenerative mechanisms.": {
+    "fr": "Explorez le développement du système nerveux de la vie intra-utérine à l’âge adulte, le vieillissement physiologique et les mécanismes neurodégénératifs associés à la maladie de Parkinson.",
+    "tr": "Sinir sisteminin rahim içi dönemden yetişkinliğe gelişimini, fizyolojik yaşlanmayı ve Parkinson hastalığıyla ilişkili nörodejeneratif mekanizmaları inceleyin.",
+    "es": "Explore el desarrollo del sistema nervioso desde la vida intrauterina hasta la edad adulta, el envejecimiento fisiológico y los mecanismos neurodegenerativos asociados a la enfermedad de Parkinson.",
+    "ru": "Изучите развитие нервной системы от внутриутробного периода до взрослого возраста, физиологическое старение и механизмы нейродегенерации при болезни Паркинсона.",
+    "zh": "探索从宫内期到成年期的神经系统发育、生理性衰老以及与帕金森病相关的神经退行性机制。",
+    "ja": "胎内期から成人期までの神経系の発達、生理的加齢、パーキンソン病に関連する神経変性機構を学びます。",
+    "de": "Erkunden Sie die Entwicklung des Nervensystems vom intrauterinen Leben bis zum Erwachsenenalter, die physiologische Alterung und Parkinson-assoziierte neurodegenerative Mechanismen."
+  },
+  "Prenatal timing uses postfertilization age (approximately two weeks less than obstetric gestational age). Processes overlap. Pathological neurodegeneration has trajectories distinct from maturation and aging.": {
+    "fr": "La chronologie prénatale utilise l’âge post-fécondation (environ deux semaines de moins que l’âge gestationnel obstétrical). Les processus se chevauchent. La neurodégénérescence pathologique suit des trajectoires distinctes de la maturation et du vieillissement.",
+    "tr": "Doğum öncesi zamanlama döllenme sonrası yaşı esas alır (obstetrik gebelik yaşından yaklaşık iki hafta daha az). Süreçler örtüşür. Patolojik nörodejenerasyonun seyri olgunlaşma ve yaşlanmadan farklıdır.",
+    "es": "La cronología prenatal utiliza la edad posfecundación (aproximadamente dos semanas menos que la edad gestacional obstétrica). Los procesos se superponen. La neurodegeneración patológica sigue trayectorias distintas de la maduración y el envejecimiento.",
+    "ru": "Пренатальная хронология использует возраст после оплодотворения (примерно на две недели меньше акушерского срока беременности). Процессы перекрываются. Патологическая нейродегенерация имеет траектории, отличные от созревания и старения.",
+    "zh": "产前时间采用受精后年龄（比产科孕龄约少两周）。各过程相互重叠。病理性神经退行性变的进程不同于成熟与衰老。",
+    "ja": "出生前の時期は受精後年齢（産科的妊娠週数より約2週間短い）で示します。各過程は重複します。病的な神経変性は成熟や加齢とは異なる経過をたどります。",
+    "de": "Die pränatale Zeitangabe verwendet das Alter nach Befruchtung (etwa zwei Wochen weniger als das geburtshilfliche Gestationsalter). Prozesse überlappen sich. Pathologische Neurodegeneration verläuft anders als Reifung und Alterung."
+  },
+  "Lifespan perspective: maturation and aging do not constitute an obligatory progression to Parkinson disease. Prenatal vulnerability and later risk are research topics distinct from demonstrated causality.": {
+    "fr": "Perspective de vie entière : la maturation et le vieillissement ne conduisent pas nécessairement à la maladie de Parkinson. La vulnérabilité prénatale et le risque ultérieur constituent des sujets de recherche distincts d’une causalité démontrée.",
+    "tr": "Yaşam boyu bakış: olgunlaşma ve yaşlanma Parkinson hastalığına zorunlu bir ilerleme oluşturmaz. Doğum öncesi yatkınlık ve sonraki risk, kanıtlanmış nedensellikten ayrı araştırma konularıdır.",
+    "es": "Perspectiva del ciclo vital: la maduración y el envejecimiento no constituyen una progresión inevitable hacia la enfermedad de Parkinson. La vulnerabilidad prenatal y el riesgo posterior son temas de investigación distintos de la causalidad demostrada.",
+    "ru": "Перспектива жизненного цикла: созревание и старение не означают неизбежного развития болезни Паркинсона. Пренатальная уязвимость и последующий риск — темы исследований, отличные от доказанной причинности.",
+    "zh": "全生命周期视角：成熟与衰老并不必然发展为帕金森病。产前易感性与后期风险是研究议题，不等同于已证实的因果关系。",
+    "ja": "生涯の視点：成熟や加齢は必ずしもパーキンソン病への進行を意味しません。出生前の脆弱性と後年のリスクは、実証された因果関係とは区別される研究課題です。",
+    "de": "Lebenslaufperspektive: Reifung und Alterung führen nicht zwangsläufig zur Parkinson-Krankheit. Pränatale Vulnerabilität und späteres Risiko sind Forschungsfragen und von nachgewiesener Kausalität zu unterscheiden."
+  },
+  "Fetus in uterus": {
+    "fr": "Fœtus dans l’utérus",
+    "tr": "Rahim içindeki fetüs",
+    "es": "Feto en el útero",
+    "ru": "Плод в матке",
+    "zh": "子宫内胎儿",
+    "ja": "子宮内の胎児",
+    "de": "Fötus in der Gebärmutter"
+  },
+  "Intrauterine context: anatomical illustration, with no specified fetal age.": {
+    "fr": "Contexte intra-utérin : illustration anatomique, sans âge fœtal précisé.",
+    "tr": "Rahim içi bağlam: fetal yaş belirtilmeden anatomik çizim.",
+    "es": "Contexto intrauterino: ilustración anatómica sin edad fetal especificada.",
+    "ru": "Внутриутробный контекст: анатомическая иллюстрация без указания возраста плода.",
+    "zh": "宫内情境：解剖示意图，未指定胎龄。",
+    "ja": "胎内の状況：胎児年齢を特定しない解剖学的図。",
+    "de": "Intrauteriner Kontext: anatomische Darstellung ohne Angabe des fetalen Alters."
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
