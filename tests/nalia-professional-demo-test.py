@@ -7,7 +7,7 @@ spec=importlib.util.spec_from_file_location("prof", ROOT/"server/nalia-professio
 prof=importlib.util.module_from_spec(spec);spec.loader.exec_module(prof)
 def session(d,answer="A"):
     p={"instrument":prof.CAT[d]["instrument"],"mode":"demo","session_id":str(uuid.uuid4()),"consent_given":True,"consent_version":prof.CONSENT,"records":[{"item_id":i["id"],"response":answer,"confidence_pct":80,"response_ms":1000} for i in prof.CAT[d]["items"]]}
-    if d!="AMF":p["stimulus_set"]={"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[d]
+    if d!="AMF":p["stimulus_set"]={"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2.1","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[d]
     return p
 class Test(unittest.TestCase):
     def setUp(self):

@@ -22,7 +22,7 @@ def validate_session(domain, p):
     sid = p["session_id"]
     if not isinstance(sid, str) or not re.fullmatch(r"[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",sid):
         raise ValueError("Cod de sesiune invalid.")
-    if domain != "AMF" and p["stimulus_set"] != {"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[domain]:
+    if domain != "AMF" and p["stimulus_set"] != {"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2.1","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[domain]:
         raise ValueError("Versiune stimuli incompatibilă.")
     rows=p["records"]
     ids=[i["id"] for i in CAT[domain]["items"]]
