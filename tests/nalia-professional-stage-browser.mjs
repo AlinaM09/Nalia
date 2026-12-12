@@ -37,6 +37,39 @@ try{
   await dashboard.locator("#login").click();
   await dashboard.getByRole("heading",{name:"Distribuire automată către respondenți"}).waitFor();
   assert.equal(await dashboard.getByLabel("Cod lot existent").count(),0);
+  await dashboard.getByRole("heading",{name:"Laborator de validare psihometrică"}).waitFor();
+  await dashboard.locator("#psych-run").waitFor();
+  const cap=await api("admin/psychometrics",admin);
+  assert.equal(cap.bootstrap,true);assert.equal(cap.cvi,true);
+  const lab=dashboard.locator("#psychometric-lab");
+  const ids=cat.AMF.items.map(i=>i.id);
+  const matrix=[ids.join(","),...Array.from({length:20},(_,i)=>ids.map((_,j)=>String((i>> (j%4))&1)).join(","))].join("\n");
+  await dashboard.locator("#psych-file").setInputFiles({name:"synthetic-matrix.csv",mimeType:"text/csv",buffer:Buffer.from(matrix)});
+  await dashboard.locator("#psych-independent").check();
+  await dashboard.locator("#psych-synthetic").check();
+  await dashboard.locator("#psych-run").click();
+  await dashboard.locator("#psych-result").getByText(/2000 replicări/).waitFor();
+  const [precisionDownload]=await Promise.all([dashboard.waitForEvent("download"),lab.getByRole("button",{name:"Export raport psihometric JSON"}).click()]);
+  const precision=JSON.parse(readFileSync(await precisionDownload.path(),"utf8"));
+  assert.equal(precision.result.bootstrap.n,20);
+  assert.equal(precision.result.bootstrap.replicates,2000);
+  await dashboard.locator("#psych-method").selectOption("cvi");
+  const header="specializare,versiune,source_blob,item_id,cod_evaluator,relevanta_1_4,claritate_1_4,corectitudine_1_4,adecvare_vizuala_1_4,observatii";
+  const reviews=[header,...ids.flatMap(id=>[1,2,3].map(j=>["AMF",cat.AMF.instrument,cat.AMF.source_blob,id,"DEMO"+j,4,4,4,4,""].join(",")))].join("\n");
+  await dashboard.locator("#psych-file").setInputFiles({name:"synthetic-review.csv",mimeType:"text/csv",buffer:Buffer.from(reviews)});
+  await dashboard.locator("#psych-run").click();
+  await dashboard.locator("#psych-result").getByText(/S-CVI\/Ave 1/).waitFor();
+  assert.equal(await dashboard.locator("#psych-result table tr").count(),41);
+  await dashboard.locator("#psych-method").selectOption("efa");
+  if(cap.rscript_available){
+    await dashboard.locator("#psych-file").setInputFiles({name:"small.csv",mimeType:"text/csv",buffer:Buffer.from(matrix)});
+    await dashboard.locator("#psych-run").click();
+    await dashboard.locator("#psych-result").getByText(/screening_rejected/).waitFor();
+  }else assert.equal(await dashboard.locator("#psych-run").isDisabled(),true);
+  await dashboard.locator("#psych-method").selectOption("cfa");
+  assert.equal(await dashboard.locator("#psych-confirmation").isVisible(),true);
+  console.log("PASS private psychometric lab: bootstrap, CVI, export, EFA readiness, CFA confirmation");
+
   for(const d of Object.keys(cat)){
     const before=(await api("admin/cohorts",admin)).cohorts;
     const card=dashboard.locator('[data-domain="'+d+'"]');
@@ -102,6 +135,15 @@ try{
       if(extension==="json"){const report=JSON.parse(data);assert.equal(report.profile.n,10);assert.equal(report.expert_n,1);assert.equal(report.visual_assessment.length,10);assert.equal(report.visual_assessment[0].median,4);assert.equal(report.expert_notes.length,5);assert.equal(report.candidate_scoring.score_mean,5);assert.ok(Math.abs(report.candidate_scoring.kr20_exploratory-1)<1e-10);assert.equal(report.cohort,cohort);assert.equal(report.phase,"closed");}else{assert.ok(data.includes("kr20_exploratory"));assert.ok(data.includes("favorable_pct"));assert.ok(data.includes("scientific_accuracy"));assert.ok(data.includes("visual_relevance"));assert.ok(data.includes("Observație sintetică"));assert.ok(data.includes(cohort));}
       assert.ok(!data.includes(admin)&&!data.includes(expert));
     }
+    if(d==="AMF"){
+      await dashboard.locator("#psych-method").selectOption("bootstrap");await dashboard.locator("#psych-source").selectOption("cohort");
+      await dashboard.locator("#psych-run").click();
+      await dashboard.locator("#psych-result").getByText(/2000 replicări/).waitFor();
+      const [dl]=await Promise.all([dashboard.waitForEvent("download"),lab.getByRole("button",{name:"Export raport psihometric JSON"}).click()]);
+      const r=JSON.parse(readFileSync(await dl.path(),"utf8"));assert.equal(r.provenance.source,"closed_synthetic_cohort");assert.equal(r.provenance.cohort,cohort);assert.equal(r.result.bootstrap.n,10);
+      await dashboard.locator("#psych-source").selectOption("upload");
+    }
+    assert.equal(await ep.locator("#psychometric-lab").count(),0);
     await ep.close();
     console.log("PASS",d,"browser submission -> PostgreSQL -> dashboard automatic update -> expert -> dashboard");
   }
