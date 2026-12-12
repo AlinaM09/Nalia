@@ -7,6 +7,7 @@ on:
       - 'server/nalia_professional_scoring.py'
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-demo-test.py'
+      - 'tests/nalia-professional-psychometrics-test.py'
       - 'tests/nalia-professional-browser.mjs'
       - 'nalia-prof-*.html'
       - 'nalia-prof-client-demo.js'
@@ -27,6 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tests/nalia-professional-demo-test.py -v
+      - run: python tests/nalia-professional-psychometrics-test.py
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 8
