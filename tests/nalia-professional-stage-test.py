@@ -148,6 +148,52 @@ class Test(unittest.TestCase):
         self.assertEqual(request("admin/profile",admin,{"cohort":cid})[1]["expert_n"],1)
 
 
+    def test_automatic_precollection_panel(self):
+        admin=secrets.token_urlsafe(32);origin="https://staging.example.test"
+        app=make_app(DSN,stage.token_hash(admin),origin)
+        def request(path,token=None,data=None):
+            raw=json.dumps(data).encode() if data is not None else b""
+            env={"REQUEST_METHOD":"POST" if data is not None else "GET","PATH_INFO":"/api/stage/"+path,"CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(raw)),"wsgi.input":io.BytesIO(raw),"HTTP_ORIGIN":origin,"HTTP_AUTHORIZATION":"Bearer "+token if token else ""}
+            result={}
+            def start(status,headers):result["status"]=int(status.split()[0])
+            body=json.loads(b"".join(app(env,start)))
+            return result["status"],body
+        status,p=request("admin/precollection-create",admin,{"domain":"AMF","target":3})
+        self.assertEqual(status,200)
+        tokens=[x["url"].split("#token=")[1] for x in p["invitations"]]
+        self.assertEqual(len(set(tokens)),3)
+        self.assertEqual(request("admin/precollection-panels",tokens[0])[0],403)
+        self.assertEqual(request("precollection/profile")[0],401)
+        self.assertEqual(request("precollection/profile",admin)[0],400)
+        ids=[i["id"] for i in stage.CAT["AMF"]["items"]]
+        def review(j):
+            return {"mode":"demo","consent_given":True,"records":[{"item_id":i,"relevanta_1_4":"2" if j==0 and k==0 else "4","claritate_1_4":"4","corectitudine_1_4":"4","adecvare_vizuala_1_4":"NA","raspuns_corect_A_D":"B" if j==0 and k==0 else "A","justificare":"Fictitious","sursa":"Fictitious","observatii":"Fictitious no visual"} for k,i in enumerate(ids)]}
+        def current():
+            return next(x for x in request("admin/precollection-panels",admin)[1]["panels"] if x["panel"]==p["panel"])["report"]
+        self.assertIsNone(current())
+        self.assertEqual(request("precollection/submit",tokens[0],{**review(0),"mode":"real"})[0],400)
+        self.assertEqual(request("precollection/submit",tokens[0],{**review(0),"records":review(0)["records"][:-1]})[0],400)
+        for j,t in enumerate(tokens):
+            self.assertEqual(request("precollection/profile",t)[1]["submitted"],False)
+            self.assertEqual(request("precollection/submit",t,review(j)),(200,{"accepted":True,"duplicate":False}))
+            self.assertEqual(request("precollection/submit",t,review(j)),(200,{"accepted":True,"duplicate":True}))
+            self.assertEqual(request("precollection/profile",t)[1]["submitted"],True)
+            self.assertEqual(current()["completed"],j+1)
+            self.assertEqual(current()["panel_complete"],j==2)
+            self.assertNotIn("review_evidence",current())
+            if j<2:self.assertIsNone(current()["cvi"]["s_cvi_ave"])
+        self.assertAlmostEqual(current()["cvi"]["s_cvi_ave"],(9+2/3)/10)
+        self.assertTrue(all(i["final_answer"] is None for i in current()["items"]))
+        self.assertEqual(current()["items"][0]["review_signal"],"adjudication_required")
+        self.assertEqual(request("precollection/submit",tokens[0],review(1))[0],400)
+        self.assertEqual(request("admin/precollection-report",tokens[0],{"panel":p["panel"]})[0],403)
+        self.assertEqual(len(request("admin/precollection-report",admin,{"panel":p["panel"]})[1]["review_evidence"]),30)
+        self.assertEqual(request("admin/precollection-cancel",admin,{"panel":p["panel"]})[0],400)
+        status,p2=request("admin/precollection-create",admin,{"domain":"AML","target":1})
+        self.assertEqual(status,200)
+        self.assertEqual(request("admin/precollection-cancel",admin,{"panel":p2["panel"]})[0],200)
+        self.assertEqual(request("precollection/profile",p2["invitations"][0]["url"].split("#token=")[1])[0],400)
+
     def test_psychometric_admin_api(self):
         admin=secrets.token_urlsafe(32);origin="https://staging.example.test"
         app=make_app(DSN,stage.token_hash(admin),origin)
