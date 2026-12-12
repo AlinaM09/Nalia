@@ -196,6 +196,29 @@ class Stage:
         out=analyze_scores(d,sessions,self.keys[d]["answers"],CAT[d]["items"])
         out["key_digest"]=self.key_digest
         return out
+    def psychometric_matrix(self,cid,domain):
+        """Read only a closed synthetic cohort with its original scoring key."""
+        with self.connect() as c:
+            d,phase=self.cohort(c,cid)
+            if d!=domain or phase!="closed" or not self.keys:
+                raise ValueError("Closed matching cohort and original private key required")
+            frozen=c.execute("SELECT id,profile,digest FROM nalia_stage.snapshots WHERE cohort_id=%s",(cid,)).fetchone()
+            if not frozen or digest(frozen[1])!=frozen[2]:
+                raise ValueError("Snapshot unavailable or invalid")
+            sc=frozen[1].get("candidate_scoring",{})
+            if sc.get("status")!="candidate-demo" or sc.get("key_digest")!=self.key_digest:
+                raise ValueError("Frozen scoring key unavailable or changed")
+            ids=[i["id"] for i in CAT[d]["items"]]
+            keys=self.keys[d]["answers"]
+            sessions=[r[0] for r in c.execute("SELECT payload FROM nalia_stage.responses WHERE cohort_id=%s ORDER BY invitation_id",(cid,))]
+            if len(sessions)!=sc["n"] or len(sessions)!=frozen[1]["n"]:
+                raise ValueError("Snapshot count mismatch")
+            matrix=[]
+            for session in sessions:
+                answers={r["item_id"]:r["response"] for r in session["records"]}
+                if set(answers)!=set(ids) or len(session["records"])!=len(ids):raise ValueError("Invalid frozen session")
+                matrix.append([int(answers[i]==keys[i]) for i in ids])
+            return ids,matrix,{"cohort":str(cid),"snapshot":str(frozen[0]),"snapshot_digest":frozen[2],"key_digest":self.key_digest}
     def view_admin(self,cid):
         with self.connect() as c:
             d,phase=self.cohort(c,cid,True)
