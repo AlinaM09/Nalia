@@ -10,16 +10,18 @@ try{
  const page=await browser.newPage();
  page.on('pageerror',e=>report.errors.push(String(e)));
  await page.goto(base+'index.html',{waitUntil:'domcontentloaded'});
- await page.locator('#nalia-home-cover button[data-nalia-target="neurodev"]').click();
+ await page.locator('#nalia-neuro-atlas').waitFor({state:'attached'});
  for(const lang of locales){
    await page.locator('#rnLanguages [data-locale="'+lang+'"]').evaluate(e=>e.click());
+   await page.waitForFunction(l=>document.documentElement.lang===l,lang);
+   await page.locator('[data-nd-phase="0"]').evaluate(e=>e.click());
    const stages=[];
    for(let i=0;i<14;i++){
-     if(i) await page.locator('[data-nd-next]').click();
+     if(i) await page.locator('[data-nd-next]').evaluate(e=>e.click());
      const info=await page.locator('#nalia-neuro-atlas article').evaluate(a=>({title:a.querySelector('h3')?.textContent,description:a.querySelector('h3+p')?.textContent,cards:[...a.querySelectorAll('.nd-card p')].map(e=>e.textContent),labels:[...a.querySelectorAll('svg text')].map(e=>e.textContent)}));
      stages.push(info);
    }
-   for(let i=0;i<13;i++)await page.locator('[data-nd-prev]').click();
+   for(let i=0;i<13;i++)await page.locator('[data-nd-prev]').evaluate(e=>e.click());
    report.atlas.push({lang,stages});
  }
  for(const file of files){
