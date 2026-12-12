@@ -93,6 +93,35 @@ try{
 
   console.log('PASS batch 3 IVF and inheritance localization',locale);
   console.log('PASS epigenetics and six newer module dictionaries',locale);
+
+  // Dictionary presence alone is insufficient: exercise every selector and slider.
+  const renderedDynamic=await page.evaluate(()=>{
+    const lang=document.documentElement.lang,dict=window.rnTranslationBatch, failures=[];
+    const lookup=k=>dict[k]?.[lang];
+    for(const [id,,en,,de,opts] of rnNewModules){
+      const select=document.getElementById(id+'pick'),out=document.getElementById(id+'result');
+      if(!opts.length||!select||!out)continue;
+      for(let i=0;i<opts.length;i++){
+        select.value=String(i);select.dispatchEvent(new Event('change'));
+        const expected=lookup(opts[i][3]);
+        if(!expected||!out.textContent.startsWith(expected))failures.push({id,index:i,expected,actual:out.textContent.slice(0,200)});
+      }
+      select.value='0';select.dispatchEvent(new Event('change'));
+    }
+    const slider=document.getElementById('igp'),out=document.getElementById('igout');
+    const before=slider.value;
+    for(const value of [slider.min,slider.max,String((Number(slider.min)+Number(slider.max))/2)]){
+      slider.value=value;slider.dispatchEvent(new Event('input'));
+      const p=Number(slider.value),texts=[...out.querySelectorAll('strong,p')].map(e=>e.textContent);
+      const expected=[lookup('Hypothetical penetrance')+': '+p+'%',lookup('Transmission per pregnancy')+': 50%',lookup('Transmission and manifestation by the specified age')+': '+p/2+'%',lookup('Not the total risk of Parkinson disease.')];
+      if(JSON.stringify(texts)!==JSON.stringify(expected))failures.push({id:'igp',value:p,expected,texts});
+    }
+    slider.value=before;slider.dispatchEvent(new Event('input'));
+    return failures;
+  });
+  assert.deepEqual(renderedDynamic,[],locale+' rendered selector results and penetrance slider');
+  console.log('PASS rendered results for six newer modules and penetrance slider',locale);
+
  }
 
  // Atlas chronology and titles must remain localized after every stage navigation.
