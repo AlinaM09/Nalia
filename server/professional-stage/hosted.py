@@ -67,7 +67,7 @@ def build_app(dsn,origin,secret,access_master=None,keys=None):
             return core(env,secure_start)
         if method!="GET":return respond("405 Method Not Allowed",b"Method unavailable")
         if path=="/robots.txt":return respond("200 OK",b"User-agent: *\nDisallow: /\n")
-        if path=="/stage/local-expert-analysis":
+        if path in ("/stage/local-expert-analysis","/nalia-local-expert-analysis.html"):
             # Standalone offline calculator; never posts imported files to this service.
             return respond("200 OK",(ROOT/"nalia-local-expert-analysis.html").read_bytes(),"text/html; charset=utf-8","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         if path=="/stage/precollection":
