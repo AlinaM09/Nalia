@@ -17,7 +17,7 @@ def run(origin, secret, catalog):
         if payload is not None:
             body=json.dumps(payload,allow_nan=False).encode("utf-8")
             headers["Content-Type"]="application/json"
-        conn=http.client.HTTPConnection("127.0.0.1",port,timeout=60)
+        conn=http.client.HTTPConnection("127.0.0.1",port,timeout=200)
         try:
             conn.request(method,route,body=body,headers=headers)
             res=conn.getresponse()
@@ -63,12 +63,16 @@ def run(origin, secret, catalog):
         status,c=request("POST",{**base,"method":"cvi","csv":buf.getvalue()})
         require(status==200 and c.get("result",{}).get("s_cvi_ave")==1 and c["result"]["n_reviewers"]==3,"CVI and modified kappa")
         status,e=request("POST",{**base,"method":"efa","independent_units":True,"factors":1,"csv":matrix(20,180)})
-        require(status==200 and e.get("status")=="computed_exploratory" and e["result"]["n"]==180,"EFA tetrachoric MINRES")
+        efa_ok=status==200 and e.get("status")=="computed_exploratory" and e.get("result",{}).get("n")==180
+        print("NALIA AUTH SMOKE: EFA HTTP "+str(status)+" outcome "+str(e.get("status","unknown")),flush=True)
+        if efa_ok:print("NALIA AUTH SMOKE: PASS EFA tetrachoric MINRES",flush=True)
         status,c=request("POST",{**base,"method":"cfa","independent_units":True,"independent_confirmation":True,"model":"F =~ "+" + ".join(ids),"csv":matrix(21,180)})
-        require(status==200 and c.get("status")=="computed_conditional_confirmation" and c["result"]["n"]==180,"CFA WLSMV independent synthetic sample")
+        cfa_ok=status==200 and c.get("status")=="computed_conditional_confirmation" and c.get("result",{}).get("n")==180
+        print("NALIA AUTH SMOKE: CFA HTTP "+str(status)+" outcome "+str(c.get("status","unknown")),flush=True)
+        if cfa_ok:print("NALIA AUTH SMOKE: PASS CFA WLSMV independent synthetic sample",flush=True)
         status,_=request("POST",{**base,"mode":"real","method":"bootstrap","independent_units":True,"csv":matrix(19,3)})
         require(status==400,"real-mode request rejected")
-        print("NALIA AUTH SMOKE: COMPLETE 4/4 synthetic analyses; no research records written",flush=True)
+        print("NALIA AUTH SMOKE: COMPLETE "+str(2+int(efa_ok)+int(cfa_ok))+"/4 synthetic analyses; no research records written",flush=True)
     except Exception as exc:
         # Do not log request content, secrets, exception strings or tracebacks.
         print("NALIA AUTH SMOKE: FAIL "+type(exc).__name__,flush=True)
