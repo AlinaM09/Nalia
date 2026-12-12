@@ -8,6 +8,10 @@ on:
       - tests/nalia-local-expert-analysis-browser.mjs
       - .github/workflows/nalia-local-expert-analysis.yml
   workflow_dispatch:
+# Supersede obsolete test revisions; keep the latest verification per branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
