@@ -2708,3 +2708,5 @@ Object.assign(window.rnTranslationBatch,{
     "ja": "動画は元のプラットフォームで開き、インターネット接続が必要です。埋め込みや再公開は行いません。自動進行は動画再生ではなく章を切り替えます。"
   }
 });
+
+Object.assign(window.rnTranslationBatch,{"NALIA Research Laboratory":{"fr":"Laboratoire de recherche NALIA","de":"NALIA-Forschungslabor","es":"Laboratorio de investigación NALIA","tr":"NALIA Araştırma Laboratuvarı","ru":"Исследовательская лаборатория NALIA","zh":"NALIA研究实验室","ja":"NALIA研究ラボ"}});
