@@ -195,7 +195,7 @@ for(const [name,engine,settings] of [
   const medArt=new Set(), medReferences=new Set(), medFailures=[];
   // Current rights-aware atlas: five original-source-only placements, never embedded.
   const expectedMedia=[1,1,1,1,1,3,1,1,3,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1];
-  const linkOnlyCards=new Set([6,24,25,26,27]);
+  const linkOnlyCards=new Set([6,12,18,25,27]);
   let medIndex=0, medTotal=0, medLinkOnly=0;
   for(const item of await medCards.all()){
     const title=await item.locator('summary strong').innerText();
@@ -215,7 +215,20 @@ for(const [name,engine,settings] of [
       assert.match(source,/^https:\/\//);assert(!medReferences.has(source),'Duplicate source '+source);medReferences.add(source);
       if(linkOnlyCards.has(cardIndex)){
         assert.equal(await media.count(),0,title+' must remain source-only');
-        const link=fig.locator('p.note a');assert(await link.isVisible());assert.equal(await link.getAttribute('href'),source);medLinkOnly++;continue;
+        const sourceLink=fig.locator('p.note a').first();assert(await sourceLink.isVisible());
+        const expectedLink=cardIndex===18?'https://www.youtube.com/watch?v=tNay64Mab78':source;
+        assert.equal(await sourceLink.getAttribute('href'),expectedLink);
+        assert.equal(await sourceLink.getAttribute('target'),'_blank');
+        assert.match(await sourceLink.getAttribute('rel'),/noopener/);
+        if(cardIndex===18){
+          assert.match(title,/Timed Up and Go/);
+          assert.match(source,/commons\.wikimedia\.org\/wiki\/File:/);
+          assert.equal(await fig.locator('figcaption a[href="https://www.cdc.gov/steadi/hcp/clinical-resources/index.html"]').count(),1);
+          assert.equal(await fig.locator('figcaption a[href="https://www.youtube.com/watch?v=tNay64Mab78"]').count(),1);
+          assert.equal(await fig.locator('video,iframe').count(),0);
+          console.log(name+': MEDICAL TUG official CDC link and clinical-resource fallback verified (playback external)');
+        }
+        medLinkOnly++;continue;
       }
       assert.equal(await media.count(),1,title);
       const src=await media.getAttribute('src');

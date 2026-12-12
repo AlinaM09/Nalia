@@ -60,7 +60,7 @@ jobs:
             const titles=cards.locator('summary strong');
             assert.equal(new Set(await titles.allTextContents()).size,28);
             const documentary=new Set(), sources=new Set();
-            const linkOnlyCards=new Set([6,24,25,26,27]);
+            const linkOnlyCards=new Set([6,12,18,25,27]);
             const expected=[1,1,1,1,1,3,1,1,3,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1];
             let index=0, linkOnly=0;
             for(const card of await cards.all()){
@@ -78,7 +78,20 @@ jobs:
                 const source=await fig.locator('figcaption a').first().getAttribute('href');
                 assert.match(source,/^https:\/\//);assert(!sources.has(source));sources.add(source);
                 assert(await fig.locator('figcaption a[href^="https://"]').count()>=2);
-                if(linkOnlyCards.has(index)){const link=fig.locator('p.note a');assert(await link.isVisible());assert.equal(await link.getAttribute('href'),source);linkOnly++;}
+                if(linkOnlyCards.has(index)){
+                  const sourceLink=fig.locator('p.note a').first();assert(await sourceLink.isVisible());
+                  assert.equal(await sourceLink.getAttribute('href'),index===18?'https://www.youtube.com/watch?v=tNay64Mab78':source);
+                  assert.equal(await sourceLink.getAttribute('target'),'_blank');
+                  assert.match(await sourceLink.getAttribute('rel'),/noopener/);
+                  if(index===18){
+                    assert.match(source,/commons\.wikimedia\.org\/wiki\/File:/);
+                    assert.equal(await fig.locator('figcaption a[href="https://www.cdc.gov/steadi/hcp/clinical-resources/index.html"]').count(),1);
+                    assert.equal(await fig.locator('figcaption a[href="https://www.youtube.com/watch?v=tNay64Mab78"]').count(),1);
+                    assert.equal(await fig.locator('video,iframe').count(),0);
+                    console.log(process.env.ENGINE+': TUG official CDC link and clinical-resource fallback verified');
+                  }
+                  linkOnly++;
+                }
               }
               index++;
               await card.locator('summary').click();
@@ -99,7 +112,8 @@ jobs:
             const karyo=cards.filter({has:page.locator('summary strong',{hasText:'Cariotip constituțional'})});
             assert.equal(await karyo.count(),1);
             await karyo.locator('summary').click();
-            assert.equal(await karyo.locator('.visual-reference img').count(),1);
+            assert.equal(await karyo.locator('.visual-reference img, .visual-reference video').count(),0);
+            assert(await karyo.locator('.visual-reference p.note a').isVisible());
             assert.match(await karyo.locator('.visual-reference a').first().getAttribute('href'),/commons\.wikimedia\.org/);
             await page.locator('#q').fill('zzzz-no-result');
             assert.equal(await cards.count(),0);
