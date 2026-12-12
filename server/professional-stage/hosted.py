@@ -4,9 +4,26 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import psycopg
 from api import make_app
+from stage import CAT
 ROOT=Path(__file__).resolve().parents[2]
 HERE=Path(__file__).resolve().parent
 DOMAINS=("amf","bfkt","aml","amg")
+
+def original_image_origins():
+    """Only HTTPS image hosts recorded in the unchanged frozen catalog."""
+    hosts=set()
+    for catalog in CAT.values():
+        for item in catalog["items"]:
+            for visual in item.get("visuals",[]):
+                src=visual[0]
+                u=urlsplit(src)
+                if u.scheme=="https" and u.hostname and not u.username and not u.password and not u.port and re.fullmatch(r"[A-Za-z0-9.-]+",u.hostname):
+                    hosts.add("https://"+u.hostname)
+    return tuple(sorted(hosts))
+
+IMAGE_ORIGINS=original_image_origins()
+PAGE_CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: "+" ".join(IMAGE_ORIGINS)+"; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+
 def build_app(dsn,origin,secret):
     u=urlsplit(origin)
     if u.scheme!="https" or not u.hostname or not u.hostname.endswith(".onrender.com") or u.path not in ("","/") or u.port or u.query or u.fragment or u.username:
@@ -29,7 +46,7 @@ def build_app(dsn,origin,secret):
         path=env.get("PATH_INFO","")
         method=env.get("REQUEST_METHOD","")
         def respond(status,body,kind="text/plain; charset=utf-8"):
-            start(status,[("Content-Type",kind),("Content-Length",str(len(body))),("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),("X-Content-Type-Options","nosniff"),("X-Robots-Tag","noindex, nofollow, noarchive"),("X-Frame-Options","DENY"),("Strict-Transport-Security","max-age=31536000"),("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")])
+            start(status,[("Content-Type",kind),("Content-Length",str(len(body))),("Cache-Control","no-store"),("Referrer-Policy","no-referrer"),("X-Content-Type-Options","nosniff"),("X-Robots-Tag","noindex, nofollow, noarchive"),("X-Frame-Options","DENY"),("Strict-Transport-Security","max-age=31536000"),("Content-Security-Policy",PAGE_CSP)])
             return [body]
         if env.get("HTTP_HOST")!=u.hostname:
             return respond("403 Forbidden",b"Invalid host")
@@ -49,7 +66,7 @@ def build_app(dsn,origin,secret):
         if path=="/robots.txt":return respond("200 OK",b"User-agent: *\nDisallow: /\n")
         if path in ("/stage/admin","/stage/expert","/"):
             html=(HERE/"ui.html").read_text(encoding="utf-8")
-            html=html.replace("Interfață de testare exclusiv cu date sintetice.","Interfață online izolată, exclusiv cu date sintetice. Nu invitați participanți reali. Imaginile de la furnizori externi sunt blocate în această versiune.")
+            html=html.replace("Interfață de testare exclusiv cu date sintetice.","Interfață online izolată, exclusiv cu date sintetice. Nu invitați participanți reali. Stimulii vizuali originali sunt afișați din sursele documentate ale instrumentelor.")
             return respond("200 OK",html.encode(),"text/html; charset=utf-8")
         if path=="/stage/ui.js":
             return respond("200 OK",(HERE/"ui.js").read_bytes(),"text/javascript; charset=utf-8")
@@ -67,7 +84,7 @@ def build_app(dsn,origin,secret):
             html=html.replace("Aceste informații rămân în sesiunea locală și pot fi exportate la alegerea respondentului.","În această versiune online de test, răspunsurile fictive pot fi transmise serverului demonstrativ numai cu invitație și acord suplimentar. Nu introduceți răspunsuri reale. Datele de test sunt temporare.")
             html=html.replace("Răspunsurile sunt păstrate local în sesiune și pot fi exportate în formate CSV și JSON.","Răspunsurile fictive pot fi transmise bazei de test online cu invitație și acord suplimentar.")
             html=html.replace("răspunsurile rămân local în sesiune și pot fi exportate ca date de test.","răspunsurile fictive pot fi transmise bazei de test online cu invitație și acord suplimentar.")
-            html=html.replace("<body>","<body><div style=\"padding:12px;background:#fff3df;color:#513827;text-align:center\"><strong>NALIA — EXCLUSIV TEST SINTETIC ONLINE</strong><br>Nu utilizați răspunsuri reale. Imaginile externe sunt blocate în acest mediu.</div>",1)
+            html=html.replace("<body>","<body><div style=\"padding:12px;background:#fff3df;color:#513827;text-align:center\"><strong>NALIA — EXCLUSIV TEST SINTETIC ONLINE</strong><br>Utilizați exclusiv răspunsuri fictive.</div>",1)
             return respond("200 OK",html.encode(),"text/html; charset=utf-8")
         if path.startswith("/assets/"):
             f=(ROOT/path.lstrip("/")).resolve()

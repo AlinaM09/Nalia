@@ -12,6 +12,32 @@ def session(domain,answer="A"):
     return p
 class Test(unittest.TestCase):
     def setUp(self):self.s=stage.Stage(DSN)
+    def test_hosted_original_visual_policy(self):
+        from hosted import build_app, IMAGE_ORIGINS
+        from urllib.parse import urlsplit
+        origin="https://nalia-test.onrender.com"
+        app=build_app(DSN,origin,secrets.token_urlsafe(32))
+        expected={"https://"+urlsplit(v[0]).hostname for b in stage.CAT.values() for item in b["items"] for v in item.get("visuals",[]) if v[0].startswith("https://")}
+        self.assertEqual(set(IMAGE_ORIGINS),expected)
+        self.assertIn("https://pubchem.ncbi.nlm.nih.gov",expected)
+        self.assertIn("https://upload.wikimedia.org",expected)
+        for d in stage.CAT:
+            result={}
+            def start(status,headers):result.update(status=status,headers=dict(headers))
+            html=b"".join(app({"REQUEST_METHOD":"GET","PATH_INFO":"/nalia-"+d.lower()+"-demo.html","HTTP_HOST":"nalia-test.onrender.com"},start)).decode()
+            self.assertEqual(result["status"],"200 OK")
+            csp=result["headers"]["Content-Security-Policy"]
+            img=next(x.strip().split()[1:] for x in csp.split(";") if x.strip().startswith("img-src "))
+            self.assertEqual(set(img),expected|{"'self'","data:"})
+            self.assertEqual(result["headers"]["Referrer-Policy"],"no-referrer")
+            self.assertNotIn("Imaginile externe sunt blocate",html)
+            self.assertIn('/stage/participant.js',html)
+            original=(ROOT/("nalia-"+d.lower()+"-demo.html")).read_text(encoding="utf-8")
+            # Full original embedded visual bytes and literal external URLs survive hosting.
+            for item in stage.CAT[d]["items"]:
+                for v in item.get("visuals",[]):
+                    if v[0] in original:self.assertIn(v[0],html)
+            self.assertIn("EXCLUSIV TEST SINTETIC ONLINE",html)
     def test_all_domains(self):
         for d in stage.CAT:
             cid=self.s.create(d);iid,t=self.s.issue(cid)
