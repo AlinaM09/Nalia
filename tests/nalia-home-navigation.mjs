@@ -9,11 +9,18 @@ try {
  const page = await browser.newPage(mobile ? {viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3} : {viewport:{width:1280,height:900}});
  const visit = async path => { const r=await page.goto(new URL(path,origin).href,{waitUntil:'domcontentloaded',timeout:45000}); assert(r?.ok(),path); };
  const link=page.locator('#nalia-global-home');
- const check=async()=>{await link.waitFor({state:'visible'}); assert.equal(await link.count(),1); assert.equal(await link.evaluate(a=>getComputedStyle(a.parentElement).position),'sticky'); assert.equal(await link.evaluate(a=>a.parentElement.id),'nalia-home-topbar'); assert.equal(await link.locator('svg.nalia-home-emblem').count(),1); assert.equal(await link.evaluate(a=>getComputedStyle(a).backgroundColor),'rgb(255, 252, 245)'); assert.equal(await link.evaluate(a=>getComputedStyle(a).backgroundImage),'none'); assert.equal(await link.evaluate(a=>getComputedStyle(a).borderTopColor),'rgb(180, 139, 68)'); assert.equal(await link.locator('.nalia-home-baby').count(),0); const rect=await link.boundingBox(); assert(rect && rect.x>=0 && rect.y>=0 && rect.y<80 && rect.x+rect.width<=page.viewportSize().width+1 && rect.y+rect.height<=page.viewportSize().height+1 && rect.height>=44,'home button viewport/touch target');};
+ // Reset pointer hover and wait for CSS transitions to settle before exact visual assertions.
+ const neutral=async()=>{await page.mouse.move(1,page.viewportSize().height-1);};
+ const stableColors=async(target)=>{
+   await neutral();
+   await target.evaluate(a=>Promise.all(a.getAnimations().map(anim=>anim.finished.catch(()=>{}))));
+   await page.waitForFunction(a=>getComputedStyle(a).backgroundColor==='rgb(255, 252, 245)' && getComputedStyle(a).borderTopColor==='rgb(180, 139, 68)',await target.elementHandle(),{timeout:5000});
+ };
+ const check=async()=>{await link.waitFor({state:'visible'}); await stableColors(link); assert.equal(await link.count(),1); assert.equal(await link.evaluate(a=>getComputedStyle(a.parentElement).position),'sticky'); assert.equal(await link.evaluate(a=>a.parentElement.id),'nalia-home-topbar'); assert.equal(await link.locator('svg.nalia-home-emblem').count(),1); assert.equal(await link.evaluate(a=>getComputedStyle(a).backgroundColor),'rgb(255, 252, 245)'); assert.equal(await link.evaluate(a=>getComputedStyle(a).backgroundImage),'none'); assert.equal(await link.evaluate(a=>getComputedStyle(a).borderTopColor),'rgb(180, 139, 68)'); assert.equal(await link.locator('.nalia-home-baby').count(),0); const rect=await link.boundingBox(); assert(rect && rect.x>=0 && rect.y>=0 && rect.y<80 && rect.x+rect.width<=page.viewportSize().width+1 && rect.y+rect.height<=page.viewportSize().height+1 && rect.height>=44,'home button viewport/touch target');};
  if (process.env.NALIA_HOME_SUITE==='main') {
   await visit('index.html');
   await link.waitFor({state:'attached'});
-  assert.equal(await link.isVisible(),false); await page.locator('#nalia-cover-nav .nalia-gold-home').waitFor({state:'visible'}); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-emblem').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home').evaluate(a=>getComputedStyle(a).backgroundColor),'rgb(255, 252, 245)'); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home .nalia-home-baby').count(),0);
+  assert.equal(await link.isVisible(),false); await page.locator('#nalia-cover-nav .nalia-gold-home').waitFor({state:'visible'}); await stableColors(page.locator('#nalia-cover-nav .nalia-gold-home')); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-emblem').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home').evaluate(a=>getComputedStyle(a).backgroundColor),'rgb(255, 252, 245)'); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home .nalia-home-baby').count(),0);
   const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(bs=>bs.map(b=>b.id).filter(id=>id!=='tab-home'));
   assert(tabs.length>=18); assert(tabs.includes('tab-neurodev')); assert(tabs.includes('tab-epi'));
   for(const id of tabs){
