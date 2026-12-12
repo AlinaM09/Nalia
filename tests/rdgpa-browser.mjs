@@ -171,6 +171,130 @@ for(const [name,engine,settings] of [
   await epiPick.selectOption('0');
   assert.equal(await epiResult.locator('figure[data-nalia-epi-model]').getAttribute('data-nalia-epi-model'),epiIds[0]);
   console.log(name+': PASS – four distinct decoded experimental PDB images, source links, explanatory diagrams, selector switching and reset');
+
+  // Verify medical and neurodevelopment modules before leaving the main application.
+  await nav('tests');
+  const medicalFrame=page.frameLocator('#nalia-medical-atlas-frame');
+  const medCards=medicalFrame.locator('#atlas details');
+  await medCards.first().waitFor({state:'visible',timeout:30000});
+  assert.equal(await medCards.count(),16);
+  const medicalErrors=[];
+  const onMedicalError=e=>medicalErrors.push(String(e));page.on('pageerror',onMedicalError);
+  await medicalFrame.locator('[data-filter="Parkinson"]').click();
+  assert.equal(await medCards.count(),12);
+  await medicalFrame.locator('[data-filter="all"]').click();
+  assert.equal(await medCards.count(),28);
+  assert.equal(await medicalFrame.locator('#refs a').count(),16);
+  const medTitles=await medCards.locator('summary strong').allTextContents();
+  assert.equal(new Set(medTitles).size,28);
+  const medArt=new Set();
+  for(const item of await medCards.all()){
+    await item.locator('summary').click();
+    assert.equal(await item.locator('.step').count(),4);
+    assert(await item.locator('.step').evaluateAll(nodes=>nodes.every(n=>n.textContent.trim().length>30)));
+    const svg=item.locator('svg[role="img"]');
+    assert.equal(await svg.count(),1);
+    const bounds=await svg.boundingBox();assert(bounds&&bounds.width>0&&bounds.height>0);
+    medArt.add(await svg.innerHTML());
+    assert.match(await item.locator('.ref a').getAttribute('href'),/^https:\/\//);
+    await item.locator('summary').click();
+  }
+  assert.equal(medArt.size,18);
+  const medSearch=medicalFrame.locator('#q');
+  await medSearch.fill('cariotip');
+  assert(await medCards.count()>0);
+  assert((await medCards.locator('summary strong').allTextContents()).some(t=>t.includes('Cariotip')));
+  await medSearch.fill('sange');
+  assert(await medCards.count()>0,'Accent-insensitive search');
+  await medSearch.fill('zzzz-no-result');
+  assert.equal(await medCards.count(),0);
+  assert.match(await medicalFrame.locator('#atlas').innerText(),/Nicio investigație/);
+  await medSearch.clear();
+  assert.equal(await medCards.count(),28);
+  assert.equal(await page.locator('#nalia-medical-atlas a').getAttribute('href'),'nalia-medical-investigations.html');
+  assert.deepEqual(medicalErrors,[]);
+  page.off('pageerror',onMedicalError);
+  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 18 distinct conceptual illustrations, filters and accent-insensitive search');
+  // Verify direct access in a separate context without disrupting main navigation.
+  const directMedical=await browser.newPage(settings);
+  try {
+    const medicalResponse=await directMedical.goto(new URL('nalia-medical-investigations.html',url).href,{waitUntil:'domcontentloaded'});
+    assert(medicalResponse?.ok());
+    assert.equal(await directMedical.locator('#atlas details').count(),16);
+  } finally {await directMedical.close();}
+
+  // Neurodevelopment atlas: verify actual rendered plates, not just image URLs.
+  await nav('neurodev');
+  const nd=page.locator('#nalia-neuro-atlas');
+  await nd.waitFor({state:'visible',timeout:30000});
+  const ndTitles=[
+    ['Inducția neurală','Neural induction'],['Neurulația','Neurulation'],
+    ['Veziculele cerebrale','Brain vesicles'],['Neurogeneza și migrarea','Neurogenesis and migration'],
+    ['Diferențiere și conectivitate fetală','Fetal differentiation and connectivity'],
+    ['Nou-născutul','Newborn'],['Primii ani și plasticitatea','Early years and plasticity'],
+    ['Copilăria și mielinizarea','Childhood and myelination'],['Adolescența','Adolescence'],
+    ['Creierul adult','Adult brain'],['Îmbătrânirea fiziologică','Physiological aging'],
+    ['Vulnerabilitatea moleculară','Molecular vulnerability'],['Faza preclinică și prodromală','Preclinical and prodromal phase'],
+    ['Degenerarea nigrostriatală și Parkinson clinic','Nigrostriatal degeneration and clinical Parkinson disease']
+  ];
+  const ndOriginalLang=await page.locator('html').getAttribute('lang');
+  const ndImages=new Map(), ndFailures=[], ndErrors=[];
+  const ndErrorHandler=e=>ndErrors.push(String(e));page.on('pageerror',ndErrorHandler);
+  const ndSetLang=async l=>{await page.evaluate(l=>document.documentElement.lang=l,l)};
+  await ndSetLang('ro');
+  await nd.locator('[data-nd-phase="0"]').click();
+  assert.equal(await nd.locator('[data-nd-phase]').count(),4);
+  const ndSvgs=new Set();
+  for(let i=0;i<14;i++){
+    await nd.locator('article h3').waitFor({state:'visible'});
+    assert.equal(await nd.locator('article h3').innerText(),ndTitles[i][0]);
+    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Etapa '+(i+1)+' / 14'));
+    assert.equal(await nd.locator('[data-nd-step="'+i+'"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await nd.locator('.nd-card').count(),2);
+    assert(await nd.locator('.nd-source a').count()>0);
+    const svg=nd.locator('svg[role="img"]');
+    assert.equal(await svg.count(),1);
+    const box=await svg.boundingBox();assert(box&&box.width>0&&box.height>0);
+    ndSvgs.add(await svg.innerHTML());
+    const pics=nd.locator('article img');
+    for(let j=0;j<await pics.count();j++){
+      const img=pics.nth(j);
+      const result=await img.evaluate(async el=>{
+        el.loading='eager';
+        let timer;
+        try{
+          await Promise.race([el.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('decode timeout')),12000)})]);
+          return {src:el.src,ok:el.naturalWidth>0&&el.naturalHeight>0&&!el.hidden&&getComputedStyle(el).display!=='none',width:el.naturalWidth,height:el.naturalHeight};
+        }catch(e){return {src:el.src,ok:false,error:String(e)}}finally{clearTimeout(timer)}
+      });
+      ndImages.set(result.src,result);
+      console.log(name+': NEURO image stage '+(i+1)+' '+JSON.stringify(result));
+      if(!result.ok)ndFailures.push({stage:i+1,...result});
+    }
+    await ndSetLang('en');
+    await page.waitForFunction(t=>document.querySelector('#nalia-neuro-atlas article h3')?.textContent===t,ndTitles[i][1]);
+    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Stage '+(i+1)+' / 14'));
+    await ndSetLang('ro');
+    await page.waitForFunction(t=>document.querySelector('#nalia-neuro-atlas article h3')?.textContent===t,ndTitles[i][0]);
+    if(i===0)assert(await nd.locator('[data-nd-prev]').isDisabled());
+    if(i===13)assert(await nd.locator('[data-nd-next]').isDisabled());
+    else await nd.locator('[data-nd-next]').click();
+  }
+  assert.equal(ndImages.size,10,'All ten reference images must be exercised');
+  await nd.locator('[data-nd-prev]').click();
+  assert.equal(await nd.locator('article h3').innerText(),ndTitles[12][0]);
+  for(const p of [0,1,2,3]){
+    await nd.locator('[data-nd-phase="'+p+'"]').click();
+    assert.equal(await nd.locator('[data-nd-phase="'+p+'"]').getAttribute('aria-pressed'),'true');
+    const steps=nd.locator('[data-nd-step]');await steps.last().click();
+    assert.equal(await steps.last().getAttribute('aria-pressed'),'true');
+  }
+  await ndSetLang(ndOriginalLang||'ro');page.off('pageerror',ndErrorHandler);
+  console.log(name+': NEURO summary '+JSON.stringify({url,stages:14,languages:['ro','en'],renderedConceptualPlates:14,distinctConceptualMarkup:ndSvgs.size,referenceImages:ndImages.size,decoded:[...ndImages.values()].filter(x=>x.ok).length,failures:ndFailures,pageErrors:ndErrors}));
+  assert.deepEqual(ndErrors,[],'Atlas runtime errors');
+  assert.deepEqual(ndFailures,[],'Atlas reference image failures (see individual URLs above)');
+  console.log(name+': PASS – neurodevelopment atlas, 14 stages, Romanian/English, four phases and all 10 reference images decoded');
+
   const centralURL=new URL('gri-centralizer.html',url).href;
   let centralResponse;
   for(let n=0;n<6;n++){centralResponse=await page.goto(centralURL,{waitUntil:'domcontentloaded'});if(centralResponse?.ok())break;await page.waitForTimeout(5000)}
@@ -378,129 +502,6 @@ for(const [name,engine,settings] of [
   console.log(name+': PASS – CRS Pharma and Embryo, common case, separate scoring and conflict validation');
   console.log(name+': PASS – GRI and embryology regression');
 
-  // Return from the standalone CRS analysis page before navigating the main app.
-  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
-  await page.waitForFunction(()=>!!window.naliaRDGPAInfo);
-  await nav('tests');
-  const medicalFrame=page.frameLocator('#nalia-medical-atlas-frame');
-  const medCards=medicalFrame.locator('#atlas details');
-  await medCards.first().waitFor({state:'visible',timeout:30000});
-  assert.equal(await medCards.count(),16);
-  const medicalErrors=[];
-  const onMedicalError=e=>medicalErrors.push(String(e));page.on('pageerror',onMedicalError);
-  await medicalFrame.locator('[data-filter="Parkinson"]').click();
-  assert.equal(await medCards.count(),12);
-  await medicalFrame.locator('[data-filter="all"]').click();
-  assert.equal(await medCards.count(),28);
-  assert.equal(await medicalFrame.locator('#refs a').count(),16);
-  const medTitles=await medCards.locator('summary strong').allTextContents();
-  assert.equal(new Set(medTitles).size,28);
-  const medArt=new Set();
-  for(const item of await medCards.all()){
-    await item.locator('summary').click();
-    assert.equal(await item.locator('.step').count(),4);
-    assert(await item.locator('.step').evaluateAll(nodes=>nodes.every(n=>n.textContent.trim().length>30)));
-    const svg=item.locator('svg[role="img"]');
-    assert.equal(await svg.count(),1);
-    const bounds=await svg.boundingBox();assert(bounds&&bounds.width>0&&bounds.height>0);
-    medArt.add(await svg.innerHTML());
-    assert.match(await item.locator('.ref a').getAttribute('href'),/^https:\/\//);
-    await item.locator('summary').click();
-  }
-  assert.equal(medArt.size,18);
-  const medSearch=medicalFrame.locator('#q');
-  await medSearch.fill('cariotip');
-  assert(await medCards.count()>0);
-  assert((await medCards.locator('summary strong').allTextContents()).some(t=>t.includes('Cariotip')));
-  await medSearch.fill('sange');
-  assert(await medCards.count()>0,'Accent-insensitive search');
-  await medSearch.fill('zzzz-no-result');
-  assert.equal(await medCards.count(),0);
-  assert.match(await medicalFrame.locator('#atlas').innerText(),/Nicio investigație/);
-  await medSearch.clear();
-  assert.equal(await medCards.count(),28);
-  assert.equal(await page.locator('#nalia-medical-atlas a').getAttribute('href'),'nalia-medical-investigations.html');
-  assert.deepEqual(medicalErrors,[]);
-  page.off('pageerror',onMedicalError);
-  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 18 distinct conceptual illustrations, filters and accent-insensitive search');
-  // Verify direct access separately; return to main before the next module.
-  const medicalResponse=await page.goto(new URL('nalia-medical-investigations.html',url).href,{waitUntil:'domcontentloaded'});
-  assert(medicalResponse?.ok());
-  assert.equal(await page.locator('#atlas details').count(),16);
-  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
-  await page.waitForFunction(()=>!!window.naliaRDGPAInfo);
-
-  // Neurodevelopment atlas: verify actual rendered plates, not just image URLs.
-  await nav('neurodev');
-  const nd=page.locator('#nalia-neuro-atlas');
-  await nd.waitFor({state:'visible',timeout:30000});
-  const ndTitles=[
-    ['Inducția neurală','Neural induction'],['Neurulația','Neurulation'],
-    ['Veziculele cerebrale','Brain vesicles'],['Neurogeneza și migrarea','Neurogenesis and migration'],
-    ['Diferențiere și conectivitate fetală','Fetal differentiation and connectivity'],
-    ['Nou-născutul','Newborn'],['Primii ani și plasticitatea','Early years and plasticity'],
-    ['Copilăria și mielinizarea','Childhood and myelination'],['Adolescența','Adolescence'],
-    ['Creierul adult','Adult brain'],['Îmbătrânirea fiziologică','Physiological aging'],
-    ['Vulnerabilitatea moleculară','Molecular vulnerability'],['Faza preclinică și prodromală','Preclinical and prodromal phase'],
-    ['Degenerarea nigrostriatală și Parkinson clinic','Nigrostriatal degeneration and clinical Parkinson disease']
-  ];
-  const ndOriginalLang=await page.locator('html').getAttribute('lang');
-  const ndImages=new Map(), ndFailures=[], ndErrors=[];
-  const ndErrorHandler=e=>ndErrors.push(String(e));page.on('pageerror',ndErrorHandler);
-  const ndSetLang=async l=>{await page.evaluate(l=>document.documentElement.lang=l,l)};
-  await ndSetLang('ro');
-  await nd.locator('[data-nd-phase="0"]').click();
-  assert.equal(await nd.locator('[data-nd-phase]').count(),4);
-  const ndSvgs=new Set();
-  for(let i=0;i<14;i++){
-    await nd.locator('article h3').waitFor({state:'visible'});
-    assert.equal(await nd.locator('article h3').innerText(),ndTitles[i][0]);
-    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Etapa '+(i+1)+' / 14'));
-    assert.equal(await nd.locator('[data-nd-step="'+i+'"]').getAttribute('aria-pressed'),'true');
-    assert.equal(await nd.locator('.nd-card').count(),2);
-    assert(await nd.locator('.nd-source a').count()>0);
-    const svg=nd.locator('svg[role="img"]');
-    assert.equal(await svg.count(),1);
-    const box=await svg.boundingBox();assert(box&&box.width>0&&box.height>0);
-    ndSvgs.add(await svg.innerHTML());
-    const pics=nd.locator('article img');
-    for(let j=0;j<await pics.count();j++){
-      const img=pics.nth(j);
-      const result=await img.evaluate(async el=>{
-        el.loading='eager';
-        let timer;
-        try{
-          await Promise.race([el.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('decode timeout')),12000)})]);
-          return {src:el.src,ok:el.naturalWidth>0&&el.naturalHeight>0&&!el.hidden&&getComputedStyle(el).display!=='none',width:el.naturalWidth,height:el.naturalHeight};
-        }catch(e){return {src:el.src,ok:false,error:String(e)}}finally{clearTimeout(timer)}
-      });
-      ndImages.set(result.src,result);
-      console.log(name+': NEURO image stage '+(i+1)+' '+JSON.stringify(result));
-      if(!result.ok)ndFailures.push({stage:i+1,...result});
-    }
-    await ndSetLang('en');
-    await page.waitForFunction(t=>document.querySelector('#nalia-neuro-atlas article h3')?.textContent===t,ndTitles[i][1]);
-    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Stage '+(i+1)+' / 14'));
-    await ndSetLang('ro');
-    await page.waitForFunction(t=>document.querySelector('#nalia-neuro-atlas article h3')?.textContent===t,ndTitles[i][0]);
-    if(i===0)assert(await nd.locator('[data-nd-prev]').isDisabled());
-    if(i===13)assert(await nd.locator('[data-nd-next]').isDisabled());
-    else await nd.locator('[data-nd-next]').click();
-  }
-  assert.equal(ndImages.size,10,'All ten reference images must be exercised');
-  await nd.locator('[data-nd-prev]').click();
-  assert.equal(await nd.locator('article h3').innerText(),ndTitles[12][0]);
-  for(const p of [0,1,2,3]){
-    await nd.locator('[data-nd-phase="'+p+'"]').click();
-    assert.equal(await nd.locator('[data-nd-phase="'+p+'"]').getAttribute('aria-pressed'),'true');
-    const steps=nd.locator('[data-nd-step]');await steps.last().click();
-    assert.equal(await steps.last().getAttribute('aria-pressed'),'true');
-  }
-  await ndSetLang(ndOriginalLang||'ro');page.off('pageerror',ndErrorHandler);
-  console.log(name+': NEURO summary '+JSON.stringify({url,stages:14,languages:['ro','en'],renderedConceptualPlates:14,distinctConceptualMarkup:ndSvgs.size,referenceImages:ndImages.size,decoded:[...ndImages.values()].filter(x=>x.ok).length,failures:ndFailures,pageErrors:ndErrors}));
-  assert.deepEqual(ndErrors,[],'Atlas runtime errors');
-  assert.deepEqual(ndFailures,[],'Atlas reference image failures (see individual URLs above)');
-  console.log(name+': PASS – neurodevelopment atlas, 14 stages, Romanian/English, four phases and all 10 reference images decoded');
 
  }finally{await browser.close()}
 }
