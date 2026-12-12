@@ -14,7 +14,7 @@ const pages=['index.html','nalia-research-studio.html','nalia-research-data.html
 const findings=[];
 for(const [name,engine,viewport] of [['chromium',chromium,{width:1280,height:900}],['webkit',webkit,{width:390,height:844}]]){
  const browser=await engine.launch();try{
- const page=await browser.newPage({viewport,acceptDownloads:true});
+ const context=await browser.newContext({viewport,acceptDownloads:true});const page=await context.newPage();
  const requests=[];await page.route('**/*',r=>{if(!r.request().url().startsWith(base)){requests.push(r.request().url());return r.abort()}return r.continue()});
  await page.goto(base+'nalia-sus.html');await page.locator('fieldset').last().waitFor();
  assert.equal(await page.locator('fieldset').count(),10);
