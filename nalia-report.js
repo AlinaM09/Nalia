@@ -35,7 +35,7 @@ function interpretation(report){
 // Display translations never change the canonical analysis, export schema or source language report.
 const local=(s,l)=>l==='ro'?s:(globalThis.NaliaLocale?.lookup(s,l)??s);
 const localFormat=(s,values,l)=>String(local(s,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
-function localizedLabel(k,method,l='ro'){return label(k,method).split(" / ").map(s=>local(s,l)).join(" / ")}
+function localizedLabel(k,method,l='ro'){const source=label(k,method),full=local(source,l);return full!==source?full:source.split(" / ").map(s=>local(s,l)).join(" / ")}
 function localizedInterpretation(report,l='ro'){
  if(l==='ro'||!globalThis.NaliaLocale)return interpretation(report);
  const m=report.metrics||{}, f=v=>typeof v==='number'&&Number.isFinite(v)?(v!==0&&Math.abs(v)<.0001?v.toExponential(4):v.toLocaleString(l,{maximumSignificantDigits:7,useGrouping:false})):v==null?local('neestimabil',l):String(v);
@@ -68,14 +68,14 @@ function statFigure(report,lcode='ro'){
  const point=(name,v,lo=v,hi=v)=>{if(valid(v)&&valid(lo)&&valid(hi))rows.push({name,v,lo,hi})};
  switch(report.method){
  case "describe":title=L("Distribuție – rezumat numeric");axis=report.columns[0];point(L("Mediană și interval Q1–Q3") ,m.median,m.q1,m.q3);point(L("Medie") ,m.mean);point(L("Minim") ,m.min);point(L("Maxim") ,m.max);break;
- case "welch":title=L("Diferența mediilor și IC95%");axis=report.columns[0]+" · "+m.group1+" − "+m.group2;point("Diferența mediilor",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
- case "paired_t":title=L("Diferența medie și IC95%");axis="După − înainte";point("Diferență",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
- case "ols":title=L("Panta regresiei și IC95%");axis=report.columns[1]+" / "+report.columns[0];point("Panta",m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
- case "paired":title=L("Mediana și intervalul interquartil al diferențelor");axis="După − înainte";{const d=m.difference_after_minus_before;point("Mediană și Q1–Q3",d.median,d.q1,d.q3);point("Media diferențelor",d.mean);bounds=[0,0]}break;
+ case "welch":title=L("Diferența mediilor și IC95%");axis=report.columns[0]+" · "+m.group1+" − "+m.group2;point(L("Diferența mediilor"),m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
+ case "paired_t":title=L("Diferența medie și IC95%");axis=L("După − înainte");point(L("Diferență"),m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
+ case "ols":title=L("Panta regresiei și IC95%");axis=report.columns[1]+" / "+report.columns[0];point(L("Panta"),m.estimate,m.ci95_lower,m.ci95_upper);bounds=[0,0];break;
+ case "paired":title=L("Mediana și intervalul interquartil al diferențelor");axis=L("După − înainte");{const d=m.difference_after_minus_before;point(L("Mediană și Q1–Q3"),d.median,d.q1,d.q3);point(L("Media diferențelor"),d.mean);bounds=[0,0]}break;
  case "correlation":title=L("Coeficienți de corelație");axis=L("Coeficient");point("Pearson r",m.pearson);point("Spearman ρ",m.spearman);bounds=[-1,1];break;
  case "anova":title=L("Mediile grupurilor ± o deviație standard");axis=report.columns[0];for(const g of m.groups)point(g.label,g.mean,g.mean-g.sd,g.mean+g.sd);break;
- case "regression":title=L("Erorile predicțiilor continue");axis="Unitățile rezultatului";point("MAE",m.mae);point("RMSE",m.rmse);point("Abatere medie",m.bias_predicted_minus_observed);bounds=[0,0];break;
- case "binary":title=L("Discriminare și eroare probabilistică");axis=L("Scară 0–1 (indicatori diferiți)");point("AUC ROC",m.roc_auc);point("Scor Brier",m.brier);point("Prevalență",m.observed_prevalence);point("Probabilitate medie",m.mean_probability);bounds=[0,1];break;
+ case "regression":title=L("Erorile predicțiilor continue");axis=L("Unitățile rezultatului");point("MAE",m.mae);point("RMSE",m.rmse);point(L("Abatere medie"),m.bias_predicted_minus_observed);bounds=[0,0];break;
+ case "binary":title=L("Discriminare și eroare probabilistică");axis=L("Scară 0–1 (indicatori diferiți)");point("AUC ROC",m.roc_auc);point(L("Scor Brier"),m.brier);point(L("Prevalență"),m.observed_prevalence);point(L("Probabilitate medie"),m.mean_probability);bounds=[0,1];break;
  }
  if(!rows.length)return null;
  const w=820,l=230,r=95,t=68,h=t+rows.length*46+80,end=w-r;
@@ -106,7 +106,7 @@ function svg(report,lcode='ro'){
  s+='<path d="M'+l+' '+t+' V'+(h-b)+' H'+(w-r)+'" stroke="#40574e" fill="none"/>';
  if(genomic)s+='<path d="M'+l+' '+Y(1.30103)+' H'+(w-r)+'" stroke="#99744b" stroke-dasharray="5 4"/>';
  for(const p of points)s+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="3.6" fill="'+(p.hit?"#a34f68":"#bc9b7c")+'" opacity=".8"><title>'+esc(p.label)+'</title></circle>';
- return s+'<text x="390" y="427" text-anchor="middle">'+esc(L(genomic?"Diferență medie log2 (caz − control)":"Indicele compusului (ordinea importului)"))+'</text><text transform="translate(21 220) rotate(-90)" text-anchor="middle">'+(genomic?"−log10 BH q (zero clipped at 300)":"pIC50")+'</text></g></svg>';
+ return s+'<text x="390" y="427" text-anchor="middle">'+esc(L(genomic?"Diferență medie log2 (caz − control)":"Indicele compusului (ordinea importului)"))+'</text><text transform="translate(21 220) rotate(-90)" text-anchor="middle">'+esc(L(genomic?"−log10 BH q (zero clipped at 300)":"pIC50"))+'</text></g></svg>';
 }
 function html(report,rows,figure=null){
  const keys=[...new Set(rows.flatMap(Object.keys))],meta=Object.fromEntries(Object.entries(report).filter(([k])=>k!=="rows"&&k!=="metrics")),description=interpretation(report);
