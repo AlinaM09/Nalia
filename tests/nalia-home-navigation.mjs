@@ -1,0 +1,43 @@
+import { chromium, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+const origin = process.env.NALIA_URL || 'http://127.0.0.1:8765/';
+const engine = process.env.NALIA_ENGINE === 'webkit' ? webkit : chromium;
+const mobile = process.env.NALIA_ENGINE === 'webkit';
+const browser = await engine.launch({headless:true});
+const pages = ["crs-analysis.html","crs-expert-review.html","crs-governance.html","crs.html","gri-centralizer.html","gri-expert-review.html","gri-pilot-analysis.html","gri-pilot.html","gri-sample-size.html","molecular-lab.html","nalia-amf-demo.html","nalia-amg-demo.html","nalia-aml-demo.html","nalia-bfkt-demo.html","nalia-bio-data.html","nalia-medical-investigations.html","nalia-predictive-studio.html","nalia-predictive.html","nalia-prof-admin-demo.html","nalia-prof-expert-demo.html","nalia-research-data.html","nalia-research-studio.html","nalia-sus.html","research-readiness.html","research-stimuli.html"];
+try {
+ const page = await browser.newPage(mobile ? {viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3} : {viewport:{width:1280,height:900}});
+ const visit = async path => { const r=await page.goto(new URL(path,origin).href,{waitUntil:'domcontentloaded',timeout:45000}); assert(r?.ok(),path); };
+ const link=page.locator('#nalia-global-home');
+ const check=async()=>{await link.waitFor({state:'visible'}); assert.equal(await link.count(),1); assert.equal(await link.evaluate(a=>getComputedStyle(a).position),'fixed'); const rect=await link.boundingBox(); assert(rect && rect.x>=0 && rect.y>=0 && rect.y+rect.height<=page.viewportSize().height+1 && rect.height>=44,'home button viewport/touch target');};
+ if (process.env.NALIA_HOME_SUITE==='main') {
+  await visit('index.html');
+  await link.waitFor({state:'attached'});
+  assert.equal(await link.isVisible(),false);
+  const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(bs=>bs.map(b=>b.id).filter(id=>id!=='tab-home'));
+  assert(tabs.length>=19);
+  for(const id of tabs){
+   await page.locator('#'+id).evaluate(b=>b.click());
+   await check();
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   await check();
+   await link.click();
+   await page.locator('#home').waitFor({state:'visible'});
+   await link.waitFor({state:'hidden'});
+   assert.equal(await page.evaluate(()=>window.scrollY),0);
+   console.log('PASS',id);
+  }
+  await page.locator('#tab-epi').evaluate(b=>b.click());
+  await page.evaluate(()=>document.documentElement.lang='en');
+  await link.getByText('Home',{exact:true}).waitFor();
+ } else {
+  const part=Number(process.env.NALIA_HOME_SUITE||0);
+  for(const path of pages.filter((_,i)=>i%3===part)){
+   await visit(path); await check();
+   await link.click();
+   await page.waitForURL(u=>u.pathname.endsWith('/index.html'),{timeout:45000});
+   await page.locator('#home').waitFor({state:'visible'});
+   console.log('PASS',path);
+  }
+ }
+} finally { await browser.close(); }
