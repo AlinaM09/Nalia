@@ -19,6 +19,12 @@ try{
    for(let i=0;i<14;i++){
      if(i) await page.locator('[data-nd-next]').evaluate(e=>e.click());
      const info=await page.locator('#nalia-neuro-atlas article').evaluate(a=>({title:a.querySelector('h3')?.textContent,description:a.querySelector('h3+p')?.textContent,cards:[...a.querySelectorAll('.nd-card p')].map(e=>e.textContent),labels:[...a.querySelectorAll('svg text')].map(e=>e.textContent)}));
+     if(lang==='en'){
+       info.images=await page.locator('#nalia-neuro-atlas article').evaluate(async article=>Promise.all([...article.querySelectorAll('img')].map(img=>new Promise(resolve=>{
+         let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);resolve({src:img.currentSrc||img.src,loaded:img.complete&&img.naturalWidth>0,width:img.naturalWidth,height:img.naturalHeight});};
+         const timer=setTimeout(finish,8000);img.addEventListener('load',finish,{once:true});img.addEventListener('error',finish,{once:true});img.loading='eager';if(img.complete)finish();
+       }))));
+     }
      stages.push(info);
    }
    for(let i=0;i<13;i++)await page.locator('[data-nd-prev]').evaluate(e=>e.click());
@@ -28,8 +34,17 @@ try{
    await page.goto(base+encodeURIComponent(file),{waitUntil:'domcontentloaded'});
    report.pages.push(await page.evaluate(file=>({file,lang:document.documentElement.lang,selectors:[...document.querySelectorAll('select')].map(s=>({id:s.id,values:[...s.options].map(o=>o.value)})).filter(s=>s.values.includes('ro')&&s.values.includes('en')),title:document.title}),file));
  }
+ // Verify every atlas-owned localized string, including SVG labels and UI text.
+ const source=fs.readFileSync('nalia-neurodevelopment-atlas.js','utf8');
+ const ds=source.indexOf('const ndLocale'), de=source.indexOf('const T=');
+ const dict={};
+ for(const m of source.slice(ds,de).matchAll(/(?:const ndLocale=|Object\.assign\(ndLocale,)(\{[\s\S]*?\n\})(?:;|\);)/g)) Object.assign(dict,JSON.parse(m[1]));
+ const required=[...new Set([...source.slice(source.indexOf('const stages='),source.indexOf('const images=')).matchAll(/([tdcfk]|age):\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g),...source.slice(de).matchAll(/\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g),...source.slice(de).matchAll(/L\("((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\)/g)].map(m=>m.at(-1)))];
+ report.atlasMissingTranslations=required.flatMap(key=>locales.slice(2).filter(lang=>!dict[key]?.[lang]?.trim()).map(lang=>({key,lang})));
+ report.atlasRequiredStrings=required.length;
  const en=report.atlas.find(x=>x.lang==='en');
  report.atlasCoverage=report.atlas.filter(x=>!['ro','en'].includes(x.lang)).map(x=>({lang:x.lang,unchangedEnglishDescriptions:x.stages.flatMap((s,i)=>s.description===en.stages[i].description?[i+1]:[]),unchangedEnglishMechanisms:x.stages.flatMap((s,i)=>s.cards.map((v,j)=>v===en.stages[i].cards[j]?{stage:i+1,card:j}:null).filter(Boolean))}));
  fs.writeFileSync('nalia-localization-coverage.json',JSON.stringify(report,null,2));
- console.log(JSON.stringify({atlasCoverage:report.atlasCoverage,pages:report.pages,errors:report.errors},null,2));
+ console.log(JSON.stringify({atlasCoverage:report.atlasCoverage,atlasRequiredStrings:report.atlasRequiredStrings,atlasMissingTranslations:report.atlasMissingTranslations,atlasExternalImages:en.stages.flatMap((s,i)=>(s.images||[]).map(img=>({stage:i+1,...img}))),pages:report.pages,errors:report.errors},null,2));
+ if(report.atlasMissingTranslations.length||report.atlasCoverage.some(x=>x.unchangedEnglishDescriptions.length||x.unchangedEnglishMechanisms.length)||report.atlas.some(x=>x.stages.length!==14||x.stages.some(s=>!s.title||!s.description||s.cards.length!==2||s.cards.some(c=>!c)))) throw new Error('Atlas localization coverage incomplete');
 }finally{await browser.close()}
