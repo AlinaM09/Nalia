@@ -88,6 +88,26 @@ def expert_report(paths,manifest,bank):
     # Never auto-select a key. Only indicate number of distinct proposed responses.
     report["key_review"]=[{"item_id":i["id"],"n_distinct_proposals":len({r["raspuns_corect_A_D"] for r in rows if r["item_id"]==i["id"]})} for i in bank["items"]]
     return report
+def report_table(result):
+    """Private aggregate views; never include raw records or identifiers."""
+    import io,html
+    rows=[]
+    def walk(v,prefix=""):
+        if isinstance(v,dict):
+            for k,x in v.items():
+                if k!="provenance":walk(x,f"{prefix} / {k}" if prefix else k)
+        elif isinstance(v,list):
+            for j,x in enumerate(v):walk(x,f"{prefix} / {j+1}")
+        else:rows.append((prefix,"neestimabil" if v is None else str(v)))
+    walk(result)
+    def safe(x):
+        return "'"+x if x.lstrip().startswith(("=","+","@","-")) and not re.fullmatch(r"-?\d+(\.\d+)?([eE][+-]?\d+)?",x) else x
+    buf=io.StringIO();w=csv.writer(buf);w.writerow(["indicator","valoare"])
+    w.writerows((safe(k),safe(v)) for k,v in rows)
+    esc=html.escape
+    body="".join("<tr><th>"+esc(k)+"</th><td>"+esc(v)+"</td></tr>" for k,v in rows)
+    page='<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>NALIA — Raport privat</title><style>body{font:16px/1.5 Georgia,serif;color:#682d43;background:#fbefee;margin:0;padding:24px}main{max-width:980px;margin:auto;background:white;padding:20px}table{border-collapse:collapse;width:100%;overflow-wrap:anywhere}th,td{text-align:left;padding:7px;border-bottom:1px solid #e6d3ce}th{width:64%;font-weight:normal}@media print{body{padding:0;background:white}main{padding:0}}</style><main><h1>NALIA — Raport privat de validare</h1><p>Rezultate agregate pentru revizuire științifică. Acest raport nu reprezintă o certificare de validitate. Păstrați fișierul în spațiul autorizat.</p><table><thead><tr><th>Indicator</th><th>Valoare</th></tr></thead><tbody>'+body+'</tbody></table></main></html>'
+    return buf.getvalue(),page
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--catalog",required=True,type=Path);p.add_argument("--release",required=True,type=Path);p.add_argument("--inputs",required=True,nargs="+",type=Path);p.add_argument("--output",required=True,type=Path);p.add_argument("--key",type=Path);p.add_argument("--sampling",choices=("independent","dependent"));a=p.parse_args()
     cp=outside(a.catalog);mp=outside(a.release);cat=read_json(cp);m=read_json(mp,200000);bank=validate_release(m,cp,cat)
@@ -114,6 +134,9 @@ def main():
     result["provenance"]={"catalog_sha256":digest(cp),"release_sha256":digest(mp),"input_count":len(paths),"input_sha256":sorted(digest(x) for x in paths)}
     out.mkdir(mode=0o700,parents=False)
     write_new(out/"report.json",json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
+    table,html=report_table(result)
+    write_new(out/"aggregate-report.csv",table)
+    write_new(out/"aggregate-report.html",html)
     if matrix is not None:
         # Private, no respondent IDs. Not for public release.
         import io
