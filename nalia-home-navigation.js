@@ -43,7 +43,8 @@
     if (coverHome) {
       coverHome.classList.add('nalia-gold-home');
       coverHome.querySelectorAll('svg.nalia-home-emblem').forEach(emblem => emblem.remove());
-      coverHome.insertAdjacentHTML('afterbegin',icon);
+      // Preserve the cover's original animated person-entering-house icon.
+      // The shared outline is only for the separate module top bar.
     }
     function sync() {
       const language = (internal ? document.documentElement.lang : (window.NaliaLocale?.getPreference() || document.documentElement.lang) || 'ro').toLowerCase().split('-')[0];
