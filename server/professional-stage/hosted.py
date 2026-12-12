@@ -114,6 +114,9 @@ def create_hosted_app():
     origin=os.environ["RENDER_EXTERNAL_URL"].rstrip("/")
     secret=os.environ["NALIA_STAGE_ADMIN_TOKEN"]
     app=build_app(dsn,origin,secret,os.environ.get("NALIA_STAGE_ACCESS_MASTER"),keys=keys)
+    if os.environ.get("NALIA_STAGE_PANEL_SMOKE")=="1":
+        from panel_smoke import run as run_panel
+        threading.Thread(target=run_panel,args=(origin,secret,CAT,dsn),name="synthetic-panel-smoke",daemon=True).start()
     if os.environ.get("NALIA_STAGE_AUTH_SMOKE")=="1":
         from hosted_smoke import run
         threading.Thread(target=run,args=(origin,secret,CAT),name="synthetic-auth-smoke",daemon=True).start()
