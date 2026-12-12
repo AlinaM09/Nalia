@@ -46,7 +46,270 @@ const images=[
 ["Pregnant Human and Fetus in Uterus (NIH BioArt 420 - 633838).png","Courtesy of NIAID, Ryan Kissinger (2024)","https://creativecommons.org/publicdomain/mark/1.0/","Public domain"]
 ];
 const phases=[["Prenatal","Prenatal"],["Postnatal","Postnatal"],["Maturizare și îmbătrânire","Maturation and aging"],["Neurodegenerare • Parkinson","Neurodegeneration • Parkinson"]];
-const T=(pair)=>pair[document.documentElement.lang==="ro"?0:1];
+const ndLocale={
+  "Neural induction": {
+    "fr": "Induction neurale",
+    "tr": "Nöral indüksiyon",
+    "es": "Inducción neural",
+    "ru": "Нейральная индукция",
+    "zh": "神经诱导",
+    "ja": "神経誘導",
+    "de": "Neuralinduktion"
+  },
+  "Neurulation": {
+    "fr": "Neurulation",
+    "tr": "Nörülasyon",
+    "es": "Neurulación",
+    "ru": "Нейруляция",
+    "zh": "神经胚形成",
+    "ja": "神経管形成",
+    "de": "Neurulation"
+  },
+  "Brain vesicles": {
+    "fr": "Vésicules cérébrales",
+    "tr": "Beyin vezikülleri",
+    "es": "Vesículas cerebrales",
+    "ru": "Мозговые пузыри",
+    "zh": "脑泡",
+    "ja": "脳胞",
+    "de": "Hirnbläschen"
+  },
+  "Neurogenesis and migration": {
+    "fr": "Neurogenèse et migration",
+    "tr": "Nörogenez ve göç",
+    "es": "Neurogénesis y migración",
+    "ru": "Нейрогенез и миграция",
+    "zh": "神经发生与迁移",
+    "ja": "神経新生と移動",
+    "de": "Neurogenese und Migration"
+  },
+  "Fetal differentiation and connectivity": {
+    "fr": "Différenciation et connectivité fœtales",
+    "tr": "Fetal farklılaşma ve bağlantısallık",
+    "es": "Diferenciación y conectividad fetal",
+    "ru": "Дифференцировка и связность мозга плода",
+    "zh": "胎儿神经分化与连接",
+    "ja": "胎児期の分化と神経結合",
+    "de": "Fetale Differenzierung und Konnektivität"
+  },
+  "Newborn": {
+    "fr": "Nouveau-né",
+    "tr": "Yenidoğan",
+    "es": "Recién nacido",
+    "ru": "Новорождённый",
+    "zh": "新生儿",
+    "ja": "新生児",
+    "de": "Neugeborenes"
+  },
+  "Early years and plasticity": {
+    "fr": "Petite enfance et plasticité",
+    "tr": "Erken çocukluk ve plastisite",
+    "es": "Primeros años y plasticidad",
+    "ru": "Раннее детство и пластичность",
+    "zh": "幼年期与可塑性",
+    "ja": "幼児期と可塑性",
+    "de": "Frühe Kindheit und Plastizität"
+  },
+  "Childhood and myelination": {
+    "fr": "Enfance et myélinisation",
+    "tr": "Çocukluk ve miyelinizasyon",
+    "es": "Infancia y mielinización",
+    "ru": "Детство и миелинизация",
+    "zh": "儿童期与髓鞘形成",
+    "ja": "小児期と髄鞘形成",
+    "de": "Kindheit und Myelinisierung"
+  },
+  "Adolescence": {
+    "fr": "Adolescence",
+    "tr": "Ergenlik",
+    "es": "Adolescencia",
+    "ru": "Подростковый возраст",
+    "zh": "青春期",
+    "ja": "思春期",
+    "de": "Adoleszenz"
+  },
+  "Adult brain": {
+    "fr": "Cerveau adulte",
+    "tr": "Yetişkin beyni",
+    "es": "Cerebro adulto",
+    "ru": "Мозг взрослого",
+    "zh": "成人脑",
+    "ja": "成人の脳",
+    "de": "Erwachsenes Gehirn"
+  },
+  "Physiological aging": {
+    "fr": "Vieillissement physiologique",
+    "tr": "Fizyolojik yaşlanma",
+    "es": "Envejecimiento fisiológico",
+    "ru": "Физиологическое старение",
+    "zh": "生理性衰老",
+    "ja": "生理的加齢",
+    "de": "Physiologisches Altern"
+  },
+  "Molecular vulnerability": {
+    "fr": "Vulnérabilité moléculaire",
+    "tr": "Moleküler kırılganlık",
+    "es": "Vulnerabilidad molecular",
+    "ru": "Молекулярная уязвимость",
+    "zh": "分子易损性",
+    "ja": "分子レベルの脆弱性",
+    "de": "Molekulare Vulnerabilität"
+  },
+  "Preclinical and prodromal phase": {
+    "fr": "Phase préclinique et prodromique",
+    "tr": "Preklinik ve prodromal evre",
+    "es": "Fase preclínica y prodrómica",
+    "ru": "Доклиническая и продромальная фаза",
+    "zh": "临床前期与前驱期",
+    "ja": "前臨床期と前駆期",
+    "de": "Präklinische und prodromale Phase"
+  },
+  "Nigrostriatal degeneration and clinical Parkinson disease": {
+    "fr": "Dégénérescence nigrostriée et maladie de Parkinson clinique",
+    "tr": "Nigrostriatal dejenerasyon ve klinik Parkinson hastalığı",
+    "es": "Degeneración nigroestriatal y enfermedad de Parkinson clínica",
+    "ru": "Нигростриарная дегенерация и клиническая болезнь Паркинсона",
+    "zh": "黑质纹状体变性与临床帕金森病",
+    "ja": "黒質線条体変性と臨床期パーキンソン病",
+    "de": "Nigrostriatale Degeneration und klinische Parkinson-Krankheit"
+  },
+  "Prenatal": {
+    "fr": "Prénatal",
+    "tr": "Doğum öncesi",
+    "es": "Prenatal",
+    "ru": "Пренатальный период",
+    "zh": "产前期",
+    "ja": "出生前",
+    "de": "Pränatal"
+  },
+  "Postnatal": {
+    "fr": "Postnatal",
+    "tr": "Doğum sonrası",
+    "es": "Posnatal",
+    "ru": "Постнатальный период",
+    "zh": "出生后",
+    "ja": "出生後",
+    "de": "Postnatal"
+  },
+  "Maturation and aging": {
+    "fr": "Maturation et vieillissement",
+    "tr": "Olgunlaşma ve yaşlanma",
+    "es": "Maduración y envejecimiento",
+    "ru": "Созревание и старение",
+    "zh": "成熟与衰老",
+    "ja": "成熟と加齢",
+    "de": "Reifung und Altern"
+  },
+  "Neurodegeneration • Parkinson": {
+    "fr": "Neurodégénérescence • Parkinson",
+    "tr": "Nörodejenerasyon • Parkinson",
+    "es": "Neurodegeneración • Parkinson",
+    "ru": "Нейродегенерация • Паркинсон",
+    "zh": "神经退行性变 • 帕金森病",
+    "ja": "神経変性 • パーキンソン病",
+    "de": "Neurodegeneration • Parkinson"
+  },
+  "Periods": {
+    "fr": "Périodes",
+    "tr": "Dönemler",
+    "es": "Períodos",
+    "ru": "Периоды",
+    "zh": "时期",
+    "ja": "時期",
+    "de": "Zeiträume"
+  },
+  "Stages": {
+    "fr": "Étapes",
+    "tr": "Evreler",
+    "es": "Etapas",
+    "ru": "Этапы",
+    "zh": "阶段",
+    "ja": "段階",
+    "de": "Phasen"
+  },
+  "Stage": {
+    "fr": "Étape",
+    "tr": "Evre",
+    "es": "Etapa",
+    "ru": "Этап",
+    "zh": "阶段",
+    "ja": "段階",
+    "de": "Phase"
+  },
+  "Cellular and molecular mechanisms": {
+    "fr": "Mécanismes cellulaires et moléculaires",
+    "tr": "Hücresel ve moleküler mekanizmalar",
+    "es": "Mecanismos celulares y moleculares",
+    "ru": "Клеточные и молекулярные механизмы",
+    "zh": "细胞与分子机制",
+    "ja": "細胞・分子機構",
+    "de": "Zelluläre und molekulare Mechanismen"
+  },
+  "Functional significance": {
+    "fr": "Signification fonctionnelle",
+    "tr": "İşlevsel önem",
+    "es": "Importancia funcional",
+    "ru": "Функциональное значение",
+    "zh": "功能意义",
+    "ja": "機能的意義",
+    "de": "Funktionelle Bedeutung"
+  },
+  "← Previous stage": {
+    "fr": "← Étape précédente",
+    "tr": "← Önceki evre",
+    "es": "← Etapa anterior",
+    "ru": "← Предыдущий этап",
+    "zh": "← 上一阶段",
+    "ja": "← 前の段階",
+    "de": "← Vorherige Phase"
+  },
+  "Next stage →": {
+    "fr": "Étape suivante →",
+    "tr": "Sonraki evre →",
+    "es": "Etapa siguiente →",
+    "ru": "Следующий этап →",
+    "zh": "下一阶段 →",
+    "ja": "次の段階 →",
+    "de": "Nächste Phase →"
+  },
+  "Stage references": {
+    "fr": "Références de l’étape",
+    "tr": "Evre kaynakları",
+    "es": "Referencias de la etapa",
+    "ru": "Источники этапа",
+    "zh": "阶段参考文献",
+    "ja": "段階の参考文献",
+    "de": "Literatur zur Phase"
+  },
+  "NALIA conceptual plate": {
+    "fr": "Planche conceptuelle NALIA",
+    "tr": "NALIA kavramsal çizimi",
+    "es": "Lámina conceptual NALIA",
+    "ru": "Концептуальная схема NALIA",
+    "zh": "NALIA 概念图",
+    "ja": "NALIA 概念図",
+    "de": "NALIA-Konzeptgrafik"
+  },
+  "Explanatory diagram, not quantitatively scaled.": {
+    "fr": "Schéma explicatif, sans échelle quantitative.",
+    "tr": "Açıklayıcı şema, nicel ölçekli değildir.",
+    "es": "Esquema explicativo, sin escala cuantitativa.",
+    "ru": "Пояснительная схема, без количественного масштаба.",
+    "zh": "解释性示意图，非定量比例。",
+    "ja": "説明図、定量的な縮尺なし。",
+    "de": "Erklärende Grafik, nicht maßstabsgetreu."
+  },
+  "Original image and attribution": {
+    "fr": "Image originale et attribution",
+    "tr": "Özgün görsel ve atıf",
+    "es": "Imagen original y atribución",
+    "ru": "Исходное изображение и авторство",
+    "zh": "原图与署名",
+    "ja": "原画像と出典",
+    "de": "Originalbild und Urheberangabe"
+  }
+};
+const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
 const circle=(x,y,r,f,s="#805764")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="2"/>';
