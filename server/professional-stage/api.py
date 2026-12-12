@@ -2,6 +2,7 @@
 import hashlib,hmac,json,re,uuid
 from stage import Stage,token_hash
 from access_word import access_word
+from precollection import Panels
 from psychometrics import run as psychometric_run, readiness as psychometric_readiness
 import csv, io
 MAX_BODY=65536
@@ -9,6 +10,7 @@ def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
     if not re.fullmatch(r"[a-f0-9]{64}",admin_digest):raise ValueError("Invalid administrator digest")
     if not isinstance(origin,str) or not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]+)?|http://127\.0\.0\.1:[0-9]+",origin):raise ValueError("Invalid staging origin")
     store=Stage(dsn,keys)
+    panels=Panels(store)
     def share_signature(cid,domain):
         return hmac.new(bytes.fromhex(admin_digest),("NALIA-SYNTHETIC-LINK-1|"+str(cid)+"|"+domain).encode("ascii"),hashlib.sha256).hexdigest()
     if access_master is not None and not re.fullmatch(r"[a-f0-9]{64}",access_master):raise ValueError("Invalid stable access master")
@@ -123,6 +125,18 @@ def make_app(dsn,admin_digest,origin,keys=None,access_master=None):
                 fields("cohort","code","hours");a,t=store.assign(cid(data["cohort"]),data["code"],data["hours"]);out={"assignment":str(a),"token":t}
             elif path=="/api/stage/admin/revoke-expert" and method=="POST":
                 fields("cohort","assignment");store.revoke_expert(cid(data["cohort"]),cid(data["assignment"]));out={"revoked":True}
+            elif path=="/api/stage/admin/precollection-panels" and method=="GET":
+                out={"panels":panels.list(),"mode":"synthetic-only"}
+            elif path=="/api/stage/admin/precollection-create" and method=="POST":
+                fields("domain","target");out=panels.create(data["domain"],data["target"])
+                for invitation in out["invitations"]:
+                    invitation["url"]=origin+"/stage/precollection#token="+invitation.pop("token")
+            elif path=="/api/stage/admin/precollection-cancel" and method=="POST":
+                fields("panel");panels.cancel(cid(data["panel"]));out={"cancelled":True}
+            elif path=="/api/stage/precollection/profile" and method=="GET":
+                out=panels.profile(token)
+            elif path=="/api/stage/precollection/submit" and method=="POST":
+                out=panels.submit(token,data)
             elif path=="/api/stage/admin/psychometrics" and method=="GET":
                 from stage import CAT
                 out={**psychometric_readiness(),"closed_cohort_scoring_configured":bool(store.keys),"instruments":{d:{"instrument":v["instrument"],"source_blob":v["source_blob"],"items":[i["id"] for i in v["items"]]} for d,v in CAT.items()}}
