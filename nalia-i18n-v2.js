@@ -1707,3 +1707,97 @@ Object.assign(window.rnTranslationBatch,{
     document.getElementById('rnNotice').textContent=scores.length?tr('Rezultate din biblioteca locală, nu răspunsuri generate de IA.','Results from the local library, not AI-generated answers.'):tr('Nu am identificat un răspuns relevant. Reformulează sau consultă asistentul extern.','No relevant answer found. Rephrase or consult the external assistant.');
   };
 })();
+
+/* Localization batch 5: IVF indications, preparation, stimulation and embryology. */
+Object.assign(window.rnTranslationBatch,{
+  "What is IVF for and when is it considered?": {
+    "fr": "À quoi sert la FIV et quand est-elle envisagée ?",
+    "tr": "IVF ne işe yarar ve ne zaman düşünülür?",
+    "es": "¿Para qué sirve la FIV y cuándo se considera?",
+    "ru": "Для чего проводят ЭКО и когда его рассматривают?",
+    "zh": "IVF有什么作用，何时考虑采用？",
+    "ja": "IVFの目的と適応は何ですか？",
+    "de": "Wozu dient IVF und wann wird sie erwogen?"
+  },
+  "IVF enables laboratory fertilization and embryo transfer into the uterus. It may be considered for tubal obstruction, male factor, endometriosis, unexplained infertility or unsuccessful earlier treatments, following assessment. It can support fertility preservation and selected indications for PGT. It does not resolve every cause of infertility or guarantee pregnancy.": {
+    "fr": "La FIV permet la fécondation en laboratoire puis le transfert embryonnaire dans l’utérus. Après évaluation, elle peut être envisagée en cas d’obstruction tubaire, de facteur masculin, d’endométriose, d’infertilité inexpliquée ou d’échec de traitements antérieurs. Elle peut contribuer à la préservation de la fertilité et permettre un PGT dans certaines indications. Elle ne résout pas toutes les causes d’infertilité et ne garantit pas une grossesse.",
+    "tr": "IVF laboratuvarda döllenmeyi ve embriyonun rahme transferini sağlar. Değerlendirmeden sonra tüp tıkanıklığı, erkek faktörü, endometriozis, açıklanamayan infertilite veya önceki tedavilerin başarısızlığı durumlarında düşünülebilir. Fertilitenin korunmasına ve seçilmiş PGT endikasyonlarına olanak sağlayabilir. İnfertilitenin tüm nedenlerini çözmez ve gebeliği garanti etmez.",
+    "es": "La FIV permite la fecundación en laboratorio y la transferencia embrionaria al útero. Tras la evaluación, puede considerarse ante obstrucción tubárica, factor masculino, endometriosis, infertilidad inexplicada o tratamientos previos infructuosos. Puede facilitar la preservación de la fertilidad y el PGT en indicaciones seleccionadas. No resuelve todas las causas de infertilidad ni garantiza el embarazo.",
+    "ru": "ЭКО обеспечивает оплодотворение в лаборатории и перенос эмбриона в матку. После обследования его могут рассматривать при непроходимости труб, мужском факторе, эндометриозе, бесплодии неясного генеза или неудаче предыдущих методов лечения. Метод может способствовать сохранению фертильности и проведению ПГТ по отдельным показаниям. Он не устраняет все причины бесплодия и не гарантирует беременность.",
+    "zh": "IVF实现实验室受精及胚胎宫内移植。经评估，可考虑用于输卵管阻塞、男性因素、子宫内膜异位症、不明原因不孕或既往治疗失败。它可支持生育力保存，并在特定适应证下开展PGT。它不能解决所有不孕原因，也不能保证妊娠。",
+    "ja": "IVFでは体外受精と子宮内への胚移植を行います。評価後、卵管閉塞、男性因子、子宮内膜症、原因不明不妊、先行治療の不成功などで検討されます。妊孕性温存や特定の適応でのPGTにも役立ちます。不妊のすべての原因を解決するわけではなく、妊娠を保証しません。",
+    "de": "Die IVF ermöglicht die Befruchtung im Labor und den Embryotransfer in die Gebärmutter. Nach Abklärung kommt sie bei Tubenverschluss, männlichem Faktor, Endometriose, ungeklärter Infertilität oder erfolglosen Vorbehandlungen infrage. Sie kann der Fertilitätserhaltung dienen und bei ausgewählten Indikationen PGT ermöglichen. Sie behebt nicht alle Ursachen der Infertilität und garantiert keine Schwangerschaft."
+  },
+  "What assessments and preparation are needed before IVF?": {
+    "fr": "Quels examens et quelle préparation sont nécessaires avant la FIV ?",
+    "tr": "IVF öncesinde hangi değerlendirmeler ve hazırlıklar gerekir?",
+    "es": "¿Qué evaluaciones y preparación se necesitan antes de la FIV?",
+    "ru": "Какие обследования и подготовка необходимы перед ЭКО?",
+    "zh": "IVF前需要哪些检查和准备？",
+    "ja": "IVF前にはどのような検査と準備が必要ですか？",
+    "de": "Welche Untersuchungen und Vorbereitungen sind vor der IVF erforderlich?"
+  },
+  "Assessment includes both partners’ history, transvaginal ultrasound, antral follicle count (AFC), AMH to estimate ovarian response, semen analysis and infection screening. Uterine assessment, TSH, additional hormones and genetic counselling depend on indications. Discuss chronic illness, medications, vaccination, folic acid (usually 400 µg/day before conception; different doses only when prescribed), avoiding smoking and alcohol, costs and consent. AMH does not directly measure egg quality.": {
+    "fr": "L’évaluation comprend les antécédents des deux partenaires, l’échographie transvaginale, le compte des follicules antraux (AFC), l’AMH pour estimer la réponse ovarienne, le spermogramme et le dépistage infectieux. L’évaluation utérine, la TSH, d’autres dosages hormonaux et le conseil génétique dépendent des indications. Abordez les maladies chroniques, les médicaments, les vaccinations, l’acide folique (habituellement 400 µg/j avant la conception ; autre dose uniquement sur prescription), l’arrêt du tabac et de l’alcool, les coûts et le consentement. L’AMH ne mesure pas directement la qualité ovocytaire.",
+    "tr": "Değerlendirme her iki partnerin öyküsünü, transvajinal ultrasonu, antral folikül sayısını (AFC), over yanıtını tahmin etmek için AMH’yi, semen analizini ve enfeksiyon taramasını içerir. Uterus değerlendirmesi, TSH, ek hormon testleri ve genetik danışmanlık endikasyona bağlıdır. Kronik hastalıklar, ilaçlar, aşılar, folik asit (gebelik öncesinde genellikle 400 µg/gün; farklı dozlar yalnızca hekim önerisiyle), sigara ve alkolden kaçınma, maliyetler ve onam görüşülmelidir. AMH oosit kalitesini doğrudan ölçmez.",
+    "es": "La evaluación incluye la historia clínica de ambos miembros de la pareja, ecografía transvaginal, recuento de folículos antrales (AFC), AMH para estimar la respuesta ovárica, seminograma y cribado infeccioso. La evaluación uterina, TSH, otras hormonas y asesoramiento genético dependen de la indicación. Deben abordarse enfermedades crónicas, medicamentos, vacunación, ácido fólico (habitualmente 400 µg/día antes de la concepción; otras dosis solo bajo prescripción), evitar tabaco y alcohol, costes y consentimiento. La AMH no mide directamente la calidad ovocitaria.",
+    "ru": "Обследование включает анамнез обоих партнёров, трансвагинальное УЗИ, подсчёт антральных фолликулов (AFC), АМГ для оценки ответа яичников, спермограмму и инфекционный скрининг. Обследование матки, ТТГ, дополнительные гормональные анализы и генетическое консультирование проводятся по показаниям. Обсуждают хронические болезни, лекарства, вакцинацию, фолиевую кислоту (обычно 400 мкг/сут до зачатия; иные дозы только по назначению врача), отказ от курения и алкоголя, расходы и согласие. АМГ не измеряет качество ооцитов напрямую.",
+    "zh": "评估包括双方病史、经阴道超声、窦卵泡计数（AFC）、用于估计卵巢反应的AMH、精液分析和感染筛查。子宫评估、TSH、其他激素检测和遗传咨询视适应证而定。应讨论慢性病、用药、疫苗接种、叶酸（孕前通常400 µg/日，其他剂量仅遵医嘱）、避免吸烟饮酒、费用及知情同意。AMH不能直接衡量卵母细胞质量。",
+    "ja": "両パートナーの病歴、経腟超音波、胞状卵胞数（AFC）、卵巣反応を推定するAMH、精液検査、感染症スクリーニングを行います。子宮評価、TSH、追加のホルモン検査、遺伝カウンセリングは適応に応じます。慢性疾患、薬剤、ワクチン接種、葉酸（妊娠前は通常400 µg/日、異なる用量は医師の指示に従う）、禁煙・禁酒、費用、同意について相談します。AMHは卵子の質を直接測定するものではありません。",
+    "de": "Die Abklärung umfasst die Anamnese beider Partner, transvaginalen Ultraschall, Antralfollikelzahl (AFC), AMH zur Abschätzung der ovariellen Reaktion, Spermiogramm und Infektionsscreening. Uterusdiagnostik, TSH, weitere Hormonwerte und genetische Beratung erfolgen indikationsbezogen. Chronische Erkrankungen, Medikamente, Impfungen, Folsäure (meist 400 µg/Tag vor der Empfängnis; andere Dosierungen nur nach ärztlicher Verordnung), Verzicht auf Rauchen und Alkohol, Kosten und Einwilligung sind zu besprechen. AMH misst die Eizellqualität nicht direkt."
+  },
+  "How are the ovaries stimulated and eggs collected?": {
+    "fr": "Comment stimule-t-on les ovaires et prélève-t-on les ovocytes ?",
+    "tr": "Overler nasıl uyarılır ve oositler nasıl toplanır?",
+    "es": "¿Cómo se estimulan los ovarios y se obtienen los ovocitos?",
+    "ru": "Как стимулируют яичники и получают яйцеклетки?",
+    "zh": "如何进行卵巢刺激和取卵？",
+    "ja": "卵巣刺激と採卵はどのように行いますか？",
+    "de": "Wie werden die Eierstöcke stimuliert und Eizellen entnommen?"
+  },
+  "Controlled gonadotropin stimulation often lasts about 8–14 days with ultrasound and, when indicated, estradiol monitoring. Medication prevents premature ovulation and the team schedules the final maturation trigger, often about 36 hours before retrieval. Under sedation/analgesia, a clinician aspirates follicular fluid through an ultrasound-guided transvaginal needle; an embryologist identifies the eggs. Not every follicle yields an egg, and not every egg is mature. Follow the clinic’s fasting and escort instructions, do not drive after sedation and follow recovery advice.": {
+    "fr": "La stimulation contrôlée par gonadotrophines dure souvent 8–14 jours, avec suivi échographique et, si indiqué, dosage d’estradiol. Des médicaments préviennent l’ovulation prématurée ; l’équipe programme le déclenchement de la maturation finale, souvent environ 36 heures avant la ponction. Sous sédation/analgésie, le médecin aspire le liquide folliculaire par une aiguille transvaginale échoguidée ; l’embryologiste identifie les ovocytes. Chaque follicule ne fournit pas nécessairement un ovocyte et tous les ovocytes ne sont pas matures. Respectez les instructions de jeûne et d’accompagnement de la clinique, ne conduisez pas après la sédation et suivez les consignes de récupération.",
+    "tr": "Gonadotropinlerle kontrollü stimülasyon genellikle yaklaşık 8–14 gün sürer; ultrason ve gerektiğinde estradiol ile izlenir. İlaçlar erken ovülasyonu önler; ekip son olgunlaşma tetikleyicisini çoğunlukla toplamadan yaklaşık 36 saat önce planlar. Sedasyon/analjezi altında hekim ultrason eşliğinde transvajinal iğneyle folikül sıvısını aspire eder; embriyolog oositleri belirler. Her folikülden oosit elde edilemez ve tüm oositler olgun değildir. Kliniğin açlık ve refakat talimatlarına uyun, sedasyondan sonra araç kullanmayın ve iyileşme önerilerini izleyin.",
+    "es": "La estimulación controlada con gonadotropinas suele durar unos 8–14 días, con ecografías y, cuando se indica, control de estradiol. La medicación evita la ovulación prematura y el equipo programa el desencadenamiento de la maduración final, a menudo unas 36 horas antes de la punción. Bajo sedación/analgesia, el médico aspira líquido folicular con una aguja transvaginal guiada por ecografía; el embriólogo identifica los ovocitos. No todos los folículos proporcionan un ovocito ni todos son maduros. Siga las instrucciones de ayuno y acompañamiento, no conduzca tras la sedación y respete las recomendaciones de recuperación.",
+    "ru": "Контролируемая стимуляция гонадотропинами часто длится около 8–14 дней с УЗИ и, по показаниям, контролем эстрадиола. Препараты предотвращают преждевременную овуляцию; команда назначает триггер финального созревания, часто примерно за 36 часов до пункции. Под седацией/анальгезией врач аспирирует фолликулярную жидкость трансвагинальной иглой под контролем УЗИ; эмбриолог находит ооциты. Не каждый фолликул даёт ооцит и не все ооциты зрелые. Соблюдайте указания клиники о голодании и сопровождении, не садитесь за руль после седации и следуйте рекомендациям по восстановлению.",
+    "zh": "促性腺激素控制性刺激通常约8–14天，通过超声及必要时的雌二醇监测。药物用于防止提前排卵，团队安排最终成熟触发，通常在取卵前约36小时。在镇静或镇痛下，医生经阴道超声引导穿刺抽吸卵泡液，胚胎学家识别卵母细胞。并非每个卵泡都能获得卵母细胞，也并非所有卵母细胞都成熟。请遵守诊所禁食、陪同及恢复指示，镇静后不要驾车。",
+    "ja": "ゴナドトロピンによる調節卵巣刺激は通常約8～14日間で、超音波と必要に応じてエストラジオールでモニタリングします。薬剤で早期排卵を防ぎ、医療チームが最終成熟のトリガーを、多くは採卵の約36時間前に設定します。鎮静・鎮痛下で医師が経腟超音波ガイド下に針で卵胞液を吸引し、胚培養士が卵子を確認します。すべての卵胞から卵子が得られるわけではなく、すべての卵子が成熟しているわけでもありません。絶食・付き添いについて施設の指示に従い、鎮静後は運転せず、回復時の指示を守ってください。",
+    "de": "Die kontrollierte Gonadotropinstimulation dauert häufig etwa 8–14 Tage, mit Ultraschall und bei Bedarf Estradiolkontrollen. Medikamente verhindern eine vorzeitige Ovulation; das Team plant die Auslösung der Endreifung, häufig etwa 36 Stunden vor der Entnahme. Unter Sedierung/Analgesie aspiriert der Arzt Follikelflüssigkeit mit einer transvaginalen, ultraschallgeführten Nadel; der Embryologe identifiziert die Eizellen. Nicht jeder Follikel liefert eine Eizelle und nicht jede Eizelle ist reif. Befolgen Sie die Nüchternheits- und Begleitvorgaben der Klinik, fahren Sie nach Sedierung nicht selbst und beachten Sie die Nachsorgehinweise."
+  },
+  "How is semen collected and prepared?": {
+    "fr": "Comment le sperme est-il recueilli et préparé ?",
+    "tr": "Semen nasıl toplanır ve hazırlanır?",
+    "es": "¿Cómo se recoge y prepara el semen?",
+    "ru": "Как получают и подготавливают сперму?",
+    "zh": "如何采集和处理精液？",
+    "ja": "精液はどのように採取・調整しますか？",
+    "de": "Wie wird Sperma gewonnen und aufbereitet?"
+  },
+  "Semen is usually collected by masturbation into a sterile laboratory-provided container, following the clinic’s abstinence and transport instructions. Identity is verified, concentration, motility and morphology are assessed, and validated methods separate sperm from seminal plasma. Frozen samples or surgically retrieved sperm (PESA/TESA/TESE) may be used in selected cases.": {
+    "fr": "Le sperme est généralement recueilli par masturbation dans un récipient stérile fourni par le laboratoire, en respectant les consignes d’abstinence et de transport. L’identité est vérifiée ; concentration, mobilité et morphologie sont évaluées. Des méthodes validées séparent les spermatozoïdes du plasma séminal. Des échantillons congelés ou des spermatozoïdes prélevés chirurgicalement (PESA/TESA/TESE) peuvent être utilisés dans certains cas.",
+    "tr": "Semen genellikle laboratuvarın verdiği steril kaba mastürbasyonla, kliniğin cinsel perhiz ve taşıma talimatlarına uyularak alınır. Kimlik doğrulanır; konsantrasyon, hareketlilik ve morfoloji değerlendirilir. Doğrulanmış yöntemlerle spermatozoitler seminal plazmadan ayrılır. Seçilmiş olgularda dondurulmuş örnekler veya cerrahi yolla elde edilen spermatozoitler (PESA/TESA/TESE) kullanılabilir.",
+    "es": "El semen suele obtenerse mediante masturbación en un recipiente estéril proporcionado por el laboratorio, siguiendo las instrucciones de abstinencia y transporte. Se verifica la identidad y se evalúan concentración, movilidad y morfología; métodos validados separan los espermatozoides del plasma seminal. En casos seleccionados pueden emplearse muestras congeladas o espermatozoides obtenidos quirúrgicamente (PESA/TESA/TESE).",
+    "ru": "Сперму обычно получают путём мастурбации в стерильный контейнер лаборатории, соблюдая инструкции о воздержании и транспортировке. Проверяют личность, оценивают концентрацию, подвижность и морфологию; валидированные методы отделяют сперматозоиды от семенной плазмы. В отдельных случаях используют замороженные образцы или сперматозоиды, полученные хирургически (PESA/TESA/TESE).",
+    "zh": "通常通过手淫将精液采集至实验室提供的无菌容器，遵守诊所禁欲期和运输要求。核对身份，评估浓度、活力和形态，并以经过验证的方法将精子与精浆分离。特定情况下可使用冷冻样本或手术获取的精子（PESA/TESA/TESE）。",
+    "ja": "通常、施設指定の禁欲期間と搬送条件に従い、検査室が提供する滅菌容器に自慰で採取します。本人確認を行い、濃度、運動性、形態を評価し、検証済みの方法で精子を精漿から分離します。適応に応じて凍結検体または外科的に採取した精子（PESA/TESA/TESE）を用いることがあります。",
+    "de": "Sperma wird meist durch Masturbation in einem sterilen Laborgefäß gewonnen; Karenz- und Transportvorgaben sind einzuhalten. Die Identität wird geprüft, Konzentration, Motilität und Morphologie werden beurteilt; validierte Verfahren trennen Spermien vom Seminalplasma. In ausgewählten Fällen kommen eingefrorene Proben oder operativ gewonnene Spermien (PESA/TESA/TESE) infrage."
+  },
+  "How do fertilization and embryo development occur?": {
+    "fr": "Comment se déroulent la fécondation et le développement embryonnaire ?",
+    "tr": "Döllenme ve embriyo gelişimi nasıl gerçekleşir?",
+    "es": "¿Cómo ocurren la fecundación y el desarrollo embrionario?",
+    "ru": "Как происходят оплодотворение и развитие эмбриона?",
+    "zh": "受精和胚胎发育如何进行？",
+    "ja": "受精と胚発育はどのように進みますか？",
+    "de": "Wie verlaufen Befruchtung und Embryonalentwicklung?"
+  },
+  "Conventional IVF incubates eggs with sperm; ICSI injects one sperm into a mature MII egg. Normal fertilization is usually assessed the next day by two pronuclei (2PN). Cleavage, morula and blastocyst follow, commonly on day 5–6, sometimes 7. Embryos may be transferred, vitrified or genetically tested when indicated. Morphology does not establish chromosomal normality.": {
+    "fr": "En FIV conventionnelle, les ovocytes sont incubés avec les spermatozoïdes ; en ICSI, un spermatozoïde est injecté dans un ovocyte mature MII. La fécondation normale est généralement évaluée le lendemain par la présence de deux pronoyaux (2PN). Suivent le clivage, la morula et le blastocyste, fréquemment au jour 5–6, parfois 7. Les embryons peuvent être transférés, vitrifiés ou testés génétiquement si indiqué. La morphologie n’établit pas la normalité chromosomique.",
+    "tr": "Konvansiyonel IVF’de oositler spermatozoitlerle inkübe edilir; ICSI’de tek spermatozoit olgun MII oosite enjekte edilir. Normal döllenme genellikle ertesi gün iki pronükleus (2PN) ile değerlendirilir. Ardından klivaj, morula ve çoğunlukla 5.–6., bazen 7. günde blastosist oluşumu gelir. Embriyolar transfer edilebilir, vitrifiye edilebilir veya endikasyon varsa genetik olarak incelenebilir. Morfoloji kromozomal normalliği kanıtlamaz.",
+    "es": "En la FIV convencional se incuban los ovocitos con espermatozoides; en ICSI se inyecta uno en un ovocito maduro MII. La fecundación normal suele evaluarse al día siguiente mediante dos pronúcleos (2PN). Siguen la segmentación, la mórula y el blastocisto, habitualmente el día 5–6, a veces el 7. Los embriones pueden transferirse, vitrificarse o someterse a pruebas genéticas si están indicadas. La morfología no demuestra normalidad cromosómica.",
+    "ru": "При классическом ЭКО яйцеклетки инкубируют со сперматозоидами; при ИКСИ один сперматозоид вводят в зрелый ооцит MII. Нормальное оплодотворение обычно оценивают на следующий день по двум пронуклеусам (2PN). Далее следуют дробление, морула и бластоциста, обычно на 5–6-й, иногда на 7-й день. Эмбрионы можно переносить, витрифицировать или исследовать генетически по показаниям. Морфология не подтверждает хромосомную нормальность.",
+    "zh": "常规IVF将卵母细胞与精子共同孵育；ICSI将一个精子注入成熟MII卵母细胞。正常受精通常于次日通过两个原核（2PN）评估。随后经历卵裂、桑椹胚和囊胚阶段，通常第5–6天、偶尔第7天达到囊胚。胚胎可移植、玻璃化冷冻或在有适应证时进行遗传检测。形态学不能证实染色体正常。",
+    "ja": "通常のIVFでは卵子と精子を共に培養し、ICSIでは成熟MII卵子に精子1個を注入します。正常受精は通常翌日に2前核（2PN）で評価します。その後、卵割、桑実胚、胚盤胞へと発育し、胚盤胞には多くは5～6日目、時に7日目に達します。胚は移植、ガラス化凍結、適応がある場合の遺伝学的検査の対象となります。形態から染色体の正常性は確定できません。",
+    "de": "Bei konventioneller IVF werden Eizellen mit Spermien inkubiert, bei ICSI wird ein Spermium in eine reife MII-Eizelle injiziert. Eine normale Befruchtung wird meist am Folgetag anhand zweier Vorkerne (2PN) beurteilt. Es folgen Furchung, Morula und Blastozyste, meist an Tag 5–6, gelegentlich Tag 7. Embryonen können transferiert, vitrifiziert oder bei Indikation genetisch untersucht werden. Die Morphologie belegt keine chromosomale Normalität."
+  }
+});
