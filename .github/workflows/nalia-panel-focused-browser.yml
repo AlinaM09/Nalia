@@ -1,0 +1,68 @@
+name: NALIA focused independent panel browser verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/professional-stage/precollection.py
+      - server/professional-stage/precollection.html
+      - server/professional-stage/ui.js
+      - server/professional-stage/api.py
+      - server/professional-stage/001-schema.sql
+      - server/professional-stage/002-runtime-role.sql
+      - tests/nalia-panel-focused-browser.mjs
+      - .github/workflows/nalia-panel-focused-browser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nalia_test
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: nalia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nalia_test -d nalia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NALIA_STAGE_TEST_DSN: postgresql://nalia_test:local_ci_only@127.0.0.1:5432/nalia_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'psycopg[binary]>=3.2,<4'
+      - name: Apply isolated synthetic schema
+        run: |
+          python - <<'PY'
+          import os, pathlib, psycopg
+          with psycopg.connect(os.environ['NALIA_STAGE_TEST_DSN'], autocommit=True) as c:
+              for f in ('001-schema.sql','002-runtime-role.sql'):
+                  c.execute(pathlib.Path('server/professional-stage',f).read_text())
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Chromium — complete synthetic panel and live public boundaries
+        env:
+          NALIA_BROWSER: chromium
+          NALIA_HOSTED_URL: https://nalia-research-synthetic-ah06.onrender.com
+        run: node tests/nalia-panel-focused-browser.mjs
+      - name: WebKit — complete synthetic panel and live public boundaries
+        env:
+          NALIA_BROWSER: webkit
+          NALIA_HOSTED_URL: https://nalia-research-synthetic-ah06.onrender.com
+        run: node tests/nalia-panel-focused-browser.mjs
