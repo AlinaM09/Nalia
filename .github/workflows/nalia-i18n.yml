@@ -2,7 +2,7 @@ name: NALIA localization audit
 on:
   push:
     branches: [main]
-    paths: ['index.html','nalia-i18n-v2.js','tests/nalia-i18n-browser.mjs','.github/workflows/nalia-i18n.yml']
+    paths: ['index.html','nalia-i18n-v2.js','nalia-neurodevelopment-atlas.js','*.html','tests/nalia-i18n-browser.mjs','tests/nalia-localization-coverage.mjs','.github/workflows/nalia-i18n.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,3 +20,10 @@ jobs:
       - run: |
           python3 -m http.server 8765 >/tmp/nalia-i18n.log 2>&1 &
           node tests/nalia-i18n-browser.mjs
+          node tests/nalia-localization-coverage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nalia-localization-coverage
+          path: nalia-localization-coverage.json
+          if-no-files-found: warn
