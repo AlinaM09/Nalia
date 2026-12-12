@@ -2,12 +2,12 @@
 services:
   - type: web
     name: nalia-research-synthetic
-    runtime: python
+    runtime: docker
     region: frankfurt
     plan: free
     autoDeployTrigger: off
-    buildCommand: pip install -r server/professional-stage/requirements-hosted.txt
-    startCommand: gunicorn --chdir server/professional-stage --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60 'hosted:create_hosted_app()'
+    dockerfilePath: ./server/professional-stage/Dockerfile
+    dockerContext: .
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
