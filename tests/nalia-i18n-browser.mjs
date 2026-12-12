@@ -94,6 +94,33 @@ try{
   console.log('PASS batch 3 IVF and inheritance localization',locale);
   console.log('PASS epigenetics and six newer module dictionaries',locale);
  }
+
+ // Atlas chronology and titles must remain localized after every stage navigation.
+ const atlas=page.locator('#nalia-neuro-atlas');
+ assert.equal(await atlas.count(),1,'neurodevelopment atlas mounted');
+ const readAtlas=async locale=>{
+   await page.locator('#rnLanguages [data-locale="'+locale+'"]').evaluate(e=>e.click());
+   await page.waitForFunction(l=>document.documentElement.lang===l,locale);
+   await atlas.locator('[data-nd-phase="0"]').evaluate(e=>e.click());
+   const result=[];
+   for(let i=0;i<14;i++){
+     result.push({
+       title:await atlas.locator('article h3').textContent(),
+       age:(await atlas.locator('article .nd-eyebrow').textContent()).split(' • ').slice(1).join(' • ')
+     });
+     if(i<13)await atlas.locator('[data-nd-next]').evaluate(e=>e.click());
+   }
+   assert.ok(result.every(x=>x.title.trim()&&x.age.trim()),locale+' atlas chronology populated');
+   assert.equal(new Set(result.map(x=>x.title)).size,14,locale+' 14 distinct stage titles');
+   return result;
+ };
+ const atlasEnglish=await readAtlas('en');
+ for(const locale of ['ro',...locales]){
+   const localized=await readAtlas(locale);
+   assert.ok(localized.every((x,i)=>x.age!==atlasEnglish[i].age),locale+' all 14 chronology entries localized');
+   assert.ok(localized.every((x,i)=>x.title!==atlasEnglish[i].title),locale+' all 14 titles localized');
+   console.log('PASS neurodevelopment 14 stage titles and age ranges',locale);
+ }
  await page.locator('#rnLanguages [data-locale="ro"]').evaluate(e=>e.click());
  assert.equal(await page.locator('#epipick option[value="3"]').textContent(),'Acetilarea histonelor');
  await page.locator('#rnLanguages [data-locale="en"]').evaluate(e=>e.click());
