@@ -74,6 +74,37 @@ CREATE TABLE IF NOT EXISTS nalia_stage.audit (
  event text NOT NULL CHECK(event IN ('create','open','paused','closed','release','invite','revoke','withdraw','assign','revoke_expert')),
  happened_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS nalia_stage.precollection_panels (
+ id uuid PRIMARY KEY,
+ domain text NOT NULL CHECK(domain IN ('AMF','BFKT','AML','AMG')),
+ catalog_digest text NOT NULL CHECK(catalog_digest ~ '^[0-9a-f]{64}
+REVOKE ALL ON ALL TABLES IN SCHEMA nalia_stage FROM PUBLIC;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA nalia_stage FROM PUBLIC;
+COMMIT;
+),
+ target integer NOT NULL CHECK(target BETWEEN 1 AND 20),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ cancelled boolean NOT NULL DEFAULT false,
+ report jsonb
+);
+CREATE TABLE IF NOT EXISTS nalia_stage.precollection_reviews (
+ panel_id uuid NOT NULL REFERENCES nalia_stage.precollection_panels(id),
+ code text NOT NULL CHECK(code ~ '^DEMO-[0-9]{1,2}
+REVOKE ALL ON ALL TABLES IN SCHEMA nalia_stage FROM PUBLIC;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA nalia_stage FROM PUBLIC;
+COMMIT;
+),
+ token_digest text NOT NULL UNIQUE CHECK(token_digest ~ '^[0-9a-f]{64}
+REVOKE ALL ON ALL TABLES IN SCHEMA nalia_stage FROM PUBLIC;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA nalia_stage FROM PUBLIC;
+COMMIT;
+),
+ expires_at timestamptz NOT NULL,
+ payload jsonb,
+ submitted_at timestamptz,
+ PRIMARY KEY(panel_id,code),
+ CHECK((payload IS NULL)=(submitted_at IS NULL))
+);
 REVOKE ALL ON SCHEMA nalia_stage FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA nalia_stage FROM PUBLIC;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA nalia_stage FROM PUBLIC;
