@@ -1,0 +1,11 @@
+"use strict";
+const items=["Cred că mi-ar plăcea să folosesc frecvent acest sistem.","Mi s-a părut că sistemul este inutil de complex.","Mi s-a părut că sistemul este ușor de utilizat.","Cred că aș avea nevoie de sprijinul unei persoane cu pregătire tehnică pentru a utiliza acest sistem.","Mi s-a părut că diferitele funcții ale sistemului sunt bine integrate.","Mi s-a părut că sistemul prezintă prea multe inconsecvențe.","Îmi imaginez că majoritatea persoanelor ar învăța foarte repede să utilizeze acest sistem.","Mi s-a părut că sistemul este foarte greoi de utilizat.","M-am simțit foarte încrezător/încrezătoare utilizând sistemul.","A trebuit să învăț multe lucruri înainte de a putea începe să utilizez sistemul."];
+const $=id=>document.getElementById(id);let snapshot=null;
+const el=(tag,p,t)=>{const a=document.createElement(tag);if(t!==undefined)a.textContent=t;p.append(a);return a};
+const choices=["Dezacord total","Dezacord","Neutru","Acord","Acord total"];
+items.forEach((s,i)=>{const field=el("fieldset",$("items"));el("legend",field,(i+1)+". "+s);const scale=el("div",field);scale.className="scale";choices.forEach((t,j)=>{const label=el("label",scale);const input=el("input",label);input.type="radio";input.name="q"+(i+1);input.value=String(j+1);el("span",label,(j+1)+" — "+t)})});
+function invalidate(){snapshot=null;$("download").disabled=true;$("status").textContent=""}
+$("sus-form").addEventListener("change",invalidate);
+$("sus-form").addEventListener("reset",invalidate);
+$("sus-form").addEventListener("submit",e=>{e.preventDefault();invalidate();try{const fd=new FormData(e.target);if(!$("module").value)throw Error("Selectați componenta evaluată.");const values=items.map((_,i)=>Number(fd.get("q"+(i+1))));snapshot={schema:"NALIA-SUS-1",version:NaliaSUS.version,mode:"synthetic-demo",module:$("module").value,responses:values,score:NaliaSUS.score(values)};$("download").disabled=false;$("status").textContent="Sesiune demonstrativă completă. Exportul este disponibil local."}catch(err){$("status").textContent=err.message}});
+$("download").onclick=()=>{if(!snapshot)return;const u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="nalia-sus-demo.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
