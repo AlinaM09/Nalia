@@ -1,0 +1,44 @@
+name: NALIA local expert analysis verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - nalia-local-expert-analysis.html
+      - nalia-local-expert-analysis.js
+      - tests/nalia-local-expert-analysis-browser.mjs
+      - .github/workflows/nalia-local-expert-analysis.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Local browser checks
+        run: |
+          python3 -m http.server 8765 >/tmp/expert-analysis.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/nalia-local-expert-analysis-browser.mjs
+      - name: Published source identity and browser checks
+        env:
+          NALIA_URL: https://alinam09.github.io/Nalia/
+        run: |
+          for i in $(seq 1 15); do
+            if curl -fsSL "${NALIA_URL}nalia-local-expert-analysis.html?audit=${GITHUB_SHA}" -o /tmp/live-expert-analysis.html && cmp -s nalia-local-expert-analysis.html /tmp/live-expert-analysis.html; then
+              node tests/nalia-local-expert-analysis-browser.mjs
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
