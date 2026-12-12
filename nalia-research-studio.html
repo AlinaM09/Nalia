@@ -34,7 +34,15 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding:16px 0;font-size
 .research-group{margin:0 0 42px;scroll-margin-top:24px}.group-title{display:flex;align-items:baseline;gap:12px;background:#fff8f2;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin:0 0 20px;font-size:clamp(23px,2.65vw,34px);line-height:1.28}.group-index{color:var(--gold-dark);font-weight:500;flex:none}.wide-card{grid-column:1/-1}.study-note{font-size:14px;margin-bottom:0}
 @media print{.group-title{background:white}.research-group{break-inside:auto}}
 /* Ierarhie tipografică și cromatică. */
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif}h1{color:#d4ba83;-webkit-text-stroke:.65px #806b4e;paint-order:stroke fill;text-shadow:0 1px 1px #806b4e55}.group-title,.group-title .group-index{color:#d9a9b6;-webkit-text-stroke:.65px #87616d;paint-order:stroke fill;text-shadow:0 1px 1px #87616d44}.research-group article h3{color:#fff5e7;background:#714354;border-radius:8px;padding:10px 14px;width:100%;margin:12px 0 17px;overflow-wrap:anywhere}.number{font-family:Georgia,"Times New Roman",serif}@media print{h1,.group-title,.group-title .group-index{color:#522b38;-webkit-text-stroke:0;text-shadow:none}.research-group article h3{color:#522b38;background:white;border:1px solid #d5b47c}}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;text-shadow:none;-webkit-text-stroke:0}
+h1{color:#b48a26}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+h1{background-image:linear-gradient(180deg,#9b731c 0%,#d1ac4b 35%,#b78b27 59%,#9f761d 83%,#c7a048 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+}
+.group-title,.group-title .group-index{color:#bd8095;font-weight:400}
+.research-group article h3{color:#99677c;background:none;border:0;border-radius:0;padding:0;width:100%;margin:12px 0 17px;font-size:clamp(24px,2.4vw,31px);font-weight:400;overflow-wrap:anywhere}
+.number{font-family:Georgia,"Times New Roman",serif}
+@media print{h1,.group-title,.group-title .group-index,.research-group article h3{color:#522b38;background:none;-webkit-text-fill-color:currentColor;text-shadow:none;-webkit-text-stroke:0}}
 </style>
 </head>
 <body><main>
