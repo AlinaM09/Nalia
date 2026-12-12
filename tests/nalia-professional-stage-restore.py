@@ -10,7 +10,7 @@ params=conninfo_to_dict(dsn)
 assert params.get("dbname")=="nalia_test", "Refuse any non-CI source"
 assert params.get("host")=="127.0.0.1", "Refuse any non-loopback source"
 restored=make_conninfo(dsn,dbname="nalia_restore")
-tables=("cohorts","invitations","responses","snapshots","releases","expert_assignments","ratings","audit")
+tables=("cohorts","invitations","responses","snapshots","releases","expert_assignments","ratings","audit","precollection_panels","precollection_reviews")
 def table_digest(c,table):
     q=sql.SQL("SELECT to_jsonb(t)::text FROM nalia_stage.{} AS t ORDER BY to_jsonb(t)::text").format(sql.Identifier(table))
     sha=hashlib.sha256()
@@ -28,4 +28,4 @@ with psycopg.connect(dsn) as source, psycopg.connect(restored) as target:
         c.execute("SET ROLE nalia_stage_runtime")
         assert not c.execute("SELECT has_table_privilege(current_user,'nalia_stage.snapshots','UPDATE')").fetchone()[0]
         assert not c.execute("SELECT has_table_privilege(current_user,'nalia_stage.ratings','UPDATE')").fetchone()[0]
-print("PASS: synthetic restore matches all eight tables; restricted snapshot privileges retained.")
+print("PASS: synthetic restore matches all ten tested tables; restricted snapshot privileges retained.")
