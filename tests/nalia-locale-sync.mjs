@@ -7,11 +7,13 @@ const codes=['ro','en','fr','de','es','tr','ru','zh','ja'];
 const browser=await ({chromium,webkit,firefox}[engine]).launch();
 const context=await browser.newContext({viewport:{width:engine==='webkit'?390:1280,height:900}});
 const page=await context.newPage();page.setDefaultTimeout(15000);
-const report={engine,base,pages:[],failures:[]};
+const report={engine,base,pages:[],failures:[],fullTranslationCertified:false,coverageScope:'Visible source-string candidates, not an exhaustive localization or linguistic review.'};
 const ready=()=>page.waitForFunction(()=>window.NaliaLocale?.ready===true);
-const go=async path=>{const r=await page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded',timeout:45000});assert(r?.ok(),path+' HTTP');await ready()};
+let navigation=0;
+const go=async path=>{const u=new URL(path,base);u.searchParams.set('nalia-audit',String(++navigation));const r=await page.goto(u.href,{waitUntil:'domcontentloaded',timeout:45000});assert(r?.ok(),path+' HTTP '+r?.status());await ready()};
 const language=()=>page.evaluate(()=>window.NaliaLocale.getPreference());
 const setMain=async code=>{await page.locator('#rnLanguages [data-locale="'+code+'"]').evaluate(b=>b.click());await page.waitForFunction(l=>document.documentElement.lang===l&&window.NaliaLocale.getPreference()===l,code)};
+const snapshot=()=>page.evaluate(()=>{const items=new Set();const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const n=walk.currentNode,e=n.parentElement;if(!e||e.closest('script,style,noscript,textarea,input,#nalia-locale-control,#nalia-embedded-locale-note,[hidden],[aria-hidden=true]'))continue;const s=n.nodeValue.trim().replace(/\s+/g,' ');if(s.length<8||!/[\p{L}]/u.test(s)||!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')continue;items.add(s);}return [...items]});
 const files=(await fs.readdir('.')).filter(x=>x.endsWith('.html')&&!['index.html','index (1).html'].includes(x)).sort();
 try{
  await go('index.html');
@@ -40,12 +42,15 @@ try{
    assert.equal(original,'ro',file+' source-language metadata');
    const protectedPage=await page.evaluate(()=>window.NaliaLocale.protectedInstrument);
    const before=protectedPage?await page.locator('main').textContent().catch(()=>null):null;
+   await page.locator('#nalia-page-language').selectOption('ro');
+   const source=new Set(await snapshot());rec.sourceStrings=source.size;rec.protectedInstrument=protectedPage;rec.reviewCandidates={};
    for(const code of codes){
     await page.locator('#nalia-page-language').selectOption(code);
     await page.waitForFunction(l=>window.NaliaLocale.getPreference()===l&&document.documentElement.dataset.naliaLocale===l,code);
     assert.equal(await page.locator('#nalia-page-language').inputValue(),code);
     assert.equal(await page.locator('#nalia-locale-control [role=status]').isVisible(),code!=='ro');
     if(protectedPage&&before!==null)assert.equal(await page.locator('main').textContent(),before,'Instrument text unchanged '+file);
+    if(code!=='ro'&&!protectedPage){const current=await snapshot();const unchanged=current.filter(x=>source.has(x));rec.reviewCandidates[code]={count:unchanged.length,examples:unchanged.slice(0,50)};}
     rec.locales.push(code);
    }
    await page.reload({waitUntil:'domcontentloaded'});await ready();assert.equal(await language(),'ja');
@@ -99,3 +104,4 @@ try{
 console.log(JSON.stringify({engine,pages:report.pages.length,checks:report.pages.reduce((s,p)=>s+p.locales.length,0),failures:report.failures,scope:'locale propagation and selected labels only; not full translation or psychometric equivalence'}));
 assert.equal(report.pages.length,files.length);
 assert.deepEqual(report.failures,[]);
+if(process.env.NALIA_REQUIRE_FULL_LOCALIZATION==='1')assert.equal(report.fullTranslationCertified,true,'Full localization must be independently reviewed before release.');
