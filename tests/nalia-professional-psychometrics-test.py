@@ -3,6 +3,7 @@ import sys, unittest, statistics
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"server"))
 from nalia_professional_scoring import analyze, kr20, bootstrap_precision, structure_readiness
+from nalia_expert_cvi import summarize, FIELDS
 class Psychometrics(unittest.TestCase):
     def fixture(self, matrix):
         items=[{"id":f"I{j}"} for j in range(len(matrix[0]))]
@@ -73,4 +74,22 @@ class Psychometrics(unittest.TestCase):
         self.assertIn("small_sample_screen",bad["screening_flags"])
         self.assertIn("zero_bivariate_cells",bad["screening_flags"])
         self.assertEqual(bad["status"],"review_required")
+    def test_expert_cvi(self):
+        rows=[]
+        for i in ("I1","I2"):
+            for e in range(4):
+                row={"specializare":"DEMO","versiune":"v1","source_blob":"synthetic","item_id":i,"cod_evaluator":str(e),"observatii":"","relevanta_1_4":"2" if i=="I2" and e==0 else "4","claritate_1_4":"3","corectitudine_1_4":"4","adecvare_vizuala_1_4":"NA"}
+                row["observatii"]="No visual"
+                rows.append(row)
+        def run(r):return summarize(r,"DEMO","v1","synthetic",["I1","I2"])
+        result=run(rows)
+        self.assertAlmostEqual(result["s_cvi_ave"],.875)
+        self.assertAlmostEqual(result["s_cvi_ua"],.5)
+        self.assertAlmostEqual(result["items"][1]["ratings"][FIELDS[0]]["modified_kappa"],2/3)
+        self.assertIsNone(result["items"][0]["ratings"][FIELDS[3]]["proportion"])
+        self.assertIsNone(run(rows[:-1])["s_cvi_ave"])
+        self.assertIsNone(run([r for r in rows if r["cod_evaluator"]=="0"])["s_cvi_ave"])
+        with self.assertRaises(ValueError):run(rows+[rows[0]])
+        with self.assertRaises(ValueError):run([dict(rows[0],versiune="wrong")])
+        with self.assertRaises(ValueError):run([dict(rows[0],observatii="")])
 if __name__=="__main__":unittest.main(verbosity=2)
