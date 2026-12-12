@@ -483,6 +483,134 @@ Object.assign(ndLocale,{
     "de": "Intrauteriner Kontext: anatomische Darstellung ohne Angabe des fetalen Alters."
   }
 });
+Object.assign(ndLocale,{
+  "Week 3 after fertilization": {
+    "fr": "3e semaine après la fécondation",
+    "tr": "Döllenmeden sonra 3. hafta",
+    "es": "Semana 3 tras la fecundación",
+    "ru": "3-я неделя после оплодотворения",
+    "zh": "受精后第3周",
+    "ja": "受精後第3週",
+    "de": "3. Woche nach der Befruchtung"
+  },
+  "Weeks 3–4 after fertilization": {
+    "fr": "Semaines 3–4 après la fécondation",
+    "tr": "Döllenmeden sonra 3–4. haftalar",
+    "es": "Semanas 3–4 tras la fecundación",
+    "ru": "3–4-я недели после оплодотворения",
+    "zh": "受精后第3–4周",
+    "ja": "受精後第3～4週",
+    "de": "3.–4. Woche nach der Befruchtung"
+  },
+  "Weeks 4–8 after fertilization": {
+    "fr": "Semaines 4–8 après la fécondation",
+    "tr": "Döllenmeden sonra 4–8. haftalar",
+    "es": "Semanas 4–8 tras la fecundación",
+    "ru": "4–8-я недели после оплодотворения",
+    "zh": "受精后第4–8周",
+    "ja": "受精後第4～8週",
+    "de": "4.–8. Woche nach der Befruchtung"
+  },
+  "From embryonic stages, prominent in the first half of fetal development": {
+    "fr": "Dès la période embryonnaire, particulièrement durant la première moitié du développement fœtal",
+    "tr": "Embriyonik dönemden itibaren, özellikle fetal gelişimin ilk yarısında",
+    "es": "Desde la etapa embrionaria, especialmente en la primera mitad del desarrollo fetal",
+    "ru": "С эмбрионального периода, особенно в первой половине развития плода",
+    "zh": "始于胚胎期，在胎儿发育前半期尤为显著",
+    "ja": "胚子期から始まり、胎児発生の前半に顕著",
+    "de": "Ab der Embryonalzeit, besonders in der ersten Hälfte der Fetalentwicklung"
+  },
+  "Second half of fetal development": {
+    "fr": "Seconde moitié du développement fœtal",
+    "tr": "Fetal gelişimin ikinci yarısı",
+    "es": "Segunda mitad del desarrollo fetal",
+    "ru": "Вторая половина развития плода",
+    "zh": "胎儿发育后半期",
+    "ja": "胎児発生の後半",
+    "de": "Zweite Hälfte der Fetalentwicklung"
+  },
+  "Birth – first months": {
+    "fr": "Naissance – premiers mois",
+    "tr": "Doğum – ilk aylar",
+    "es": "Nacimiento – primeros meses",
+    "ru": "Рождение — первые месяцы",
+    "zh": "出生至最初数月",
+    "ja": "出生から生後数か月",
+    "de": "Geburt bis zu den ersten Monaten"
+  },
+  "0–3 years, approximate interval": {
+    "fr": "0–3 ans, intervalle approximatif",
+    "tr": "0–3 yaş, yaklaşık aralık",
+    "es": "0–3 años, intervalo aproximado",
+    "ru": "0–3 года, приблизительный интервал",
+    "zh": "0–3岁，近似范围",
+    "ja": "0～3歳、おおよその期間",
+    "de": "0–3 Jahre, ungefährer Zeitraum"
+  },
+  "Childhood – adolescence, overlapping processes": {
+    "fr": "Enfance – adolescence, processus concomitants",
+    "tr": "Çocukluk – ergenlik, örtüşen süreçler",
+    "es": "Infancia – adolescencia, procesos superpuestos",
+    "ru": "Детство — подростковый возраст, перекрывающиеся процессы",
+    "zh": "儿童期至青春期，过程相互重叠",
+    "ja": "小児期から思春期、重複する過程",
+    "de": "Kindheit bis Adoleszenz, überlappende Prozesse"
+  },
+  "Adolescence and early adulthood": {
+    "fr": "Adolescence et début de l’âge adulte",
+    "tr": "Ergenlik ve erken yetişkinlik",
+    "es": "Adolescencia y adultez temprana",
+    "ru": "Подростковый возраст и ранняя взрослость",
+    "zh": "青春期及成年早期",
+    "ja": "思春期と成人期初期",
+    "de": "Adoleszenz und frühes Erwachsenenalter"
+  },
+  "Adulthood": {
+    "fr": "Âge adulte",
+    "tr": "Yetişkinlik",
+    "es": "Edad adulta",
+    "ru": "Взрослый возраст",
+    "zh": "成年期",
+    "ja": "成人期",
+    "de": "Erwachsenenalter"
+  },
+  "Later adulthood, individual trajectory": {
+    "fr": "Âge adulte avancé, trajectoire individuelle",
+    "tr": "İleri yetişkinlik, bireysel seyir",
+    "es": "Adultez tardía, trayectoria individual",
+    "ru": "Поздний взрослый возраст, индивидуальная траектория",
+    "zh": "成年晚期，个体化进程",
+    "ja": "成人期後期、個人差のある経過",
+    "de": "Späteres Erwachsenenalter, individueller Verlauf"
+  },
+  "Variable biological onset, no fixed age": {
+    "fr": "Début biologique variable, sans âge fixe",
+    "tr": "Biyolojik başlangıç değişkendir, sabit yaş yoktur",
+    "es": "Inicio biológico variable, sin edad fija",
+    "ru": "Вариабельное биологическое начало, без фиксированного возраста",
+    "zh": "生物学起始时间不一，无固定年龄",
+    "ja": "生物学的発症時期は多様で、一定の年齢はない",
+    "de": "Variabler biologischer Beginn, kein festes Alter"
+  },
+  "Variable; sometimes years before diagnosis": {
+    "fr": "Variable ; parfois des années avant le diagnostic",
+    "tr": "Değişken; bazen tanıdan yıllar önce",
+    "es": "Variable; a veces años antes del diagnóstico",
+    "ru": "Вариабельно; иногда за годы до диагноза",
+    "zh": "时间不一，有时早于诊断数年",
+    "ja": "多様で、診断の数年前の場合もある",
+    "de": "Variabel; teilweise Jahre vor der Diagnose"
+  },
+  "Clinical manifestation at variable ages": {
+    "fr": "Manifestation clinique à des âges variables",
+    "tr": "Klinik belirtiler farklı yaşlarda ortaya çıkar",
+    "es": "Manifestación clínica a edades variables",
+    "ru": "Клиническое проявление в различном возрасте",
+    "zh": "临床表现出现年龄不一",
+    "ja": "臨床症状の出現年齢は多様",
+    "de": "Klinische Manifestation in unterschiedlichem Alter"
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
