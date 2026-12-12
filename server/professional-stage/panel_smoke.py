@@ -35,6 +35,10 @@ def run(origin,secret,catalog,dsn):
             except (OSError,ValueError,http.client.HTTPException):pass
             time.sleep(1)
         else:raise RuntimeError("health")
+        from pathlib import Path
+        status,body=req("/nalia-local-expert-analysis.html")
+        expected=(Path(__file__).resolve().parents[2]/"nalia-local-expert-analysis.html").read_bytes()
+        check(status==200 and body==expected,"standalone calculator served byte-identical")
         check(api("admin/precollection-panels")[0]==401,"unauthenticated rejected")
         status,p=api("admin/precollection-create",secret,{"domain":"AMF","target":3})
         if status==200:panel=uuid.UUID(p["panel"])
