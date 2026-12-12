@@ -6,6 +6,7 @@ sys.path.insert(0,str(ROOT/"server"))
 from nalia_validation_workbench import check_bank,validate_release,make_html,digest,CATALOG
 from nalia_validation_pipeline import main_report,pilot_report,expert_report,load_key,report_table
 
+from nalia_finalize_key import key_from_decisions
 class Validation(unittest.TestCase):
     def setUp(self):
         self.bank={"instrument":"SYNTHETIC-TEST","source_blob":"synthetic-only","items":[{"id":f"I{i}","title":"Synthetic","context":"Synthetic","question":"Synthetic?","options":["A","B","C","D"],"visuals":[],"extra":{}} for i in range(10)]}
@@ -77,4 +78,10 @@ class Validation(unittest.TestCase):
         self.assertIn("-0.3",table)
         self.assertIn("neestimabil",table)
         self.assertNotIn("PRIVATE",page+table)
+    def test_key_adjudication(self):
+        rows=[{"specializare":"AMF","versiune":self.bank["instrument"],"source_blob":self.bank["source_blob"],"item_id":i,"raspuns_adjudecat":"A","decizie":"approved","justificare":"synthetic","sursa":"synthetic","referinta_adjudecare":"synthetic","data_decizie":"synthetic"} for i in self.ids]
+        self.assertEqual(key_from_decisions(rows,"AMF",self.bank)["answers"],self.key)
+        with self.assertRaises(ValueError):key_from_decisions(rows[:-1],"AMF",self.bank)
+        with self.assertRaises(ValueError):key_from_decisions([dict(rows[0],decizie="pending")]+rows[1:],"AMF",self.bank)
+        with self.assertRaises(ValueError):key_from_decisions(rows+[rows[0]],"AMF",self.bank)
 if __name__=="__main__":unittest.main(verbosity=2)
