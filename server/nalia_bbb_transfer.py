@@ -10,15 +10,23 @@ from sklearn.metrics import roc_auc_score,average_precision_score,balanced_accur
 import nalia_qsar as q
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+tautomer_fallbacks=0
 def key(smiles):
+    global tautomer_fallbacks
     m=Chem.MolFromSmiles(smiles)
     if m is None:raise ValueError("Invalid structure")
     m=rdMolStandardize.FragmentParent(m)
     m=rdMolStandardize.Uncharger().uncharge(m)
-    m=rdMolStandardize.TautomerEnumerator().Canonicalize(m)
-    k=Chem.MolToInchiKey(m).split("-")[0]
-    if not k:raise ValueError("Missing connectivity")
-    return k,m
+    plain=Chem.MolToInchiKey(m).split("-")[0]
+    if not plain:raise ValueError("Missing connectivity")
+    keys={plain}
+    try:
+        t=rdMolStandardize.TautomerEnumerator().Canonicalize(m)
+        k=Chem.MolToInchiKey(t).split("-")[0]
+        if k:keys.add(k)
+        else:tautomer_fallbacks+=1
+    except (ValueError,RuntimeError):tautomer_fallbacks+=1
+    return keys,m
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -36,11 +44,16 @@ def main():
     reference={};bad_ref=0
     with raw.open(encoding="utf-8-sig",newline="") as stream:
         for r in csv.DictReader(stream,delimiter="\t"):
-            try:k,m=key(r["Drug"]);reference[k]=gen.GetFingerprint(m)
+            try:
+                ks,m=key(r["Drug"]);fp=gen.GetFingerprint(m)
+                for k in ks:reference[k]=fp
             except (ValueError,RuntimeError):bad_ref+=1
     # Include every curated compound, both development and internal holdout.
     for r in json.loads((a.frozen/"BBB-dataset.json").read_text()):
-        k,m=key(r["smiles"]);reference[k]=gen.GetFingerprint(m)
+        try:
+            ks,m=key(r["smiles"]);fp=gen.GetFingerprint(m)
+            for k in ks:reference[k]=fp
+        except (ValueError,RuntimeError):bad_ref+=1
     fps=list(reference.values())
     counts=collections.Counter();buckets=collections.defaultdict(list)
     with a.candidate.open(encoding="utf-8-sig",newline="") as stream:
@@ -49,10 +62,10 @@ def main():
             if r["BBB+/BBB-"] not in ("BBB+","BBB-"):counts["unknown_label"]+=1;continue
             if not r["reference"].strip():counts["missing_reference"]+=1;continue
             try:
-                s=r["SMILES"];q.structure(s);k,m=key(s)
+                s=r["SMILES"];q.structure(s);ks,m=key(s)
             except (ValueError,RuntimeError):counts["invalid_or_multicomponent"]+=1;continue
-            if k in reference:counts["overlap_reference"]+=1;continue
-            buckets[k].append((s,int(r["BBB+/BBB-"]=="BBB+"),gen.GetFingerprint(m)))
+            if ks.intersection(reference):counts["overlap_reference"]+=1;continue
+            buckets[Chem.MolToInchiKey(m).split("-")[0]].append((s,int(r["BBB+/BBB-"]=="BBB+"),gen.GetFingerprint(m)))
     rows=[]
     for k,rs in sorted(buckets.items()):
         if len(set(r[1] for r in rs))!=1:counts["conflicting_connectivity"]+=len(rs);continue
@@ -65,7 +78,7 @@ def main():
         y=np.array([r[0] for r in subset]);p=np.array([r[1] for r in subset]);n=len(y)
         if n<20 or len(set(y))!=2:return {"n":n,"positive":int(y.sum()),"status":"insufficient"}
         return {"n":n,"positive":int(y.sum()),"roc_auc":float(roc_auc_score(y,p)),"average_precision":float(average_precision_score(y,p)),"balanced_accuracy":float(balanced_accuracy_score(y,p>=.5)),"brier":float(brier_score_loss(y,p))}
-    report={"status":"external_candidate_transfer_not_independent_validation","model":"frozen original BBB v0.2","model_sha256":sha(modelpath),"original_reference_sha256":sha(raw),"candidate_sha256":sha(a.candidate),"candidate_git_blob":blob,"candidate_reference":"Meng et al. Scientific Data 2021 doi:10.1038/s41597-021-01069-5; B3DB snapshot 75dab1cc607bb7a03f3de5c576cffd223e767844","candidate_license":"CC0 per repository","rdkit":rdBase.rdkitVersion,"reference_connectivity_n":len(reference),"raw_reference_parse_failures":bad_ref,"curation":dict(counts),"connectivity_nonoverlap":metrics(rows),"similarity_le_0_8":metrics([r for r in rows if r[2]<=.8]),"limitations":"Source collections can overlap at study level; individual publication/assay independence not established. Reference parse failures and endpoint heterogeneity limit interpretation. No tuning on candidates; model not released."}
+    report={"status":"external_candidate_transfer_not_independent_validation","model":"frozen original BBB v0.2","model_sha256":sha(modelpath),"original_reference_sha256":sha(raw),"candidate_sha256":sha(a.candidate),"candidate_git_blob":blob,"candidate_reference":"Meng et al. Scientific Data 2021 doi:10.1038/s41597-021-01069-5; B3DB snapshot 75dab1cc607bb7a03f3de5c576cffd223e767844","candidate_license":"CC0 per repository","rdkit":rdBase.rdkitVersion,"reference_connectivity_n":len(reference),"raw_reference_parse_failures":bad_ref,"tautomer_fallbacks":tautomer_fallbacks,"curation":dict(counts),"connectivity_nonoverlap":metrics(rows),"similarity_le_0_8":metrics([r for r in rows if r[2]<=.8]),"limitations":"Source collections can overlap at study level; individual publication/assay independence not established. Reference parse failures, tautomer canonicalization fallbacks/limits, possible tautomer duplicates and endpoint heterogeneity limit interpretation. No tuning on candidates; model not released."}
     a.out.write_text(json.dumps(report,indent=2,allow_nan=False),encoding="utf-8")
     print("BBB_TRANSFER_REPORT "+json.dumps(report,allow_nan=False))
 if __name__=="__main__":main()
