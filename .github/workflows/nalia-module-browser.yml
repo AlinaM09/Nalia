@@ -1,0 +1,41 @@
+name: NALIA isolated browser verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.html'
+      - '**.js'
+      - 'assets/**'
+      - 'tests/nalia-module-browser.mjs'
+      - '.github/workflows/nalia-module-browser.yml'
+permissions:
+  contents: read
+jobs:
+  module:
+    name: ${{ matrix.suite }} / ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [neurodevelopment, medical, embryology, epigenetics, research, candidate]
+        engine: [chromium, webkit]
+    env:
+      NALIA_SUITE: ${{ matrix.suite }}
+      NALIA_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node --check tests/nalia-module-browser.mjs
+      - name: Test checked-out website
+        run: |
+          python3 -m http.server 8765 > /tmp/nalia-http.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/nalia-module-browser.mjs
