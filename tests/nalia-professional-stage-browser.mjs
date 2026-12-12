@@ -55,8 +55,8 @@ try{
   assert.equal(precision.result.bootstrap.replicates,2000);
   await dashboard.locator("#psych-method").selectOption("cvi");
   const header="specializare,versiune,source_blob,item_id,cod_evaluator,relevanta_1_4,claritate_1_4,corectitudine_1_4,adecvare_vizuala_1_4,observatii";
-  const reviews=[header,...ids.flatMap(id=>[1,2,3].map(j=>["AMF",cat.AMF.instrument,cat.AMF.source_blob,id,"DEMO"+j,4,4,4,4,""].join(",")))].join("\n");
-  await dashboard.locator("#psych-file").setInputFiles({name:"synthetic-review.csv",mimeType:"text/csv",buffer:Buffer.from(reviews)});
+  const reviews=[1,2,3].map(j=>({name:"synthetic-review-"+j+".csv",mimeType:"text/csv",buffer:Buffer.from("\uFEFF"+[header,...ids.map(id=>["AMF",cat.AMF.instrument,cat.AMF.source_blob,id,"DEMO"+j,4,4,4,4,""].join(","))].join("\n"))}));
+  await dashboard.locator("#psych-file").setInputFiles(reviews);
   await dashboard.locator("#psych-run").click();
   await dashboard.locator("#psych-result").getByText(/S-CVI\/Ave 1/).waitFor();
   assert.equal(await dashboard.locator("#psych-result table tr").count(),41);
