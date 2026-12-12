@@ -148,6 +148,42 @@ class Test(unittest.TestCase):
         self.assertEqual(request("admin/profile",admin,{"cohort":cid})[1]["expert_n"],1)
 
 
+    def test_psychometric_admin_api(self):
+        admin=secrets.token_urlsafe(32);origin="https://staging.example.test"
+        app=make_app(DSN,stage.token_hash(admin),origin)
+        def request(token=None,payload=None,source=origin):
+            b=json.dumps(payload).encode() if payload is not None else b""
+            env={"REQUEST_METHOD":"POST" if payload is not None else "GET","PATH_INFO":"/api/stage/admin/psychometrics","CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(b)),"wsgi.input":io.BytesIO(b),"HTTP_ORIGIN":source,"HTTP_AUTHORIZATION":"Bearer "+token if token else ""}
+            result={}
+            def start(status,headers):result["status"]=int(status.split()[0]);self.assertEqual(dict(headers)["Cache-Control"],"no-store")
+            return_data=json.loads(b"".join(app(env,start)))
+            return result["status"],return_data
+        self.assertEqual(request()[0],401)
+        self.assertEqual(request(secrets.token_urlsafe(32))[0],403)
+        status,cap=request(admin);self.assertEqual(status,200)
+        self.assertFalse(cap["closed_cohort_scoring_configured"])
+        b=stage.CAT["AMF"];ids=[i["id"] for i in b["items"]]
+        self.assertEqual(cap["instruments"]["AMF"]["items"],ids)
+        rows=[",".join(ids)]+[",".join(str((i+j)%2) for j in range(len(ids))) for i in range(10)]
+        payload={"mode":"demo","synthetic_confirmed":True,"domain":"AMF","method":"bootstrap","csv":"\n".join(rows),"independent_units":True}
+        self.assertEqual(request(admin,{**payload,"synthetic_confirmed":False})[0],400)
+        self.assertEqual(request(admin,{**payload,"independent_units":False})[0],400)
+        self.assertEqual(request(admin,payload,"https://wrong.example")[0],403)
+        status,result=request(admin,payload);self.assertEqual(status,200)
+        self.assertEqual(result["status"],"computed_exploratory")
+        self.assertEqual(result["result"]["bootstrap"]["replicates"],2000)
+        self.assertNotIn("matrix",result)
+        self.assertEqual(result["provenance"]["source"],"uploaded_synthetic_csv")
+        status,result=request(admin,{**payload,"method":"efa","factors":1})
+        self.assertEqual(status,200);self.assertEqual(result["status"],"screening_rejected")
+        self.assertEqual(request(admin,{**payload,"method":"cfa","model":"F =~ "+" + ".join(ids),"independent_confirmation":False})[0],400)
+        self.assertEqual(request(admin,{**payload,"method":"cfa","model":"F =~ system(123)","independent_confirmation":True})[0],400)
+        header="specializare,versiune,source_blob,item_id,cod_evaluator,relevanta_1_4,claritate_1_4,corectitudine_1_4,adecvare_vizuala_1_4,observatii"
+        ratings=[",".join(["AMF",b["instrument"],b["source_blob"],i,"SYN"+str(j),"4","4","4","4",""]) for i in ids for j in range(3)]
+        status,result=request(admin,{"mode":"demo","synthetic_confirmed":True,"domain":"AMF","method":"cvi","csv":"\n".join([header]+ratings)})
+        self.assertEqual(status,200);self.assertEqual(result["result"]["s_cvi_ave"],1)
+        self.assertEqual(result["result"]["n_reviewers"],3)
+        self.assertNotIn("SYN0",json.dumps(result))
     def test_scoring_frozen_and_private(self):
         # Artificial all-A key: does not represent the scientific answer key.
         from nalia_professional_scoring import validate_keys,KEY_SCHEMA
@@ -165,6 +201,12 @@ class Test(unittest.TestCase):
         self.assertEqual(sc["brier_n_responses"],100)
         self.assertAlmostEqual(sc["brier_descriptive"],.3125)
         snap=service.control(cid,"closed")
+        ids,matrix,meta=service.psychometric_matrix(cid,"BFKT")
+        self.assertEqual(len(matrix),10)
+        self.assertEqual(meta["snapshot"],str(snap))
+        self.assertEqual(sum(sum(row) for row in matrix),50)
+        self.assertRaises(ValueError,stage.Stage(DSN).psychometric_matrix,cid,"BFKT")
+        self.assertRaises(ValueError,service.psychometric_matrix,cid,"AMF")
         # A later restart without the keys must not change the frozen report.
         unkeyed=stage.Stage(DSN)
         self.assertEqual(unkeyed.view_admin(cid)["candidate_scoring"],sc)
