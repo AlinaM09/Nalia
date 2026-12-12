@@ -16,14 +16,14 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1280,height:900
   for(const [d,b] of Object.entries(cat)){
    await page.locator('#domain').selectOption(d);
    const files=[0,1,2,3].map(j=>({name:'SYN'+j+'.csv',mimeType:'text/csv',buffer:Buffer.from('\uFEFF'+[head,...b.items.map((it,i)=>[d,b.instrument,b.source_blob,it.id,'SYN'+j,i===0&&j===0?'2':'4','4','4','NA',i===0&&j===0?'B':'A','Synthetic, "quoted"\nline','Synthetic source','No visual'].map(quote).join(','))].join('\r\n'))}));
-   await page.locator('#files').setInputFiles(files);await page.locator('#run').click();
+   await page.locator('#files').setInputFiles(files);
    await page.locator('#status').getByText(/Raport calculat local/).waitFor();
    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
    const r=JSON.parse(readFileSync(await download.path(),'utf8'));
    assert.equal(r.domain,d);assert.equal(r.n_reviewers,4);assert.equal(r.items.length,10);
    assert(Math.abs(r.s_cvi_ave-.975)<1e-12);assert.equal(r.s_cvi_ua,.9);assert(Math.abs(r.items[0].stats[0].kappa-2/3)<1e-12);
    assert(r.items.every(i=>i.final_answer===null));
-   await page.locator('#files').setInputFiles([...files,files[0]]);await page.locator('#run').click();
+   await page.locator('#files').setInputFiles([...files,files[0]]);
    await page.locator('#status').getByText(/duplicată/).waitFor();assert(await page.locator('#download').isDisabled());
   }
   await page.locator('#clear').click();assert(await page.locator('#result').isHidden());
