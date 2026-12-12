@@ -1476,3 +1476,234 @@ Object.assign(window.rnTranslationBatch,{
     "de": "Männlicher zirkadianer Rhythmus (24 Stunden)"
   }
 });
+
+/* Localization batch 4: nine foundational IVF FAQ pairs and search messages. */
+Object.assign(window.rnTranslationBatch,{
+  "What is the difference between IVF and PGT?": {
+    "fr": "Quelle est la différence entre FIV et PGT ?",
+    "tr": "IVF ile PGT arasındaki fark nedir?",
+    "es": "¿Cuál es la diferencia entre FIV y PGT?",
+    "ru": "В чём разница между ЭКО и ПГТ?",
+    "zh": "IVF与PGT有什么区别？",
+    "ja": "IVFとPGTの違いは何ですか？",
+    "de": "Was ist der Unterschied zwischen IVF und PGT?"
+  },
+  "IVF creates embryos through laboratory fertilization. PGT investigates selected genetic characteristics before transfer; it is not mandatory in every IVF cycle.": {
+    "fr": "La FIV permet d’obtenir des embryons par fécondation en laboratoire. Le PGT examine certaines caractéristiques génétiques avant le transfert ; il n’est pas obligatoire à chaque cycle de FIV.",
+    "tr": "IVF laboratuvarda döllenme yoluyla embriyo elde edilmesini sağlar. PGT transferden önce belirli genetik özellikleri inceler; her IVF döngüsünde zorunlu değildir.",
+    "es": "La FIV permite obtener embriones mediante fecundación en el laboratorio. El PGT estudia determinadas características genéticas antes de la transferencia; no es obligatorio en todos los ciclos de FIV.",
+    "ru": "ЭКО позволяет получить эмбрионы посредством оплодотворения в лаборатории. ПГТ исследует отдельные генетические характеристики до переноса; оно не обязательно в каждом цикле ЭКО.",
+    "zh": "IVF通过实验室受精获得胚胎。PGT在移植前检测特定遗传特征，并非每个IVF周期都必须进行。",
+    "ja": "IVFは体外で受精させて胚を得る方法です。PGTは移植前に特定の遺伝学的特徴を調べる検査であり、すべてのIVF周期で必須ではありません。",
+    "de": "Bei der IVF entstehen Embryonen durch Befruchtung im Labor. PGT untersucht ausgewählte genetische Merkmale vor dem Transfer; sie ist nicht in jedem IVF-Zyklus erforderlich."
+  },
+  "How do conventional IVF and ICSI differ?": {
+    "fr": "Quelle est la différence entre FIV conventionnelle et ICSI ?",
+    "tr": "Konvansiyonel IVF ile ICSI arasındaki fark nedir?",
+    "es": "¿En qué se diferencian la FIV convencional y la ICSI?",
+    "ru": "Чем различаются классическое ЭКО и ИКСИ?",
+    "zh": "常规IVF与ICSI有何区别？",
+    "ja": "通常のIVFとICSIの違いは何ですか？",
+    "de": "Wie unterscheiden sich konventionelle IVF und ICSI?"
+  },
+  "Conventional IVF brings eggs and sperm together. ICSI introduces one sperm into the egg cytoplasm. Neither is genetic testing.": {
+    "fr": "La FIV conventionnelle met les ovocytes en contact avec les spermatozoïdes. L’ICSI introduit un spermatozoïde dans le cytoplasme ovocytaire. Aucune de ces méthodes n’est un test génétique.",
+    "tr": "Konvansiyonel IVF’de oositler spermatozoitlerle bir araya getirilir. ICSI’de tek bir spermatozoit oosit sitoplazmasına enjekte edilir. Bu yöntemlerin hiçbiri genetik test değildir.",
+    "es": "La FIV convencional pone en contacto ovocitos y espermatozoides. La ICSI introduce un espermatozoide en el citoplasma del ovocito. Ninguno de los métodos constituye una prueba genética.",
+    "ru": "При классическом ЭКО яйцеклетки помещают вместе со сперматозоидами. При ИКСИ один сперматозоид вводят в цитоплазму яйцеклетки. Ни один метод не является генетическим тестированием.",
+    "zh": "常规IVF将卵母细胞与精子共同孵育。ICSI将一个精子注入卵母细胞质内。两种方法均不属于遗传检测。",
+    "ja": "通常のIVFでは卵子と精子を共に培養します。ICSIでは精子1個を卵子の細胞質内に注入します。いずれも遺伝学的検査ではありません。",
+    "de": "Bei der konventionellen IVF werden Eizellen und Spermien zusammengebracht. Bei der ICSI wird ein Spermium in das Zytoplasma einer Eizelle injiziert. Keine der Methoden ist ein Gentest."
+  },
+  "What do PGT-M, PGT-A and PGT-SR investigate?": {
+    "fr": "Que recherchent les PGT-M, PGT-A et PGT-SR ?",
+    "tr": "PGT-M, PGT-A ve PGT-SR neyi inceler?",
+    "es": "¿Qué estudian PGT-M, PGT-A y PGT-SR?",
+    "ru": "Что исследуют ПГТ-М, ПГТ-А и ПГТ-СП?",
+    "zh": "PGT-M、PGT-A和PGT-SR分别检测什么？",
+    "ja": "PGT-M、PGT-A、PGT-SRは何を調べますか？",
+    "de": "Was untersuchen PGT-M, PGT-A und PGT-SR?"
+  },
+  "PGT-M targets specific monogenic conditions; PGT-A assesses chromosome number, and PGT-SR investigates imbalances associated with structural rearrangements. Each has limitations.": {
+    "fr": "Le PGT-M cible des maladies monogéniques spécifiques ; le PGT-A évalue le nombre de chromosomes et le PGT-SR recherche les déséquilibres liés aux réarrangements structuraux. Chacun a ses limites.",
+    "tr": "PGT-M belirli monogenik hastalıkları hedefler; PGT-A kromozom sayısını, PGT-SR yapısal yeniden düzenlenmelerle ilişkili dengesizlikleri değerlendirir. Her birinin sınırlılıkları vardır.",
+    "es": "El PGT-M se dirige a enfermedades monogénicas específicas; el PGT-A evalúa el número de cromosomas y el PGT-SR estudia desequilibrios asociados a reordenamientos estructurales. Cada uno tiene limitaciones.",
+    "ru": "ПГТ-М направлено на конкретные моногенные заболевания; ПГТ-А оценивает число хромосом, а ПГТ-СП исследует дисбалансы, связанные со структурными перестройками. У каждого метода есть ограничения.",
+    "zh": "PGT-M针对特定单基因病；PGT-A评估染色体数目；PGT-SR检测与染色体结构重排相关的不平衡。各有局限性。",
+    "ja": "PGT-Mは特定の単一遺伝子疾患を対象とし、PGT-Aは染色体数を評価し、PGT-SRは染色体構造再構成に伴う不均衡を調べます。それぞれに限界があります。",
+    "de": "PGT-M zielt auf bestimmte monogene Erkrankungen; PGT-A untersucht die Chromosomenzahl und PGT-SR Ungleichgewichte infolge struktureller Umlagerungen. Jede Methode hat Grenzen."
+  },
+  "If a parent has Parkinson disease, will their child develop it?": {
+    "fr": "Si un parent est atteint de la maladie de Parkinson, son enfant la développera-t-il ?",
+    "tr": "Ebeveynlerden birinde Parkinson hastalığı varsa çocukta da gelişir mi?",
+    "es": "Si un progenitor tiene enfermedad de Parkinson, ¿su hijo la desarrollará?",
+    "ru": "Если у родителя болезнь Паркинсона, разовьётся ли она у ребёнка?",
+    "zh": "父母一方患帕金森病，子女一定会发病吗？",
+    "ja": "親がパーキンソン病の場合、子も発症しますか？",
+    "de": "Erkrankt ein Kind zwangsläufig, wenn ein Elternteil Parkinson hat?"
+  },
+  "Not necessarily. Most cases do not follow a simple monogenic pattern. Family history alone does not establish a genetic variant or a precise individual risk.": {
+    "fr": "Pas nécessairement. La plupart des cas ne suivent pas un modèle monogénique simple. Les seuls antécédents familiaux n’établissent ni la présence d’un variant génétique ni un risque individuel précis.",
+    "tr": "Mutlaka değil. Olguların çoğu basit bir monogenik model izlemez. Aile öyküsü tek başına genetik varyantın varlığını veya kesin bireysel riski belirlemez.",
+    "es": "No necesariamente. La mayoría de los casos no sigue un patrón monogénico simple. Los antecedentes familiares por sí solos no establecen la presencia de una variante genética ni un riesgo individual preciso.",
+    "ru": "Не обязательно. Большинство случаев не подчиняются простой моногенной модели. Один лишь семейный анамнез не подтверждает наличие генетического варианта и не определяет точный индивидуальный риск.",
+    "zh": "不一定。多数病例不遵循简单的单基因遗传模式。仅凭家族史无法确定遗传变异或准确的个体风险。",
+    "ja": "必ずしも発症するわけではありません。多くの症例は単純な単一遺伝子遺伝の形式に従いません。家族歴だけでは遺伝的バリアントの存在や正確な個人リスクは確定できません。",
+    "de": "Nicht zwangsläufig. Die meisten Fälle folgen keinem einfachen monogenen Erbgang. Allein die Familienanamnese belegt weder eine genetische Variante noch ein präzises individuelles Risiko."
+  },
+  "Why can disease appear to skip a generation?": {
+    "fr": "Pourquoi la maladie peut-elle sembler sauter une génération ?",
+    "tr": "Hastalık neden bir nesli atlamış gibi görünebilir?",
+    "es": "¿Por qué puede parecer que la enfermedad salta una generación?",
+    "ru": "Почему может казаться, что заболевание пропускает поколение?",
+    "zh": "为什么疾病似乎会隔代出现？",
+    "ja": "なぜ疾患が一世代飛ばして現れるように見えるのですか？",
+    "de": "Warum kann eine Erkrankung scheinbar eine Generation überspringen?"
+  },
+  "Some genetic variants can be transmitted by people without clinical manifestations. Penetrance may be incomplete and age-dependent.": {
+    "fr": "Certains variants génétiques peuvent être transmis par des personnes sans manifestations cliniques. La pénétrance peut être incomplète et dépendante de l’âge.",
+    "tr": "Bazı genetik varyantlar klinik bulguları olmayan kişiler tarafından aktarılabilir. Penetrans eksik ve yaşa bağlı olabilir.",
+    "es": "Algunas variantes genéticas pueden transmitirse por personas sin manifestaciones clínicas. La penetrancia puede ser incompleta y dependiente de la edad.",
+    "ru": "Некоторые генетические варианты могут передаваться людьми без клинических проявлений. Пенетрантность может быть неполной и зависеть от возраста.",
+    "zh": "某些遗传变异可由无临床表现者传递。外显率可能不完全，并随年龄变化。",
+    "ja": "一部の遺伝的バリアントは臨床症状のない人からも伝達されます。浸透率は不完全で年齢に依存することがあります。",
+    "de": "Manche genetischen Varianten werden von Personen ohne klinische Symptome weitergegeben. Die Penetranz kann unvollständig und altersabhängig sein."
+  },
+  "What is a variant of uncertain significance?": {
+    "fr": "Qu’est-ce qu’un variant de signification incertaine ?",
+    "tr": "Klinik önemi belirsiz varyant nedir?",
+    "es": "¿Qué es una variante de significado incierto?",
+    "ru": "Что такое вариант неопределённого клинического значения?",
+    "zh": "什么是临床意义未明的变异？",
+    "ja": "臨床的意義不明のバリアントとは何ですか？",
+    "de": "Was ist eine Variante unklarer Signifikanz?"
+  },
+  "Available evidence cannot establish whether the variant is pathogenic or benign. This classification does not confirm diagnosis or establish that disease will occur.": {
+    "fr": "Les données disponibles ne permettent pas de déterminer si le variant est pathogène ou bénin. Cette classification ne confirme pas le diagnostic et ne permet pas d’affirmer que la maladie surviendra.",
+    "tr": "Mevcut kanıtlar varyantın patojenik mi benign mi olduğunu belirlemeye yetmez. Bu sınıflandırma tanıyı doğrulamaz veya hastalığın kesin gelişeceğini göstermez.",
+    "es": "La evidencia disponible no permite determinar si la variante es patogénica o benigna. Esta clasificación no confirma el diagnóstico ni establece que la enfermedad vaya a aparecer.",
+    "ru": "Имеющихся данных недостаточно, чтобы определить, патогенный вариант или доброкачественный. Такая классификация не подтверждает диагноз и не означает, что заболевание обязательно разовьётся.",
+    "zh": "现有证据不足以判断该变异为致病性还是良性。这一分类不能确诊疾病，也不能确定疾病将来一定发生。",
+    "ja": "現時点の証拠では、そのバリアントが病的か良性かを判断できません。この分類は診断を確定するものでも、将来の発症を確定するものでもありません。",
+    "de": "Die verfügbaren Daten reichen nicht aus, um die Variante als pathogen oder gutartig einzustufen. Diese Klassifikation bestätigt weder eine Diagnose noch das künftige Auftreten einer Erkrankung."
+  },
+  "Does PGT guarantee a healthy child?": {
+    "fr": "Le PGT garantit-il la naissance d’un enfant en bonne santé ?",
+    "tr": "PGT sağlıklı bir çocuk doğmasını garanti eder mi?",
+    "es": "¿El PGT garantiza el nacimiento de un hijo sano?",
+    "ru": "Гарантирует ли ПГТ рождение здорового ребёнка?",
+    "zh": "PGT能保证出生的孩子健康吗？",
+    "ja": "PGTは健康な子の出生を保証しますか？",
+    "de": "Garantiert PGT die Geburt eines gesunden Kindes?"
+  },
+  "No. Testing has a limited scope and cannot exclude all genetic conditions, pregnancy complications or other health problems.": {
+    "fr": "Non. Le champ du test est limité ; il ne permet pas d’exclure toutes les maladies génétiques, les complications de grossesse ni les autres problèmes de santé.",
+    "tr": "Hayır. Testin kapsamı sınırlıdır; tüm genetik hastalıkları, gebelik komplikasyonlarını veya diğer sağlık sorunlarını dışlayamaz.",
+    "es": "No. La prueba tiene un alcance limitado y no puede excluir todas las enfermedades genéticas, las complicaciones del embarazo ni otros problemas de salud.",
+    "ru": "Нет. Возможности теста ограничены: он не исключает все генетические заболевания, осложнения беременности или другие проблемы со здоровьем.",
+    "zh": "不能。检测范围有限，无法排除所有遗传病、妊娠并发症或其他健康问题。",
+    "ja": "いいえ。検査の対象範囲は限られており、すべての遺伝性疾患、妊娠合併症、その他の健康上の問題を除外することはできません。",
+    "de": "Nein. Der Untersuchungsumfang ist begrenzt; nicht alle genetischen Erkrankungen, Schwangerschaftskomplikationen oder anderen Gesundheitsprobleme können ausgeschlossen werden."
+  },
+  "What is a blastocyst?": {
+    "fr": "Qu’est-ce qu’un blastocyste ?",
+    "tr": "Blastosist nedir?",
+    "es": "¿Qué es un blastocisto?",
+    "ru": "Что такое бластоциста?",
+    "zh": "什么是囊胚？",
+    "ja": "胚盤胞とは何ですか？",
+    "de": "Was ist eine Blastozyste?"
+  },
+  "It is an embryonic stage usually reached around days 5–6 after fertilization, with a cavity, inner cell mass and outer cell layer (trophectoderm).": {
+    "fr": "C’est un stade embryonnaire généralement atteint vers le 5e–6e jour après la fécondation, caractérisé par une cavité, une masse cellulaire interne et une couche cellulaire externe (trophectoderme).",
+    "tr": "Döllenmeden sonra genellikle 5.–6. günlerde ulaşılan; boşluk, iç hücre kitlesi ve dış hücre tabakası (trofektoderm) içeren embriyonik evredir.",
+    "es": "Es una etapa embrionaria que suele alcanzarse hacia los días 5–6 tras la fecundación, con una cavidad, masa celular interna y capa celular externa (trofoectodermo).",
+    "ru": "Это стадия развития эмбриона, обычно достигаемая на 5–6-й день после оплодотворения, с полостью, внутренней клеточной массой и наружным клеточным слоем (трофэктодермой).",
+    "zh": "这是通常在受精后第5–6天达到的胚胎发育阶段，具有囊胚腔、内细胞团和外层细胞（滋养外胚层）。",
+    "ja": "通常、受精後5～6日頃に達する胚の発育段階で、腔、内部細胞塊、外側の細胞層（栄養外胚葉）を有します。",
+    "de": "Ein Embryonalstadium, das meist am 5.–6. Tag nach Befruchtung erreicht wird, mit einem Hohlraum, innerer Zellmasse und äußerer Zellschicht (Trophektoderm)."
+  },
+  "Is PGT-M routine for Parkinson disease?": {
+    "fr": "Le PGT-M est-il pratiqué systématiquement pour la maladie de Parkinson ?",
+    "tr": "Parkinson hastalığı için PGT-M rutin midir?",
+    "es": "¿Es rutinario el PGT-M para la enfermedad de Parkinson?",
+    "ru": "Применяется ли ПГТ-М при болезни Паркинсона в плановом порядке?",
+    "zh": "PGT-M是帕金森病的常规程序吗？",
+    "ja": "パーキンソン病に対するPGT-Mは一般的に行われますか？",
+    "de": "Ist PGT-M bei der Parkinson-Krankheit Routine?"
+  },
+  "No. Its possible use depends on the identified variant, pathogenicity evidence, penetrance, legal framework and specialist assessment.": {
+    "fr": "Non. Son utilisation éventuelle dépend du variant identifié, des preuves de pathogénicité, de la pénétrance, du cadre juridique et de l’évaluation spécialisée.",
+    "tr": "Hayır. Olası kullanımı belirlenen varyanta, patojenite kanıtlarına, penetransa, yasal çerçeveye ve uzman değerlendirmesine bağlıdır.",
+    "es": "No. Su posible uso depende de la variante identificada, la evidencia de patogenicidad, la penetrancia, el marco legal y la evaluación especializada.",
+    "ru": "Нет. Возможность применения зависит от выявленного варианта, доказательств патогенности, пенетрантности, правовых норм и оценки специалиста.",
+    "zh": "不是。能否采用取决于已识别的变异、致病性证据、外显率、法律框架和专业评估。",
+    "ja": "いいえ。実施の可否は、同定されたバリアント、病原性の証拠、浸透率、法的枠組み、専門家の評価によります。",
+    "de": "Nein. Eine mögliche Anwendung hängt von der identifizierten Variante, den Pathogenitätsnachweisen, der Penetranz, dem rechtlichen Rahmen und der fachärztlichen Beurteilung ab."
+  },
+  "Reference resource": {
+    "fr": "Source de référence",
+    "tr": "Referans kaynak",
+    "es": "Fuente de referencia",
+    "ru": "Источник",
+    "zh": "参考资料",
+    "ja": "参考資料",
+    "de": "Referenzquelle"
+  },
+  "E.g. How do IVF and PGT differ?": {
+    "fr": "Ex. : Quelle est la différence entre FIV et PGT ?",
+    "tr": "Örn. IVF ile PGT arasındaki fark nedir?",
+    "es": "Ej.: ¿En qué se diferencian FIV y PGT?",
+    "ru": "Например: чем отличаются ЭКО и ПГТ?",
+    "zh": "例如：IVF与PGT有何区别？",
+    "ja": "例：IVFとPGTの違いは？",
+    "de": "Z. B.: Wie unterscheiden sich IVF und PGT?"
+  },
+  "Results from the local library, not AI-generated answers.": {
+    "fr": "Résultats de la bibliothèque locale, sans génération par IA.",
+    "tr": "Yerel kütüphaneden sonuçlar; yapay zekâ tarafından üretilmemiştir.",
+    "es": "Resultados de la biblioteca local, no generados por IA.",
+    "ru": "Результаты из локальной библиотеки, не сгенерированные ИИ.",
+    "zh": "结果来自本地资料库，并非AI生成。",
+    "ja": "ローカル資料集からの検索結果であり、AI生成回答ではありません。",
+    "de": "Ergebnisse aus der lokalen Bibliothek, keine KI-generierten Antworten."
+  },
+  "No relevant answer found. Rephrase or consult the external assistant.": {
+    "fr": "Aucune réponse pertinente trouvée. Reformulez ou consultez l’assistant externe.",
+    "tr": "İlgili yanıt bulunamadı. Soruyu yeniden ifade edin veya harici asistana danışın.",
+    "es": "No se encontró una respuesta pertinente. Reformule o consulte al asistente externo.",
+    "ru": "Подходящий ответ не найден. Переформулируйте вопрос или обратитесь к внешнему помощнику.",
+    "zh": "未找到相关答案。请重新表述或咨询外部助手。",
+    "ja": "関連する回答が見つかりません。質問を言い換えるか、外部アシスタントに相談してください。",
+    "de": "Keine passende Antwort gefunden. Formulieren Sie die Frage um oder nutzen Sie den externen Assistenten."
+  }
+});
+
+/* Search the localized FAQ without dropping Cyrillic or CJK scripts. */
+(function(){
+  if(typeof rnFAQ==='undefined'||typeof rnEntry!=='function')return;
+  const search=document.getElementById('rnSearch'), ask=document.getElementById('rnAsk');
+  if(!search||!ask)return;
+  const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').normalize('NFC');
+  const stop=new Set('the and are what how does can will with for from this that about une des les est dans pour avec que los las del para con como una der die das und ist mit von wie was bir ile icin nedir что как для при это или для care este sunt despre pentru cum diferenta'.split(' '));
+  const terms=s=>{
+    const clean=normalize(s);
+    let list;
+    if(typeof Intl.Segmenter==='function'){
+      try{list=Array.from(new Intl.Segmenter(window.rnCurrentLocale||'ro',{granularity:'word'}).segment(clean)).filter(x=>x.isWordLike).map(x=>x.segment);}catch{}
+    }
+    if(!list)list=clean.match(/[\p{L}\p{N}]+/gu)||[];
+    return [...new Set(list.filter(w=>(w.length>=2||/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(w))&&!stop.has(w)))];
+  };
+  search.onclick=()=>{
+    const query=normalize(ask.value.trim()), tokens=terms(query);
+    const scores=rnFAQ.map((row,index)=>{
+      const title=normalize([row[0],row[1],tr(row[0],row[1])].join(' '));
+      const body=normalize([row[2],row[3],row[4],tr(row[2],row[3])].join(' '));
+      const score=(query.length>=2&&title.includes(query)?12:0)+tokens.reduce((n,w)=>n+(title.includes(w)?3:0)+(body.includes(w)?1:0),0);
+      return {row,index,score};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index);
+    document.getElementById('rnAnswer').replaceChildren(...scores.slice(0,3).map(x=>{const d=rnEntry(x.row);d.open=true;return d;}));
+    document.getElementById('rnNotice').textContent=scores.length?tr('Rezultate din biblioteca locală, nu răspunsuri generate de IA.','Results from the local library, not AI-generated answers.'):tr('Nu am identificat un răspuns relevant. Reformulează sau consultă asistentul extern.','No relevant answer found. Rephrase or consult the external assistant.');
+  };
+})();
