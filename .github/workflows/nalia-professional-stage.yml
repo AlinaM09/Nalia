@@ -7,6 +7,8 @@ on:
       - 'server/nalia-professional-demo.py'
       - 'server/nalia_professional_scoring.py'
       - 'server/nalia_expert_cvi.py'
+      - 'server/nalia_expert_adjudication.py'
+      - 'server/nalia_psychometric_precision.py'
       - 'server/nalia_factor_analysis.R'
       - 'server/professional-catalog-demo.json'
       - 'tests/nalia-professional-stage-test.py'
@@ -18,6 +20,10 @@ on:
       - 'nalia-amg-demo.html'
       - '.github/workflows/nalia-professional-stage.yml'
   workflow_dispatch:
+# Supersede obsolete test revisions; keep the latest verification per branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
