@@ -378,6 +378,58 @@ for(const [name,engine,settings] of [
   console.log(name+': PASS – CRS Pharma and Embryo, common case, separate scoring and conflict validation');
   console.log(name+': PASS – GRI and embryology regression');
 
+  // Return from the standalone CRS analysis page before navigating the main app.
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>!!window.naliaRDGPAInfo);
+  await nav('tests');
+  const medicalFrame=page.frameLocator('#nalia-medical-atlas-frame');
+  const medCards=medicalFrame.locator('#atlas details');
+  await medCards.first().waitFor({state:'visible',timeout:30000});
+  assert.equal(await medCards.count(),16);
+  const medicalErrors=[];
+  const onMedicalError=e=>medicalErrors.push(String(e));page.on('pageerror',onMedicalError);
+  await medicalFrame.locator('[data-filter="Parkinson"]').click();
+  assert.equal(await medCards.count(),12);
+  await medicalFrame.locator('[data-filter="all"]').click();
+  assert.equal(await medCards.count(),28);
+  assert.equal(await medicalFrame.locator('#refs a').count(),16);
+  const medTitles=await medCards.locator('summary strong').allTextContents();
+  assert.equal(new Set(medTitles).size,28);
+  const medArt=new Set();
+  for(const item of await medCards.all()){
+    await item.locator('summary').click();
+    assert.equal(await item.locator('.step').count(),4);
+    assert(await item.locator('.step').evaluateAll(nodes=>nodes.every(n=>n.textContent.trim().length>30)));
+    const svg=item.locator('svg[role="img"]');
+    assert.equal(await svg.count(),1);
+    const bounds=await svg.boundingBox();assert(bounds&&bounds.width>0&&bounds.height>0);
+    medArt.add(await svg.innerHTML());
+    assert.match(await item.locator('.ref a').getAttribute('href'),/^https:\/\//);
+    await item.locator('summary').click();
+  }
+  assert.equal(medArt.size,18);
+  const medSearch=medicalFrame.locator('#q');
+  await medSearch.fill('cariotip');
+  assert(await medCards.count()>0);
+  assert((await medCards.locator('summary strong').allTextContents()).some(t=>t.includes('Cariotip')));
+  await medSearch.fill('sange');
+  assert(await medCards.count()>0,'Accent-insensitive search');
+  await medSearch.fill('zzzz-no-result');
+  assert.equal(await medCards.count(),0);
+  assert.match(await medicalFrame.locator('#atlas').innerText(),/Nicio investigație/);
+  await medSearch.clear();
+  assert.equal(await medCards.count(),28);
+  assert.equal(await page.locator('#nalia-medical-atlas a').getAttribute('href'),'nalia-medical-investigations.html');
+  assert.deepEqual(medicalErrors,[]);
+  page.off('pageerror',onMedicalError);
+  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 18 distinct conceptual illustrations, filters and accent-insensitive search');
+  // Verify direct access separately; return to main before the next module.
+  const medicalResponse=await page.goto(new URL('nalia-medical-investigations.html',url).href,{waitUntil:'domcontentloaded'});
+  assert(medicalResponse?.ok());
+  assert.equal(await page.locator('#atlas details').count(),16);
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>!!window.naliaRDGPAInfo);
+
   // Neurodevelopment atlas: verify actual rendered plates, not just image URLs.
   await nav('neurodev');
   const nd=page.locator('#nalia-neuro-atlas');
