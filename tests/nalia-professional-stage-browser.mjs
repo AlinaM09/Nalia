@@ -39,6 +39,39 @@ try{
   assert.equal(await dashboard.getByLabel("Cod lot existent").count(),0);
   await dashboard.getByRole("heading",{name:"Laborator de validare psihometrică"}).waitFor();
   await dashboard.locator("#psych-run").waitFor();
+  await dashboard.locator("#precollection-create").waitFor();
+  await dashboard.locator("#precollection-domain").selectOption("AMF");
+  await dashboard.locator("#precollection-target").fill("3");
+  await dashboard.locator("#precollection-create").click();
+  await dashboard.locator("#precollection-links input").last().waitFor();
+  const preLinks=await dashboard.locator("#precollection-links input").evaluateAll(xs=>xs.map(x=>x.value));
+  assert.equal(preLinks.length,3);
+  const panel=(await api("admin/precollection-panels",admin)).panels.find(x=>x.domain==="AMF"&&x.target===3&&x.report===null);
+  assert(panel);
+  const card=dashboard.locator('[data-panel="'+panel.panel+'"]');
+  for(const [j,url] of preLinks.entries()){
+    const ep=await expertContext.newPage();ep.on("pageerror",e=>errors.push(String(e)));
+    await ep.goto(url);
+    await ep.locator("#items article").last().waitFor();
+    assert.equal(await ep.locator("#items article").count(),10);
+    for(const a of await ep.locator("#items article").all()){
+      for(const field of await a.locator(".rating-grid select").all())await field.selectOption("4");
+      await a.locator("select").last().selectOption("A");
+      await a.locator("textarea").nth(0).fill("Synthetic rationale");
+      await a.locator("textarea").nth(1).fill("Synthetic source");
+    }
+    await ep.locator("#confirmed").check();await ep.locator("#export").click();
+    await ep.locator("#status").getByText(/Raportul cercetătorului s-a actualizat automat/).waitFor();
+    await card.getByText(new RegExp((j+1)+" / 3 evaluatori")).waitFor({timeout:20000});
+    if(j<2)assert.match(await card.innerText(),/raport provizoriu/);
+    await ep.close();
+  }
+  assert.match(await card.innerText(),/Panel complet — calcul final automat/);
+  assert.match(await card.innerText(),/S-CVI\/Ave 1.000/);
+  const full=(await api("admin/precollection-report",admin,{panel:panel.panel}));
+  assert(full.panel_complete);assert(full.items.every(i=>i.final_answer===null));
+  console.log("PASS automatic independent panel: three browser submissions, provisional/final CVI, no researcher calculation action");
+
   const cap=await api("admin/psychometrics",admin);
   assert.equal(cap.bootstrap,true);assert.equal(cap.cvi,true);
   const lab=dashboard.locator("#psychometric-lab");
