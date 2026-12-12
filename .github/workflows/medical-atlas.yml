@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,8 +36,8 @@ jobs:
           done
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import { chromium, webkit } from 'playwright';
-          const engine={chromium,webkit}[process.env.ENGINE];
+          import { chromium, firefox, webkit } from 'playwright';
+          const engine={chromium,firefox,webkit}[process.env.ENGINE];
           const browser=await engine.launch();
           try {
             const page=await browser.newPage({viewport:process.env.ENGINE==='webkit'?{width:390,height:844}:{width:1280,height:900}});
@@ -46,6 +46,8 @@ jobs:
             const response=await page.goto(root+'nalia-medical-investigations.html');
             assert(response.ok());
             const cards=page.locator('#atlas details');
+            assert.equal(await cards.count(),28);
+            await page.locator('[data-filter="FIV"]').click();
             assert.equal(await cards.count(),16);
             await page.locator('[data-filter="Parkinson"]').click();
             assert.equal(await cards.count(),12);
@@ -82,7 +84,7 @@ jobs:
             const karyo=cards.filter({has:page.locator('summary strong',{hasText:'Cariotip constituțional'})});
             assert.equal(await karyo.count(),1);
             await karyo.locator('summary').click();
-            assert.equal(await karyo.locator('.visual-reference img').count(),2);
+            assert.equal(await karyo.locator('.visual-reference img').count(),1);
             assert.match(await karyo.locator('.visual-reference a').first().getAttribute('href'),/commons\.wikimedia\.org/);
             await page.locator('#q').fill('zzzz-no-result');
             assert.equal(await cards.count(),0);
