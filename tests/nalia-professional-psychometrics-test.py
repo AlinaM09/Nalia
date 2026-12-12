@@ -2,7 +2,7 @@
 import sys, unittest, statistics
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"server"))
-from nalia_professional_scoring import analyze, kr20
+from nalia_professional_scoring import analyze, kr20, bootstrap_precision, structure_readiness
 class Psychometrics(unittest.TestCase):
     def fixture(self, matrix):
         items=[{"id":f"I{j}"} for j in range(len(matrix[0]))]
@@ -51,4 +51,26 @@ class Psychometrics(unittest.TestCase):
         sessions[0]["records"][0]["confidence_pct"]=101
         with self.assertRaises(ValueError):analyze("synthetic",sessions,key,items)
         with self.assertRaises(ValueError):analyze("synthetic",sessions,{},items)
+    def test_bootstrap(self):
+        matrix=[[int(x) for x in f"{i:04b}"] for i in range(16)]*3
+        first=bootstrap_precision(matrix,replicates=200)
+        self.assertEqual(first,bootstrap_precision(matrix,replicates=200))
+        self.assertEqual(first["kr20"]["valid_replicates"],200)
+        self.assertLessEqual(first["kr20"]["ci95"][0],0)
+        self.assertGreaterEqual(first["kr20"]["ci95"][1],0)
+        self.assertEqual(len(first["corrected_item_total"]),4)
+        self.assertTrue(all(x["ci95"] is not None for x in first["corrected_item_total"]))
+        bad=bootstrap_precision([[1,1],[1,1],[1,1]],replicates=20)
+        self.assertEqual(bad["kr20"]["valid_replicates"],0)
+        self.assertIsNone(bad["kr20"]["ci95"])
+        self.assertIsNone(bootstrap_precision([[0,0],[1,1]],replicates=20)["kr20"]["ci95"])
+        with self.assertRaises(ValueError):bootstrap_precision([[0,2],[1,1]])
+    def test_structure_screen(self):
+        matrix=[[int(x) for x in f"{i:04b}"] for i in range(16)]*8
+        self.assertEqual(structure_readiness(matrix)["status"],"numerical_screen_passed_not_approved")
+        bad=structure_readiness([[1,0,1],[1,1,1]])
+        self.assertIn("constant_items",bad["screening_flags"])
+        self.assertIn("small_sample_screen",bad["screening_flags"])
+        self.assertIn("zero_bivariate_cells",bad["screening_flags"])
+        self.assertEqual(bad["status"],"review_required")
 if __name__=="__main__":unittest.main(verbosity=2)
