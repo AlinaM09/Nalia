@@ -1,0 +1,43 @@
+name: NALIA precollection expert form verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - nalia-expert-precollection.html
+      - tests/nalia-expert-precollection-browser.mjs
+      - .github/workflows/nalia-expert-precollection.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Local-only expert review
+        run: |
+          python3 -m http.server 8765 >/tmp/expert-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8765/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/nalia-expert-precollection-browser.mjs
+      - name: Verify published form
+        env:
+          NALIA_URL: https://alinam09.github.io/Nalia/
+        run: |
+          for i in $(seq 1 15); do
+            if curl -fsSL "${NALIA_URL}nalia-expert-precollection.html?audit=${GITHUB_SHA}" -o /tmp/live-expert.html && cmp -s nalia-expert-precollection.html /tmp/live-expert.html; then
+              node tests/nalia-expert-precollection-browser.mjs
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
