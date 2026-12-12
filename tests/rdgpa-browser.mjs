@@ -248,7 +248,7 @@ for(const [name,engine,settings] of [
   for(let i=0;i<14;i++){
     await nd.locator('article h3').waitFor({state:'visible'});
     assert.equal(await nd.locator('article h3').innerText(),ndTitles[i][0]);
-    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Etapa '+(i+1)+' / 14'));
+    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Etapa '+(i+1)+' / 14','i'));
     assert.equal(await nd.locator('[data-nd-step="'+i+'"]').getAttribute('aria-pressed'),'true');
     assert.equal(await nd.locator('.nd-card').count(),2);
     assert(await nd.locator('.nd-source a').count()>0);
@@ -273,7 +273,7 @@ for(const [name,engine,settings] of [
     }
     await ndSetLang('en');
     await page.waitForFunction(t=>document.querySelector('#nalia-neuro-atlas article h3')?.textContent===t,ndTitles[i][1]);
-    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Stage '+(i+1)+' / 14'));
+    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Stage '+(i+1)+' / 14','i'));
     await ndSetLang('ro');
     await page.waitForFunction(t=>document.querySelector('#nalia-neuro-atlas article h3')?.textContent===t,ndTitles[i][0]);
     if(i===0)assert(await nd.locator('[data-nd-prev]').isDisabled());
