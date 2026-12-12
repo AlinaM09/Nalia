@@ -47,3 +47,11 @@ saveRDS(result,file.path(dest,"factor-report.rds"))
 writeLines(capture.output(str(result,max.level=3)),file.path(dest,"summary.txt"))
 if(mode=="efa")write.csv(result$loadings,file.path(dest,"loadings.csv"))
 if(mode=="cfa")write.csv(result$parameters,file.path(dest,"parameters.csv"),row.names=FALSE)
+
+# Machine-readable aggregate output for the authenticated browser bridge.
+if(requireNamespace("jsonlite",quietly=TRUE)){
+ browser<-if(mode=="efa") list(mode=mode,n=result$n,items=result$items,parallel_factors=result$parallel_factors,requested_factors=result$requested_factors,loadings=unclass(result$loadings),uniqueness=result$uniqueness,phi=result$phi,df=result$df,parallel_correction=result$parallel_correction) else list(mode=mode,n=result$n,items=result$items,model=result$model,fit=as.list(result$fit),parameters=result$parameters)
+ browser$caution<-result$caution
+ browser$session<-result$session
+ jsonlite::write_json(browser,file.path(dest,"browser-report.json"),auto_unbox=TRUE,na="null",null="null",digits=12)
+}
