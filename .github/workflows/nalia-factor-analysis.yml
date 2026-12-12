@@ -1,0 +1,49 @@
+name: NALIA conditional factor analysis verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/nalia_factor_analysis.R
+      - .github/workflows/nalia-factor-analysis.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install independent reference packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-psych r-cran-lavaan r-cran-gparotation
+      - name: EFA and independent CFA synthetic smoke tests
+        run: |
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          export DEMO_DIR="$tmp"
+          Rscript - <<'RS'
+          set.seed(20261212)
+          for (name in c("efa","cfa")) {
+            n<-500
+            z<-rnorm(n)
+            x<-sapply(1:6,function(i)as.integer(.8*z+rnorm(n)>.1))
+            colnames(x)<-paste0("I",1:6)
+            write.csv(x,file.path(Sys.getenv("DEMO_DIR"),paste0(name,".csv")),row.names=FALSE)
+          }
+          writeLines("F =~ I1 + I2 + I3 + I4 + I5 + I6",file.path(Sys.getenv("DEMO_DIR"),"model.txt"))
+          RS
+          Rscript server/nalia_factor_analysis.R efa "$tmp/efa.csv" "$tmp/efa-out" 1 independent
+          Rscript server/nalia_factor_analysis.R cfa "$tmp/cfa.csv" "$tmp/cfa-out" "$tmp/model.txt" independent-confirmation
+          Rscript - <<'RS'
+          d<-Sys.getenv("DEMO_DIR")
+          e<-readRDS(file.path(d,"efa-out/factor-report.rds"))
+          c<-readRDS(file.path(d,"cfa-out/factor-report.rds"))
+          stopifnot(e$n==500,e$requested_factors==1,nrow(e$loadings)==6,all(is.finite(e$loadings)))
+          stopifnot(c$n==500,all(is.finite(c$fit)),nrow(c$parameters)>0)
+          cat("PASS synthetic EFA and independent CFA execution; not empirical validation.\n")
+          RS
+          if Rscript server/nalia_factor_analysis.R cfa "$tmp/cfa.csv" "$tmp/rejected" "$tmp/model.txt" independent; then
+            echo "Independence gate failed"; exit 1
+          fi
