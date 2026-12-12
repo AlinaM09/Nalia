@@ -1971,3 +1971,403 @@ Object.assign(window.rnTranslationBatch,{
     "de": "Erfragen Sie personalisierte Lebendgeburtenschätzungen pro begonnenem Zyklus und kumulativ pro Entnahme, Abbruchrisiko, empfohlene Embryonenzahl, ICSI/PGT-Indikation, Einfrierkriterien, Risiken und Überwachung, Gesamtkosten einschließlich Lagerung und späterer Transfers, Einwilligungsbedingungen und den Plan bei Misserfolg. Besprechen Sie psychologische Unterstützung und Alternativen. Bildungsinformationen ersetzen keine fachärztliche Beratung."
   }
 });
+
+/* Localization batch 8: endocrine calculator, histology and ovarian stimulation. */
+Object.assign(window.rnTranslationBatch,{
+  "Illustrative physiological model of a 28-day cycle. The morphological sequence from primordial to preovulatory follicle summarizes folliculogenesis over several months. The hormone profiles depict the phases of an example cycle; each curve is normalized separately.": {
+    "fr": "Modèle physiologique illustratif d’un cycle de 28 jours. La séquence morphologique du follicule primordial au follicule préovulatoire résume plusieurs mois de folliculogenèse. Les profils hormonaux représentent les phases d’un cycle exemple ; chaque courbe est normalisée séparément.",
+    "tr": "28 günlük örnek fizyolojik döngü modeli. Primordiyal folikülden preovulatuvar foliküle morfolojik sıra, aylar süren folikülogenezi özetler. Hormon profilleri örnek döngünün evrelerini gösterir; her eğri ayrı normalize edilir.",
+    "es": "Modelo fisiológico ilustrativo de un ciclo de 28 días. La secuencia morfológica del folículo primordial al preovulatorio resume la foliculogénesis de varios meses. Los perfiles hormonales muestran las fases de un ciclo de ejemplo; cada curva se normaliza por separado.",
+    "ru": "Иллюстративная физиологическая модель 28-дневного цикла. Морфологическая последовательность от примордиального до преовуляторного фолликула обобщает фолликулогенез за несколько месяцев. Гормональные профили отражают фазы примерного цикла; каждая кривая нормирована отдельно.",
+    "zh": "28天周期的示例生理模型。从原始卵泡到排卵前卵泡的形态序列概括了历时数月的卵泡发生过程。激素曲线展示示例周期的各阶段，每条曲线分别归一化。",
+    "ja": "28日周期の例示的な生理モデルです。原始卵胞から排卵前卵胞までの形態変化は、数か月に及ぶ卵胞形成を要約しています。ホルモンプロファイルは例示周期の各期を表し、各曲線は個別に正規化されています。",
+    "de": "Illustratives physiologisches Modell eines 28-Tage-Zyklus. Die morphologische Abfolge vom Primordialfollikel zum präovulatorischen Follikel fasst die mehrmonatige Follikulogenese zusammen. Die Hormonprofile zeigen die Phasen eines Beispielzyklus; jede Kurve ist separat normalisiert."
+  },
+  "The endocrine calculator enables interactive exploration of relative LH, FSH, estradiol and progesterone profiles throughout an illustrative 28-day ovarian cycle and the circadian testosterone profile over 24 hours. Hormone curves are normalized separately to illustrate relative changes over time. Selecting a day or hour updates the hormonal graph and physiological explanations. The synchronized histology atlas relates the simulated stages to ovarian, endometrial and testicular tissue morphology.": {
+    "fr": "Le calculateur endocrinien permet d’explorer interactivement les profils relatifs de LH, FSH, estradiol et progestérone pendant un cycle ovarien illustratif de 28 jours, ainsi que le profil circadien de la testostérone sur 24 heures. Les courbes sont normalisées séparément pour illustrer les variations relatives dans le temps. Le choix du jour ou de l’heure actualise le graphique et les explications physiologiques. L’atlas histologique synchronisé relie les étapes simulées à la morphologie ovarienne, endométriale et testiculaire.",
+    "tr": "Endokrin hesaplayıcı örnek 28 günlük over döngüsünde LH, FSH, estradiol ve progesteronun göreli profillerinin ve 24 saatlik sirkadiyen testosteron profilinin etkileşimli incelenmesini sağlar. Zaman içindeki göreli değişimleri göstermek için eğriler ayrı normalize edilir. Gün veya saat seçimi grafiği ve fizyolojik açıklamaları günceller. Eşzamanlı histoloji atlası simüle edilen evreleri over, endometrium ve testis dokusu morfolojisiyle ilişkilendirir.",
+    "es": "La calculadora endocrina permite explorar interactivamente los perfiles relativos de LH, FSH, estradiol y progesterona durante un ciclo ovárico ilustrativo de 28 días y el perfil circadiano de testosterona de 24 horas. Las curvas se normalizan por separado para ilustrar cambios relativos en el tiempo. Al seleccionar un día u hora se actualizan el gráfico y las explicaciones fisiológicas. El atlas histológico sincronizado relaciona las etapas simuladas con la morfología ovárica, endometrial y testicular.",
+    "ru": "Эндокринный калькулятор позволяет интерактивно изучать относительные профили ЛГ, ФСГ, эстрадиола и прогестерона в примерном 28-дневном яичниковом цикле и суточный профиль тестостерона за 24 часа. Кривые нормируются отдельно для демонстрации относительных изменений во времени. Выбор дня или часа обновляет график и физиологические пояснения. Синхронизированный гистологический атлас связывает моделируемые стадии с морфологией яичниковой, эндометриальной и тестикулярной ткани.",
+    "zh": "内分泌计算器支持交互式探索示例28天卵巢周期中LH、FSH、雌二醇和孕酮的相对变化，以及24小时睾酮昼夜节律。激素曲线分别归一化以展示随时间的相对变化。选择日期或时刻可更新激素图及生理解释。同步组织学图谱将模拟阶段与卵巢、子宫内膜和睾丸组织形态联系起来。",
+    "ja": "内分泌計算ツールは例示的な28日卵巣周期におけるLH、FSH、エストラジオール、プロゲステロンの相対プロファイルと、24時間のテストステロン概日プロファイルを対話的に探索できます。相対的な経時変化を示すため各曲線を個別に正規化します。日または時刻の選択でグラフと生理学的説明が更新されます。同期組織学アトラスは模擬段階を卵巣、子宮内膜、精巣組織の形態と関連づけます。",
+    "de": "Der endokrine Rechner ermöglicht die interaktive Untersuchung relativer LH-, FSH-, Estradiol- und Progesteronprofile während eines illustrativen 28-Tage-Ovarialzyklus sowie des zirkadianen Testosteronprofils über 24 Stunden. Die Hormonkurven werden getrennt normalisiert, um relative zeitliche Veränderungen zu zeigen. Die Wahl eines Tages oder einer Stunde aktualisiert Grafik und physiologische Erläuterungen. Der synchronisierte Histologieatlas verknüpft simulierte Stadien mit der Gewebemorphologie von Ovar, Endometrium und Hoden."
+  },
+  "In men, pulsatile LH and FSH secretion supports testicular endocrine and reproductive function; testosterone frequently reaches higher levels in the morning.": {
+    "fr": "Chez l’homme, la sécrétion pulsatile de LH et FSH soutient les fonctions endocrinienne et reproductive testiculaires ; la testostérone est souvent plus élevée le matin.",
+    "tr": "Erkeklerde pulsatil LH ve FSH salgısı testisin endokrin ve üreme işlevini destekler; testosteron sabahları sıklıkla daha yüksektir.",
+    "es": "En el varón, la secreción pulsátil de LH y FSH favorece las funciones endocrina y reproductiva testiculares; la testosterona suele alcanzar valores mayores por la mañana.",
+    "ru": "У мужчин пульсирующая секреция ЛГ и ФСГ поддерживает эндокринную и репродуктивную функции яичек; уровень тестостерона часто выше утром.",
+    "zh": "男性LH和FSH脉冲式分泌支持睾丸内分泌及生殖功能；睾酮水平通常在早晨较高。",
+    "ja": "男性ではLHとFSHのパルス状分泌が精巣の内分泌・生殖機能を支え、テストステロンは朝に高値を示すことが多いです。",
+    "de": "Beim Mann unterstützt die pulsatile LH- und FSH-Sekretion die endokrine und reproduktive Hodenfunktion; Testosteron erreicht häufig morgens höhere Werte."
+  },
+  "The micrographs available in the original online atlas illustrate tissue morphology and support comparison with the physiological stages displayed in the simulator.": {
+    "fr": "Les microphotographies de l’atlas original en ligne illustrent la morphologie tissulaire et permettent la comparaison avec les étapes physiologiques du simulateur.",
+    "tr": "Orijinal çevrimiçi atlastaki mikrograflar doku morfolojisini gösterir ve simülatördeki fizyolojik evrelerle karşılaştırmayı destekler.",
+    "es": "Las micrografías del atlas original en línea ilustran la morfología tisular y permiten compararla con las etapas fisiológicas del simulador.",
+    "ru": "Микрофотографии исходного онлайн-атласа иллюстрируют морфологию тканей и позволяют сопоставить её с физиологическими стадиями симулятора.",
+    "zh": "原始在线图谱中的显微图像展示组织形态，并支持与模拟器显示的生理阶段进行比较。",
+    "ja": "元のオンラインアトラスの顕微鏡画像は組織形態を示し、シミュレーターの生理学的段階との比較に役立ちます。",
+    "de": "Die Mikrofotografien im ursprünglichen Online-Atlas zeigen die Gewebemorphologie und ermöglichen den Vergleich mit den physiologischen Stadien des Simulators."
+  },
+  "Explore representative anatomical sections of the natural ovarian cycle and controlled ovarian stimulation side by side. Each stage illustrates typical morphology in an independent example, with variation in follicle number, dimensions and position.": {
+    "fr": "Comparez côte à côte des coupes anatomiques représentatives du cycle ovarien naturel et de la stimulation ovarienne contrôlée. Chaque étape illustre une morphologie typique dans un exemple indépendant, avec des variations du nombre, de la taille et de la position des follicules.",
+    "tr": "Doğal over döngüsü ve kontrollü over stimülasyonunun temsili anatomik kesitlerini yan yana inceleyin. Her evre bağımsız bir örnekte tipik morfolojiyi, folikül sayı, boyut ve konum farklılıklarıyla gösterir.",
+    "es": "Explore en paralelo cortes anatómicos representativos del ciclo ovárico natural y de la estimulación ovárica controlada. Cada etapa ilustra la morfología típica de un ejemplo independiente, con variaciones en número, tamaño y posición de los folículos.",
+    "ru": "Сопоставьте репрезентативные анатомические срезы естественного яичникового цикла и контролируемой стимуляции. Каждая стадия показывает типичную морфологию на независимом примере с вариациями числа, размеров и расположения фолликулов.",
+    "zh": "并列探索自然卵巢周期与控制性卵巢刺激的代表性解剖切面。每个阶段采用独立示例展示典型形态，卵泡数量、大小和位置可不同。",
+    "ja": "自然卵巣周期と調節卵巣刺激の代表的な解剖断面を並べて観察します。各段階は独立した例で典型的形態を示し、卵胞の数、大きさ、位置には違いがあります。",
+    "de": "Vergleichen Sie repräsentative anatomische Schnitte des natürlichen Ovarialzyklus und der kontrollierten ovariellen Stimulation. Jedes Stadium zeigt die typische Morphologie anhand eines unabhängigen Beispiels mit Variationen von Anzahl, Größe und Lage der Follikel."
+  },
+  "The simulator enables dynamic, comparative exploration of ovarian development during the natural cycle and controlled ovarian stimulation. Sequential stage selection synchronizes anatomical illustrations with physiological explanations, highlighting follicular development, oocyte maturation, ovulation, oocyte retrieval and features of the luteal phase. Side-by-side visualization facilitates understanding of the differences between spontaneous physiological progression and ovarian response to hormonal stimulation in the context of assisted human reproduction.": {
+    "fr": "Le simulateur permet une exploration dynamique et comparative de l’évolution ovarienne pendant le cycle naturel et la stimulation contrôlée. La sélection successive des étapes synchronise les illustrations anatomiques et les explications physiologiques : développement folliculaire, maturation ovocytaire, ovulation, prélèvement ovocytaire et phase lutéale. La visualisation parallèle aide à comprendre les différences entre l’évolution physiologique spontanée et la réponse ovarienne à la stimulation hormonale en reproduction assistée.",
+    "tr": "Simülatör doğal döngü ve kontrollü over stimülasyonu sırasında over gelişiminin dinamik, karşılaştırmalı incelenmesini sağlar. Ardışık evre seçimi anatomik çizimleri fizyolojik açıklamalarla eşzamanlar; folikül gelişimi, oosit olgunlaşması, ovülasyon, oosit toplama ve luteal faz özelliklerini vurgular. Yan yana görselleştirme, yardımcı üreme bağlamında spontan fizyolojik süreç ile hormonal stimülasyona over yanıtı arasındaki farkları anlamayı kolaylaştırır.",
+    "es": "El simulador permite explorar de forma dinámica y comparativa el desarrollo ovárico durante el ciclo natural y la estimulación controlada. La selección sucesiva de etapas sincroniza ilustraciones anatómicas y explicaciones fisiológicas: desarrollo folicular, maduración ovocitaria, ovulación, obtención de ovocitos y características de la fase lútea. La visualización paralela facilita comprender las diferencias entre la evolución fisiológica espontánea y la respuesta ovárica a la estimulación hormonal en reproducción asistida.",
+    "ru": "Симулятор позволяет динамически сравнивать развитие яичников при естественном цикле и контролируемой стимуляции. Последовательный выбор стадий синхронизирует анатомические иллюстрации с физиологическими пояснениями: развитие фолликулов, созревание ооцитов, овуляция, получение ооцитов и особенности лютеиновой фазы. Параллельное отображение помогает понять различия между естественными физиологическими процессами и ответом яичников на гормональную стимуляцию при ВРТ.",
+    "zh": "模拟器支持动态比较自然周期与控制性卵巢刺激期间的卵巢发育。依次选择阶段可同步解剖插图和生理解释，突出卵泡发育、卵母细胞成熟、排卵、取卵及黄体期特征。并列可视化有助于理解辅助生殖中自然生理进程与激素刺激后卵巢反应的差异。",
+    "ja": "シミュレーターは自然周期と調節卵巣刺激時の卵巣発育を動的に比較します。段階を順次選択すると解剖図と生理学的説明が同期し、卵胞発育、卵子成熟、排卵、採卵、黄体期の特徴を示します。並列表示により、生殖補助医療における自然な生理的進行とホルモン刺激への卵巣反応の違いを理解できます。",
+    "de": "Der Simulator ermöglicht die dynamische, vergleichende Untersuchung der Ovarialentwicklung im natürlichen Zyklus und bei kontrollierter ovarieller Stimulation. Die aufeinanderfolgende Stadienwahl synchronisiert anatomische Illustrationen und physiologische Erläuterungen zu Follikelentwicklung, Eizellreifung, Ovulation, Eizellentnahme und Lutealphase. Die parallele Darstellung verdeutlicht Unterschiede zwischen spontaner physiologischer Entwicklung und ovarieller Reaktion auf hormonelle Stimulation in der assistierten Reproduktion."
+  },
+  "Schematic relative level": {
+    "fr": "Niveau relatif schématique",
+    "tr": "Şematik göreli düzey",
+    "es": "Nivel relativo esquemático",
+    "ru": "Условный относительный уровень",
+    "zh": "示意性相对水平",
+    "ja": "模式的相対レベル",
+    "de": "Schematisches relatives Niveau"
+  },
+  "Schematic hormone curves": {
+    "fr": "Courbes hormonales schématiques",
+    "tr": "Şematik hormon eğrileri",
+    "es": "Curvas hormonales esquemáticas",
+    "ru": "Схематические гормональные кривые",
+    "zh": "激素示意曲线",
+    "ja": "ホルモン模式曲線",
+    "de": "Schematische Hormonkurven"
+  },
+  "Day ": {
+    "fr": "Jour ",
+    "tr": "Gün ",
+    "es": "Día ",
+    "ru": "День ",
+    "zh": "第",
+    "ja": "日 ",
+    "de": "Tag "
+  },
+  "Time ": {
+    "fr": "Heure ",
+    "tr": "Saat ",
+    "es": "Hora ",
+    "ru": "Время ",
+    "zh": "时间 ",
+    "ja": "時刻 ",
+    "de": "Uhrzeit "
+  },
+  "Menstruation / early follicular phase": {
+    "fr": "Menstruation / phase folliculaire précoce",
+    "tr": "Menstrüasyon / erken foliküler faz",
+    "es": "Menstruación / fase folicular temprana",
+    "ru": "Менструация / ранняя фолликулярная фаза",
+    "zh": "月经期／卵泡早期",
+    "ja": "月経期／卵胞期初期",
+    "de": "Menstruation / frühe Follikelphase"
+  },
+  "Illustrative ovulation": {
+    "fr": "Ovulation illustrative",
+    "tr": "Örnek ovülasyon",
+    "es": "Ovulación ilustrativa",
+    "ru": "Иллюстративная овуляция",
+    "zh": "示例排卵",
+    "ja": "例示的な排卵",
+    "de": "Illustrative Ovulation"
+  },
+  "Leydig cells secrete testosterone under LH stimulation. Rhythm also depends on sleep, age and health.": {
+    "fr": "Les cellules de Leydig sécrètent la testostérone sous l’effet de la LH. Le rythme dépend aussi du sommeil, de l’âge et de la santé.",
+    "tr": "Leydig hücreleri LH uyarısıyla testosteron salgılar. Ritim uyku, yaş ve sağlık durumuna da bağlıdır.",
+    "es": "Las células de Leydig secretan testosterona bajo estímulo de LH. El ritmo depende también del sueño, la edad y la salud.",
+    "ru": "Клетки Лейдига секретируют тестостерон под действием ЛГ. Ритм зависит также от сна, возраста и здоровья.",
+    "zh": "间质细胞在LH刺激下分泌睾酮。节律还受睡眠、年龄和健康状况影响。",
+    "ja": "ライディッヒ細胞はLH刺激によりテストステロンを分泌します。リズムは睡眠、年齢、健康状態にも依存します。",
+    "de": "Leydig-Zellen bilden unter LH-Stimulation Testosteron. Der Rhythmus hängt auch von Schlaf, Alter und Gesundheitszustand ab."
+  },
+  "FSH supports follicular development; estradiol rises before ovulation.": {
+    "fr": "La FSH soutient le développement folliculaire ; l’estradiol augmente avant l’ovulation.",
+    "tr": "FSH folikül gelişimini destekler; estradiol ovülasyon öncesi artar.",
+    "es": "La FSH favorece el desarrollo folicular; el estradiol aumenta antes de la ovulación.",
+    "ru": "ФСГ поддерживает развитие фолликулов; эстрадиол повышается перед овуляцией.",
+    "zh": "FSH促进卵泡发育；雌二醇在排卵前升高。",
+    "ja": "FSHは卵胞発育を支え、エストラジオールは排卵前に上昇します。",
+    "de": "FSH fördert die Follikelentwicklung; Estradiol steigt vor der Ovulation an."
+  },
+  "The LH surge triggers ovulatory processes; day 14 is only an example.": {
+    "fr": "Le pic de LH déclenche les processus ovulatoires ; le 14e jour n’est qu’un exemple.",
+    "tr": "LH piki ovülasyon süreçlerini tetikler; 14. gün yalnızca örnektir.",
+    "es": "El pico de LH desencadena los procesos ovulatorios; el día 14 es solo un ejemplo.",
+    "ru": "Пик ЛГ запускает овуляторные процессы; 14-й день приведён только как пример.",
+    "zh": "LH峰触发排卵过程；第14天仅为示例。",
+    "ja": "LHサージは排卵過程を引き起こします。14日目は一例です。",
+    "de": "Der LH-Anstieg löst ovulatorische Prozesse aus; Tag 14 ist nur ein Beispiel."
+  },
+  "The corpus luteum secretes progesterone, supporting secretory transformation of the endometrium.": {
+    "fr": "Le corps jaune sécrète la progestérone, favorisant la transformation sécrétoire de l’endomètre.",
+    "tr": "Korpus luteum progesteron salgılayarak endometriumun sekretuar dönüşümünü destekler.",
+    "es": "El cuerpo lúteo secreta progesterona, favoreciendo la transformación secretora del endometrio.",
+    "ru": "Жёлтое тело секретирует прогестерон, поддерживая секреторную трансформацию эндометрия.",
+    "zh": "黄体分泌孕酮，促进子宫内膜分泌期转化。",
+    "ja": "黄体はプロゲステロンを分泌し、子宮内膜の分泌期への変化を支えます。",
+    "de": "Der Gelbkörper sezerniert Progesteron und unterstützt die sekretorische Umwandlung des Endometriums."
+  },
+  "Seminiferous tubules and interstitial compartment: spermatogenesis and Leydig cells.": {
+    "fr": "Tubes séminifères et compartiment interstitiel : spermatogenèse et cellules de Leydig.",
+    "tr": "Seminifer tübüller ve interstisyel kompartıman: spermatogenez ve Leydig hücreleri.",
+    "es": "Túbulos seminíferos y compartimento intersticial: espermatogénesis y células de Leydig.",
+    "ru": "Семенные канальцы и интерстициальный компартмент: сперматогенез и клетки Лейдига.",
+    "zh": "曲细精管与间质区：精子发生及间质细胞。",
+    "ja": "精細管と間質：精子形成とライディッヒ細胞。",
+    "de": "Samenkanälchen und Interstitium: Spermatogenese und Leydig-Zellen."
+  },
+  "Functional endometrium is shed; ovarian follicular recruitment begins.": {
+    "fr": "L’endomètre fonctionnel se desquame ; le recrutement folliculaire ovarien commence.",
+    "tr": "Fonksiyonel endometrium dökülür; overde folikül seçilimi başlar.",
+    "es": "El endometrio funcional se desprende; comienza el reclutamiento folicular ovárico.",
+    "ru": "Функциональный слой эндометрия отторгается; начинается рекрутирование фолликулов.",
+    "zh": "子宫内膜功能层脱落；卵巢开始募集卵泡。",
+    "ja": "子宮内膜機能層が脱落し、卵巣で卵胞の動員が始まります。",
+    "de": "Die funktionelle Endometriumschicht wird abgestoßen; die ovarielle Follikelrekrutierung beginnt."
+  },
+  "Follicles develop and the endometrium proliferates under estradiol influence.": {
+    "fr": "Les follicules se développent et l’endomètre prolifère sous l’influence de l’estradiol.",
+    "tr": "Foliküller gelişir, endometrium estradiol etkisiyle proliferasyon gösterir.",
+    "es": "Los folículos se desarrollan y el endometrio prolifera bajo la influencia del estradiol.",
+    "ru": "Фолликулы развиваются, эндометрий пролиферирует под действием эстрадиола.",
+    "zh": "卵泡发育，子宫内膜在雌二醇作用下增殖。",
+    "ja": "卵胞が発育し、子宮内膜はエストラジオールの作用で増殖します。",
+    "de": "Follikel entwickeln sich, das Endometrium proliferiert unter Estradioleinfluss."
+  },
+  "Illustrative ovulation: oocyte release from the follicle.": {
+    "fr": "Ovulation illustrative : libération de l’ovocyte par le follicule.",
+    "tr": "Örnek ovülasyon: oositin folikülden salınması.",
+    "es": "Ovulación ilustrativa: liberación del ovocito del folículo.",
+    "ru": "Иллюстративная овуляция: выход ооцита из фолликула.",
+    "zh": "示例排卵：卵母细胞从卵泡释放。",
+    "ja": "例示的な排卵：卵胞から卵子が放出されます。",
+    "de": "Illustrative Ovulation: Freisetzung der Eizelle aus dem Follikel."
+  },
+  "Corpus luteum and secretory transformation of the endometrium.": {
+    "fr": "Corps jaune et transformation sécrétoire de l’endomètre.",
+    "tr": "Korpus luteum ve endometriumun sekretuar dönüşümü.",
+    "es": "Cuerpo lúteo y transformación secretora del endometrio.",
+    "ru": "Жёлтое тело и секреторная трансформация эндометрия.",
+    "zh": "黄体及子宫内膜分泌期转化。",
+    "ja": "黄体と子宮内膜の分泌期変化。",
+    "de": "Gelbkörper und sekretorische Transformation des Endometriums."
+  },
+  "Play stages": {
+    "fr": "Lire les étapes",
+    "tr": "Evreleri oynat",
+    "es": "Reproducir etapas",
+    "ru": "Воспроизвести стадии",
+    "zh": "播放各阶段",
+    "ja": "段階を再生",
+    "de": "Stadien abspielen"
+  },
+  "controlled ovarian stimulation": {
+    "fr": "stimulation ovarienne contrôlée",
+    "tr": "kontrollü over stimülasyonu",
+    "es": "estimulación ovárica controlada",
+    "ru": "контролируемая стимуляция яичников",
+    "zh": "控制性卵巢刺激",
+    "ja": "調節卵巣刺激",
+    "de": "kontrollierte ovarielle Stimulation"
+  },
+  "natural cycle": {
+    "fr": "cycle naturel",
+    "tr": "doğal döngü",
+    "es": "ciclo natural",
+    "ru": "естественный цикл",
+    "zh": "自然周期",
+    "ja": "自然周期",
+    "de": "natürlicher Zyklus"
+  },
+  "Trends in schematic curves, not personal hormone values. Does not determine fertile or infertile days.": {
+    "fr": "Tendances des courbes schématiques, et non valeurs hormonales personnelles. Ne détermine pas les jours fertiles ou infertiles.",
+    "tr": "Şematik eğrilerin eğilimleri; kişisel hormon değerleri değildir. Fertil veya infertil günleri belirlemez.",
+    "es": "Tendencias de curvas esquemáticas, no valores hormonales personales. No determina los días fértiles o infértiles.",
+    "ru": "Тенденции схематических кривых, а не индивидуальные гормональные значения. Не определяет фертильные или нефертильные дни.",
+    "zh": "示意曲线趋势，并非个人激素值。不用于确定易孕或非易孕日期。",
+    "ja": "模式曲線の傾向であり個人のホルモン値ではありません。妊娠しやすい日・しにくい日を特定するものではありません。",
+    "de": "Trends schematischer Kurven, keine persönlichen Hormonwerte. Bestimmt keine fruchtbaren oder unfruchtbaren Tage."
+  },
+  "Ovary": {
+    "fr": "Ovaire",
+    "tr": "Over",
+    "es": "Ovario",
+    "ru": "Яичник",
+    "zh": "卵巢",
+    "ja": "卵巣",
+    "de": "Ovar"
+  },
+  "Endometrium": {
+    "fr": "Endomètre",
+    "tr": "Endometrium",
+    "es": "Endometrio",
+    "ru": "Эндометрий",
+    "zh": "子宫内膜",
+    "ja": "子宮内膜",
+    "de": "Endometrium"
+  },
+  "Testis": {
+    "fr": "Testicule",
+    "tr": "Testis",
+    "es": "Testículo",
+    "ru": "Яичко",
+    "zh": "睾丸",
+    "ja": "精巣",
+    "de": "Hoden"
+  },
+  "Corpus luteum – human ovary section": {
+    "fr": "Corps jaune – coupe d’ovaire humain",
+    "tr": "Korpus luteum – insan over kesiti",
+    "es": "Cuerpo lúteo – corte de ovario humano",
+    "ru": "Жёлтое тело — срез яичника человека",
+    "zh": "黄体 – 人卵巢切片",
+    "ja": "黄体 – ヒト卵巣切片",
+    "de": "Gelbkörper – Schnitt eines menschlichen Ovars"
+  },
+  "Secretory endometrium – H&E micrograph": {
+    "fr": "Endomètre sécrétoire – microphotographie H&E",
+    "tr": "Sekretuar endometrium – H&E mikrografı",
+    "es": "Endometrio secretor – micrografía H&E",
+    "ru": "Секреторный эндометрий — микрофотография H&E",
+    "zh": "分泌期子宫内膜 – H&E显微图",
+    "ja": "分泌期子宮内膜 – H&E顕微鏡画像",
+    "de": "Sekretorisches Endometrium – H&E-Mikrofotografie"
+  },
+  "Baseline assessment": {
+    "fr": "Évaluation initiale",
+    "tr": "Başlangıç değerlendirmesi",
+    "es": "Evaluación inicial",
+    "ru": "Исходная оценка",
+    "zh": "基线评估",
+    "ja": "初期評価",
+    "de": "Ausgangsuntersuchung"
+  },
+  "A cohort of pre-existing antral follicles responds to FSH around the transition between cycles.": {
+    "fr": "Une cohorte de follicules antraux préexistants répond à la FSH lors de la transition entre les cycles.",
+    "tr": "Önceden var olan bir antral folikül grubu döngüler arası geçişte FSH’ye yanıt verir.",
+    "es": "Una cohorte de folículos antrales preexistentes responde a la FSH en la transición entre ciclos.",
+    "ru": "Группа уже имеющихся антральных фолликулов реагирует на ФСГ в период перехода между циклами.",
+    "zh": "一组既有窦卵泡在周期间转换时响应FSH。",
+    "ja": "周期移行期に既存の胞状卵胞群がFSHに反応します。",
+    "de": "Eine Gruppe bereits vorhandener Antralfollikel reagiert beim Zyklusübergang auf FSH."
+  },
+  "Before stimulation, ovarian reserve assessment (AMH or AFC) can inform expected response.": {
+    "fr": "Avant la stimulation, l’évaluation de la réserve ovarienne (AMH ou AFC) peut éclairer la réponse attendue.",
+    "tr": "Stimülasyon öncesi over rezervi değerlendirmesi (AMH veya AFC) beklenen yanıt hakkında bilgi verebilir.",
+    "es": "Antes de la estimulación, la evaluación de la reserva ovárica (AMH o AFC) puede orientar la respuesta esperada.",
+    "ru": "Перед стимуляцией оценка овариального резерва (АМГ или AFC) помогает оценить ожидаемый ответ.",
+    "zh": "刺激前评估卵巢储备（AMH或AFC）有助于估计预期反应。",
+    "ja": "刺激前の卵巣予備能評価（AMHまたはAFC）は予想される反応の推定に役立ちます。",
+    "de": "Vor Stimulation kann die Beurteilung der ovariellen Reserve (AMH oder AFC) Hinweise auf die erwartete Reaktion geben."
+  },
+  "Follicular growth": {
+    "fr": "Croissance folliculaire",
+    "tr": "Folikül büyümesi",
+    "es": "Crecimiento folicular",
+    "ru": "Рост фолликулов",
+    "zh": "卵泡生长",
+    "ja": "卵胞発育",
+    "de": "Follikelwachstum"
+  },
+  "One follicle usually becomes dominant.": {
+    "fr": "Un follicule devient généralement dominant.",
+    "tr": "Genellikle bir folikül dominant olur.",
+    "es": "Un folículo suele hacerse dominante.",
+    "ru": "Обычно один фолликул становится доминантным.",
+    "zh": "通常一个卵泡成为优势卵泡。",
+    "ja": "通常1つの卵胞が優位になります。",
+    "de": "Meist wird ein Follikel dominant."
+  },
+  "Administered gonadotropins support development of multiple follicles.": {
+    "fr": "Les gonadotrophines administrées favorisent le développement de plusieurs follicules.",
+    "tr": "Uygulanan gonadotropinler birden çok folikülün gelişimini destekler.",
+    "es": "Las gonadotropinas administradas favorecen el desarrollo de múltiples folículos.",
+    "ru": "Вводимые гонадотропины поддерживают развитие нескольких фолликулов.",
+    "zh": "给予促性腺激素可促进多个卵泡发育。",
+    "ja": "投与したゴナドトロピンは複数の卵胞の発育を支えます。",
+    "de": "Verabreichte Gonadotropine unterstützen die Entwicklung mehrerer Follikel."
+  },
+  "Final maturation": {
+    "fr": "Maturation finale",
+    "tr": "Son olgunlaşma",
+    "es": "Maduración final",
+    "ru": "Финальное созревание",
+    "zh": "最终成熟",
+    "ja": "最終成熟",
+    "de": "Endreifung"
+  },
+  "The LH surge supports meiotic resumption and final oocyte maturation before ovulation.": {
+    "fr": "Le pic de LH favorise la reprise méiotique et la maturation ovocytaire finale avant l’ovulation.",
+    "tr": "LH piki ovülasyondan önce mayozun yeniden başlamasını ve son oosit olgunlaşmasını destekler.",
+    "es": "El pico de LH favorece la reanudación meiótica y la maduración ovocitaria final antes de la ovulación.",
+    "ru": "Пик ЛГ способствует возобновлению мейоза и финальному созреванию ооцита перед овуляцией.",
+    "zh": "LH峰促进排卵前减数分裂恢复和卵母细胞最终成熟。",
+    "ja": "LHサージは排卵前の減数分裂再開と卵子の最終成熟を促します。",
+    "de": "Der LH-Anstieg fördert die Wiederaufnahme der Meiose und die Eizellendreifung vor der Ovulation."
+  },
+  "Pharmacological triggering supports final meiotic maturation; oocyte maturity may vary. Timing is individualized.": {
+    "fr": "Le déclenchement pharmacologique favorise la maturation méiotique finale ; la maturité ovocytaire peut varier. Le moment est individualisé.",
+    "tr": "Farmakolojik tetikleme son mayotik olgunlaşmayı destekler; oosit olgunluğu değişebilir. Zamanlama kişiselleştirilir.",
+    "es": "El desencadenamiento farmacológico favorece la maduración meiótica final; la madurez ovocitaria puede variar. El momento se individualiza.",
+    "ru": "Фармакологический триггер способствует финальному мейотическому созреванию; зрелость ооцитов может различаться. Время определяется индивидуально.",
+    "zh": "药物触发促进最终减数分裂成熟；卵母细胞成熟度可能不同。时间安排个体化。",
+    "ja": "薬剤によるトリガーは最終減数分裂成熟を促しますが、卵子の成熟度は異なることがあります。時期は個別に設定します。",
+    "de": "Die pharmakologische Auslösung fördert die finale meiotische Reifung; der Reifegrad der Eizellen kann variieren. Das Timing wird individualisiert."
+  },
+  "Ovulation or retrieval": {
+    "fr": "Ovulation ou prélèvement",
+    "tr": "Ovülasyon veya toplama",
+    "es": "Ovulación u obtención",
+    "ru": "Овуляция или пункция",
+    "zh": "排卵或取卵",
+    "ja": "排卵または採卵",
+    "de": "Ovulation oder Entnahme"
+  },
+  "The cumulus–oocyte complex is released through follicular rupture and may be captured by the uterine tube fimbriae.": {
+    "fr": "Le complexe cumulus–ovocyte est libéré lors de la rupture folliculaire et peut être capté par les franges tubaires.",
+    "tr": "Kumulus–oosit kompleksi folikül rüptürüyle salınır ve tuba uterina fimbriaları tarafından yakalanabilir.",
+    "es": "El complejo cúmulo–ovocito se libera al romperse el folículo y puede ser captado por las fimbrias tubáricas.",
+    "ru": "Кумулюс-ооцитарный комплекс высвобождается при разрыве фолликула и может захватываться фимбриями маточной трубы.",
+    "zh": "卵丘–卵母细胞复合体随卵泡破裂释放，可被输卵管伞捕获。",
+    "ja": "卵丘卵子複合体は卵胞破裂により放出され、卵管采に取り込まれることがあります。",
+    "de": "Der Kumulus-Oozyten-Komplex wird durch Follikelruptur freigesetzt und kann von den Fimbrien des Eileiters aufgenommen werden."
+  },
+  "Oocytes are retrieved by aspiration of follicular fluid, usually transvaginally under ultrasound guidance, before expected ovulation. The section illustrates the needle tip within the follicle.": {
+    "fr": "Les ovocytes sont recueillis par aspiration du liquide folliculaire, généralement par voie transvaginale échoguidée, avant l’ovulation attendue. La coupe montre la pointe de l’aiguille dans le follicule.",
+    "tr": "Oositler beklenen ovülasyon öncesinde genellikle ultrason eşliğinde transvajinal folikül sıvısı aspirasyonuyla toplanır. Kesit iğne ucunu folikül içinde gösterir.",
+    "es": "Los ovocitos se obtienen mediante aspiración del líquido folicular, habitualmente por vía transvaginal ecoguiada, antes de la ovulación prevista. El corte muestra la punta de la aguja dentro del folículo.",
+    "ru": "Ооциты получают аспирацией фолликулярной жидкости, обычно трансвагинально под контролем УЗИ, до ожидаемой овуляции. На срезе показан кончик иглы внутри фолликула.",
+    "zh": "在预计排卵前，通常经阴道超声引导抽吸卵泡液获取卵母细胞。切面展示位于卵泡内的针尖。",
+    "ja": "予想排卵前に通常は経腟超音波ガイド下で卵胞液を吸引し、卵子を採取します。断面図は卵胞内の針先を示します。",
+    "de": "Eizellen werden vor der erwarteten Ovulation durch Aspiration von Follikelflüssigkeit gewonnen, meist transvaginal unter Ultraschallkontrolle. Der Schnitt zeigt die Nadelspitze im Follikel."
+  },
+  "The corpus luteum secretes progesterone.": {
+    "fr": "Le corps jaune sécrète la progestérone.",
+    "tr": "Korpus luteum progesteron salgılar.",
+    "es": "El cuerpo lúteo secreta progesterona.",
+    "ru": "Жёлтое тело секретирует прогестерон.",
+    "zh": "黄体分泌孕酮。",
+    "ja": "黄体はプロゲステロンを分泌します。",
+    "de": "Der Gelbkörper sezerniert Progesteron."
+  },
+  "After retrieval, follicles may form luteinized structures. Luteal support and transfer strategy depend on the protocol.": {
+    "fr": "Après le prélèvement, les follicules peuvent former des structures lutéinisées. Le soutien lutéal et la stratégie de transfert dépendent du protocole.",
+    "tr": "Toplama sonrası foliküller luteinize yapılar oluşturabilir. Luteal destek ve transfer stratejisi protokole bağlıdır.",
+    "es": "Tras la obtención, los folículos pueden formar estructuras luteinizadas. El soporte lúteo y la estrategia de transferencia dependen del protocolo.",
+    "ru": "После пункции фолликулы могут образовывать лютеинизированные структуры. Лютеиновая поддержка и стратегия переноса зависят от протокола.",
+    "zh": "取卵后卵泡可形成黄体化结构。黄体支持和移植策略取决于方案。",
+    "ja": "採卵後、卵胞は黄体化した構造を形成することがあります。黄体補充と移植方針はプロトコルによります。",
+    "de": "Nach Entnahme können Follikel luteinisierte Strukturen bilden. Lutealphasenunterstützung und Transferstrategie hängen vom Protokoll ab."
+  }
+});
