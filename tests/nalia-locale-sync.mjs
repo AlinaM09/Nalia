@@ -42,12 +42,34 @@ try{
  assert.equal(await page.locator('#atlas summary strong').first().innerText(),'Consultation du couple');
  // These are actual DOM assertions, not merely dictionary-presence checks.
  const atlasIntro='Două trasee: evaluarea reproductivă înainte și în timpul FIV, respectiv diagnosticul și monitorizarea bolii Parkinson. Fiecare fișă explică scopul, pregătirea pacientului, recoltarea sau examinarea, tehnologia de laborator și semnificația rezultatului.';
+ const atlasSources=await page.evaluate(()=>({rows:rows.map(r=>({title:r[2],meta:[r[0],r[1],r[3]].join(' · '),details:r.slice(4,8)})),notes:clinicalNotes.slice()}));
+ assert.equal(atlasSources.rows.length,28);
+ assert.equal(atlasSources.notes.length,28);
+ await page.locator('#nalia-page-language').selectOption('ro');
+ const sourceCaptions=await page.locator('#atlas figcaption strong').allTextContents();
+ assert.ok(sourceCaptions.length>=28);
+ report.clinicalAtlas=[];
+
  for(const code of codes){
   await page.locator('#nalia-page-language').selectOption(code);
   const expected=await page.evaluate(([source,locale])=>window.NaliaLocale.lookup(source,locale),[atlasIntro,code]);
   await page.waitForFunction(value=>document.querySelector('.intro > p')?.textContent===value,expected);
   assert.equal(await page.locator('.intro > p').first().textContent(),expected);
   if(code!=='ro')assert.notEqual(expected,atlasIntro);
+  const expectedAtlas=await page.evaluate(({source,code,captions})=>{const t=s=>window.NaliaLocale.lookup(s,code);return {rows:source.rows.map((r,i)=>({title:t(r.title),meta:t(r.meta),details:r.details.map(t),note:t(source.notes[i])})),captions:captions.map(t)}},{source:atlasSources,code,captions:sourceCaptions});
+  const actualAtlas=await page.evaluate(()=>({rows:[...document.querySelectorAll('#atlas > details')].map(e=>({title:e.querySelector('summary strong')?.textContent.trim(),meta:e.querySelector('summary small')?.textContent.trim(),details:[...e.querySelectorAll('.step')].map(s=>[...s.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim()),note:e.querySelector('.clinical-note')?.textContent.trim()})),captions:[...document.querySelectorAll('#atlas figcaption strong')].map(e=>e.textContent)}));
+  assert.deepEqual(actualAtlas,expectedAtlas,code+' 28 clinical cards, 112 explanations, 28 visual notes and all rendered figure captions');
+  if(code!=='ro'){
+   assert.equal(expectedAtlas.rows.flatMap((r,i)=>r.details.filter((v,j)=>v===atlasSources.rows[i].details[j])).length,0,code+' missing clinical explanations');
+   assert.equal(expectedAtlas.rows.filter((r,i)=>r.note===atlasSources.notes[i]).length,0,code+' missing clinical visual notes');
+  }
+  await page.locator('#q').fill(expectedAtlas.rows[0].details[0]);
+  await page.waitForFunction(()=>document.querySelectorAll('#atlas > details').length===1);
+  assert.equal(await page.locator('#atlas summary strong').textContent(),expectedAtlas.rows[0].title,code+' localized explanation search');
+  await page.locator('#q').fill('');
+  await page.waitForFunction(()=>document.querySelectorAll('#atlas > details').length===28);
+  report.clinicalAtlas.push({locale:code,cards:28,explanations:112,visualNotes:28,renderedCaptions:sourceCaptions.length,localizedSearch:true});
+
  }
  await page.locator('#nalia-page-language').selectOption('fr');
 
@@ -132,7 +154,10 @@ try{
   const actual=await page.locator('#interpretation').textContent();
   if(code==='ro')assert.equal(actual,romanianInterpretation);
   else assert.notEqual(actual,romanianInterpretation,code+' molecular interpretation localized');
-  assert.deepEqual(actual.match(/\d+(?:\.\d+)?/g),romanianInterpretation.match(/\d+(?:\.\d+)?/g),code+' molecular interpretation numeric invariance');
+  const expectedInterpretation=await page.evaluate(l=>{const q=series[idx],b=baseline[idx];const template='La t = {time} u.a., agregatele sunt {aggregates} față de {referenceAggregates} în referință; indicele sinaptic este {synaptic}% față de {referenceSynaptic}%. Diferențele reflectă exclusiv ipotezele modelului, nu efecte clinice măsurate.';const values={time:q.t.toFixed(1),aggregates:q.A.toFixed(2),referenceAggregates:b.A.toFixed(2),synaptic:(q.F*100).toFixed(1),referenceSynaptic:(b.F*100).toFixed(1)};const translation=window.NaliaLocale.lookup(template,l);const placeholders=[...translation.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).sort();return {text:translation.replace(/\{(\w+)\}/g,(_,k)=>values[k]),placeholders,keys:Object.keys(values).sort()};},code);
+  assert.deepEqual(expectedInterpretation.placeholders,expectedInterpretation.keys,code+' preserves every model variable exactly once');
+  assert.equal(actual,expectedInterpretation.text,code+' correct association of model and reference values');
+  assert.deepEqual(actual.match(/\d+(?:\.\d+)?/g).sort(),romanianInterpretation.match(/\d+(?:\.\d+)?/g).sort(),code+' molecular numeric invariance regardless of grammatical order');
  }
  await page.locator('#nalia-page-language').selectOption('en');
  await go('index.html');assert.equal(await language(),'en');assert.equal(await page.locator('html').getAttribute('lang'),'en');
