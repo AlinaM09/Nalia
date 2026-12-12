@@ -2371,3 +2371,340 @@ Object.assign(window.rnTranslationBatch,{
     "de": "Nach Entnahme können Follikel luteinisierte Strukturen bilden. Lutealphasenunterstützung und Transferstrategie hängen vom Protokoll ab."
   }
 });
+
+/* NALIA localization batch: remaining explicit static data-en keys, 2026-12-12. */
+Object.assign(window.rnTranslationBatch,{
+  "Integrative Research Platform for Neuroscience, Assisted Reproductive Technology, Cellular Lineage and Genetic Inheritance through Computational Analytics.": {
+    "fr": "Plateforme de recherche intégrative en neurosciences, assistance médicale à la procréation, lignées cellulaires et transmission génétique par l’analyse computationnelle.",
+    "de": "Integrative Forschungsplattform für Neurowissenschaften, assistierte Reproduktion, Zelllinien und genetische Vererbung mittels computergestützter Analysen.",
+    "es": "Plataforma de investigación integradora en neurociencias, reproducción asistida, linajes celulares y herencia genética mediante análisis computacional.",
+    "tr": "Hesaplamalı analizler yoluyla nörobilim, yardımcı üreme teknolojileri, hücre soyları ve genetik kalıtım için bütünleşik araştırma platformu.",
+    "ru": "Интегративная исследовательская платформа по нейронаукам, вспомогательным репродуктивным технологиям, клеточным линиям и генетическому наследованию на основе вычислительного анализа.",
+    "zh": "通过计算分析开展神经科学、辅助生殖技术、细胞谱系及遗传传递的综合研究平台。",
+    "ja": "計算解析による神経科学、生殖補助医療、細胞系譜、遺伝的継承の統合研究プラットフォーム。"
+  },
+  "NALIA Research Studio": {
+    "fr": "NALIA – Atelier de recherche",
+    "de": "NALIA – Forschungsstudio",
+    "es": "NALIA – Estudio de investigación",
+    "tr": "NALIA Araştırma Stüdyosu",
+    "ru": "Исследовательская студия NALIA",
+    "zh": "NALIA 研究工作室",
+    "ja": "NALIA 研究スタジオ"
+  },
+  "Open the clinical atlas in a separate window": {
+    "fr": "Ouvrir l’atlas clinique dans une fenêtre séparée",
+    "de": "Klinischen Atlas in einem separaten Fenster öffnen",
+    "es": "Abrir el atlas clínico en otra ventana",
+    "tr": "Klinik atlası ayrı bir pencerede aç",
+    "ru": "Открыть клинический атлас в отдельном окне",
+    "zh": "在单独窗口中打开临床图谱",
+    "ja": "臨床アトラスを別ウィンドウで開く"
+  },
+  "Quick investigation summary": {
+    "fr": "Résumé rapide des examens",
+    "de": "Kurzübersicht der Untersuchungen",
+    "es": "Resumen rápido de las pruebas",
+    "tr": "İncelemelerin kısa özeti",
+    "ru": "Краткий обзор исследований",
+    "zh": "检查速览",
+    "ja": "検査の概要"
+  },
+  "Genetics, fertility and Parkinson disease susceptibility": {
+    "fr": "Génétique, fertilité et susceptibilité à la maladie de Parkinson",
+    "de": "Genetik, Fertilität und Anfälligkeit für die Parkinson-Krankheit",
+    "es": "Genética, fertilidad y susceptibilidad a la enfermedad de Parkinson",
+    "tr": "Genetik, fertilite ve Parkinson hastalığına yatkınlık",
+    "ru": "Генетика, фертильность и предрасположенность к болезни Паркинсона",
+    "zh": "遗传学、生育力与帕金森病易感性",
+    "ja": "遺伝学、妊孕性、パーキンソン病への感受性"
+  },
+  "Nalia is an interactive biomedical platform designed to explore the relationships between inheritance, genetic susceptibility to Parkinson disease, and reproductive medicine. By integrating probabilistic models of genetic transmission, clinical and molecular characteristics of the disease, and the physiological mechanisms of human reproduction, the platform facilitates understanding of genetic information and its implications for offspring, supporting informed reproductive decision-making.": {
+    "fr": "Nalia est une plateforme biomédicale interactive destinée à explorer les relations entre hérédité, susceptibilité génétique à la maladie de Parkinson et médecine de la reproduction. En intégrant des modèles probabilistes de transmission génétique, les caractéristiques cliniques et moléculaires de la maladie et les mécanismes physiologiques de la reproduction humaine, elle facilite la compréhension des informations génétiques et de leurs implications pour la descendance, afin d’éclairer les décisions reproductives.",
+    "de": "Nalia ist eine interaktive biomedizinische Plattform zur Erforschung der Zusammenhänge zwischen Vererbung, genetischer Anfälligkeit für die Parkinson-Krankheit und Reproduktionsmedizin. Durch die Integration probabilistischer Modelle genetischer Übertragung, klinischer und molekularer Krankheitsmerkmale sowie physiologischer Mechanismen der menschlichen Fortpflanzung erleichtert sie das Verständnis genetischer Informationen und ihrer Bedeutung für Nachkommen und unterstützt fundierte reproduktive Entscheidungen.",
+    "es": "Nalia es una plataforma biomédica interactiva diseñada para explorar las relaciones entre la herencia, la susceptibilidad genética a la enfermedad de Parkinson y la medicina reproductiva. Al integrar modelos probabilísticos de transmisión genética, características clínicas y moleculares de la enfermedad y mecanismos fisiológicos de la reproducción humana, facilita la comprensión de la información genética y sus implicaciones para la descendencia, apoyando la toma de decisiones reproductivas informadas.",
+    "tr": "Nalia, kalıtım, Parkinson hastalığına genetik yatkınlık ve üreme tıbbı arasındaki ilişkileri incelemek için tasarlanmış etkileşimli bir biyomedikal platformdur. Genetik aktarımın olasılıksal modellerini, hastalığın klinik ve moleküler özelliklerini ve insan üremesinin fizyolojik mekanizmalarını bütünleştirerek genetik bilgilerin ve bunların çocuklar açısından anlamının anlaşılmasını kolaylaştırır; bilinçli üreme kararlarını destekler.",
+    "ru": "Nalia — интерактивная биомедицинская платформа для изучения связей между наследственностью, генетической предрасположенностью к болезни Паркинсона и репродуктивной медициной. Объединяя вероятностные модели генетической передачи, клинические и молекулярные характеристики болезни и физиологические механизмы репродукции человека, платформа облегчает понимание генетической информации и её значения для потомства, способствуя информированным репродуктивным решениям.",
+    "zh": "Nalia 是一个交互式生物医学平台，旨在探索遗传、帕金森病遗传易感性与生殖医学之间的关系。平台整合遗传传递的概率模型、疾病的临床与分子特征以及人类生殖的生理机制，促进对遗传信息及其对子代意义的理解，支持知情的生殖决策。",
+    "ja": "Naliaは、遺伝、パーキンソン病への遺伝的感受性、生殖医療の相互関係を探究するための対話型生物医学プラットフォームです。遺伝的伝達の確率モデル、疾患の臨床的・分子的特徴、ヒト生殖の生理学的機構を統合することで、遺伝情報とその子孫への意味の理解を促し、十分な情報に基づく生殖に関する意思決定を支援します。"
+  },
+  "Educational sequence of an IVF pathway, with illustrative imagery. Preimplantation genetic testing, cryopreservation and transfer timing depend on indication and protocol.": {
+    "fr": "Séquence pédagogique d’un parcours de FIV, accompagnée d’images illustratives. Le test génétique préimplantatoire, la cryoconservation et le moment du transfert dépendent de l’indication et du protocole.",
+    "de": "Didaktische Darstellung eines IVF-Ablaufs mit illustrativen Bildern. Präimplantationsgenetische Testung, Kryokonservierung und Transferzeitpunkt hängen von Indikation und Protokoll ab.",
+    "es": "Secuencia educativa de un proceso de FIV con imágenes ilustrativas. Las pruebas genéticas preimplantacionales, la criopreservación y el momento de la transferencia dependen de la indicación y del protocolo.",
+    "tr": "Örnek görsellerle IVF sürecinin eğitim amaçlı sıralaması. Preimplantasyon genetik test, kriyoprezervasyon ve transfer zamanı endikasyona ve protokole bağlıdır.",
+    "ru": "Учебная последовательность этапов ЭКО с иллюстрациями. Преимплантационное генетическое тестирование, криоконсервация и сроки переноса зависят от показаний и протокола.",
+    "zh": "附有示意图的 IVF 流程教学序列。植入前遗传学检测、冷冻保存及移植时机取决于适应证和方案。",
+    "ja": "図解によるIVFの教育用プロセス。着床前遺伝学的検査、凍結保存、移植時期は適応とプロトコールに依存します。"
+  },
+  "Probability models are informational and do not estimate individual clinical risk.": {
+    "fr": "Les modèles probabilistes sont informatifs et n’estiment pas le risque clinique individuel.",
+    "de": "Die Wahrscheinlichkeitsmodelle dienen der Information und schätzen kein individuelles klinisches Risiko.",
+    "es": "Los modelos probabilísticos son informativos y no estiman el riesgo clínico individual.",
+    "tr": "Olasılık modelleri bilgilendirme amaçlıdır ve bireysel klinik riski tahmin etmez.",
+    "ru": "Вероятностные модели носят информационный характер и не оценивают индивидуальный клинический риск.",
+    "zh": "概率模型仅供参考，不估算个体临床风险。",
+    "ja": "確率モデルは情報提供を目的とし、個人の臨床リスクを推定するものではありません。"
+  },
+  "Explore your circumstances without identifying details. Family history does not establish a genetic variant. The additional explorer uses fictional examples.": {
+    "fr": "Explorez votre situation sans données identifiantes. Les antécédents familiaux ne permettent pas d’établir l’existence d’un variant génétique. L’explorateur supplémentaire utilise des exemples fictifs.",
+    "de": "Erkunden Sie Ihre Situation ohne identifizierende Angaben. Die Familienanamnese belegt keine genetische Variante. Das zusätzliche Erkundungswerkzeug verwendet fiktive Beispiele.",
+    "es": "Explore su situación sin datos identificativos. Los antecedentes familiares no confirman una variante genética. El explorador adicional utiliza ejemplos ficticios.",
+    "tr": "Kimlik belirleyici ayrıntılar vermeden durumunuzu inceleyin. Aile öyküsü bir genetik varyantın varlığını kanıtlamaz. Ek keşif aracı kurgusal örnekler kullanır.",
+    "ru": "Изучите свою ситуацию без идентифицирующих данных. Семейный анамнез не подтверждает наличие генетического варианта. Дополнительный инструмент использует вымышленные примеры.",
+    "zh": "在不提供可识别个人信息的情况下探索自身情况。家族史不能证实遗传变异。附加探索工具使用虚构示例。",
+    "ja": "個人を特定する情報を入力せずに状況を検討できます。家族歴だけでは遺伝的バリアントの存在を確認できません。追加の探索ツールは架空の例を使用します。"
+  },
+  "Additional educational explorer": {
+    "fr": "Explorateur pédagogique supplémentaire",
+    "de": "Zusätzliches didaktisches Erkundungswerkzeug",
+    "es": "Explorador educativo adicional",
+    "tr": "Ek eğitim amaçlı keşif aracı",
+    "ru": "Дополнительный образовательный инструмент",
+    "zh": "附加教学探索工具",
+    "ja": "追加の教育用探索ツール"
+  },
+  "Explore allele transmission in a simplified autosomal model. A and a are abstract symbols, not actual Parkinson variants.": {
+    "fr": "Explorez la transmission des allèles dans un modèle autosomique simplifié. A et a sont des symboles abstraits, et non de véritables variants associés à la maladie de Parkinson.",
+    "de": "Erkunden Sie die Allelübertragung in einem vereinfachten autosomalen Modell. A und a sind abstrakte Symbole, keine tatsächlichen Parkinson-Varianten.",
+    "es": "Explore la transmisión de alelos en un modelo autosómico simplificado. A y a son símbolos abstractos, no variantes reales asociadas al Parkinson.",
+    "tr": "Basitleştirilmiş otozomal bir modelde alel aktarımını inceleyin. A ve a, gerçek Parkinson varyantları değil soyut simgelerdir.",
+    "ru": "Изучите передачу аллелей в упрощённой аутосомной модели. A и a — абстрактные символы, а не реальные варианты, связанные с болезнью Паркинсона.",
+    "zh": "在简化的常染色体模型中探索等位基因传递。A 和 a 为抽象符号，并非实际的帕金森病相关变异。",
+    "ja": "単純化した常染色体モデルで対立遺伝子の伝達を調べます。Aとaは抽象的な記号であり、実際のパーキンソン病関連バリアントではありません。"
+  },
+  "Transmission of genetic information across generations. Offspring receive one copy of most autosomal genes from each parent. Inheriting a genetic alteration does not necessarily imply disease manifestation.": {
+    "fr": "Transmission de l’information génétique entre les générations. La descendance reçoit une copie de la plupart des gènes autosomiques de chacun des parents. Hériter d’une altération génétique n’implique pas nécessairement la manifestation de la maladie.",
+    "de": "Weitergabe genetischer Information über Generationen. Nachkommen erhalten von jedem Elternteil eine Kopie der meisten autosomalen Gene. Die Vererbung einer genetischen Veränderung bedeutet nicht zwangsläufig, dass die Krankheit auftritt.",
+    "es": "Transmisión de información genética entre generaciones. La descendencia recibe una copia de la mayoría de los genes autosómicos de cada progenitor. Heredar una alteración genética no implica necesariamente la manifestación de una enfermedad.",
+    "tr": "Genetik bilginin nesiller arasında aktarımı. Çocuklar çoğu otozomal genin bir kopyasını her ebeveynden alır. Genetik bir değişikliğin kalıtılması mutlaka hastalığın ortaya çıkacağı anlamına gelmez.",
+    "ru": "Передача генетической информации между поколениями. Потомство получает по одной копии большинства аутосомных генов от каждого родителя. Наследование генетического изменения не обязательно означает проявление болезни.",
+    "zh": "遗传信息在世代之间传递。子代从每位亲本获得大多数常染色体基因的一个拷贝。遗传到某种遗传改变并不必然意味着疾病发生。",
+    "ja": "世代間の遺伝情報の伝達。子孫は常染色体上の大部分の遺伝子について各親から1コピーずつ受け継ぎます。遺伝的変化を受け継ぐことが必ずしも疾患の発症を意味するわけではありません。"
+  },
+  "A and a are abstract alleles at the same locus. Reversing the parents does not change the result in this autosomal model.": {
+    "fr": "A et a sont des allèles abstraits au même locus. Inverser les parents ne change pas le résultat dans ce modèle autosomique.",
+    "de": "A und a sind abstrakte Allele am selben Locus. Der Tausch der Elternteile ändert das Ergebnis in diesem autosomalen Modell nicht.",
+    "es": "A y a son alelos abstractos en el mismo locus. Intercambiar los progenitores no cambia el resultado en este modelo autosómico.",
+    "tr": "A ve a aynı lokustaki soyut alellerdir. Bu otozomal modelde ebeveynlerin yer değiştirmesi sonucu değiştirmez.",
+    "ru": "A и a — абстрактные аллели одного локуса. Перестановка родителей не меняет результат в этой аутосомной модели.",
+    "zh": "A 和 a 为同一位点上的抽象等位基因。在此常染色体模型中互换亲本不会改变结果。",
+    "ja": "Aとaは同じ遺伝子座の抽象的な対立遺伝子です。この常染色体モデルでは親を入れ替えても結果は変わりません。"
+  },
+  "Percentages describe genotypes per conception, not clinical Parkinson risk. IVF without genetic selection does not change Mendelian segregation.": {
+    "fr": "Les pourcentages décrivent les génotypes par conception, et non le risque clinique de Parkinson. La FIV sans sélection génétique ne modifie pas la ségrégation mendélienne.",
+    "de": "Die Prozentwerte beschreiben Genotypen je Empfängnis, nicht das klinische Parkinson-Risiko. IVF ohne genetische Selektion verändert die mendelsche Segregation nicht.",
+    "es": "Los porcentajes describen genotipos por concepción, no el riesgo clínico de Parkinson. La FIV sin selección genética no modifica la segregación mendeliana.",
+    "tr": "Yüzdeler klinik Parkinson riskini değil, her bir gebelik oluşumundaki genotipleri gösterir. Genetik seçilim olmadan IVF, Mendel ayrışmasını değiştirmez.",
+    "ru": "Проценты описывают генотипы при каждом зачатии, а не клинический риск болезни Паркинсона. ЭКО без генетического отбора не изменяет менделевское расщепление.",
+    "zh": "百分比描述每次受孕的基因型，而非帕金森病临床风险。未进行遗传选择的 IVF 不改变孟德尔分离规律。",
+    "ja": "割合は受精ごとの遺伝子型を示し、パーキンソン病の臨床リスクを示すものではありません。遺伝的選択を伴わないIVFはメンデルの分離則を変えません。"
+  },
+  "Probability of the relevant genotype in the selected model, per conception.": {
+    "fr": "Probabilité du génotype concerné dans le modèle choisi, par conception.",
+    "de": "Wahrscheinlichkeit des betreffenden Genotyps im ausgewählten Modell je Empfängnis.",
+    "es": "Probabilidad del genotipo correspondiente en el modelo seleccionado, por concepción.",
+    "tr": "Seçilen modelde her bir gebelik oluşumu için ilgili genotipin olasılığı.",
+    "ru": "Вероятность соответствующего генотипа в выбранной модели при каждом зачатии.",
+    "zh": "所选模型中每次受孕出现相关基因型的概率。",
+    "ja": "選択したモデルにおける受精ごとの該当遺伝子型の確率。"
+  },
+  "Not a probability of disease, implantation or live birth. Assumes Mendelian segregation and equally likely gametes.": {
+    "fr": "Il ne s’agit pas d’une probabilité de maladie, d’implantation ou de naissance vivante. Le modèle suppose une ségrégation mendélienne et des gamètes équiprobables.",
+    "de": "Keine Wahrscheinlichkeit für Krankheit, Implantation oder Lebendgeburt. Vorausgesetzt werden mendelsche Segregation und gleich wahrscheinliche Gameten.",
+    "es": "No es una probabilidad de enfermedad, implantación ni nacimiento vivo. Se supone segregación mendeliana y gametos equiprobables.",
+    "tr": "Hastalık, implantasyon veya canlı doğum olasılığı değildir. Mendel ayrışması ve eşit olasılıklı gametler varsayılır.",
+    "ru": "Это не вероятность болезни, имплантации или живорождения. Предполагаются менделевское расщепление и равновероятные гаметы.",
+    "zh": "并非疾病、着床或活产概率。假设符合孟德尔分离规律，且各类配子出现的概率相等。",
+    "ja": "疾患、着床、生児獲得の確率ではありません。メンデルの分離と配偶子の等確率を仮定します。"
+  },
+  "Change two hypothetical probabilities to distinguish variant inheritance from phenotype manifestation by a defined age.": {
+    "fr": "Modifiez deux probabilités hypothétiques pour distinguer l’hérédité du variant de la manifestation du phénotype à un âge donné.",
+    "de": "Verändern Sie zwei hypothetische Wahrscheinlichkeiten, um die Vererbung einer Variante von der Manifestation des Phänotyps bis zu einem definierten Alter zu unterscheiden.",
+    "es": "Modifique dos probabilidades hipotéticas para distinguir la herencia de una variante de la manifestación del fenotipo antes de una edad determinada.",
+    "tr": "Varyant kalıtımını belirli bir yaşa kadar fenotipin ortaya çıkmasından ayırt etmek için iki varsayımsal olasılığı değiştirin.",
+    "ru": "Измените две гипотетические вероятности, чтобы отличить наследование варианта от проявления фенотипа к заданному возрасту.",
+    "zh": "调整两个假设概率，以区分变异遗传与达到特定年龄时的表型表现。",
+    "ja": "2つの仮想的な確率を変更し、バリアントの遺伝と特定年齢までの表現型の発現を区別します。"
+  },
+  "P(inheritance and manifestation) = P(inheritance) × P(manifestation | inheritance)": {
+    "fr": "P(transmission et manifestation) = P(transmission) × P(manifestation | transmission)",
+    "de": "P(Vererbung und Manifestation) = P(Vererbung) × P(Manifestation | Vererbung)",
+    "es": "P(herencia y manifestación) = P(herencia) × P(manifestación | herencia)",
+    "tr": "P(kalıtım ve ortaya çıkma) = P(kalıtım) × P(ortaya çıkma | kalıtım)",
+    "ru": "P(наследование и проявление) = P(наследование) × P(проявление | наследование)",
+    "zh": "P(遗传且表现) = P(遗传) × P(表现 | 遗传)",
+    "ja": "P(遺伝かつ発現) = P(遺伝) × P(発現 | 遺伝)"
+  },
+  "Icons are rounded to whole people out of 100; displayed percentages are exact. These are not LRRK2 estimates. Background risk among non-carriers is not modeled.": {
+    "fr": "Les pictogrammes sont arrondis à un nombre entier de personnes sur 100 ; les pourcentages affichés sont exacts. Il ne s’agit pas d’estimations pour LRRK2. Le risque de fond chez les non-porteurs n’est pas modélisé.",
+    "de": "Die Symbole werden auf ganze Personen von 100 gerundet; die angezeigten Prozentwerte sind exakt. Es handelt sich nicht um LRRK2-Schätzungen. Das Hintergrundrisiko bei Nichtträgern wird nicht modelliert.",
+    "es": "Los iconos se redondean a personas enteras de cada 100; los porcentajes mostrados son exactos. No son estimaciones para LRRK2. No se modela el riesgo basal de los no portadores.",
+    "tr": "Simgeler 100 kişi üzerinden tam kişilere yuvarlanır; gösterilen yüzdeler kesindir. Bunlar LRRK2 tahminleri değildir. Taşıyıcı olmayanların temel riski modellenmemiştir.",
+    "ru": "Пиктограммы округлены до целого числа людей из 100; отображаемые проценты точны. Это не оценки для LRRK2. Фоновый риск у неносителей не моделируется.",
+    "zh": "图标按每 100 人中的整数人数取整，显示的百分比为精确值。这些并非 LRRK2 风险估计。模型未纳入非携带者的背景风险。",
+    "ja": "アイコンは100人中の整数人数に丸めていますが、表示する割合は正確です。LRRK2の推定値ではありません。非保有者の背景リスクはモデル化していません。"
+  },
+  "Association of a gene with Parkinson disease does not establish variant pathogenicity. Interpretation depends on the specific variant and context.": {
+    "fr": "L’association d’un gène à la maladie de Parkinson n’établit pas la pathogénicité d’un variant. L’interprétation dépend du variant précis et du contexte.",
+    "de": "Die Assoziation eines Gens mit der Parkinson-Krankheit belegt nicht die Pathogenität einer Variante. Die Interpretation hängt von der konkreten Variante und dem Kontext ab.",
+    "es": "La asociación de un gen con la enfermedad de Parkinson no establece la patogenicidad de una variante. La interpretación depende de la variante específica y del contexto.",
+    "tr": "Bir genin Parkinson hastalığıyla ilişkisi, bir varyantın patojenitesini kanıtlamaz. Yorum belirli varyanta ve bağlama bağlıdır.",
+    "ru": "Связь гена с болезнью Паркинсона не доказывает патогенность варианта. Интерпретация зависит от конкретного варианта и контекста.",
+    "zh": "某基因与帕金森病存在关联，并不能证实某变异具有致病性。解读取决于具体变异和背景。",
+    "ja": "遺伝子とパーキンソン病の関連だけでは、バリアントの病原性は確立されません。解釈は特定のバリアントと文脈によって異なります。"
+  },
+  "ICSI micrograph: the oocyte is stabilized by a holding pipette and approached with an injection pipette. ICSI is a fertilization method, not genetic testing.": {
+    "fr": "Microphotographie d’ICSI : l’ovocyte est immobilisé par une pipette de maintien et une pipette d’injection s’en approche. L’ICSI est une méthode de fécondation, et non un test génétique.",
+    "de": "ICSI-Mikroaufnahme: Die Eizelle wird mit einer Haltepipette stabilisiert, während sich eine Injektionspipette nähert. ICSI ist eine Befruchtungsmethode, kein genetischer Test.",
+    "es": "Micrografía de ICSI: el ovocito se estabiliza con una pipeta de sujeción y se aproxima una pipeta de inyección. La ICSI es un método de fecundación, no una prueba genética.",
+    "tr": "ICSI mikrografı: oosit bir tutucu pipetle sabitlenir ve enjeksiyon pipetiyle oosite yaklaşılır. ICSI bir döllenme yöntemidir, genetik test değildir.",
+    "ru": "Микрофотография ИКСИ: ооцит стабилизирован удерживающей пипеткой, к нему подведена инъекционная пипетка. ИКСИ — метод оплодотворения, а не генетическое тестирование.",
+    "zh": "ICSI 显微图：卵母细胞由固定吸管稳定，注射吸管向其靠近。ICSI 是一种受精方式，而非遗传检测。",
+    "ja": "ICSI顕微鏡画像：卵母細胞は保持用ピペットで固定され、注入用ピペットが接近しています。ICSIは受精法であり、遺伝学的検査ではありません。"
+  },
+  "IVF enables embryo creation through laboratory fertilization and culture. PGT investigates selected genetic characteristics of existing embryos using cells sampled before transfer. IVF can proceed without PGT; PGT requires access to embryos created through IVF.": {
+    "fr": "La FIV permet de créer des embryons par fécondation et culture en laboratoire. Le PGT étudie certaines caractéristiques génétiques d’embryons existants à partir de cellules prélevées avant le transfert. La FIV peut être réalisée sans PGT ; le PGT nécessite des embryons obtenus par FIV.",
+    "de": "IVF ermöglicht die Entstehung von Embryonen durch Befruchtung und Kultur im Labor. PGT untersucht ausgewählte genetische Merkmale bestehender Embryonen anhand vor dem Transfer entnommener Zellen. IVF ist ohne PGT möglich; PGT erfordert Zugang zu durch IVF erzeugten Embryonen.",
+    "es": "La FIV permite crear embriones mediante fecundación y cultivo en laboratorio. El PGT estudia determinadas características genéticas de embriones existentes mediante células obtenidas antes de la transferencia. La FIV puede realizarse sin PGT; el PGT requiere acceso a embriones creados mediante FIV.",
+    "tr": "IVF, laboratuvarda döllenme ve kültür yoluyla embriyo oluşumunu sağlar. PGT, transfer öncesinde alınan hücrelerle mevcut embriyoların seçilmiş genetik özelliklerini inceler. IVF, PGT olmadan yapılabilir; PGT için IVF ile oluşturulan embriyolara erişim gerekir.",
+    "ru": "ЭКО позволяет получить эмбрионы посредством оплодотворения и культивирования в лаборатории. ПГТ исследует отдельные генетические характеристики существующих эмбрионов по клеткам, взятым до переноса. ЭКО возможно без ПГТ; для ПГТ необходим доступ к эмбрионам, полученным посредством ЭКО.",
+    "zh": "IVF 通过实验室受精和培养形成胚胎。PGT 利用移植前取样的细胞检测现有胚胎的特定遗传特征。IVF 可以不进行 PGT；PGT 需要获得通过 IVF 形成的胚胎。",
+    "ja": "IVFは実験室での受精と培養によって胚を作製します。PGTは移植前に採取した細胞を用いて既存の胚の特定の遺伝的特徴を調べます。IVFはPGTなしでも実施でき、PGTにはIVFで作製した胚が必要です。"
+  },
+  "ICSI is a fertilization method, not a genetic test. PGT-M targets a specific genetic alteration, PGT-A assesses chromosome number, and PGT-SR investigates imbalances associated with structural rearrangements. PGT does not modify DNA or guarantee implantation, live birth or future child health.": {
+    "fr": "L’ICSI est une méthode de fécondation, non un test génétique. Le PGT-M cible une altération génétique précise, le PGT-A évalue le nombre de chromosomes et le PGT-SR recherche des déséquilibres liés à des remaniements structuraux. Le PGT ne modifie pas l’ADN et ne garantit ni implantation, ni naissance vivante, ni santé future de l’enfant.",
+    "de": "ICSI ist eine Befruchtungsmethode, kein genetischer Test. PGT-M zielt auf eine spezifische genetische Veränderung, PGT-A bewertet die Chromosomenzahl und PGT-SR untersucht mit strukturellen Umlagerungen verbundene Ungleichgewichte. PGT verändert die DNA nicht und garantiert weder Implantation noch Lebendgeburt oder die künftige Gesundheit des Kindes.",
+    "es": "La ICSI es un método de fecundación, no una prueba genética. El PGT-M se dirige a una alteración genética específica, el PGT-A evalúa el número de cromosomas y el PGT-SR investiga desequilibrios asociados a reordenamientos estructurales. El PGT no modifica el ADN ni garantiza la implantación, el nacimiento vivo ni la salud futura del niño.",
+    "tr": "ICSI bir döllenme yöntemidir, genetik test değildir. PGT-M belirli bir genetik değişikliği hedefler, PGT-A kromozom sayısını değerlendirir ve PGT-SR yapısal yeniden düzenlenmelerle ilişkili dengesizlikleri araştırır. PGT DNA’yı değiştirmez; implantasyon, canlı doğum veya çocuğun gelecekteki sağlığını garanti etmez.",
+    "ru": "ИКСИ — метод оплодотворения, а не генетический тест. ПГТ-М направлено на конкретное генетическое изменение, ПГТ-А оценивает число хромосом, а ПГТ-СП исследует дисбалансы, связанные со структурными перестройками. ПГТ не изменяет ДНК и не гарантирует имплантацию, живорождение или будущее здоровье ребёнка.",
+    "zh": "ICSI 是受精方法而非遗传检测。PGT-M 针对特定遗传改变，PGT-A 评估染色体数目，PGT-SR 检查与结构重排相关的不平衡。PGT 不改变 DNA，也不保证着床、活产或子代未来健康。",
+    "ja": "ICSIは受精法であり遺伝学的検査ではありません。PGT-Mは特定の遺伝的変化を対象とし、PGT-Aは染色体数を評価し、PGT-SRは構造再構成に関連する不均衡を調べます。PGTはDNAを改変せず、着床、生児獲得、将来の子どもの健康を保証するものではありません。"
+  },
+  "PGT-M is not routine for Parkinson disease. Eligibility depends on the confirmed familial variant, penetrance, counselling and local law. PGT-A does not specifically detect LRRK2 variants and has not been shown to increase live birth chances for most IVF patients. No result guarantees future child health.": {
+    "fr": "Le PGT-M n’est pas un examen de routine pour la maladie de Parkinson. L’éligibilité dépend du variant familial confirmé, de la pénétrance, du conseil génétique et du droit local. Le PGT-A ne détecte pas spécifiquement les variants de LRRK2 et il n’a pas été démontré qu’il augmente les chances de naissance vivante chez la plupart des patients en FIV. Aucun résultat ne garantit la santé future de l’enfant.",
+    "de": "PGT-M ist bei der Parkinson-Krankheit keine Routineuntersuchung. Die Eignung hängt von der bestätigten familiären Variante, Penetranz, genetischer Beratung und lokalem Recht ab. PGT-A weist LRRK2-Varianten nicht gezielt nach; ein Anstieg der Lebendgeburtschancen bei den meisten IVF-Patienten wurde nicht nachgewiesen. Kein Ergebnis garantiert die künftige Gesundheit des Kindes.",
+    "es": "El PGT-M no es rutinario para la enfermedad de Parkinson. La elegibilidad depende de la variante familiar confirmada, la penetrancia, el asesoramiento y la legislación local. El PGT-A no detecta específicamente variantes de LRRK2 y no se ha demostrado que aumente las probabilidades de nacimiento vivo en la mayoría de los pacientes de FIV. Ningún resultado garantiza la salud futura del niño.",
+    "tr": "PGT-M Parkinson hastalığında rutin değildir. Uygunluk, doğrulanmış ailesel varyanta, penetransa, danışmanlığa ve yerel mevzuata bağlıdır. PGT-A özellikle LRRK2 varyantlarını saptamaz ve IVF hastalarının çoğunda canlı doğum olasılığını artırdığı gösterilmemiştir. Hiçbir sonuç çocuğun gelecekteki sağlığını garanti etmez.",
+    "ru": "ПГТ-М не является рутинным исследованием при болезни Паркинсона. Возможность его применения зависит от подтверждённого семейного варианта, пенетрантности, консультирования и местного законодательства. ПГТ-А не выявляет специфически варианты LRRK2; не показано, что оно повышает вероятность живорождения у большинства пациентов ЭКО. Ни один результат не гарантирует будущее здоровье ребёнка.",
+    "zh": "PGT-M 并非帕金森病的常规检测。适用性取决于已确认的家族变异、外显率、咨询及当地法律。PGT-A 并不专门检测 LRRK2 变异，也尚未证实能提高大多数 IVF 患者的活产机会。任何结果都不能保证子代未来健康。",
+    "ja": "PGT-Mはパーキンソン病のルーチン検査ではありません。適応は確認された家族性バリアント、浸透率、カウンセリング、地域の法律に依存します。PGT-AはLRRK2バリアントを特異的に検出せず、大多数のIVF患者の生児獲得の可能性を高めることは実証されていません。どの結果も将来の子どもの健康を保証しません。"
+  },
+  "Choose a hypothetical topic to obtain clarification questions, not a recommendation.": {
+    "fr": "Choisissez un sujet hypothétique pour obtenir des questions de clarification, et non une recommandation.",
+    "de": "Wählen Sie ein hypothetisches Thema, um klärende Fragen und keine Empfehlung zu erhalten.",
+    "es": "Elija un tema hipotético para obtener preguntas aclaratorias, no una recomendación.",
+    "tr": "Bir öneri değil, açıklayıcı sorular almak için varsayımsal bir konu seçin.",
+    "ru": "Выберите гипотетическую тему, чтобы получить уточняющие вопросы, а не рекомендацию.",
+    "zh": "选择一个假设性主题以获取澄清问题，而非建议。",
+    "ja": "推奨ではなく確認のための質問を得るには、仮想的なテーマを選択してください。"
+  },
+  "PGT-M and IVF": {
+    "fr": "PGT-M et FIV",
+    "de": "PGT-M und IVF",
+    "es": "PGT-M y FIV",
+    "tr": "PGT-M ve IVF",
+    "ru": "ПГТ-М и ЭКО",
+    "zh": "PGT-M 与 IVF",
+    "ja": "PGT-MとIVF"
+  },
+  "Ask a general question without names, medical results or other personal data. Local search retrieves predefined answers; for generative dialogue you can open ChatGPT separately.": {
+    "fr": "Posez une question générale sans noms, résultats médicaux ni autres données personnelles. La recherche locale affiche des réponses prédéfinies ; pour un dialogue génératif, vous pouvez ouvrir ChatGPT séparément.",
+    "de": "Stellen Sie eine allgemeine Frage ohne Namen, medizinische Ergebnisse oder andere personenbezogene Daten. Die lokale Suche ruft vordefinierte Antworten ab; für einen generativen Dialog können Sie ChatGPT separat öffnen.",
+    "es": "Haga una pregunta general sin nombres, resultados médicos ni otros datos personales. La búsqueda local recupera respuestas predefinidas; para un diálogo generativo puede abrir ChatGPT por separado.",
+    "tr": "İsim, tıbbi sonuç veya başka kişisel veri içermeyen genel bir soru sorun. Yerel arama önceden tanımlanmış yanıtları getirir; üretken bir diyalog için ChatGPT’yi ayrı olarak açabilirsiniz.",
+    "ru": "Задайте общий вопрос без имён, медицинских результатов или других персональных данных. Локальный поиск извлекает заранее подготовленные ответы; для генеративного диалога можно отдельно открыть ChatGPT.",
+    "zh": "提出不含姓名、医疗结果或其他个人数据的一般问题。本地搜索返回预设答案；如需生成式对话，可单独打开 ChatGPT。",
+    "ja": "氏名、医療検査結果、その他の個人情報を含まない一般的な質問を入力してください。ローカル検索は事前定義された回答を取得します。生成AIとの対話にはChatGPTを別途開けます。"
+  },
+  "Continue in ChatGPT (external)": {
+    "fr": "Continuer dans ChatGPT (externe)",
+    "de": "In ChatGPT fortfahren (extern)",
+    "es": "Continuar en ChatGPT (externo)",
+    "tr": "ChatGPT’de devam et (haricî)",
+    "ru": "Продолжить в ChatGPT (внешний сервис)",
+    "zh": "在 ChatGPT 中继续（外部服务）",
+    "ja": "ChatGPTで続ける（外部）"
+  },
+  "IVF guide for prospective parents": {
+    "fr": "Guide de la FIV pour les futurs parents",
+    "de": "IVF-Leitfaden für werdende Eltern",
+    "es": "Guía de FIV para futuros padres",
+    "tr": "Anne baba adayları için IVF rehberi",
+    "ru": "Руководство по ЭКО для будущих родителей",
+    "zh": "准父母 IVF 指南",
+    "ja": "将来の親のためのIVFガイド"
+  },
+  "Clinical and embryology pathway, realistic chances, safety and informed decisions before and after transfer. Open each question for details.": {
+    "fr": "Parcours clinique et embryologique, chances réalistes, sécurité et décisions éclairées avant et après le transfert. Ouvrez chaque question pour les détails.",
+    "de": "Klinischer und embryologischer Ablauf, realistische Chancen, Sicherheit und fundierte Entscheidungen vor und nach dem Transfer. Öffnen Sie jede Frage für Details.",
+    "es": "Itinerario clínico y embriológico, probabilidades realistas, seguridad y decisiones informadas antes y después de la transferencia. Abra cada pregunta para más detalles.",
+    "tr": "Klinik ve embriyolojik süreç, gerçekçi olasılıklar, güvenlik ve transfer öncesi ve sonrası bilinçli kararlar. Ayrıntılar için her soruyu açın.",
+    "ru": "Клинический и эмбриологический путь, реалистичные шансы, безопасность и информированные решения до и после переноса. Откройте каждый вопрос для подробностей.",
+    "zh": "临床与胚胎学流程、现实成功机会、安全性以及移植前后的知情决策。展开各个问题查看详情。",
+    "ja": "臨床・胚培養の流れ、現実的な成功の可能性、安全性、移植前後の十分な情報に基づく意思決定。各質問を開くと詳細が表示されます。"
+  },
+  "Births per embryo transferred, UK 2024, own eggs": {
+    "fr": "Naissances par embryon transféré, Royaume-Uni 2024, ovocytes propres",
+    "de": "Geburten je transferiertem Embryo, Vereinigtes Königreich 2024, eigene Eizellen",
+    "es": "Nacimientos por embrión transferido, Reino Unido 2024, ovocitos propios",
+    "tr": "Transfer edilen embriyo başına doğum, Birleşik Krallık 2024, kendi oositleri",
+    "ru": "Рождения на перенесённый эмбрион, Великобритания 2024 г., собственные ооциты",
+    "zh": "每枚移植胚胎对应的出生数，英国 2024 年，自体卵子",
+    "ja": "移植胚あたりの出生数、英国2024年、自己卵子"
+  },
+  "Liquid nitrogen temperature in cryostorage": {
+    "fr": "Température de l’azote liquide en cryoconservation",
+    "de": "Temperatur des Flüssigstickstoffs bei der Kryolagerung",
+    "es": "Temperatura del nitrógeno líquido durante la crioconservación",
+    "tr": "Kriyodepolamada sıvı azot sıcaklığı",
+    "ru": "Температура жидкого азота при криохранении",
+    "zh": "冷冻保存中的液氮温度",
+    "ja": "凍結保存時の液体窒素の温度"
+  },
+  "Initiated IVF/ICSI cycles, Romania 2024, partner gametes": {
+    "fr": "Cycles FIV/ICSI commencés, Roumanie 2024, gamètes du couple",
+    "de": "Begonnene IVF-/ICSI-Zyklen, Rumänien 2024, Gameten des Paares",
+    "es": "Ciclos de FIV/ICSI iniciados, Rumanía 2024, gametos de la pareja",
+    "tr": "Başlatılan IVF/ICSI siklusları, Romanya 2024, çiftin gametleri",
+    "ru": "Начатые циклы ЭКО/ИКСИ, Румыния 2024 г., гаметы партнёров",
+    "zh": "已启动的 IVF/ICSI 周期，罗马尼亚 2024 年，伴侣配子",
+    "ja": "開始されたIVF/ICSI周期、ルーマニア2024年、パートナーの配偶子"
+  },
+  "UK 2024 data are preliminary. Indicators are not individual predictions.": {
+    "fr": "Les données britanniques de 2024 sont préliminaires. Les indicateurs ne sont pas des prédictions individuelles.",
+    "de": "Die britischen Daten für 2024 sind vorläufig. Die Kennzahlen sind keine individuellen Prognosen.",
+    "es": "Los datos británicos de 2024 son preliminares. Los indicadores no son predicciones individuales.",
+    "tr": "Birleşik Krallık 2024 verileri ön niteliktedir. Göstergeler bireysel tahmin değildir.",
+    "ru": "Данные Великобритании за 2024 г. предварительные. Показатели не являются индивидуальными прогнозами.",
+    "zh": "英国 2024 年数据为初步数据。这些指标并非个体预测。",
+    "ja": "英国の2024年データは暫定値です。指標は個人の予測値ではありません。"
+  },
+  "Reference source": {
+    "fr": "Source de référence",
+    "de": "Referenzquelle",
+    "es": "Fuente de referencia",
+    "tr": "Referans kaynağı",
+    "ru": "Справочный источник",
+    "zh": "参考来源",
+    "ja": "参考資料"
+  },
+  "Educational material, not an individualized treatment protocol. Doses, intervals and clinical decisions belong to the medical team. Seek medical care in emergencies.": {
+    "fr": "Matériel pédagogique, et non protocole de traitement individualisé. Les doses, intervalles et décisions cliniques relèvent de l’équipe médicale. Consultez les services médicaux en cas d’urgence.",
+    "de": "Lehrmaterial, kein individualisiertes Behandlungsprotokoll. Dosierungen, Intervalle und klinische Entscheidungen obliegen dem Behandlungsteam. Nehmen Sie in Notfällen medizinische Hilfe in Anspruch.",
+    "es": "Material educativo, no un protocolo de tratamiento individualizado. Las dosis, los intervalos y las decisiones clínicas corresponden al equipo médico. Busque atención médica en caso de emergencia.",
+    "tr": "Eğitim materyalidir, kişiye özel tedavi protokolü değildir. Dozlar, aralıklar ve klinik kararlar sağlık ekibine aittir. Acil durumlarda tıbbi yardım alın.",
+    "ru": "Учебный материал, а не индивидуальный лечебный протокол. Дозы, интервалы и клинические решения определяются медицинской командой. В экстренных случаях обращайтесь за медицинской помощью.",
+    "zh": "教学材料，并非个体化治疗方案。剂量、间隔及临床决策由医疗团队确定。紧急情况下请就医。",
+    "ja": "教育用資料であり、個別の治療プロトコールではありません。投与量、間隔、臨床判断は医療チームが決定します。緊急時は医療機関を受診してください。"
+  },
+  "Films open on original platforms and require internet. They are not embedded or republished. Auto advance changes chapters, not video playback.": {
+    "fr": "Les vidéos s’ouvrent sur leurs plateformes d’origine et nécessitent Internet. Elles ne sont ni intégrées ni republiées. Le passage automatique change de chapitre, et non la lecture de la vidéo.",
+    "de": "Die Videos öffnen sich auf den Originalplattformen und benötigen Internetzugang. Sie werden weder eingebettet noch erneut veröffentlicht. Der automatische Wechsel betrifft Kapitel, nicht die Videowiedergabe.",
+    "es": "Los vídeos se abren en sus plataformas originales y requieren conexión a Internet. No se incrustan ni se republican. El avance automático cambia de capítulo, no la reproducción del vídeo.",
+    "tr": "Videolar özgün platformlarında açılır ve internet gerektirir. Gömülü değildir veya yeniden yayımlanmaz. Otomatik ilerleme video oynatımını değil, bölümleri değiştirir.",
+    "ru": "Видео открываются на исходных платформах и требуют интернета. Они не встраиваются и не публикуются повторно. Автопереход переключает главы, а не воспроизведение видео.",
+    "zh": "视频在原始平台打开，需要互联网连接。视频未被嵌入或重新发布。自动前进切换的是章节，而非视频播放。",
+    "ja": "動画は元のプラットフォームで開き、インターネット接続が必要です。埋め込みや再公開は行いません。自動進行は動画再生ではなく章を切り替えます。"
+  }
+});
