@@ -18,7 +18,7 @@ cp nalia-research/integrated-genetics-protocol.md nalia-research/verify-integrat
 cp docs/nalia-research-transparency.html "$out/docs/"
 cp docs/NALIA-multimedia-rights-register.csv docs/NALIA-legal-audit-2026-12-12.md "$out/docs/"
 # Include every downloadable legal register in the staged public package.
-for record in NALIA-rights-reconciliation-2026-12-13.csv NALIA-rights-evidence-169-2026-12-13.csv NALIA-rights-snapshot-2026-12-13.csv NALIA-traceability-2026-12-13.json NALIA-media-git-evidence-32-2026-12-13.csv NALIA-wikimedia-reconciled-2026-12-13.csv NALIA-spdx-missing-license-reconciliation-2026-12-14.csv; do
+for record in NALIA-rights-reconciliation-2026-12-13.csv NALIA-rights-evidence-169-2026-12-13.csv NALIA-rights-snapshot-2026-12-13.csv NALIA-traceability-2026-12-13.json NALIA-media-git-evidence-32-2026-12-13.csv NALIA-wikimedia-reconciled-2026-12-13.csv NALIA-spdx-missing-license-reconciliation-2026-12-14.csv NALIA-wikimedia-visual-review-2026-12-14.csv; do
   cp "docs/$record" "$out/docs/"
   test -s "$out/docs/$record"
 done
