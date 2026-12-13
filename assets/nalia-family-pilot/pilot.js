@@ -77,6 +77,11 @@ function report(){
  mcPilot()
  pgtPilot()
  calibrationPilot()
+ const reportSections=[...app.querySelectorAll('section.plot')];
+ const nav=document.createElement('nav');nav.setAttribute('aria-label','Secțiuni raport');nav.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#fffaf6;border:1px solid #e7d6ca;border-radius:12px';
+ reportSections.forEach((section,i)=>{section.id='nalia-report-part-'+i;const a=document.createElement('a');a.href='#'+section.id;a.textContent=section.querySelector('h2')?.textContent||'Analiză '+(i+1);a.style.cssText='padding:6px 10px;border:1px solid #c7aba9;border-radius:6px;text-decoration:none';nav.append(a)});
+ const review=document.createElement('a');review.href='./nalia-calculator-expert-review.html';review.textContent='Evaluare independentă (specialiști)';review.style.cssText='padding:6px 10px;border:1px solid #c7aba9;border-radius:6px;text-decoration:none';nav.append(review);
+ app.querySelector('h1').after(nav);
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
 
