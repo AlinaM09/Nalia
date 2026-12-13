@@ -69,7 +69,37 @@ function report(){
  let genetic=m.prob?`<div class="value">${m.prob}%</div>${m.prob===50?'<p>Probabilitatea ca un embrion să moștenească varianta familială <i>LRRK2</i>. În configurația declarată, o persoană este heterozigotă, iar la cealaltă varianta este absentă. Una dintre cele două copii ale genei poartă varianta.</p>':`<p>Probabilitatea ca un embrion să moștenească două copii modificate ale genei <i>${m.gene}</i>, câte una de la fiecare persoană. Transmiterea independentă conduce la ½ × ½ = ¼. În același model, 50% dintre embrioni ar moșteni o singură copie modificată, iar 25% niciuna dintre variantele familiale.</p>`}<p>Calculul se referă la fiecare embrion înaintea selecției. Probabilitatea unei nașteri după un ciclu FIV reprezintă un rezultat distinct.</p>`:'<p><b>Probabilitate nedeterminată pentru această configurație.</b> Datele insuficiente sau neconcordante nu echivalează cu un risc nul.</p><h3>Scenarii mendeliene condiționale (înainte de selecție)</h3><p><b>50%</b> — transmiterea unei variante autozomal dominante dacă un contributor este heterozigot și celălalt nepurtător.</p><p><b>25%</b> — genotip bialelic dacă ambii contributori sunt heterozigoți pentru variante recesive patogene în aceeași genă.</p><p>Aceste procente sunt scenarii teoretice distincte, nu estimări individuale sau limite ale unui interval de încredere. Pentru probabilități condiționale suplimentare, utilizați modulul bayesian din raport.</p><ul>'+m.reasons.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
  page(demo?'Caz fictiv precompletat · Simulare':'Calculator probabilistic · Simulare','Transmitere genetică și manifestare clinică',`<div id="dash"></div><div class="card"><h2>Transmiterea înainte de selecția embrionară</h2>${genetic}</div><div class="notice"><b>Probabilitatea individuală de apariție a bolii Parkinson rămâne nedeterminată.</b> Moștenirea unei variante și apariția bolii sunt evenimente distincte. Un prognostic personal necesită dovezi clinice suplimentare și un model validat pentru populația vizată.</div><div id="experiments"></div>${m.prob?'<h2>Context molecular · '+m.gene+'</h2>'+fig(m.gene==='LRRK2'?2:4):'<h2>Context reproductiv · ICSI</h2>'+fig(0)}<h2>Istoric familial și investigații</h2><p>Antecedentele, vârsta la debut și rezultatele citogenetice orientează evaluarea de specialitate. Ele sunt descrise separat, fără ponderi numerice arbitrare.</p>${m.notes.map(t=>'<p>'+t+'</p>').join('')}<details><summary>Revizuiți răspunsurile și câmpurile omise</summary>${fields.map((f,i)=>`<p><b>${i+1} · ${i<18?branch(i):'FIV'}</b><br>${f[0]}<br><i>${skipValue(i,v)!==null?'Omis automat':items(i)[v[i]]}</i></p>`).join('')}</details>${refs}<nav>${btn('Revizuiți calculatorul','rev','')}${btn('Revizuiți chestionarul','edit','')}${btn('Încheiați și ștergeți sesiunea','end')}</nav>`)
  dashboard(m)
+ adaptiveReport()
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
+
+function bounds(a,b){const pairs=a.flatMap(x=>b.map(y=>[(1-x)*(1-y),x*(1-y)+(1-x)*y,x*y,1-(1-x)*(1-y)]));return [0,1,2,3].map(i=>[Math.min(...pairs.map(r=>r[i])),Math.max(...pairs.map(r=>r[i]))])}
+function familyBounds(v){
+ const genes=['LRRK2','PRKN','PINK1','SNCA','VPS35','GBA1','PARK7'];
+ return genes.map((gene,g)=>{
+ const branch=i=>{
+ if(v[i+7]!==g||v[i+6]>3)return {p:[0,1],label:'Statut necunoscut pentru gena analizată'};
+ if(v[i+8]===0)return {p:[.5],label:'Heterozigoție declarată'};
+ if(v[i+8]===1)return {p:[0],label:'Varianta familială căutată absentă (doar pentru aceasta)'};
+ return {p:[0,1],label:'Genotip neclar; necesită clarificare'};
+ };
+ const a=branch(0),b=branch(9);
+ if(a.p.length===2&&b.p.length===2)return null;
+ return {gene,mode:[1,2,6].includes(g)?'recesiv':g===5?'susceptibilitate':'dominant',a,b,ranges:bounds(a.p,b.p)};
+ }).filter(Boolean)
+}
+function adaptiveReport(){
+ const rows=familyBounds(v),fmt=n=>(100*n).toLocaleString('ro-RO',{maximumFractionDigits:2})+'%',range=r=>r[0]===r[1]?fmt(r[0]):fmt(r[0])+' – '+fmt(r[1]);
+ const box=document.createElement('section');box.className='plot';
+ box.innerHTML='<div class="tag">Calcul adaptiv · v2</div><h2>Distribuția genetică condițională înainte de selecție</h2><p>Rezultatele descriu variantele declarate, nu probabilitatea totală de Parkinson. Se presupun segregare mendeliană, gameți independenți și, când se compară două rapoarte, aceeași variantă țintă sau variante recesive compatibile clinic. Limitele sunt matematice, nu intervale de încredere.</p>'+
+ (rows.length?rows.map(r=>'<div class="card"><h3>'+r.gene+' · '+r.mode+'</h3><p>Ovocit: '+r.a.label+'; spermatozoid: '+r.b.label+'.</p><table><thead><tr><th>Copii ale variantei / alele vizate</th><th>Probabilitate condițională</th></tr></thead><tbody>'+['0 copii','1 copie','2 copii','Cel puțin o copie'].map((l,i)=>'<tr><td>'+l+'</td><td><b>'+range(r.ranges[i])+'</b></td></tr>').join('')+'</tbody></table><p>Categoria genetică de interes: <b>'+range(r.ranges[r.mode==='recesiv'?2:3])+'</b>. '+(r.mode==='susceptibilitate'?'GBA1: transmiterea unei alele de susceptibilitate este distinctă de manifestarea Parkinson.':'')+'</p></div>').join(''):'<p>Nu există o variantă individuală suficient caracterizată pentru un calcul specific genei. Selectați mai jos ipoteze explicite pentru a obține un rezultat numeric exploratoriu.</p>')+
+ '<h3>Simulare cu genotip necunoscut</h3><p>Alegeți probabilitatea ipotetică de transmitere prin fiecare gamet (0% pentru nepurtător, 50% pentru heterozigot, 100% pentru două copii transmisibile). Valorile sunt ipoteze, nu estimări deduse din istoricul familial.</p><label for="adaptive-a">Ovocit (%)</label><input id="adaptive-a" type="number" min="0" max="100" step="any"><label for="adaptive-b">Spermatozoid (%)</label><input id="adaptive-b" type="number" min="0" max="100" step="any"><output id="adaptive-out" aria-live="polite"></output>';
+ $('dash').after(box);
+ const a=$('adaptive-a'),b=$('adaptive-b'),out=$('adaptive-out');
+ if(rows.length===1){if(rows[0].a.p.length===1)a.value=100*rows[0].a.p[0];if(rows[0].b.p.length===1)b.value=100*rows[0].b.p[0]}
+ function paint(){if(a.value===''||b.value===''||!a.checkValidity()||!b.checkValidity()){out.textContent='Introduceți ambele ipoteze între 0 și 100%.';return}const r=bounds([+a.value/100],[+b.value/100]);out.innerHTML='<p><b>0 copii: '+range(r[0])+' · 1 copie: '+range(r[1])+' · 2 copii: '+range(r[2])+' · cel puțin o copie: '+range(r[3])+'</b></p>'}
+ a.oninput=b.oninput=paint;paint();
+}
+
 addEventListener('pagehide',clear)
 show(0)
