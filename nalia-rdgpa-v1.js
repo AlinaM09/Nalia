@@ -41,6 +41,7 @@ const heading=(p,a,b)=>E("h3",t(a,b),p);
 const para=(p,a,b)=>E("p",t(a,b),p);
 function drawCalc(){
  calc.replaceChildren();heading(calc,"Calculator de transmitere genetică — Parkinson și FIV","Genetic transmission calculator — Parkinson and IVF");
+ const staged=E("p",null,calc);const stageLink=E("a",t("Studiu pilot pentru publicul larg — candidat sintetic","Public educational pilot — synthetic candidate"),staged);stageLink.href="public-educational-pilot-staging.html";stageLink.target="_blank";stageLink.rel="noopener noreferrer";
  para(calc,"Prototip educațional. Puteți explora propria situație, fără nume, date de naștere sau documente medicale. Răspunsurile rămân numai în memoria paginii și se pierd la reîncărcare. Nu reprezintă un test genetic, un diagnostic sau o recomandare reproductivă.","Educational prototype. Explore your own circumstances without names, dates of birth or medical documents. Answers stay in page memory and are lost on reload. This is not a genetic test, diagnosis or reproductive recommendation.");
  select(calc,"route","Ce doriți să explorați?","What would you like to explore?",[O("couple","Situația mea și a partenerului: transmiterea unei variante către un viitor copil","My and my partner's situation: transmission to a future child"),O("self","Situația mea: posibilitatea de a fi moștenit o variantă de la părinții biologici","My situation: possible inheritance from my biological parents")]);
  const self=vals.route==="self";

@@ -1,0 +1,36 @@
+name: NALIA synthetic public pilot validation
+on:
+  push:
+    branches:
+      - pilot-public-educational-staging-20261213
+    paths:
+      - 'public-educational-pilot-*'
+      - '.github/workflows/nalia-public-pilot-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numerical-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: JavaScript regression
+        run: node public-educational-pilot-test.cjs
+      - name: Install independent numerical runtimes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core octave
+      - name: Independent R reference
+        run: Rscript public-educational-pilot-reference.R
+      - name: Independent GNU Octave reference
+        run: octave --no-gui --quiet public-educational-pilot-reference.m
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser testing dependencies
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Real Chromium desktop and mobile regression
+        run: python public-educational-pilot-browser-test.py
