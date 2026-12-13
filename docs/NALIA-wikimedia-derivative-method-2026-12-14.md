@@ -1,0 +1,5 @@
+# NALIA — derivative comparison method (14 December 2026)
+
+The 36 historical nonidentical Wikimedia copies, including the four already manually reviewed, are checked against fresh, SHA-1-verified original files. The local Git blob must match the baseline. Decoded pixels, aspect ratio difference, normalized RGB mean absolute error and 64-bit difference hash distance are recorded. The declared video frame is extracted at 3 seconds without cropping. Exact decoded pixels or high similarity are technical evidence only. Crop, labelling, adaptation, attribution, patient privacy, clinical relevance and third-party rights still require separate review. No raw originals or comparison pictures are uploaded in the audit artifact; source URLs and hashes are retained. The process does not replace any website image.
+
+Reproduce using the existing NALIA multimedia source evidence workflow. Inspect its actual execution and the derivative-metrics CSV/JSON; no passing result is asserted before the run finishes. The four prior manual records remain separate.
