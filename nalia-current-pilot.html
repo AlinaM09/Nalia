@@ -23,7 +23,7 @@ summary{cursor:pointer;color:#753d50}details{margin:18px 0}.notice,.original-car
 #question.panel{padding:0;background:transparent;border:0;margin:0}progress{width:100%;height:8px;accent-color:#763b4e}
 dialog{border:none;max-width:96vw;padding:15px;border-radius:12px}dialog img{max-height:77vh;width:auto;max-width:88vw}dialog::backdrop{background:#312027be}
 .report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.report-metrics div{padding:18px;border:1px solid #e3cfc5;background:#fffdfa;border-radius:12px}.report-metrics strong{display:block;font-size:33px;font-weight:400;color:#76394f}
-#report-plot svg{width:100%;height:auto;display:block}
+#report-plot svg,.report-plot svg{width:100%;height:auto;display:block}
 @media(max-width:780px){.original-columns{display:flex;flex-direction:column;gap:14px}.original-columns>*,.original-figure{width:100%;position:static}.original-figure img{max-height:230px}body{font-size:18px}#question select{font-size:17px}main{padding-top:18px}.original-card{padding:12px}.report-metrics{grid-template-columns:1fr}}
 @media print{dialog{display:none!important}.original-figure,.original-card,.report-metrics{break-inside:avoid}}
 </style></head>
@@ -88,16 +88,42 @@ $('close-image').onclick=()=>$('image-dialog').close();
 function knownCross(){
  const ok=v[18]<3&&v[19]===0&&v[7]===0&&v[16]===0&&v[6]<4&&v[15]<4&&[0,1,5].includes(v[20])&&[0,1].includes(v[8])&&[0,1].includes(v[17])&&v[8]+v[17]===1;
  if(!ok)return null;
- return {gene:'LRRK2',variant:v[20]===0?'G2019S':v[20]===5?'R1441G':'altă variantă dominantă',offspring:[.5,.5,0]};
+ const k=window.NaliaSyntheticGenetics;if(!k)return null;return {gene:'LRRK2',variant:v[20]===0?'G2019S':v[20]===5?'R1441G':'altă variantă dominantă',offspring:k.cross(v[8]===0?1:0,v[17]===0?1:0)};
 }
+
+function reportPedigree(){
+ const gp=k=>[[0,0],[1,0],[0,1],[1,1],[1,2],[2,1]][k]||[2,2];
+ const code=d=>d===0?1:d===3?0:2;
+ const symbol=(x,y,type,c,label)=>{
+ const fill=['#fffdfa','#873953','#efe5d8'][c];
+ const shape=type===0?'<circle cx="'+x+'" cy="'+y+'" r="16"/>':type===1?'<rect x="'+(x-15)+'" y="'+(y-15)+'" width="30" height="30"/>':'<path d="M'+x+' '+(y-19)+'l19 19 -19 19 -19 -19Z"/>';
+ return '<g><g fill="'+fill+'" stroke="#735061" stroke-width="2">'+shape+'</g>'+(c===2?'<text x="'+x+'" y="'+(y+6)+'">?</text>':'')+'<text x="'+x+'" y="'+(y+39)+'">'+label+'</text></g>';
+ };
+ const a=gp(v[1]),b=gp(v[10]);
+ return '<svg role="img" aria-label="Arbore genealogic al celor două ramuri biologice și descendentul ipotetic" viewBox="0 0 640 329" text-anchor="middle" fill="#48333c" font-size="18"><path d="M90 32H240 M165 32V151 M400 32H550 M475 32V151 M165 151H475 M320 151V268" stroke="#ad8c88" fill="none" stroke-width="2"/>'+symbol(90,32,0,a[0],'Mamă')+symbol(240,32,1,a[1],'Tată')+symbol(400,32,0,b[0],'Mamă')+symbol(550,32,1,b[1],'Tată')+symbol(165,151,0,code(v[0]),'Sursa ovocitului')+symbol(475,151,1,code(v[9]),'Sursa spermatozoidului')+symbol(320,268,2,2,'Descendent ipotetic')+'</svg>';
+}
+const reportCohort=[[.54,.44,.65,.06,.05,.07],[2.51,2.13,2.98,.27,.24,.30],[8.66,7.42,10.02,.95,.88,1.02],[23.30,20.29,26.41,2.74,2.61,2.90],[48.97,43.61,54.32,6.81,6.45,7.24]];
+function drawCohort(){
+ const a=$('report-age');if(!a)return;const i=(Number(a.value)-40)/10;
+ const xs=j=>65+j*125,ys=p=>260-3.65*p;
+ const pts=k=>reportCohort.map((r,j)=>xs(j)+','+ys(r[k])).join(' ');
+ const grid=[0,15,30,45,60].map(p=>'<path d="M65 '+ys(p)+'H565" stroke="#e5d9d4"/><text x="55" y="'+(ys(p)+4)+'" text-anchor="end">'+p+'%</text>').join('');
+ $('report-curve').innerHTML='<svg viewBox="0 0 640 310" role="img" aria-label="Incidența cumulativă publicată, LRRK2 G2019S, purtători și nepurtători" font-size="13">'+grid+'<polygon fill="#eac5cd" opacity=".55" points="'+pts(1)+' '+reportCohort.map((r,j)=>xs(j)+','+ys(r[2])).reverse().join(' ')+'"/><path d="M'+xs(i)+' 18V260" stroke="#a57e48" stroke-dasharray="4 4"/><polyline fill="none" stroke="#873953" stroke-width="3" points="'+pts(0)+'"/><polyline fill="none" stroke="#17695f" stroke-width="3" points="'+pts(3)+'"/>'+reportCohort.map((r,j)=>'<circle cx="'+xs(j)+'" cy="'+ys(r[0])+'" r="'+(i===j?6:4)+'" fill="#873953"/><circle cx="'+xs(j)+'" cy="'+ys(r[3])+'" r="'+(i===j?6:4)+'" fill="#17695f"/><text x="'+xs(j)+'" y="280" text-anchor="middle">'+(40+10*j)+'</text>').join('')+'<text x="315" y="303" text-anchor="middle">Vârsta (ani)</text></svg>';
+ const r=reportCohort[i];const fmt=x=>x.toFixed(2).replace('.',',');
+ $('report-readout').innerHTML='<b>Până la '+a.value+' de ani</b><br>Purtători · '+fmt(r[0])+'% (IC 95% '+fmt(r[1])+'–'+fmt(r[2])+')<br>Nepurtători · '+fmt(r[3])+'% (IC 95% '+fmt(r[4])+'–'+fmt(r[5])+')';
+}
+
 function autoReport(){
  const m=knownCross(),box=$('automatic-report');
  box.hidden=false;
  let html='<h2>Transmiterea înainte de selecția embrionară</h2>';
  if(m){html+='<p>Scenariul fictiv declarat: o persoană heterozigotă și o persoană la care aceeași variantă familială LRRK2 a fost exclusă. Distribuția mendeliană condiționată de aceste ipoteze:</p><div class="report-metrics">'+m.offspring.map((p,i)=>'<div><strong>'+100*p+'%</strong>'+i+' copii ale variantei</div>').join('')+'</div><p>Transmiterea alelei și manifestarea bolii sunt evenimente distincte.</p><div class="original-card"><h2>Context molecular · LRRK2</h2><p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.3389/fneur.2022.971252">Structura tridimensională și domeniile proteinei LRRK2 — Smith și colab., figura 2</a>.</p></div>'}
  else html+='<div class="notice"><b>Probabilitate genetică nedeterminată pentru această configurație.</b><p>Un rezultat necunoscut, necomparabil sau două variante în aceeași genă fără confirmarea identității alelei nu permit calculul automat în modelul actual. Pentru cazuri fictive, explorați ipoteze explicite în analizele avansate.</p></div>';
- html+='<div class="original-card"><h2>Rezultatul reproductiv</h2><p>Consultați <a href="https://www.cdc.gov/art/ivf-success-estimator/" target="_blank" rel="noopener noreferrer">estimatorul CDC</a> pentru modelul original. În analizele avansate pot fi explorate separat probabilități ipotetice per transfer, PGT-M și penetranța sintetică.</p></div>';
- box.innerHTML=html;
+ html+='<div class="original-card" id="report-plot"><div class="tag">01 · Genealogie</div><h2>Trei generații biologice</h2>'+reportPedigree()+'<small>Roz: diagnostic declarat · Alb: fără diagnostic cunoscut · Bej: necunoscut. Romboidul reprezintă un descendent ipotetic.</small></div>';
+if(m&&m.variant==='G2019S'){html+='<div class="original-card" class="report-plot"><div class="tag">02 · Penetranță și vârstă</div><h2>Date de cohortă LRRK2 G2019S</h2><div id="report-curve"></div><p><span style="color:#873953">● Purtători</span> · <span style="color:#17695f">● Nepurtători</span></p><label for="report-age">Vârsta urmărită în studiu</label><input id="report-age" type="range" min="40" max="80" step="10" value="'+(v[22]<5?40+10*v[22]:70)+'" style="width:100%;accent-color:#77384e"><div id="report-readout" class="notice" aria-live="polite"></div><p>Estimări de grup, fără extrapolare la alte variante. <a href="https://doi.org/10.1093/brain/awae073" target="_blank" rel="noopener noreferrer">Brain, 2024 · Tabelul 3</a>.</p></div>'}
+if(m){const mc=window.NaliaSyntheticGenetics.scenarioMC(m.offspring,null);html+='<div class="original-card"><div class="tag">03 · Verificare computațională</div><h2>Monte Carlo · 100.000 de descendenți fictivi</h2><table><tr><th>Copii ale variantei</th><th>Exact</th><th>Simulat</th></tr>'+m.offspring.map((p,i)=>'<tr><td>'+i+'</td><td>'+(p*100).toFixed(2)+'%</td><td>'+(mc.genotype[i]*100).toFixed(2)+'%</td></tr>').join('')+'</table><small>Sămânță fixă '+mc.seed+'. Simulare genetică, nu validare clinică.</small></div>'}
+html+='<div class="original-card"><h2>Rezultatul reproductiv</h2><p>Consultați <a href="https://www.cdc.gov/art/ivf-success-estimator/" target="_blank" rel="noopener noreferrer">estimatorul CDC</a> pentru modelul original. În analizele avansate pot fi explorate separat probabilități ipotetice per transfer, PGT-M și penetranța sintetică.</p></div>';
+ box.innerHTML=html;if($('report-age')){$('report-age').oninput=drawCohort;drawCohort()}
 }
 function render(n){
  renderBase(n);
