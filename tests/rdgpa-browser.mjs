@@ -10,7 +10,7 @@ for(const [name,engine,settings] of [
 ]){
  const browser=await engine.launch({headless:true});
  try {
-  const page=await browser.newPage({...settings,acceptDownloads:true});
+  let page=await browser.newPage({...settings,acceptDownloads:true});
   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   assert(response?.ok(), 'HTTP status '+response?.status());
   await page.waitForFunction(v=>window.naliaRDGPAInfo?.version===v,expected,{timeout:30000});
@@ -153,8 +153,14 @@ for(const [name,engine,settings] of [
   assert.equal(await page.locator('#naliaResult').count(),0);
   console.log(name+': PASS – isolated legacy GRI: all 4 arm/form paths, scoring, CSV, erasure and calculator');
   await page.unroute(fixtureURL,legacyHandler);
-  const production=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
-  assert(production?.ok(),'Return to unmodified production index');
+  // Start a fresh browser context so the modified fixture response cannot be
+  // reused from WebKit's navigation or HTTP cache in the production checks.
+  const legacyContext=page.context();
+  await legacyContext.close();
+  page=await browser.newPage({...settings,acceptDownloads:true});
+  const production=await page.goto(new URL('index.html',url).href,{waitUntil:'domcontentloaded',timeout:60000});
+  assert(production?.ok(),'Return to unmodified production index: HTTP '+production?.status());
+  await page.locator('#nalia-home-cover').waitFor({state:'visible',timeout:30000});
   await nav('motion');
   // Romanian production atlas supersedes the hidden legacy 16-stage panel.
    await page.evaluate(()=>document.documentElement.lang='ro');
@@ -400,7 +406,7 @@ for(const [name,engine,settings] of [
     const svg=primary.locator('svg[role="img"]'),academic=primary.locator('img[data-nd-academic]');
     assert.equal(await svg.count(),primaryImages.has(i)?0:1);
     assert.equal(await academic.count(),primaryImages.has(i)?1:0);
-    const box=await (primaryImages.has(i)?academic:svg).boundingBox();assert(box&&box.width>0&&box.height>0);
+    // WebKit can report zero layout height for a lazy image before its data is decoded.
     if(!primaryImages.has(i))distinct.add(await svg.innerHTML());
     assert.match(await primary.locator('figcaption').innerText(),[1,2,3,9].includes(i)?/CC BY 4\.0/:primaryImages.has(i)?/Planșă academică NALIA/:/Planșă conceptuală NALIA/);
     const added=nd.locator('article img[src^="assets/neuro-atlas-ro/'+String(i+1).padStart(2,'0')+'-"]');
@@ -413,13 +419,19 @@ for(const [name,engine,settings] of [
         let timer;
         try{
           await Promise.race([el.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('decode timeout')),12000)})]);
-          return {src:el.src,ok:el.naturalWidth>0&&el.naturalHeight>0&&!el.hidden&&getComputedStyle(el).display!=='none',width:el.naturalWidth,height:el.naturalHeight};
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          const rect=el.getBoundingClientRect();
+          return {src:el.src,ok:el.naturalWidth>0&&el.naturalHeight>0&&!el.hidden&&getComputedStyle(el).display!=='none'&&rect.width>0&&rect.height>0,width:el.naturalWidth,height:el.naturalHeight,renderedWidth:rect.width,renderedHeight:rect.height};
         }catch(e){return {src:el.src,ok:false,error:String(e)}}finally{clearTimeout(timer)}
       });
       ndImages.set(result.src,result);
       console.log(name+': NEURO image stage '+(i+1)+' '+JSON.stringify(result));
       if(!result.ok)ndFailures.push({stage:i+1,...result});
     }
+    const mainVisual=primaryImages.has(i)?academic:svg;
+    await mainVisual.waitFor({state:'visible',timeout:15000});
+    const box=await mainVisual.boundingBox();
+    assert(box&&box.width>0&&box.height>0,'Stage '+(i+1)+' primary plate must have positive rendered dimensions after decoding');
     await ndSetLang('en');
     await page.waitForFunction(t=>document.querySelector('#nalia-neuro-atlas article h3')?.textContent.trim()===t,ndTitles[i][1]);
     assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Stage '+(i+1)+' / 14','i'));
