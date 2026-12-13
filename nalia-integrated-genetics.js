@@ -12,6 +12,8 @@ return {seed,n,genotype:counts.map(c=>c/n),phenotype:risks?phen.map(c=>c/n):null
 }
 function validate(){let seed=20261213;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};let report=[],max=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++){const n=11111+(a===2&&b===2?1:0),theory=cross(a,b),counts=[0,0,0];for(let i=0;i<n;i++)counts[Number(rand()<a/2)+Number(rand()<b/2)]++;const errors=counts.map((v,k)=>Math.abs(v/n-theory[k]));max=Math.max(max,...errors);report.push({a,b,n,theory,observed:counts.map(v=>v/n),pass:errors.every((e,k)=>e<=5*Math.sqrt(theory[k]*(1-theory[k])/n)+1e-12)})}const rows=Array.from({length:8},()=>({test:'',status:'',age:0}));const base=posterior(rows,.1,null)[6];rows[4].test='1';rows[5].test='0';const child=posterior(rows,.1,null)[6];const checks=[Math.abs(base[1]-.18)<1e-10,Math.abs(base[2]-.01)<1e-10,Math.abs(child[0]-.5)<1e-10,Math.abs(child[1]-.5)<1e-10,Math.abs(child[2])<1e-10,Math.abs(pgt([.5,.5,0],.99,.99,1).residual-.01)<1e-10];return {seed:20261213,n:report.reduce((s,r)=>s+r.n,0),maxError:max,checks,report,pass:checks.every(Boolean)&&report.every(r=>r.pass)}}
 
+if(typeof window!=='undefined')window.NaliaSyntheticGenetics=Object.freeze({cross,offspring,scenarioMC});
+
 (function(){
 'use strict';
 const ages=[40,50,60,70,80], published=[[.54,.44,.65,.06,.05,.07],[2.51,2.13,2.98,.27,.24,.30],[8.66,7.42,10.02,.95,.88,1.02],[23.30,20.29,26.41,2.74,2.61,2.90],[48.97,43.61,54.32,6.81,6.45,7.24]];
