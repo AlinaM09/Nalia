@@ -73,6 +73,7 @@ function report(){
  bayesianPilot()
  integratedReference()
  penetranceLibrary()
+ phenotypePilot()
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
 
@@ -262,5 +263,27 @@ function penetranceLibrary(){
  fields2.forEach(f=>f.oninput=match);sel.onchange=paint;
  $('pen-comparison').innerHTML=penGraph(penetranceRegistryV7.filter(r=>r.gene==='GBA1'))+'<p class="small">Estimări bazate pe prevalență, nu incidență longitudinală. Valori preluate din registrul existent; verificarea bibliografică a transcrierii rămâne necesară.</p>';match();
 }
+
+function phenotypeLikelihood(status,age,risks){
+ if(status==='unknown')return [1,1,1];
+ if(!Number.isFinite(age)||age<0||age>120||!['affected','unaffected'].includes(status)||risks.length!==3||risks.some(x=>!Number.isFinite(x)||x<0||x>1))return null;
+ return risks.map(x=>status==='affected'?x:1-x);
+}
+function phenotypeObservation(genotype,status,age,risks){
+ const l=phenotypeLikelihood(status,age,risks);if(!l)return null;
+ return l.map((x,i)=>genotype===''||+genotype===i?x:0);
+}
+function phenotypePilot(){
+ const section=document.createElement('section');section.className='plot';
+ section.innerHTML='<div class="tag">NALIA · Fenotipuri v9</div><h2>Inferență genealogică cu fenotipuri</h2><p>Scenariu experimental pentru o singură variantă autozomală. Pentru fiecare persoană, indicați statutul până la vârsta de observație și trei probabilități cumulative ipotetice de manifestare la acea vârstă, pentru 0, 1 și 2 copii. Un diagnostic declarat nu demonstrează genotipul. Nu sunt aplicate automat ponderi clinice neverificate.</p><label for="ph-q">Frecvență alelică ipotetică (%)</label><input id="ph-q" type="number" min="0" max="100" step="any" value="1"><small>1% este doar o ipoteză demonstrativă.</small><div class="tiles">'+[0,1].map(j=>'<fieldset><legend>'+['Ramura ovocitului','Ramura spermatozoidului'][j]+'</legend>'+['Tată biologic','Mamă biologică','Contributor'].map((l,k)=>{const id='ph-'+j+'-'+k;return '<h3>'+l+'</h3><label for="'+id+'-g">Genotip al variantei țintă</label><select id="'+id+'-g"><option value="">Necunoscut</option><option value="0">0 copii</option><option value="1">1 copie</option><option value="2">2 copii</option></select><label for="'+id+'-s">Fenotip la vârsta observației</label><select id="'+id+'-s"><option value="unknown">Necunoscut</option><option value="affected">Afectat până la vârsta indicată</option><option value="unaffected">Neafectat până la vârsta indicată</option></select><label for="'+id+'-a">Vârsta observației (ani)</label><input id="'+id+'-a" type="number" min="0" max="120" step="1">'+[0,1,2].map(n=>'<label for="'+id+'-r'+n+'">P(manifestare până la vârsta indicată | '+n+' copii), %</label><input id="'+id+'-r'+n+'" type="number" min="0" max="100" step="any">').join('')}).join('')+'</fieldset>').join('')+'</div><p id="ph-note"></p><div id="ph-out" aria-live="polite"></div><p class="small">Metodologie: verosimilitate cumulativă pentru statutul observat la vârstă, nu densitate a vârstei exacte de debut. Se presupun independența condițională a fenotipurilor dat fiind genotipul și fondatori neînrudiți. Nu se introduc suplimentar scoruri pentru aceleași antecedente. Rudele colaterale și factorii de mediu nu sunt cuantificați în acest model.</p>';
+ $('experiments').before(section);
+ const fmt=x=>(100*x).toLocaleString('ro-RO',{maximumFractionDigits:4})+'%',out=$('ph-out'),q=$('ph-q');
+ let auto=0;for(let j=0;j<2;j++){const i=j*9,dx=v[i],parents=v[i+1];if(dx===0){$('ph-'+j+'-2-s').value='affected';auto++}if([2,3,5].includes(parents)){$('ph-'+j+'-0-s').value='affected';auto++}if([1,3,4].includes(parents)){$('ph-'+j+'-1-s').value='affected';auto++}}
+ $('ph-note').textContent=auto+' fenotipuri afirmative preluate din chestionar; completați vârstele individuale și ipotezele. Absența unui diagnostic cunoscut nu a fost echivalată cu neafectarea confirmată.';
+ const read=(j,usePhen)=>[0,1,2].map(k=>{const id='ph-'+j+'-'+k,g=$(id+'-g').value,status=usePhen?$(id+'-s').value:'unknown';if(status==='unknown')return phenotypeObservation(g,status,0,[0,0,0]);const a=$(id+'-a'),rs=[0,1,2].map(n=>$(id+'-r'+n));if([a,...rs].some(e=>e.value===''||!e.checkValidity()))return null;return phenotypeObservation(g,status,+a.value,rs.map(e=>+e.value/100))});
+ function paint(){if(q.value===''||!q.checkValidity()){out.textContent='Introduceți o frecvență validă.';return}const prior=+q.value/100,base=[0,1].map(j=>pedigreePosterior(prior,read(j,false))),obs=[0,1].map(j=>read(j,true));if(obs.some(r=>r.some(x=>x===null))){out.textContent='Completați vârsta și cele trei probabilități pentru fiecare fenotip selectat; calculul genetic independent rămâne disponibil în raport.';return}const post=obs.map(o=>pedigreePosterior(prior,o));if([...base,...post].some(x=>!x)){out.textContent='Dovezi incompatibile cu ipotezele scenariului.';return}const before=predictiveCross(...base),after=predictiveCross(...post);out.innerHTML='<h3>Efectul includerii fenotipurilor</h3><table><tr><th>Copii ale variantei la descendent</th><th>Numai genotipuri</th><th>Cu fenotipuri</th></tr>'+after.map((x,i)=>'<tr><td>'+i+'</td><td>'+fmt(before[i])+'</td><td><b>'+fmt(x)+'</b></td></tr>').join('')+'</table><p>Rezultatele reprezintă distribuții genetice condiționate de ipotezele sintetice, nu riscul clinic de Parkinson.</p>'}
+ section.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',paint));paint();
+}
+
 addEventListener('pagehide',clear)
 show(0)
