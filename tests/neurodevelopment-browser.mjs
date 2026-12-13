@@ -95,8 +95,11 @@ try{
     for(let j=0;j<await imgs.count();j++){
      const img=imgs.nth(j);
      const src=await img.evaluate(el=>el.src);
-     const isLocal=new URL(src).origin===origin;
-     if(isLocal!==(phase==='local-images'))continue;
+     const imageURL=new URL(src);
+     assert.equal(imageURL.origin,origin,'Atlas assets must be served by NALIA');
+     // Keep the external-images job for the ten locally mirrored reference plates.
+     const reference=imageURL.pathname.includes('/assets/neuro-atlas-ro/ref-');
+     if(reference!==(phase==='external-images'))continue;
      const result=await decode(img);
      report.images.push({stage:i+1,...result});
      console.log(JSON.stringify({stage:i+1,...result}));
@@ -124,8 +127,21 @@ try{
   }
  }else{
   const unique=new Set(report.images.map(x=>x.src));
-  assert.equal(unique.size,phase==='local-images'?6:10,'Distinct asset count');
-  if(phase==='local-images')assert.equal(report.images.length,7,'Seven academic placements');
+  const assets=[...unique].map(src=>new URL(src).pathname);
+  if(phase==='local-images'){
+   assert.equal(unique.size,22,'Six original plates and sixteen added figures');
+   assert.equal(assets.filter(p=>p.includes('/assets/neurodevelopment/')).length,6);
+   assert.equal(report.images.length,23,'Seven original and sixteen added placements');
+   for(let i=1;i<=14;i++){
+    const expected=[2,5].includes(i)?2:1;
+    const prefix='/assets/neuro-atlas-ro/'+String(i).padStart(2,'0')+'-';
+    const added=report.images.filter(im=>im.stage===i&&new URL(im.src).pathname.includes(prefix));
+    assert.equal(added.length,expected,'Additional figures for stage '+i);
+   }
+  }else{
+   assert.equal(unique.size,10,'Ten mirrored reference plates');
+   assert.equal(report.images.length,10,'Ten reference placements');
+  }
  }
  assert.equal(report.stages.length,14);
 }catch(e){report.failures.push({error:String(e)})}
