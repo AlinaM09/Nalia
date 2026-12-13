@@ -40,7 +40,40 @@ for(const [name,engine,settings] of [
    await page.locator('#naliaResult').waitFor({state:'visible'});
    assert.match(await page.locator('#naliaResult').innerText(),/50%/);
   };
-  await nav('study');
+  // Production acceptance: the public Analysis entry must open the canonical calculator,
+  // not the retired GRI interface. Do not intercept or modify this navigation.
+  const canonical = u => u.pathname.endsWith('/nalia-family-pilot.html');
+  await page.locator('[data-nalia-category="analysis"]').click();
+  const canonicalButton=page.locator('#nalia-dialog-options').getByRole('button',{name:'Calculator integrativ FIV–Parkinson',exact:true});
+  assert.equal(await page.locator('#nalia-dialog-options button').count(),1);
+  await Promise.all([page.waitForURL(canonical),canonicalButton.click()]);
+  await page.locator('#next').waitFor({state:'visible'});
+  assert.equal(await page.locator('iframe').count(),0);
+  await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),page.getByRole('link',{name:'Acasă – interfața principală NALIA'}).click()]);
+  await page.locator('#nalia-home-cover').waitFor({state:'visible'});
+  // Verify that the obsolete internal entry also redirects in the unmodified app.
+  await Promise.all([page.waitForURL(canonical),page.locator('#tab-study').evaluate(b=>b.click())]);
+  console.log(name+': PASS – public canonical calculator and obsolete entry redirect');
+
+  // Retained GRI scoring/export logic is a separate legacy regression. Restore only
+  // its internal tab entry in an in-memory test fixture; never expose it in production.
+  const fixtureURL=new URL('index.html',url).href;
+  const legacyHandler=async route=>{
+   const response=await route.fetch();
+   assert(response.ok(),'Legacy fixture index must load');
+   const html=await response.text();
+   const guard=/function show\(id\)\{if\(\['study','family','risk','intergen'\]\.includes\(id\)\)\{window\.location\.assign\('nalia-family-pilot\.html(?:\?[^']*)?'\);return\}/g;
+   assert.equal([...html.matchAll(guard)].length,1,'Legacy fixture must match exactly one current redirect guard');
+   await route.fulfill({response,body:html.replace(guard,'function show(id){')});
+  };
+  await page.route(fixtureURL,legacyHandler);
+  await page.goto(fixtureURL,{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(v=>window.naliaRDGPAInfo?.version===v,expected,{timeout:30000});
+  const legacyNav=async id=>{
+   await page.locator('#tab-'+id).evaluate(b=>b.click());
+   await page.locator('#'+id).waitFor({state:'visible'});
+  };
+  await legacyNav('study');
   // Exercise all four arm/form combinations with deterministic random bits.
   let demoCSV;
   const key={A:[1,2,2,3,0,1,2],B:[2,3,0,1,2,3,0]};
@@ -102,10 +135,13 @@ for(const [name,engine,settings] of [
    await study.getByRole('button',{name:/Abandonează și șterge sesiunea|Withdraw and erase session/}).click();
    assert.equal(await study.locator('input[type=checkbox]').isChecked(),false);
   }
-  await nav('family');await fillCalc();
+  await legacyNav('family');await fillCalc();
   await calc.getByRole('button',{name:/Resetează datele|Reset data/}).click();
   assert.equal(await page.locator('#naliaResult').count(),0);
-  console.log(name+': PASS – all 4 GRI arm/form paths, scoring, CSV, erasure and calculator');
+  console.log(name+': PASS – isolated legacy GRI: all 4 arm/form paths, scoring, CSV, erasure and calculator');
+  await page.unroute(fixtureURL,legacyHandler);
+  const production=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+  assert(production?.ok(),'Return to unmodified production index');
   await nav('motion');
   const stageImage=page.locator('#embStageImage'), chapterButtons=page.locator('#embchapters button');
   await stageImage.waitFor({state:'visible',timeout:30000});
