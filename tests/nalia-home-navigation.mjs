@@ -21,6 +21,23 @@ try {
   await visit('index.html');
   await link.waitFor({state:'attached'});
   assert.equal(await link.isVisible(),false); await page.locator('#nalia-cover-nav .nalia-gold-home').waitFor({state:'visible'}); await stableColors(page.locator('#nalia-cover-nav .nalia-gold-home')); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-emblem').count(),0); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-entry').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home').evaluate(a=>getComputedStyle(a).backgroundColor),'rgb(255, 252, 245)'); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home .nalia-home-baby').count(),0);
+  const integrity=page.locator('#nalia-integrity-nav');
+  await integrity.waitFor({state:'visible'});
+  assert.equal(await integrity.count(),1);
+  assert.equal(await integrity.innerText(),'Integritate și conformitate');
+  assert.equal(await page.locator('#nalia-legal-footer').count(),0);
+  assert.equal(await integrity.evaluate(a=>a.previousElementSibling.dataset.naliaAction),'about');
+  await page.locator('[data-nalia-action="about"]').click();
+  await page.locator('#nalia-dialog-options .nalia-about-copy').waitFor({state:'visible'});
+  assert.equal(await page.locator('#nalia-dialog-options .nalia-about-copy p').count(),1);
+  await page.locator('#nalia-dialog-close').click();
+  await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/nalia-legal-transparency.html')),integrity.click()]);
+  assert.equal(await page.locator('h1').innerText(),'Integritate și conformitate');
+  for(const id of ['registru-curent','versions','genetics-evidence','governance','privacy','research','ai-clinical','ip'])assert.equal(await page.locator('#'+id).count(),1);
+  assert.equal(await page.locator('#rights-table tbody tr').count(),229);
+  await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),page.locator('nav[aria-label="Navigare"] a').click()]);
+  await page.locator('#nalia-home-cover').waitFor({state:'visible'});
+  console.log('PASS dedicated integrity and compliance navigation');
   const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(bs=>bs.map(b=>b.id).filter(id=>id!=='tab-home'));
   assert(tabs.length>=18); assert(tabs.includes('tab-neurodev')); assert(tabs.includes('tab-epi'));
   for(const id of tabs.filter(id=>!['tab-study','tab-family','tab-risk','tab-intergen'].includes(id))){
