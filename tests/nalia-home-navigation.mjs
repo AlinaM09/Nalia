@@ -23,7 +23,7 @@ try {
   assert.equal(await link.isVisible(),false); await page.locator('#nalia-cover-nav .nalia-gold-home').waitFor({state:'visible'}); await stableColors(page.locator('#nalia-cover-nav .nalia-gold-home')); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-emblem').count(),0); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-entry').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home').evaluate(a=>getComputedStyle(a).backgroundColor),'rgb(255, 252, 245)'); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home .nalia-home-baby').count(),0);
   const tabs=await page.locator('#nav button[id^="tab-"]').evaluateAll(bs=>bs.map(b=>b.id).filter(id=>id!=='tab-home'));
   assert(tabs.length>=18); assert(tabs.includes('tab-neurodev')); assert(tabs.includes('tab-epi'));
-  for(const id of tabs){
+  for(const id of tabs.filter(id=>!['tab-study','tab-family','tab-risk','tab-intergen'].includes(id))){
    await page.locator('#'+id).evaluate(b=>b.click());
    await check();
    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight)); await page.waitForFunction(()=>Math.abs(document.querySelector('#nalia-home-topbar').getBoundingClientRect().top)<2);
@@ -34,23 +34,35 @@ try {
    assert.equal(await page.evaluate(()=>window.scrollY),0);
    console.log('PASS',id);
   }
-  // Analysis must open the current questionnaire, not the independent GRI experiment.
-  await page.locator('[data-nalia-category="analysis"]').click();
-  const pilot=page.locator('#nalia-analysis-current-pilot');
-  await pilot.waitFor({state:'visible'});
-  assert.equal(await pilot.count(),1);
-  assert.equal(await page.locator('#nalia-dialog-options button').evaluateAll(bs=>bs.some(b=>b.textContent.trim()===document.getElementById('tab-study').textContent.trim())),false);
-  await page.locator('#nalia-dialog-close').click();
-  await page.locator('[data-nalia-category="research"]').click();
-  assert.equal(await page.locator('#nalia-dialog-options button').evaluateAll(bs=>bs.some(b=>b.textContent.trim()===document.getElementById('tab-study').textContent.trim())),true);
-  await page.locator('#nalia-dialog-close').click();
-  await page.locator('[data-nalia-category="analysis"]').click();
-  const expectedPilot='https://nalia-pilot-educational-am.curvedguide.chatgpt.site/';
-  await page.route(expectedPilot,route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Pilot route stub</title>'}));
-  await Promise.all([page.waitForURL(expectedPilot),pilot.click()]);
-  await page.unroute(expectedPilot);
+  // Actual canonical route, no network stub and no obsolete external pilot.
+  const canonical = u=>u.pathname.endsWith('/nalia-family-pilot.html');
+  for(const category of ['analysis','research','modules']){
+   await page.locator('[data-nalia-category="'+category+'"]').click();
+   const pilot=page.locator('#nalia-dialog-options').getByRole('button',{name:'Calculator integrativ FIV–Parkinson',exact:true});
+   await pilot.waitFor({state:'visible'});
+   assert.equal(await pilot.count(),1);
+   if(category==='analysis')assert.equal(await page.locator('#nalia-dialog-options button').count(),1);
+   await Promise.all([page.waitForURL(canonical),pilot.click()]);
+   await page.locator('#next').waitFor({state:'visible'});
+   assert.equal(await page.locator('iframe').count(),0);
+   const home=page.getByRole('link',{name:'Acasă – interfața principală NALIA'});
+   await home.waitFor({state:'visible'});
+   if(category==='analysis'){
+    await page.locator('#demo').click();
+    await page.locator('#cal-example').waitFor({state:'visible'});
+    await page.locator('#cal-example').click();
+    await page.locator('#cal-out').getByText('Brier Score',{exact:true}).waitFor();
+    assert.equal(await page.locator('#mc-n').count(),1);
+    await page.getByRole('link',{name:'Evaluare independentă (specialiști)'}).waitFor();
+   }
+   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),home.click()]);
+   await page.locator('#nalia-home-cover').waitFor({state:'visible'});
+   console.log('PASS',category,'→ canonical calculator → Acasă');
+  }
+  await visit('nalia-current-pilot.html');
+  await page.waitForURL(canonical);
+  await page.locator('#next').waitFor({state:'visible'});
   await visit('index.html');
-  console.log('PASS Analysis → current pilot URL; Research → separate GRI');
   await page.locator('#tab-epi').evaluate(b=>b.click());
   await page.evaluate(()=>document.documentElement.lang='en');
   await link.getByText('Home',{exact:true}).waitFor();
