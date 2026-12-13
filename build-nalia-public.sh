@@ -18,12 +18,11 @@ cp nalia-research/integrated-genetics-protocol.md nalia-research/verify-integrat
 cp docs/nalia-research-transparency.html "$out/docs/"
 cp docs/NALIA-multimedia-rights-register.csv docs/NALIA-legal-audit-2026-12-12.md "$out/docs/"
 cp data/nalia-pharmacology-panel.json "$out/data/"
+# Verify the canonical browser entry and production calculator, not the retired standalone page.
 test -s "$out/index.html"
-test -s "$out/nalia-integrated-genetics.js"
-grep -q 'nalia-integrated-genetics.js' "$out/index.html"
-node --check "$out/nalia-integrated-genetics.js"
-
+test -s "$out/nalia-family-pilot.html"
 test -s "$out/nalia-current-pilot.html"
+test -s "$out/nalia-calculator-expert-review.html"
 test -s "$out/nalia-research/native-pilot-analysis.html"
-if grep -qi "<iframe" "$out/nalia-current-pilot.html"; then echo "Unexpected external pilot frame"; exit 1; fi
-node nalia-research/verify-native-pilot.cjs
+for script in "$out"/assets/nalia-family-pilot/*.js; do node --check "$script"; done
+node tests/nalia-family-canonical.cjs "$out"
