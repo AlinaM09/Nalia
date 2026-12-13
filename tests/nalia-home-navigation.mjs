@@ -24,7 +24,7 @@ try {
   const integrity=page.locator('#nalia-integrity-nav');
   await integrity.waitFor({state:'visible'});
   assert.equal(await integrity.count(),1);
-  assert.equal(await integrity.innerText(),'Integritate și conformitate');
+  assert.equal((await integrity.innerText()).trim(),'Integritate și conformitate');
   assert.equal(await page.locator('#nalia-legal-footer').count(),0);
   assert.equal(await integrity.evaluate(a=>a.previousElementSibling.dataset.naliaAction),'about');
   await page.locator('[data-nalia-action="about"]').click();
@@ -32,7 +32,7 @@ try {
   assert.equal(await page.locator('#nalia-dialog-options .nalia-about-copy p').count(),1);
   await page.locator('#nalia-dialog-close').click();
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/nalia-legal-transparency.html')),integrity.click()]);
-  assert.equal(await page.locator('h1').innerText(),'Integritate și conformitate');
+  assert.equal((await page.locator('h1').innerText()).trim(),'Integritate și conformitate');
   for(const id of ['registru-curent','versions','genetics-evidence','governance','privacy','research','ai-clinical','ip'])assert.equal(await page.locator('#'+id).count(),1);
   assert.equal(await page.locator('#rights-table tbody tr').count(),229);
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),page.locator('nav[aria-label="Navigare"] a').click()]);
@@ -53,7 +53,8 @@ try {
   }
   // Actual canonical route, no network stub and no obsolete external pilot.
   const canonical = u=>u.pathname.endsWith('/nalia-family-pilot.html');
-  for(const category of ['analysis','research','modules']){
+  assert.equal(await page.locator('[data-nalia-category="research"]').count(),0,'retired research category must not reappear');
+  for(const category of ['analysis','modules']){
    await page.locator('[data-nalia-category="'+category+'"]').click();
    const pilot=page.locator('#nalia-dialog-options').getByRole('button',{name:'Calculator integrativ FIV–Parkinson',exact:true});
    await pilot.waitFor({state:'visible'});
