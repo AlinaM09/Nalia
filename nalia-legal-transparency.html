@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NALIA — Integritate și conformitate</title>
 <style>
 :root{color-scheme:light}
@@ -397,6 +398,7 @@ code{font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 <section id="privacy">
 <h2>4. Confidențialitate și fluxuri de date</h2>
 <p>GitHub Pages poate prelucra date tehnice precum adresa IP pentru securitate. Modulele pot solicita resurse externe; interfața principală include o solicitare către Ensembl, iar studioul predictiv poate încărca RDKit.js de la jsDelivr și poate comunica cu un serviciu local. Unele instrumente lucrează în browser. Runtime-ul comun păstrează preferința de limbă în localStorage-ul browserului; formularele DEMO pot folosi endpoint-uri same-origin numai în configurațiile verificate ca DEMO sintetic. Aceste comportamente nu înseamnă că toate paginile au același flux de date și nu înlocuiesc verificarea traficului, logurilor și găzduirii efective.</p>
+<p><strong>Controale tehnice în cod:</strong> pagina de integritate nu conține formulare și politica sa CSP blochează conexiunile programatice, trimiterea formularelor și obiectele încorporate; linkurile externe se deschid la alegerea vizitatorului. Calculatorul de istoric familial are o politică CSP separată cu <code>connect-src &apos;none&apos;</code> și <code>form-action &apos;none&apos;</code>; interfața solicită cazuri fictive. Adaptorul profesional local se oprește în afara adreselor loopback și portului 8768. Aceste constatări se referă la codul verificat, nu la un audit complet al traficului, găzduirii sau prelucrării datelor reale.</p>
 <p><strong>Până la documentarea cadrului aplicabil, folosește în demonstrațiile publice numai date sintetice.</strong> Nu introduce nume, date de contact, documente medicale, informații genetice identificabile sau date de cercetare identificabile.</p>
 <p>Informarea finală în temeiul GDPR nu poate fi completată fără confirmarea operatorului și a fluxurilor efective. Rămân de confirmat: identitatea și contactul operatorului, scopurile și temeiurile juridice, condițiile pentru date speciale dacă se aplică, destinatarii și rolurile furnizorilor, transferurile, termenele de păstrare și ștergere, drepturile persoanelor, persoana de contact pentru solicitări și evaluarea necesității unei DPIA. Găzduirea de producție și contractele furnizorilor nu au fost verificate independent.</p>
 <ul>
