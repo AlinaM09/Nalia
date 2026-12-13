@@ -67,18 +67,18 @@ try{
  }
  await nd.waitFor({state:'visible'});
  await lang('ro');
- await nd.locator('[data-nd-phase="0"]').click();
- assert.equal(await nd.locator('[data-nd-phase]').count(),4);
+ const picker=nd.locator('.zNav select');await picker.selectOption('0');
+ assert.equal(await picker.locator('option').count(),14);
  const distinct=new Set();
  for(let i=0;i<14;i++){
   await checkTitle(i,0);
   const rec={stage:i+1,title:ndTitles[i][0],ok:false};
   try{
    assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Etapa '+(i+1)+' / 14','i'));
-   assert.equal(await nd.locator('[data-nd-step="'+i+'"]').getAttribute('aria-pressed'),'true');
+   assert.equal(await picker.inputValue(),String(i));
    assert.equal(await nd.locator('.nd-card').count(),2);
    assert((await nd.locator('.nd-source a').count())>0);
-   assert.equal(await nd.locator('.zFigure').count(),i===13?5:[1,2,3,9].includes(i)?1:0);
+   assert.equal(await nd.locator('.zFigure').count(),i===13?5:i===1?2:[2,3,4,9].includes(i)?1:0);
    assert.equal(await nd.locator('.zPager').count(),2);
    const primary=nd.locator('article .nd-primary');
    assert.equal(await primary.count(),1);
@@ -107,8 +107,8 @@ try{
      if(!result.ok)report.failures.push({stage:i+1,src,error:result.error||'Not visibly decoded'});
     }
    }
-   if(i===0)assert(await nd.locator('[data-nd-prev]').isDisabled());
-   if(i===13)assert(await nd.locator('[data-nd-next]').isDisabled());
+   assert.equal(await nd.locator('.zNav .zBack').isDisabled(),i===0);
+   assert.equal(await nd.locator('.zNav .zNext').isDisabled(),i===13);
    if(phase==='navigation'||phase==='local-images'){
     if(phase==='navigation'||academicStages.has(i))await primary.screenshot({path:out+'/stage-'+String(i+1).padStart(2,'0')+'.png',timeout:10000,animations:'disabled'});
    }
@@ -116,15 +116,16 @@ try{
   }catch(e){report.failures.push({stage:i+1,error:String(e)});await lang('ro')}
   report.stages.push(rec);
   console.log(JSON.stringify(rec));
-  if(i<13)await nd.locator('[data-nd-next]').click();
+  if(i<13)await nd.locator('.zNext').nth(i%2).click();
  }
  if(phase==='navigation'){
   assert.equal(distinct.size,3,'Three distinct SVG diagrams');
-  await nd.locator('[data-nd-prev]').click();await checkTitle(12,0);
-  for(let p=0;p<4;p++){
-   const button=nd.locator('[data-nd-phase="'+p+'"]');
-   await button.click();assert.equal(await button.getAttribute('aria-pressed'),'true');
-   const last=nd.locator('[data-nd-step]').last();await last.click();assert.equal(await last.getAttribute('aria-pressed'),'true');
+  await nd.locator('.zBack').last().click();await checkTitle(12,0);
+  for(const [stage,id] of [[1,'crest'],[4,'fetal']]){
+   await picker.selectOption(String(stage));await checkTitle(stage,0);
+   const item=nd.locator('#nd-fig-'+id);
+   await item.locator('button').click();
+   await page.locator('#ndLarge button').click();
   }
  }else{
   const unique=new Set(report.images.map(x=>x.src));
