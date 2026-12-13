@@ -59,7 +59,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Replace the legacy study entry everywhere, preserving its archived code. */
 (()=>{
 'use strict';
-const destination='nalia-current-pilot.html';
+const destination='nalia-family-pilot.html';
 function setup(){
  const tab=document.getElementById('tab-study');
  if(!tab)return;
