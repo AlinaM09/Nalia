@@ -8,6 +8,10 @@ on:
       - 'public-educational-pilot-*'
       - 'nalia-integrated-genetics.js'
       - 'nalia-current-pilot.html'
+      - 'nalia-family-pilot.html'
+      - 'assets/nalia-family-pilot/**'
+      - 'tests/nalia-family-canonical.cjs'
+      - 'build-nalia-public.sh'
       - 'nalia-research/native-pilot-analysis.html'
       - 'nalia-research/verify-*'
       - '.github/workflows/nalia-public-pilot-validation.yml'
@@ -39,16 +43,16 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Real Chromium desktop and mobile regression
         run: python public-educational-pilot-browser-test.py
-      - name: Native integrated numerical and branch regression
+      - name: Canonical integrated numerical and branch regression
         run: |
           set -o pipefail
           mkdir -p verification-results
-          node nalia-research/verify-native-pilot.cjs | tee verification-results/javascript.json
-      - name: Independent integrated R reference
+          node tests/nalia-family-canonical.cjs | tee verification-results/javascript.txt
+      - name: Independent R reference for legacy kernel (not canonical parity)
         run: |
           set -o pipefail
           Rscript nalia-research/verify-integrated-genetics.R | tee verification-results/R.txt
-      - name: Independent integrated GNU Octave reference
+      - name: Independent GNU Octave reference for legacy kernel (not canonical parity)
         run: |
           set -o pipefail
           octave --no-gui --quiet nalia-research/verify-integrated-genetics.m | tee verification-results/Octave.txt
@@ -61,7 +65,7 @@ jobs:
         run: |
           mkdir -p verification-results
           { echo "Commit: $(git rev-parse HEAD)"; node --version; Rscript --version; octave --version; python --version; python -m pip show playwright; } > verification-results/environment.txt 2>&1
-          sha256sum nalia-current-pilot.html nalia-integrated-genetics.js nalia-research/native-pilot-analysis.html nalia-research/verify-native-pilot.cjs nalia-research/verify-native-browser.py nalia-research/verify-integrated-genetics.R nalia-research/verify-integrated-genetics.m > verification-results/SHA256SUMS.txt
+          sha256sum nalia-family-pilot.html assets/nalia-family-pilot/*.js tests/nalia-family-canonical.cjs nalia-current-pilot.html nalia-integrated-genetics.js nalia-research/native-pilot-analysis.html nalia-research/verify-native-pilot.cjs nalia-research/verify-native-browser.py nalia-research/verify-integrated-genetics.R nalia-research/verify-integrated-genetics.m > verification-results/SHA256SUMS.txt
       - name: Archive synthetic verification outputs
         if: always()
         uses: actions/upload-artifact@v4
