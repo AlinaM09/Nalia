@@ -11,15 +11,9 @@ with sync_playwright() as p:
         errors=[]; external=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.on('request',lambda r: external.append(r.url) if r.url.startswith(('http://','https://')) else None)
-        # Source images are fixed public Wikimedia assets; intercept them in numerical UI tests.
-        allowed_images={
-            "https://upload.wikimedia.org/wikipedia/commons/0/09/ICSI.jpg",
-            "https://upload.wikimedia.org/wikipedia/commons/e/e7/Metaphase_meiosis_II.png",
-            "https://upload.wikimedia.org/wikipedia/commons/7/77/%D0%AD%D0%BC%D0%B1%D1%80%D0%B8%D0%BE%D0%BD_%D1%87%D0%B5%D0%BB%D0%BE%D0%B2%D0%B5%D0%BA%D0%B0_%D0%BF%D0%B5%D1%80%D0%B2%D1%8B%D0%B5_%D1%81%D1%83%D1%82%D0%BA%D0%B8_%D1%80%D0%B0%D0%B7%D0%B2%D0%B8%D1%82%D0%B8%D1%8F.png"
-        }
-        page.route("https://upload.wikimedia.org/**",lambda route: route.fulfill(status=200,content_type="image/svg+xml",body='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>') if route.request.url in allowed_images else route.abort())
         page.goto(URL)
         expect(page.locator('.original-figure img')).to_be_visible()
+        page.wait_for_function("document.querySelector('.original-figure img').naturalWidth > 0")
         expect(page.get_by_role('link',name='Acasă — interfața principală NALIA')).to_have_attribute('href','./index.html')
         assert page.locator('iframe').count()==0
         expect(page.locator('#start')).to_be_visible()
@@ -59,7 +53,7 @@ with sync_playwright() as p:
         expect(page.locator('#automatic-report')).to_contain_text('Monte Carlo')
         expect(page.locator('#report-curve svg')).to_be_visible()
         expect(page.locator('#report-readout')).to_contain_text('70')
-        page.locator('#advanced-section summary').click()
+        page.locator('#advanced-section > summary').click()
         expect(page.locator('#bridge')).to_be_visible()
         page.locator('#apply-answers').click()
         expect(page.locator('#mapping-message')).to_contain_text('Confirmați')
@@ -118,7 +112,16 @@ with sync_playwright() as p:
         expect(page.locator('#family')).to_be_hidden()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 2')
         assert not errors,errors
-        assert set(external).issubset(allowed_images),external
-        print('PASS native questionnaire, calculator, local analysis and exports',viewport)
+        assert not external,external
+        page.get_by_role('link',name='Acasă — interfața principală NALIA').click()
+        expect(page).to_have_url((ROOT/'index.html').as_uri())
+        expect(page.locator('[data-nalia-category="analysis"]')).to_be_visible(timeout=20000)
+        page.locator('[data-nalia-category="analysis"]').click()
+        page.locator('#nalia-dialog-options').get_by_role('button',name='Chestionar FIV–Parkinson — istoricul familial').click()
+        expect(page).to_have_url(URL+'?v=20261213-original2')
+        expect(page.locator('#start')).to_be_visible()
+        page.get_by_role('link',name='Acasă — interfața principală NALIA').click()
+        expect(page).to_have_url((ROOT/'index.html').as_uri())
+        print('PASS native questionnaire, calculator, local analysis and Acasa round trip',viewport)
         page.close()
     browser.close()
