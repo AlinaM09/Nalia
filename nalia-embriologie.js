@@ -16,7 +16,8 @@ const assetHashes={"0.png": "9dcf1e70d942d0ccb5f5485421e8f31967e47bddb8ed432951e
 const seenPaths=new Set(), seenHashes=new Set();
 function claim(id){
  const file=figures[id]?.[0], path=paths[file], hash=assetHashes[file];
- if(!path || seenPaths.has(path) || (hash && seenHashes.has(hash)))return false;
+ // Do not display assets without a documented external source; retain the files in the provenance inventory.
+ if(!path || !/^https:\/\//.test(figures[id]?.[4] || '') || seenPaths.has(path) || (hash && seenHashes.has(hash)))return false;
  seenPaths.add(path);if(hash)seenHashes.add(hash);
  return true;
 }
