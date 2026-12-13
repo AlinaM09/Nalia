@@ -2710,3 +2710,160 @@ Object.assign(window.rnTranslationBatch,{
 });
 
 Object.assign(window.rnTranslationBatch,{"NALIA Research Laboratory":{"fr":"Laboratoire de recherche NALIA","de":"NALIA-Forschungslabor","es":"Laboratorio de investigación NALIA","tr":"NALIA Araştırma Laboratuvarı","ru":"Исследовательская лаборатория NALIA","zh":"NALIA研究实验室","ja":"NALIA研究ラボ"}});
+
+// Localization additions for current navigation and scientific headings (language review pending).
+Object.assign(window.rnTranslationBatch,{
+  "Integrity and compliance": {
+    "fr": "Intégrité et conformité",
+    "de": "Integrität und Konformität",
+    "es": "Integridad y cumplimiento",
+    "tr": "Bütünlük ve uyum",
+    "ru": "Добросовестность и соответствие требованиям",
+    "zh": "诚信与合规",
+    "ja": "研究公正とコンプライアンス"
+  },
+  "Formation and maintenance of 5-methylcytosine": {
+    "fr": "Formation et maintien de la 5-méthylcytosine",
+    "de": "Bildung und Erhaltung von 5-Methylcytosin",
+    "es": "Formación y mantenimiento de la 5-metilcitosina",
+    "tr": "5-metilsitozinin oluşumu ve korunması",
+    "ru": "Образование и поддержание 5-метилцитозина",
+    "zh": "5-甲基胞嘧啶的形成与维持",
+    "ja": "5-メチルシトシンの形成と維持"
+  },
+  "Transcriptional regulation": {
+    "fr": "Régulation transcriptionnelle",
+    "de": "Transkriptionsregulation",
+    "es": "Regulación transcripcional",
+    "tr": "Transkripsiyonun düzenlenmesi",
+    "ru": "Регуляция транскрипции",
+    "zh": "转录调控",
+    "ja": "転写調節"
+  },
+  "Active and passive demethylation": {
+    "fr": "Déméthylation active et passive",
+    "de": "Aktive und passive Demethylierung",
+    "es": "Desmetilación activa y pasiva",
+    "tr": "Aktif ve pasif demetilasyon",
+    "ru": "Активное и пассивное деметилирование",
+    "zh": "主动与被动去甲基化",
+    "ja": "能動的および受動的脱メチル化"
+  },
+  "Nucleosomes and chromatin organization": {
+    "fr": "Nucléosomes et organisation de la chromatine",
+    "de": "Nukleosomen und Chromatinorganisation",
+    "es": "Nucleosomas y organización de la cromatina",
+    "tr": "Nükleozomlar ve kromatin organizasyonu",
+    "ru": "Нуклеосомы и организация хроматина",
+    "zh": "核小体与染色质组织",
+    "ja": "ヌクレオソームとクロマチンの構造"
+  },
+  "Reversible histone acetylation": {
+    "fr": "Acétylation réversible des histones",
+    "de": "Reversible Histonacetylierung",
+    "es": "Acetilación reversible de histonas",
+    "tr": "Geri dönüşümlü histon asetilasyonu",
+    "ru": "Обратимое ацетилирование гистонов",
+    "zh": "可逆的组蛋白乙酰化",
+    "ja": "可逆的ヒストンアセチル化"
+  },
+  "Interpreting H3K27ac": {
+    "fr": "Interprétation de H3K27ac",
+    "de": "Interpretation von H3K27ac",
+    "es": "Interpretación de H3K27ac",
+    "tr": "H3K27ac işaretinin yorumlanması",
+    "ru": "Интерпретация H3K27ac",
+    "zh": "H3K27ac的解读",
+    "ja": "H3K27acの解釈"
+  },
+  "Environmental exposures and neuronal vulnerability": {
+    "fr": "Expositions environnementales et vulnérabilité neuronale",
+    "de": "Umweltexpositionen und neuronale Vulnerabilität",
+    "es": "Exposiciones ambientales y vulnerabilidad neuronal",
+    "tr": "Çevresel maruziyetler ve nöronal duyarlılık",
+    "ru": "Воздействие факторов среды и уязвимость нейронов",
+    "zh": "环境暴露与神经元易损性",
+    "ja": "環境曝露と神経細胞の脆弱性"
+  },
+  "What did the researchers measure?": {
+    "fr": "Qu’ont mesuré les chercheurs ?",
+    "de": "Was haben die Forschenden gemessen?",
+    "es": "¿Qué midieron los investigadores?",
+    "tr": "Araştırmacılar neyi ölçtü?",
+    "ru": "Что измеряли исследователи?",
+    "zh": "研究人员测量了什么？",
+    "ja": "研究者は何を測定したのか？"
+  },
+  "From cell models to clinical interpretation": {
+    "fr": "Des modèles cellulaires à l’interprétation clinique",
+    "de": "Von Zellmodellen zur klinischen Interpretation",
+    "es": "De los modelos celulares a la interpretación clínica",
+    "tr": "Hücre modellerinden klinik yorumlamaya",
+    "ru": "От клеточных моделей к клинической интерпретации",
+    "zh": "从细胞模型到临床解读",
+    "ja": "細胞モデルから臨床的解釈へ"
+  },
+  "Interpreting a parental genotype combination": {
+    "fr": "Interprétation d’une combinaison de génotypes parentaux",
+    "de": "Interpretation einer elterlichen Genotypkombination",
+    "es": "Interpretación de una combinación de genotipos parentales",
+    "tr": "Ebeveyn genotip kombinasyonunun yorumlanması",
+    "ru": "Интерпретация комбинации генотипов родителей",
+    "zh": "亲本基因型组合的解读",
+    "ja": "両親の遺伝子型の組み合わせの解釈"
+  },
+  "Probability of meeting the selected genotype criterion at each conception.": {
+    "fr": "Probabilité de satisfaire au critère génotypique choisi à chaque conception.",
+    "de": "Wahrscheinlichkeit, das gewählte Genotypkriterium bei jeder Empfängnis zu erfüllen.",
+    "es": "Probabilidad de cumplir el criterio genotípico seleccionado en cada concepción.",
+    "tr": "Her gebe kalmada seçilen genotip ölçütünün karşılanma olasılığı.",
+    "ru": "Вероятность соответствия выбранному генотипическому критерию при каждом зачатии.",
+    "zh": "每次受孕满足所选基因型条件的概率。",
+    "ja": "各受胎時に選択した遺伝子型の条件を満たす確率。"
+  },
+  "Scientific Bulletin of Reproductive Endocrinology": {
+    "fr": "Bulletin scientifique d’endocrinologie de la reproduction",
+    "de": "Wissenschaftliches Bulletin für Reproduktionsendokrinologie",
+    "es": "Boletín científico de endocrinología reproductiva",
+    "tr": "Üreme Endokrinolojisi Bilimsel Bülteni",
+    "ru": "Научный бюллетень по репродуктивной эндокринологии",
+    "zh": "生殖内分泌学科学简报",
+    "ja": "生殖内分泌学科学紀要"
+  },
+  "Neuroendocrine foundations, cellular mechanisms and histophysiological features of human reproduction": {
+    "fr": "Bases neuroendocriniennes, mécanismes cellulaires et caractéristiques histophysiologiques de la reproduction humaine",
+    "de": "Neuroendokrine Grundlagen, zelluläre Mechanismen und histophysiologische Merkmale der menschlichen Fortpflanzung",
+    "es": "Fundamentos neuroendocrinos, mecanismos celulares y características histofisiológicas de la reproducción humana",
+    "tr": "İnsan üremesinin nöroendokrin temelleri, hücresel mekanizmaları ve histofizyolojik özellikleri",
+    "ru": "Нейроэндокринные основы, клеточные механизмы и гистофизиологические особенности репродукции человека",
+    "zh": "人类生殖的神经内分泌基础、细胞机制与组织生理学特征",
+    "ja": "ヒト生殖の神経内分泌学的基盤、細胞機構および組織生理学的特徴"
+  },
+  "IVF and PGT: a practical guide for couples": {
+    "fr": "FIV et DPI : guide pratique pour les couples",
+    "de": "IVF und PGT: ein praktischer Leitfaden für Paare",
+    "es": "FIV y PGT: guía práctica para parejas",
+    "tr": "Tüp bebek ve PGT: çiftler için pratik rehber",
+    "ru": "ЭКО и ПГТ: практическое руководство для пар",
+    "zh": "IVF与PGT：夫妇实用指南",
+    "ja": "IVFとPGT：カップルのための実践ガイド"
+  },
+  "Assisted human reproduction": {
+    "fr": "Assistance médicale à la procréation",
+    "de": "Assistierte menschliche Fortpflanzung",
+    "es": "Reproducción humana asistida",
+    "tr": "Yardımcı üreme teknikleri",
+    "ru": "Вспомогательные репродуктивные технологии",
+    "zh": "人类辅助生殖",
+    "ja": "生殖補助医療"
+  },
+  "In vitro fertilization (IVF) and embryo culture": {
+    "fr": "Fécondation in vitro (FIV) et culture embryonnaire",
+    "de": "In-vitro-Fertilisation (IVF) und Embryokultur",
+    "es": "Fecundación in vitro (FIV) y cultivo embrionario",
+    "tr": "İn vitro fertilizasyon (IVF) ve embriyo kültürü",
+    "ru": "Экстракорпоральное оплодотворение (ЭКО) и культивирование эмбрионов",
+    "zh": "体外受精（IVF）与胚胎培养",
+    "ja": "体外受精（IVF）と胚培養"
+  }
+});
