@@ -1,0 +1,48 @@
+'use strict';
+// Canonical family-pilot V14: test the actual browser scripts, not the retired questionnaire.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const html=read('nalia-family-pilot.html'),index=read('index.html'),redirect=read('nalia-current-pilot.html');
+assert.match(html,/href="\.\/index\.html"/);
+assert.match(html,/connect-src 'none'/);
+assert.doesNotMatch(html,/<iframe\b/i);
+assert.match(index,/location\.assign\('nalia-family-pilot\.html\?v=/);
+assert.match(redirect,/url=\.\/nalia-family-pilot\.html\?v=/i);
+const elements=new Map();
+const ctx=vm.createContext({document:{getElementById:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},querySelector:()=>({})},addEventListener:()=>{}});
+const scripts=['credits.js','model.js','math.js','report.js','pilot.js'];
+for(const name of scripts){
+ const rel='assets/nalia-family-pilot/'+name;
+ assert.ok(html.includes('src="'+rel+'"'),rel+' missing from canonical page');
+ let source=read(rel);
+ new vm.Script(source,{filename:rel}); // parse unchanged production JS
+ if(name==='pilot.js'){assert.match(source,/\nshow\(0\)\s*$/);source=source.replace(/\nshow\(0\)\s*$/,'');}
+ vm.runInContext(source,ctx,{filename:rel});
+}
+const run=code=>JSON.parse(vm.runInContext('JSON.stringify('+code+')',ctx));
+const close=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<=tol,a+' != '+b);
+assert.equal(run('fields.length'),23);
+assert.equal(run('steps.flatMap(([a,b])=>Array.from({length:b-a},(_,i)=>a+i)).length'),23);
+const demo=[3,1,0,4,0,0,0,0,0,3,0,0,6,5,0,0,0,1,0,0,0,0,3];
+const d=JSON.stringify(demo);
+assert.equal(run('model('+d+').prob'),50);
+const rec=[...demo];rec[7]=rec[16]=1;rec[8]=rec[17]=0;rec[20]=2;assert.equal(run('model('+JSON.stringify(rec)+').prob'),25);
+const missing=[...demo];missing[19]=3;assert.equal(run('model('+JSON.stringify(missing)+').prob??null'),null);
+assert.equal(run('skipValue(12,'+d+')'),6);
+assert.equal(run('skipValue(13,'+d+')'),5);
+assert.deepEqual(run('predictiveCross([0,1,0],[0,1,0])'),[.25,.5,.25]);
+assert.deepEqual(run('predictiveCross([1,0,0],[0,1,0])'),[.5,.5,0]);
+close(run('conditionalNegative(.5,.99,.99)'),.01);
+assert.equal(run('conditionalNegative(1,1,1)'),null);
+const args='[0,1,0],[0,1,0],100000,20261213';
+const mc=run('naliaMC('+args+')');
+assert.deepEqual(mc,run('naliaMC('+args+')'));
+assert.equal(mc.counts.reduce((a,b)=>a+b,0),100000);
+[.25,.5,.25].forEach((p,i)=>close(mc.p[i],p,5*Math.sqrt(p*(1-p)/mc.n)));
+assert.deepEqual(run('pgtUpdate([.25,.5,.25],[[1,0,0],[0,1,0],[0,0,1]],1).posterior'),[0,1,0]);
+assert.equal(run('pgtUpdate([1,0,0],[[1,0,0],[0,1,0],[0,0,1]],1).posterior'),null);
+const cal=run('calibrationMetrics([{p:.2,y:0},{p:.8,y:1}])');close(cal.brier,.04);close(cal.auc,1);close(cal.expected,.5);close(cal.observed,.5);
+assert.equal(run('calibrationMetrics([{p:.5,y:1}]).auc'),null);
+assert.throws(()=>vm.runInContext('calibrationMetrics([{p:1.1,y:0}])',ctx));
+console.log('PASS canonical V14 route, scripts, 23 items, conditional skips, Mendelian scenarios, PGT-M, Monte Carlo reproducibility and calibration reference checks.');
