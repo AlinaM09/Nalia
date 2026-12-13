@@ -50,7 +50,7 @@ function page(tag,title,body){
 const btn=(txt,id='next',c='primary')=>`<button id="${id}" class="${c}">${txt}</button>`
 const branch=i=>i<9?'Sursa ovocitului':'Sursa spermatozoidului'
 const items=i=>[...fields[i].slice(1),'Nu știu / nu am informația',omit]
-const numb=x=>x.toFixed(2).replace('.',',')
+const numb=x=>(Math.round(x*100+1e-9)/100).toFixed(2).replace('.',',')
 function field(i){
  return `<label for="q${i}">${fields[i][0]}</label><select autocomplete="off" id="q${i}"><option value="">Selectați răspunsul</option>${items(i).map((t,j)=>`<option value="${j}" ${v[i]===j?'selected':''}>${t}</option>`).join('')}</select>`
 }
