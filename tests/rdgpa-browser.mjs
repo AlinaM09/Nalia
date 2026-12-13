@@ -64,7 +64,12 @@ for(const [name,engine,settings] of [
    const html=await response.text();
    const guard=/function show\(id\)\{if\(\['study','family','risk','intergen'\]\.includes\(id\)\)\{window\.location\.assign\('nalia-family-pilot\.html(?:\?[^']*)?'\);return\}/g;
    assert.equal([...html.matchAll(guard)].length,1,'Legacy fixture must match exactly one current redirect guard');
-   await route.fulfill({response,body:html.replace(guard,'function show(id){')});
+   // The production stylesheet intentionally hides retired panels even after the
+   // redirect is removed. Restore visibility only in this isolated fixture;
+   // the native production navigation above remains completely unmodified.
+   const retiredStyle=/<style id="nalia-retired-analysis">[^<]*<\/style>/g;
+   assert.equal([...html.matchAll(retiredStyle)].length,1,'Legacy fixture must match exactly one retired-panel stylesheet');
+   await route.fulfill({response,body:html.replace(guard,'function show(id){').replace(retiredStyle,'')});
   };
   await page.route(fixtureURL,legacyHandler);
   await page.goto(fixtureURL,{waitUntil:'domcontentloaded',timeout:60000});
