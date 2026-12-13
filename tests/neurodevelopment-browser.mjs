@@ -21,7 +21,7 @@ await mkdir(out,{recursive:true});
     ['Degenerarea nigrostriatală și Parkinson clinic','Nigrostriatal degeneration and clinical Parkinson disease']
   ];
 
-const academicStages=new Set([0,4,5,6,7,12,13]);
+const academicStages=new Set([0,1,2,3,4,5,6,7,9,12,13]);
 const report={engine,phase,target,url,stages:[],images:[],errors:[],failures:[]};
 const browser=await ({chromium,webkit}[engine]).launch({headless:true});
 const context=await browser.newContext(engine==='webkit'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1280,height:900}});
@@ -79,6 +79,8 @@ try{
    assert.equal(await nd.locator('[data-nd-step="'+i+'"]').getAttribute('aria-pressed'),'true');
    assert.equal(await nd.locator('.nd-card').count(),2);
    assert((await nd.locator('.nd-source a').count())>0);
+   assert.equal(await nd.locator('.zFigure').count(),i===13?5:[1,2,3,9].includes(i)?1:0);
+   assert.equal(await nd.locator('.zPager').count(),2);
    const primary=nd.locator('article .nd-primary');
    assert.equal(await primary.count(),1);
    const local=primary.locator('img[data-nd-academic]'),svg=primary.locator('svg[role="img"]');
@@ -86,7 +88,7 @@ try{
    assert.equal(await svg.count(),academicStages.has(i)?0:1);
    if(phase==='navigation'){
     if(!academicStages.has(i)){const b=await svg.boundingBox();assert(b&&b.width>0&&b.height>0);distinct.add(await svg.innerHTML())}
-    assert.match(await primary.locator('figcaption').innerText(),academicStages.has(i)?/Planșă academică NALIA/:/Planșă conceptuală NALIA/);
+    assert.match(await primary.locator('figcaption').innerText(),[1,2,3,9].includes(i)?/CC BY 4\.0/:academicStages.has(i)?/Planșă academică NALIA/:/Planșă conceptuală NALIA/);
     await lang('en');await checkTitle(i,1);
     assert.match(await nd.locator('article .nd-eyebrow').innerText(),new RegExp('Stage '+(i+1)+' / 14','i'));
     await lang('ro');await checkTitle(i,0);
@@ -118,7 +120,7 @@ try{
   if(i<13)await nd.locator('[data-nd-next]').click();
  }
  if(phase==='navigation'){
-  assert.equal(distinct.size,7,'Seven distinct SVG diagrams');
+  assert.equal(distinct.size,3,'Three distinct SVG diagrams');
   await nd.locator('[data-nd-prev]').click();await checkTitle(12,0);
   for(let p=0;p<4;p++){
    const button=nd.locator('[data-nd-phase="'+p+'"]');
@@ -129,9 +131,9 @@ try{
   const unique=new Set(report.images.map(x=>x.src));
   const assets=[...unique].map(src=>new URL(src).pathname);
   if(phase==='local-images'){
-   assert.equal(unique.size,22,'Six original plates and sixteen added figures');
+   assert.equal(unique.size,31,'Six original plates and 25 added figures');
    assert.equal(assets.filter(p=>p.includes('/assets/neurodevelopment/')).length,6);
-   assert.equal(report.images.length,23,'Seven original and sixteen added placements');
+   assert.equal(report.images.length,32,'Seven original and 25 added placements');
    for(let i=1;i<=14;i++){
     const expected=[2,5].includes(i)?2:1;
     const prefix='/assets/neuro-atlas-ro/'+String(i).padStart(2,'0')+'-';
