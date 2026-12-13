@@ -64,43 +64,41 @@ jobs:
             const titles=cards.locator('summary strong');
             assert.equal(new Set(await titles.allTextContents()).size,28);
             const documentary=new Set(), sources=new Set();
-            const linkOnlyCards=new Set([6,12,18,25,27]);
-            const expected=[1,1,1,1,1,3,1,1,3,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1];
-            let index=0, linkOnly=0;
+            const expected=[1,1,1,1,1,3,1,1,3,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2];
+            const localExpected=new Map([[6,['elisa-1.jpg']],[12,['karyo-1.jpg']],[18,['tug-1.jpg']],[25,['bp-1.png']],[27,['lcr-1.jpg','lcr-2.png']]]);
+            let index=0,localCount=0;
             for(const card of await cards.all()){
               await card.locator('summary').click();
               assert.equal(await card.locator('.step').count(),4);
               assert.equal(await card.locator('svg[role="img"]').count(),0);
               assert.equal(await card.locator('.clinical-gallery').count(),1);
-              const media=await card.locator('.visual-reference img,.visual-reference video').evaluateAll(nodes=>nodes.map(el=>({src:el.getAttribute('src'),label:el.getAttribute('alt')||el.getAttribute('aria-label')})));
+              const media=card.locator('.visual-reference img,.visual-reference video');
               const figures=card.locator('.visual-reference');
-              assert.equal(await figures.count(),expected[index]);
-              assert.equal(media.length,linkOnlyCards.has(index)?0:expected[index]);
-              assert(media.every(x=>x.label&&x.src.startsWith('https://')));
-              media.forEach(x=>documentary.add(x.src));
+              assert.equal(await figures.count(),expected[index],'figure count card '+index);
+              assert.equal(await media.count(),expected[index],'media count card '+index);
+              for(const element of await media.all()){
+                const src=await element.getAttribute('src');
+                assert((await element.getAttribute('alt'))||(await element.getAttribute('aria-label')));
+                if(localExpected.has(index)){
+                  assert(localExpected.get(index).some(name=>src==='assets/clinical-atlas-approved/'+name));
+                  assert(await element.evaluate(async img=>{try{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}catch{return false}}),'local figure must decode: '+src);
+                  localCount++;
+                }else assert.match(src,/^https:\/\//);
+                documentary.add(src);
+              }
               for(const fig of await figures.all()){
                 const source=await fig.locator('figcaption a').first().getAttribute('href');
                 assert.match(source,/^https:\/\//);assert(!sources.has(source));sources.add(source);
                 assert(await fig.locator('figcaption a[href^="https://"]').count()>=2);
-                if(linkOnlyCards.has(index)){
-                  const sourceLink=fig.locator('p.note a').first();assert(await sourceLink.isVisible());
-                  assert.equal(await sourceLink.getAttribute('href'),index===18?'https://www.youtube.com/watch?v=tNay64Mab78':source);
-                  assert.equal(await sourceLink.getAttribute('target'),'_blank');
-                  assert.match(await sourceLink.getAttribute('rel'),/noopener/);
-                  if(index===18){
-                    assert.match(source,/commons\.wikimedia\.org\/wiki\/File:/);
-                    assert.equal(await fig.locator('figcaption a[href="https://www.cdc.gov/steadi/hcp/clinical-resources/index.html"]').count(),1);
-                    assert.equal(await fig.locator('figcaption a[href="https://www.youtube.com/watch?v=tNay64Mab78"]').count(),1);
-                    assert.equal(await fig.locator('video,iframe').count(),0);
-                    console.log(process.env.ENGINE+': TUG official CDC link and clinical-resource fallback verified');
-                  }
-                  linkOnly++;
-                }
+              }
+              if(index===18){
+                assert.equal(await card.locator('.clinical-gallery a[href="https://www.cdc.gov/steadi/hcp/clinical-resources/index.html"]').count(),1);
+                assert.equal(await card.locator('.clinical-gallery video,.clinical-gallery iframe').count(),0);
               }
               index++;
               await card.locator('summary').click();
             }
-            assert.equal(documentary.size,29);assert.equal(linkOnly,5);assert.equal(sources.size,34);
+            assert.equal(index,28);assert.equal(localCount,6);assert.equal(documentary.size,35);assert.equal(sources.size,35);
             const clinical=cards.filter({has:page.locator('summary strong',{hasText:'DaT-SPECT'})});
             await clinical.locator('summary').click();
             assert.equal(await clinical.locator('.visual-reference a[href="https://creativecommons.org/licenses/by/4.0/"]').count(),1);
@@ -116,8 +114,9 @@ jobs:
             const karyo=cards.filter({has:page.locator('summary strong',{hasText:'Cariotip constituțional'})});
             assert.equal(await karyo.count(),1);
             await karyo.locator('summary').click();
-            assert.equal(await karyo.locator('.visual-reference img, .visual-reference video').count(),0);
-            assert(await karyo.locator('.visual-reference p.note a').isVisible());
+            assert.equal(await karyo.locator('.visual-reference img').count(),1);
+            assert.equal(await karyo.locator('.visual-reference img').getAttribute('src'),'assets/clinical-atlas-approved/karyo-1.jpg');
+            assert(await karyo.locator('.visual-reference img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
             assert.match(await karyo.locator('.visual-reference a').first().getAttribute('href'),/commons\.wikimedia\.org/);
             await page.locator('#q').fill('zzzz-no-result');
             assert.equal(await cards.count(),0);
