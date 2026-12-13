@@ -6,6 +6,7 @@ on:
       - pilot-public-educational-staging-20261213
     paths:
       - 'public-educational-pilot-*'
+      - 'nalia-integrated-genetics.js'
       - '.github/workflows/nalia-public-pilot-validation.yml'
   workflow_dispatch:
 permissions:
