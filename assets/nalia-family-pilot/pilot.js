@@ -75,6 +75,7 @@ function report(){
  penetranceLibrary()
  phenotypePilot()
  mcPilot()
+ pgtPilot()
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
 
@@ -319,6 +320,38 @@ function mcPilot(){
  $('mc-out').innerHTML='<p><b>'+source+'</b> · '+mode+' · n='+n.toLocaleString('ro-RO')+' · seed='+sim.seed+'</p><table><thead><tr><th>Copii</th><th>Exact</th><th>Simulat</th><th>Diferență absolută</th><th>IC Wilson 95% (simulare)</th></tr></thead><tbody>'+sim.p.map((x,i)=>'<tr><td>'+i+'</td><td>'+fmt(exact[i])+'</td><td>'+fmt(x)+'</td><td>'+ (100*Math.abs(x-exact[i])).toFixed(5)+' pp</td><td>'+mcWilson(sim.counts[i],n).map(fmt).join(' – ')+'</td></tr>').join('')+'</tbody></table><h3>Convergență</h3><table><tr><th>Replicări</th><th>0 copii</th><th>1 copie</th><th>2 copii</th></tr>'+sim.trace.map(t=>'<tr><td>'+t.n+'</td>'+t.p.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</table><p>Intervalele Wilson descriu exclusiv eroarea de eșantionare a simulatorului. Parametrii biologici sunt considerați fixați. Rezultatul nu reprezintă risc clinic validat.</p>';
  }catch(e){$('mc-out').textContent=e.message}}
  $('mc-run').onclick=run;run();
+}
+
+
+function pgtUpdate(d,matrix,outcome){
+ if(!Array.isArray(d)||d.length!==3||d.some(x=>!Number.isFinite(x)||x<0||x>1)||Math.abs(d.reduce((a,b)=>a+b,0)-1)>1e-8||!Array.isArray(matrix)||matrix.length!==3||matrix.some(row=>!Array.isArray(row)||row.length!==3||row.some(x=>!Number.isFinite(x)||x<0||x>1)||Math.abs(row.reduce((a,b)=>a+b,0)-1)>1e-8)||![0,1,2].includes(outcome))throw Error('Distribuție sau matrice invalidă');
+ const w=d.map((p,g)=>p*matrix[g][outcome]),e=w.reduce((a,b)=>a+b,0);
+ return {evidence:e,posterior:e>0?w.map(x=>x/e):null};
+}
+function pgtPilot(){
+ const section=document.createElement('section');section.className='plot';
+ section.innerHTML='<div class="tag">NALIA · PGT-M v11</div><h2>Distribuția genetică înainte și după testarea embrionară</h2><p>Simulare pentru aceeași variantă autozomală. Utilizează distribuția genetică exactă din laboratorul bayesian v4 (nu posteriorul fenotipic fără genă specificată). Matricea testului este ipotetică; raportul laboratorului clinic are prioritate.</p><label for="pgt11-mode">Categoria țintă</label><select id="pgt11-mode"><option value="any">Cel puțin o copie</option><option value="two">Două copii</option></select><label for="pgt11-se">Sensibilitate condiționată de rezultat concludent (%)</label><input id="pgt11-se" type="number" min="0" max="100" step="any"><label for="pgt11-sp">Specificitate condiționată de rezultat concludent (%)</label><input id="pgt11-sp" type="number" min="0" max="100" step="any"><label for="pgt11-u0">Rezultat neconcludent în afara categoriei țintă (%)</label><input id="pgt11-u0" type="number" min="0" max="100" step="any"><label for="pgt11-u1">Rezultat neconcludent în categoria țintă (%)</label><input id="pgt11-u1" type="number" min="0" max="100" step="any"><label for="pgt11-result">Rezultat ipotetic</label><select id="pgt11-result"><option value="0">Negativ pentru categoria țintă</option><option value="1">Pozitiv pentru categoria țintă</option><option value="2">Neconcludent</option></select><div id="pgt11-out" aria-live="polite"></div><p class="small">Nu modelează aneuploidia, mozaicismul, viabilitatea sau succesul FIV. Un rezultat neconcludent poate modifica posteriorul numai dacă probabilitatea de neconcludență diferă între categorii. Model binar simplificat, nu interpretare a raportului PGT-M real.</p>';
+ $('experiments').before(section);
+ const fmt=x=>(100*x).toLocaleString('ro-RO',{maximumFractionDigits:4})+'%';
+ function paint(){const out=$('pgt11-out');try{
+ const q=$('bp-q');if(q.value===''||!q.checkValidity())throw Error('Completați frecvența alelică din laboratorul bayesian.');
+ const parents=[0,1].map(j=>pedigreePosterior(+q.value/100,[0,1,2].map(k=>{const x=$('bp-'+j+'-'+k).value;return x===''?[1,1,1]:[0,1,2].map(i=>i===+x?1:0)})));
+ if(parents.some(x=>!x))throw Error('Dovezi genetice incompatibile.');
+ const d=predictiveCross(...parents),target=g=>$('pgt11-mode').value==='two'?g===2:g>0;
+ const before=d.reduce((a,p,g)=>a+(target(g)?p:0),0),els=['se','sp','u0','u1'].map(x=>$('pgt11-'+x));
+ if(els.some(e=>e.value===''||!e.checkValidity())){out.textContent='Probabilitatea înainte de test: '+fmt(before)+'. Completați cei patru parametri ipotetici pentru actualizare.';return}
+ const [se,sp,u0,u1]=els.map(e=>+e.value/100);
+ const matrix=[0,1,2].map(g=>target(g)?[(1-u1)*(1-se),(1-u1)*se,u1]:[(1-u0)*sp,(1-u0)*(1-sp),u0]);
+ const res=pgtUpdate(d,matrix,+$('pgt11-result').value);
+ if(!res.posterior){out.textContent='Rezultatul selectat are probabilitate zero în scenariul specificat; posteriorul nu este definit.';return}
+ const after=res.posterior.reduce((a,p,g)=>a+(target(g)?p:0),0);
+ out.innerHTML='<p>Genă selectată în laboratorul bayesian: '+$('bp-gene').selectedOptions[0].textContent+'</p><p>Probabilitatea rezultatului de test selectat: '+fmt(res.evidence)+'</p><table><tr><th>Copii ale variantei</th><th>Înainte de test</th><th>După test</th></tr>'+d.map((x,i)=>'<tr><td>'+i+'</td><td>'+fmt(x)+'</td><td>'+fmt(res.posterior[i])+'</td></tr>').join('')+'</table><h3>Categoria genetică țintă</h3>'+[[before,'Înainte de test','#ad7188'],[after,'După test','#72958b']].map(([p,label,c])=>'<p>'+label+' · <b>'+fmt(p)+'</b></p><div style="background:#eee5e6;height:12px;border-radius:6px;overflow:hidden"><div style="height:100%;width:'+(100*p)+'%;background:'+c+'"></div></div>').join('')+'<p>Probabilități genetice condiționale, nu riscul de manifestare a bolii.</p>';
+ }catch(e){out.textContent=e.message}}
+ const sync=()=>{$('pgt11-mode').value=[1,2,6].includes($('bp-gene').selectedIndex)?'two':'any';paint()};
+ section.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',paint));
+ $('bp-gene').addEventListener('change',sync);$('bp-q').addEventListener('input',paint);
+ for(let j=0;j<2;j++)for(let k=0;k<3;k++)$('bp-'+j+'-'+k).addEventListener('input',paint);
+ sync();
 }
 
 addEventListener('pagehide',clear)
