@@ -63,7 +63,8 @@ try:
         expect(page).to_have_url(BASE+'index.html')
         page.locator('[data-nalia-category="analysis"]').click()
         page.locator('#nalia-dialog-options').get_by_role('button',name='Calculator integrativ FIV–Parkinson',exact=True).click()
-        expect(page).to_have_url(lambda url: urlparse(url).path.endswith('/nalia-family-pilot.html'))
+        page.wait_for_url(lambda url: urlparse(url).path.endswith('/nalia-family-pilot.html'))
+        assert urlparse(page.url).path.endswith('/nalia-family-pilot.html'), page.url
         expect(page.locator('#next')).to_be_visible()
         print('PASS canonical questionnaire, conditional fields, report, Monte Carlo, calibration, reset, and Acasă',viewport)
         page.close()
