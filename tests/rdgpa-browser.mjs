@@ -24,8 +24,8 @@ for(const [name,engine,settings] of [
     const quick=page.locator('#nalia-home-cover button[data-nalia-target="'+id+'"]');
     if(await quick.isVisible()) await quick.click();
     else {
-     await page.locator('#nalia-cover-nav button[data-nalia-category="modules"]').click();
-     await page.locator('#nalia-dialog-options button').filter({hasText:await tab.innerText()}).click();
+     await page.locator('#nalia-home-cover button[data-nalia-category="modules"]').click();
+     await page.locator('#nalia-dialog-options').getByRole('button',{name:(await tab.textContent()).trim(),exact:true}).click();
     }
    }
    await page.locator('#'+id).waitFor({state:'visible'});
@@ -298,7 +298,7 @@ for(const [name,engine,settings] of [
   // Home-only module menu must be visible before using the public navigation path.
   const ndHome=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   assert(ndHome?.ok(),'Atlas home HTTP '+ndHome?.status());
-  await page.locator('#nalia-cover-nav button[data-nalia-category="modules"]').waitFor({state:'visible',timeout:30000});
+  await page.locator('#nalia-home-cover button[data-nalia-category="modules"]').waitFor({state:'visible',timeout:30000});
   await nav('neurodev');
   const nd=page.locator('#nalia-neuro-atlas');
   await nd.waitFor({state:'visible',timeout:30000});
