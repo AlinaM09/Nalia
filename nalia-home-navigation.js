@@ -11,6 +11,25 @@
     const tab = document.getElementById('tab-home');
     const internal = !!(home && tab);
     const coverHome = internal && document.querySelector('#nalia-cover-nav .nalia-nav-current[data-nalia-action="top"]');
+    // Keep a single legal entry beside About even if the cover markup changes.
+    if (internal) {
+      const about = document.querySelector('#nalia-cover-nav .nalia-nav-links button[data-nalia-action="about"]');
+      if (about) {
+        let integrity = document.getElementById('nalia-integrity-nav');
+        if (!integrity) {
+          integrity = document.createElement('a');
+          integrity.id = 'nalia-integrity-nav';
+          const label = document.createElement('span');
+          label.dataset.ro = 'Integritate și conformitate';
+          label.dataset.en = 'Integrity and compliance';
+          label.textContent = document.documentElement.lang === 'en' ? label.dataset.en : label.dataset.ro;
+          integrity.append(label);
+        }
+        integrity.href = new URL('nalia-legal-transparency.html', destination).href;
+        if (about.nextElementSibling !== integrity) about.after(integrity);
+        integrity.hidden = false;
+      }
+    }
     const style = document.createElement('style');
     style.textContent = `
       #nalia-home-topbar{position:sticky;top:0;z-index:40;display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;min-height:54px;padding:5px max(16px,env(safe-area-inset-right)) 5px max(16px,env(safe-area-inset-left));box-sizing:border-box;background:#fff8f1;border-bottom:1px solid #d5b47c;box-shadow:0 2px 8px #79552a12;color:#74501e;font-family:Georgia,serif}
