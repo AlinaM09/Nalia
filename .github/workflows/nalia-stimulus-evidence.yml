@@ -2,7 +2,7 @@ name: NALIA visual stimulus evidence
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/nalia-stimulus-evidence.yml', 'index.html', 'molecular-lab.html', 'research-stimuli.html']
+    paths: ['.github/workflows/nalia-stimulus-evidence.yml', 'index.html', 'molecular-lab.html', 'research-stimuli.html', 'nalia-embriologie.js']
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,15 +48,40 @@ jobs:
           };
           try{
             await page.goto(base+'index.html',{waitUntil:'domcontentloaded'});
+            await page.locator('#rnLanguages [data-locale="ro"]').evaluate(e=>e.click());
             await nav('motion');
-            for(let i=0;i<16;i++){
-              await page.locator('#embchapters button').nth(i).click();
-              const im=page.locator('#embStageImage');
-              await page.waitForFunction(()=>{const e=document.getElementById('embStageImage');return e.complete&&e.naturalWidth>0&&e.getAttribute('src')===e.currentSrc||e.complete&&e.naturalWidth>0;},null,{timeout:30000});
-              await im.scrollIntoViewIfNeeded();
-              await im.screenshot({path:'stimulus-evidence/emb-'+String(i+1).padStart(2,'0')+'.png'});
-              records.push({stage:i+1,alt:await im.getAttribute('alt'),size:await im.evaluate(e=>[e.naturalWidth,e.naturalHeight]),credit:await page.locator('#embImageCredit').innerText()});
+            const atlas=page.locator('#nalia-embriologie');
+            await atlas.waitFor({state:'visible'});
+            const pick=atlas.locator('#pick');
+            assert.equal(await pick.locator('option').count(),43);
+            for(let i=0;i<43;i++){
+              await pick.selectOption(String(i));
+              assert.equal((await atlas.locator('#count').innerText()).trim(),(i+1)+' / 43');
+              const gallery=atlas.locator('#gallery button');
+              const count=await gallery.count();
+              const record={stage:i+1,title:await atlas.locator('#heading h2').innerText(),figures:[]};
+              if(count){
+                const im=atlas.locator('#photo');
+                for(let j=0;j<count;j++){
+                  if(j>0)await gallery.nth(j).click();
+                  await im.waitFor({state:'visible'});
+                  const info=await im.evaluate(async e=>{await e.decode();return {src:e.getAttribute('src'),alt:e.alt,size:[e.naturalWidth,e.naturalHeight]}});
+                  assert(info.alt&&info.size.every(n=>n>0));
+                  const credit=await atlas.locator('#caption').innerText();
+                  assert(credit.trim());
+                  assert(await atlas.locator('#caption a[href^="https://"]').count()>0);
+                  await im.screenshot({path:'stimulus-evidence/emb-'+String(i+1).padStart(2,'0')+'-'+String(j+1).padStart(2,'0')+'.png'});
+                  record.figures.push({...info,credit});
+                }
+              }else{
+                assert(!(await atlas.locator('#photo').isVisible()),'no stale image in chapter without figures');
+                record.status='No illustration assigned in current source';
+              }
+              records.push(record);
+              writeFileSync('stimulus-evidence/report.json',JSON.stringify({commit:process.env.GITHUB_SHA,records},null,2));
             }
+            assert(records.some(r=>r.figures.length>0));
+            await page.locator('#nalia-global-home').click();
             await nav('epi');
             await page.locator('#epigenetics-research-illustration img').scrollIntoViewIfNeeded();
             await page.waitForFunction(()=>document.querySelector('#epigenetics-research-illustration img').naturalWidth===1774);
@@ -68,7 +93,7 @@ jobs:
             await page.goto(base+'research-stimuli.html',{waitUntil:'domcontentloaded'});
             await page.locator('main').screenshot({path:'stimulus-evidence/research-stimuli.png'});
             writeFileSync('stimulus-evidence/report.json',JSON.stringify({commit:process.env.GITHUB_SHA,records},null,2));
-            assert.equal(records.length,16);
+            assert.equal(records.length,43);
           }finally{await browser.close()}
           JS
       - name: Preserve audit evidence
