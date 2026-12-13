@@ -52,3 +52,44 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 })();
+
+
+/* NALIA pilot navigation — distinguish the current questionnaire from GRI. */
+(()=>{
+  'use strict';
+  const pilotUrl='https://nalia-pilot-educational-am.curvedguide.chatgpt.site/';
+  function setup(){
+    const root=document.getElementById('nalia-home-cover');
+    const options=document.getElementById('nalia-dialog-options');
+    const dialog=document.getElementById('nalia-cover-dialog');
+    if(!root||!options||!dialog)return;
+    let analysis=false;
+    const label=()=>document.documentElement.lang==='ro'?'Chestionar FIV–Parkinson — istoricul familial (versiunea pilot)':'IVF–Parkinson family history questionnaire (pilot)';
+    function sync(){
+      if(!analysis||dialog.hidden)return;
+      const oldLabel=document.getElementById('tab-study')?.textContent?.trim();
+      const legacy=[...options.children].find(el=>el.tagName==='BUTTON'&&el.id!=='nalia-analysis-current-pilot'&&oldLabel&&el.textContent.trim()===oldLabel);
+      if(legacy)legacy.remove();
+      let button=options.querySelector('#nalia-analysis-current-pilot');
+      if(!button){
+        button=document.createElement('button');
+        button.type='button';
+        button.id='nalia-analysis-current-pilot';
+        button.addEventListener('click',()=>window.location.assign(pilotUrl));
+        options.prepend(button);
+      }
+      if(button.textContent!==label())button.textContent=label();
+    }
+    root.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if(!b||dialog.contains(b))return;
+      analysis=b.dataset.naliaCategory==='analysis';
+      if(analysis)queueMicrotask(sync);
+    },true);
+    new MutationObserver(sync).observe(options,{childList:true});
+    new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['hidden']});
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    // GRI remains available under Research and retains its separate protocol.
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+})();
