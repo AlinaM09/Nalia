@@ -1,0 +1,955 @@
+{
+  "version": "native-pilot-1.0.2",
+  "scope": "Fictional scenarios only; local voluntary JSON export; no identifiers or actual health information.",
+  "itemCoding": "value is zero-based; null for not visited, automatically skipped, or unanswered. Distinguish using visited and skipped flags.",
+  "items": [
+    {
+      "id": 1,
+      "branch": "ovocit",
+      "question": "Ce diagnostic neurologic a fost stabilit pentru această persoană?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Boală Parkinson confirmată de neurolog"
+        },
+        {
+          "code": 1,
+          "label": "Alt sindrom parkinsonian"
+        },
+        {
+          "code": 2,
+          "label": "Evaluare în curs"
+        },
+        {
+          "code": 3,
+          "label": "Fără diagnostic cunoscut de parkinsonism"
+        },
+        {
+          "code": 4,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 5,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 2,
+      "branch": "ovocit",
+      "question": "Care dintre părinții biologici ai acestei persoane au un diagnostic de boală Parkinson?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Niciunul, ambii cu istoric cunoscut"
+        },
+        {
+          "code": 1,
+          "label": "Mama, tată fără diagnostic cunoscut"
+        },
+        {
+          "code": 2,
+          "label": "Tatăl, mama fără diagnostic cunoscut"
+        },
+        {
+          "code": 3,
+          "label": "Ambii părinți"
+        },
+        {
+          "code": 4,
+          "label": "Mama, istoric patern necunoscut"
+        },
+        {
+          "code": 5,
+          "label": "Tatăl, istoric matern necunoscut"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 3,
+      "branch": "ovocit",
+      "question": "În ce alte categorii de rude biologice sunt cunoscute cazuri de boală Parkinson?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Nicio altă rudă"
+        },
+        {
+          "code": 1,
+          "label": "Frați, surori sau copii"
+        },
+        {
+          "code": 2,
+          "label": "Rude de gradul II (de exemplu bunici, unchi sau mătuși)"
+        },
+        {
+          "code": 3,
+          "label": "Ambele categorii"
+        },
+        {
+          "code": 4,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 5,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 4,
+      "branch": "ovocit",
+      "question": "La ce vârstă au apărut primele manifestări motorii în cazul cu debutul cel mai timpuriu din această ramură, inclusiv persoana evaluată?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Sub 21 de ani"
+        },
+        {
+          "code": 1,
+          "label": "21–39 de ani"
+        },
+        {
+          "code": 2,
+          "label": "40–49 de ani"
+        },
+        {
+          "code": 3,
+          "label": "50–59 de ani"
+        },
+        {
+          "code": 4,
+          "label": "60–69 de ani"
+        },
+        {
+          "code": 5,
+          "label": "70 de ani sau mai mult"
+        },
+        {
+          "code": 6,
+          "label": "Fără caz cunoscut"
+        },
+        {
+          "code": 7,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 8,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 5,
+      "branch": "ovocit",
+      "question": "Ce rezultat al testării genetice pentru boala Parkinson este cunoscut la o rudă biologică afectată?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Variantă patogenă sau probabil patogenă"
+        },
+        {
+          "code": 1,
+          "label": "Variantă cu semnificație incertă"
+        },
+        {
+          "code": 2,
+          "label": "Fără variantă relevantă identificată"
+        },
+        {
+          "code": 3,
+          "label": "Testare în curs"
+        },
+        {
+          "code": 4,
+          "label": "Rudă afectată, fără testare genetică"
+        },
+        {
+          "code": 5,
+          "label": "Fără rudă afectată cunoscută"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 6,
+      "branch": "ovocit",
+      "question": "Care este rezultatul cariotipării acestei persoane?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Cariotip raportat ca normal"
+        },
+        {
+          "code": 1,
+          "label": "Modificare cromozomială raportată"
+        },
+        {
+          "code": 2,
+          "label": "Rezultat în curs"
+        },
+        {
+          "code": 3,
+          "label": "Investigație neefectuată"
+        },
+        {
+          "code": 4,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 5,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 7,
+      "branch": "ovocit",
+      "question": "Ce investigație moleculară a furnizat rezultatul pentru această persoană?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Analiza țintită a unei variante familiale"
+        },
+        {
+          "code": 1,
+          "label": "Analiza unei singure gene"
+        },
+        {
+          "code": 2,
+          "label": "Panel multigenic pentru parkinsonism"
+        },
+        {
+          "code": 3,
+          "label": "Secvențierea exomului sau a genomului"
+        },
+        {
+          "code": 4,
+          "label": "Altă metodă sau test comercial neconfirmat"
+        },
+        {
+          "code": 5,
+          "label": "Testare în curs"
+        },
+        {
+          "code": 6,
+          "label": "Investigație neefectuată"
+        },
+        {
+          "code": 7,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 8,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 8,
+      "branch": "ovocit",
+      "question": "La ce genă se referă rezultatul molecular individual analizat?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "LRRK2"
+        },
+        {
+          "code": 1,
+          "label": "PRKN (PARK2)"
+        },
+        {
+          "code": 2,
+          "label": "PINK1"
+        },
+        {
+          "code": 3,
+          "label": "SNCA"
+        },
+        {
+          "code": 4,
+          "label": "VPS35"
+        },
+        {
+          "code": 5,
+          "label": "GBA1"
+        },
+        {
+          "code": 6,
+          "label": "PARK7"
+        },
+        {
+          "code": 7,
+          "label": "Altă genă sau mai multe rezultate"
+        },
+        {
+          "code": 8,
+          "label": "Fără genă precizată"
+        },
+        {
+          "code": 9,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 10,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 9,
+      "branch": "ovocit",
+      "question": "Ce rezultat este consemnat pentru gena indicată în raportul acestei persoane?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "O variantă patogenă sau probabil patogenă în stare heterozigotă"
+        },
+        {
+          "code": 1,
+          "label": "Varianta familială căutată este absentă"
+        },
+        {
+          "code": 2,
+          "label": "Două variante sau o variantă în stare homozigotă"
+        },
+        {
+          "code": 3,
+          "label": "Variantă cu semnificație incertă"
+        },
+        {
+          "code": 4,
+          "label": "Rezultat negativ fără referire la varianta familială"
+        },
+        {
+          "code": 5,
+          "label": "Alt rezultat sau raport indisponibil"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 10,
+      "branch": "spermatozoid",
+      "question": "Ce diagnostic neurologic a fost stabilit pentru această persoană?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Boală Parkinson confirmată de neurolog"
+        },
+        {
+          "code": 1,
+          "label": "Alt sindrom parkinsonian"
+        },
+        {
+          "code": 2,
+          "label": "Evaluare în curs"
+        },
+        {
+          "code": 3,
+          "label": "Fără diagnostic cunoscut de parkinsonism"
+        },
+        {
+          "code": 4,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 5,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 11,
+      "branch": "spermatozoid",
+      "question": "Care dintre părinții biologici ai acestei persoane au un diagnostic de boală Parkinson?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Niciunul, ambii cu istoric cunoscut"
+        },
+        {
+          "code": 1,
+          "label": "Mama, tată fără diagnostic cunoscut"
+        },
+        {
+          "code": 2,
+          "label": "Tatăl, mama fără diagnostic cunoscut"
+        },
+        {
+          "code": 3,
+          "label": "Ambii părinți"
+        },
+        {
+          "code": 4,
+          "label": "Mama, istoric patern necunoscut"
+        },
+        {
+          "code": 5,
+          "label": "Tatăl, istoric matern necunoscut"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 12,
+      "branch": "spermatozoid",
+      "question": "În ce alte categorii de rude biologice sunt cunoscute cazuri de boală Parkinson?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Nicio altă rudă"
+        },
+        {
+          "code": 1,
+          "label": "Frați, surori sau copii"
+        },
+        {
+          "code": 2,
+          "label": "Rude de gradul II (de exemplu bunici, unchi sau mătuși)"
+        },
+        {
+          "code": 3,
+          "label": "Ambele categorii"
+        },
+        {
+          "code": 4,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 5,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 13,
+      "branch": "spermatozoid",
+      "question": "La ce vârstă au apărut primele manifestări motorii în cazul cu debutul cel mai timpuriu din această ramură, inclusiv persoana evaluată?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Sub 21 de ani"
+        },
+        {
+          "code": 1,
+          "label": "21–39 de ani"
+        },
+        {
+          "code": 2,
+          "label": "40–49 de ani"
+        },
+        {
+          "code": 3,
+          "label": "50–59 de ani"
+        },
+        {
+          "code": 4,
+          "label": "60–69 de ani"
+        },
+        {
+          "code": 5,
+          "label": "70 de ani sau mai mult"
+        },
+        {
+          "code": 6,
+          "label": "Fără caz cunoscut"
+        },
+        {
+          "code": 7,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 8,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 14,
+      "branch": "spermatozoid",
+      "question": "Ce rezultat al testării genetice pentru boala Parkinson este cunoscut la o rudă biologică afectată?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Variantă patogenă sau probabil patogenă"
+        },
+        {
+          "code": 1,
+          "label": "Variantă cu semnificație incertă"
+        },
+        {
+          "code": 2,
+          "label": "Fără variantă relevantă identificată"
+        },
+        {
+          "code": 3,
+          "label": "Testare în curs"
+        },
+        {
+          "code": 4,
+          "label": "Rudă afectată, fără testare genetică"
+        },
+        {
+          "code": 5,
+          "label": "Fără rudă afectată cunoscută"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 15,
+      "branch": "spermatozoid",
+      "question": "Care este rezultatul cariotipării acestei persoane?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Cariotip raportat ca normal"
+        },
+        {
+          "code": 1,
+          "label": "Modificare cromozomială raportată"
+        },
+        {
+          "code": 2,
+          "label": "Rezultat în curs"
+        },
+        {
+          "code": 3,
+          "label": "Investigație neefectuată"
+        },
+        {
+          "code": 4,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 5,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 16,
+      "branch": "spermatozoid",
+      "question": "Ce investigație moleculară a furnizat rezultatul pentru această persoană?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Analiza țintită a unei variante familiale"
+        },
+        {
+          "code": 1,
+          "label": "Analiza unei singure gene"
+        },
+        {
+          "code": 2,
+          "label": "Panel multigenic pentru parkinsonism"
+        },
+        {
+          "code": 3,
+          "label": "Secvențierea exomului sau a genomului"
+        },
+        {
+          "code": 4,
+          "label": "Altă metodă sau test comercial neconfirmat"
+        },
+        {
+          "code": 5,
+          "label": "Testare în curs"
+        },
+        {
+          "code": 6,
+          "label": "Investigație neefectuată"
+        },
+        {
+          "code": 7,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 8,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 17,
+      "branch": "spermatozoid",
+      "question": "La ce genă se referă rezultatul molecular individual analizat?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "LRRK2"
+        },
+        {
+          "code": 1,
+          "label": "PRKN (PARK2)"
+        },
+        {
+          "code": 2,
+          "label": "PINK1"
+        },
+        {
+          "code": 3,
+          "label": "SNCA"
+        },
+        {
+          "code": 4,
+          "label": "VPS35"
+        },
+        {
+          "code": 5,
+          "label": "GBA1"
+        },
+        {
+          "code": 6,
+          "label": "PARK7"
+        },
+        {
+          "code": 7,
+          "label": "Altă genă sau mai multe rezultate"
+        },
+        {
+          "code": 8,
+          "label": "Fără genă precizată"
+        },
+        {
+          "code": 9,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 10,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 18,
+      "branch": "spermatozoid",
+      "question": "Ce rezultat este consemnat pentru gena indicată în raportul acestei persoane?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "O variantă patogenă sau probabil patogenă în stare heterozigotă"
+        },
+        {
+          "code": 1,
+          "label": "Varianta familială căutată este absentă"
+        },
+        {
+          "code": 2,
+          "label": "Două variante sau o variantă în stare homozigotă"
+        },
+        {
+          "code": 3,
+          "label": "Variantă cu semnificație incertă"
+        },
+        {
+          "code": 4,
+          "label": "Rezultat negativ fără referire la varianta familială"
+        },
+        {
+          "code": 5,
+          "label": "Alt rezultat sau raport indisponibil"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 19,
+      "branch": "FIV",
+      "question": "Ce surse de gameți vor fi utilizate în procedura FIV?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Ovocit și spermatozoid proprii"
+        },
+        {
+          "code": 1,
+          "label": "Ovocit donat"
+        },
+        {
+          "code": 2,
+          "label": "Spermatozoid donat"
+        },
+        {
+          "code": 3,
+          "label": "Ambii gameți donați sau embrion donat"
+        },
+        {
+          "code": 4,
+          "label": "Surse încă nedecise"
+        },
+        {
+          "code": 5,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 6,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 20,
+      "branch": "FIV",
+      "question": "În ce măsură sunt documentate rezultatele moleculare pentru persoanele de la care provin gameții?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Ambele rapoarte clinice sunt disponibile și comparabile pentru gena analizată"
+        },
+        {
+          "code": 1,
+          "label": "Un singur raport disponibil"
+        },
+        {
+          "code": 2,
+          "label": "Rapoarte necomparabile sau în curs de interpretare"
+        },
+        {
+          "code": 3,
+          "label": "Ambele rapoarte lipsesc"
+        },
+        {
+          "code": 4,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 5,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 21,
+      "branch": "FIV",
+      "question": "Ce situație moleculară este documentată pentru varianta analizată?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "LRRK2 p.Gly2019Ser (G2019S), confirmată la o persoană și exclusă la cealaltă"
+        },
+        {
+          "code": 1,
+          "label": "Altă variantă dominantă LRRK2 confirmată la o persoană și exclusă la cealaltă"
+        },
+        {
+          "code": 2,
+          "label": "Câte o variantă patogenă recesivă în aceeași genă la ambele persoane, cu interpretare clinică de cuplu"
+        },
+        {
+          "code": 3,
+          "label": "Altă configurație sau semnificație incertă"
+        },
+        {
+          "code": 4,
+          "label": "Fără variantă documentată"
+        },
+        {
+          "code": 5,
+          "label": "LRRK2 p.Arg1441Gly (R1441G), confirmată la o persoană și exclusă la cealaltă"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": 22,
+      "branch": "FIV",
+      "question": "Care este situația embrionului în raport cu testarea genetică preimplantațională pentru boli monogenice (PGT-M)?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "Înaintea selecției embrionare sau fără PGT-M"
+        },
+        {
+          "code": 1,
+          "label": "Embrion cu rezultat PGT-M disponibil"
+        },
+        {
+          "code": 2,
+          "label": "PGT-M în curs sau neconcludent"
+        },
+        {
+          "code": 3,
+          "label": "Selecție exclusiv prin testare cromozomială (PGT-A)"
+        },
+        {
+          "code": 4,
+          "label": "Situație nedecisă"
+        },
+        {
+          "code": 5,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 6,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": false
+    },
+    {
+      "id": 23,
+      "branch": "FIV",
+      "question": "Până la ce vârstă a descendentului doriți să consultați datele publicate privind manifestarea bolii?",
+      "choices": [
+        {
+          "code": 0,
+          "label": "40 de ani"
+        },
+        {
+          "code": 1,
+          "label": "50 de ani"
+        },
+        {
+          "code": 2,
+          "label": "60 de ani"
+        },
+        {
+          "code": 3,
+          "label": "70 de ani"
+        },
+        {
+          "code": 4,
+          "label": "80 de ani"
+        },
+        {
+          "code": 5,
+          "label": "Doar transmiterea genetică"
+        },
+        {
+          "code": 6,
+          "label": "Informație necunoscută"
+        },
+        {
+          "code": 7,
+          "label": "Prefer să omit"
+        }
+      ],
+      "conditional": true
+    }
+  ],
+  "branchRules": [
+    {
+      "items": [
+        4,
+        13
+      ],
+      "condition": "Same branch: diagnosis no known parkinsonism; neither parent affected; no other affected relative.",
+      "action": "skip onset"
+    },
+    {
+      "items": [
+        5,
+        14
+      ],
+      "condition": "Same branch: neither parent affected and no other affected relative.",
+      "action": "skip relative test"
+    },
+    {
+      "items": [
+        8,
+        9,
+        17,
+        18
+      ],
+      "condition": "Same branch: molecular test in progress or not performed.",
+      "action": "skip gene and test result"
+    },
+    {
+      "items": [
+        21
+      ],
+      "condition": "Both molecular reports absent.",
+      "action": "skip variant configuration"
+    },
+    {
+      "items": [
+        23
+      ],
+      "condition": "Variant configuration outside specified LRRK2 G2019S or R1441G options, including automatically skipped variant.",
+      "action": "skip age selection"
+    }
+  ],
+  "metrics": {
+    "sessionId": "random 128-bit technical token; no external linkage",
+    "completed": "all stages reached and all applicable answers explicitly supplied",
+    "demonstration": "prefilled demonstration excluded from analyses",
+    "durationMs": "elapsed milliseconds since initial start; includes pauses; complete at report entry",
+    "backNavigations": "count of back or review actions",
+    "answerChanges": "changes to an already selected answer, excluding automatic skip transitions",
+    "missingAttempts": "attempted continuation without answering all applicable current-stage items"
+  },
+  "interpretation": "Factual survey fields are not a reflective psychometric scale. Participant understanding requires separate cognitive interviews and pre-specified fictional tasks."
+}
