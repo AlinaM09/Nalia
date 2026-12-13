@@ -228,15 +228,39 @@ const penetranceRegistryV7=Object.freeze([
 function registryPoint(index,age){
  const r=penetranceRegistryV7[index];return r?r.points.find(p=>p[0]===age)||null:null;
 }
+
+function variantKey(input){
+ const x=String(input||'').trim().toUpperCase().replace(/\s+/g,'').replace(/^P\./,'');
+ const aliases=[['G2019S','GLY2019SER'],['R1441G','ARG1441GLY'],['R1441C','ARG1441CYS'],['I2020T','ILE2020THR'],['E326K','E365K','GLU365LYS'],['T369M','T408M','THR408MET'],['N370S','N409S','ASN409SER'],['L444P','L483P','LEU483PRO']];
+ return aliases.find(a=>a.includes(x))?.[0]||null;
+}
+function registryMatches(gene,variant){
+ const key=variantKey(variant);if(!key)return [];
+ return penetranceRegistryV7.map((r,i)=>({r,i})).filter(({r})=>r.gene===gene&&variantKey(r.variant.match(/\(([^)]+)\)/)?.[1])===key).map(x=>x.i);
+}
+function penGraph(series){
+ const W=720,H=310,L=65,R=22,T=20,B=55,pts=series.flatMap(s=>s.points);
+ const lo=Math.min(...pts.map(p=>p[0])),hi=Math.max(...pts.map(p=>p[0]));
+ const ymax=Math.max(...pts.map(p=>p[3]??p[1]),.001),top=Math.ceil(ymax/(10**Math.floor(Math.log10(ymax))))*10**Math.floor(Math.log10(ymax));
+ const x=a=>L+(W-L-R)*(hi===lo?.5:(a-lo)/(hi-lo)),y=p=>H-B-(H-B-T)*p/top;
+ const fmt=p=>p.toLocaleString('ro-RO',{maximumFractionDigits:4})+'%';
+ const palette=['#873953','#376e9a','#43866f','#b87637'];
+ const ages=[...new Set(pts.map(p=>p[0]))].sort((a,b)=>a-b);
+ return '<figure style="position:static;background:#fff;padding:12px"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Estimări publicate pe vârstă, procente">'+Array.from({length:5},(_,i)=>{let p=top*i/4;return '<path d="M'+L+' '+y(p)+'H'+(W-R)+'" stroke="#e4dadd"/><text x="'+(L-7)+'" y="'+(y(p)+4)+'" text-anchor="end" font-size="12">'+fmt(p)+'</text>'}).join('')+ages.map(a=>'<text x="'+x(a)+'" y="'+(H-B+19)+'" text-anchor="middle" font-size="12">'+a+'</text>').join('')+'<text x="'+(W/2)+'" y="'+(H-9)+'" text-anchor="middle" font-size="13">Vârsta (ani)</text>'+series.map((r,i)=>{const c=palette[i%palette.length];return '<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+r.points.map(p=>x(p[0])+','+y(p[1])).join(' ')+'"/>'+r.points.map(p=>'<g>'+ (p[2]==null?'':'<path d="M'+x(p[0])+' '+y(p[2])+'V'+y(p[3])+'" stroke="'+c+'" opacity=".65"/>')+'<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="5" fill="'+c+'" tabindex="0" aria-label="'+r.variant+', '+p[0]+' ani: '+fmt(p[1])+'"><title>'+r.variant+' · '+p[0]+' ani · '+fmt(p[1])+(p[2]==null?'':' · limite '+fmt(p[2])+' – '+fmt(p[3]))+'</title></circle></g>').join('')}).join('')+'</svg><figcaption>'+series.map((r,i)=>'<span style="display:inline-block;margin:4px 12px;color:'+palette[i%palette.length]+'">● '+r.variant+'</span>').join('')+'<br>Segmentele conectează numai reperele raportate; nu reprezintă interpolare validată.</figcaption></figure>';
+}
 function penetranceLibrary(){
  const section=document.createElement('section');section.className='plot';
- section.innerHTML='<div class="tag">NALIA · Penetranță v7</div><h2>Bibliotecă numerică de referință</h2><p>Estimări publicate la nivel de grup, păstrate separat pe variantă, metodă și cohortă. Nu sunt estimări individuale. Nu se interpolează și nu se extrapolează reperele.</p><label for="pen-reg">Variantă și cohortă</label><select id="pen-reg">'+penetranceRegistryV7.map((r,i)=>'<option value="'+i+'">'+r.gene+' '+r.variant+' — '+r.cohort+'</option>').join('')+'</select><div id="pen-reg-result"></div>';
+ const genes=['LRRK2','PRKN','PINK1','SNCA','VPS35','GBA1','PARK7'];
+ section.innerHTML='<div class="tag">NALIA · Penetranță v8</div><h2>Bibliotecă numerică de referință</h2><p>Seriile sunt separate pe variantă, metodă și cohortă. Nu reprezintă predicții individuale.</p><div class="tiles">'+[0,9].map((j,i)=>'<div><label for="pen-variant-'+i+'">Variantă moleculară declarată – '+(i?'spermatozoid':'ovocit')+'</label><input id="pen-variant-'+i+'" type="text" autocomplete="off" placeholder="ex. G2019S sau p.Gly2019Ser"><small>Genă din fișă: '+(genes[v[j+7]]||'neprecizată')+'. Introduceți numai o variantă din scenariul fictiv.</small></div>').join('')+'</div><div id="pen-match" aria-live="polite"></div><label for="pen-reg">Serie bibliografică</label><select id="pen-reg"><option value="">Selectați o serie de referință</option>'+penetranceRegistryV7.map((r,i)=>'<option value="'+i+'">'+r.gene+' '+r.variant+' — '+r.cohort+'</option>').join('')+'</select><div id="pen-reg-result"></div><h3>Comparație GBA1 – aceeași metodă și populație</h3><div id="pen-comparison"></div>';
  $('experiments').before(section);
  const sel=$('pen-reg'),out=$('pen-reg-result'),fmt=x=>x==null?'—':x.toLocaleString('ro-RO',{maximumFractionDigits:4})+'%';
- if(v[20]===5)sel.value='3';else if(v[7]===5||v[16]===5)sel.value='6';
- function paint(){const r=penetranceRegistryV7[+sel.value];out.innerHTML='<p>'+r.cohort+'</p><table><thead><tr><th>Vârsta raportată</th><th>Estimare</th><th>IC 95% raportat</th></tr></thead><tbody>'+r.points.map(([age,p,l,u])=>'<tr><td>'+age+'</td><td>'+fmt(p)+'</td><td>'+(l==null?'Nedisponibil în registru':fmt(l)+' – '+fmt(u))+'</td></tr>').join('')+'</tbody></table><p><a href="'+r.source+'" target="_blank" rel="noopener">Sursa bibliografică</a></p><p>Seria GBA1 este derivată din prevalență; nu se combină automat cu probabilități de transmitere sau cu incidența cumulativă LRRK2. Pentru selecția moleculară necunoscută nu se impută o variantă.</p>'}
- sel.onchange=paint;paint();
+ const fields2=[$('pen-variant-0'),$('pen-variant-1')];
+ const r=adaptiveScenarios(v).find(x=>x.g===0&&x.compatible);
+ if(r&&[0,5].includes(v[20]))fields2.forEach((f,i)=>{if((i?r.b:r.a).p[0]===.5)f.value=v[20]===0?'G2019S':'R1441G'});
+ function paint(){if(sel.value===''){out.innerHTML='<p>Nicio serie selectată. Nu se presupune automat o variantă necunoscută.</p>';return}const r=penetranceRegistryV7[+sel.value];out.innerHTML='<p>'+r.cohort+'</p>'+penGraph([r])+'<table><thead><tr><th>Vârsta</th><th>Estimare</th><th>Limite din registru</th></tr></thead><tbody>'+r.points.map(([age,p,l,u])=>'<tr><td>'+age+'</td><td>'+fmt(p)+'</td><td>'+(l==null?'Nedisponibile':fmt(l)+' – '+fmt(u))+'</td></tr>').join('')+'</tbody></table><p><a href="'+r.source+'" target="_blank" rel="noopener">Sursa bibliografică</a></p>'}
+ function match(){const hits=fields2.map((f,i)=>registryMatches(genes[v[i*9+7]],f.value));const all=[...new Set(hits.flat())];$('pen-match').textContent=hits.map((h,i)=>(i?'Spermatozoid':'Ovocit')+': '+(h.length?h.length+' serii identificate; consultați cohorta relevantă': 'variantă nespecificată sau absentă din registru')).join(' · ');sel.value=all.length===1?String(all[0]):'';if(all.length>1){$('pen-match').textContent+=' · Mai multe serii: selectați explicit cohorta; nu se atribuie arbitrar una.'}paint()}
+ fields2.forEach(f=>f.oninput=match);sel.onchange=paint;
+ $('pen-comparison').innerHTML=penGraph(penetranceRegistryV7.filter(r=>r.gene==='GBA1'))+'<p class="small">Estimări bazate pe prevalență, nu incidență longitudinală. Valori preluate din registrul existent; verificarea bibliografică a transcrierii rămâne necesară.</p>';match();
 }
-
 addEventListener('pagehide',clear)
 show(0)
