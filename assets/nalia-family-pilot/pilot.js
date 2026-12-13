@@ -105,7 +105,48 @@ function skipValue(j,v){
  return null
 }
 
+// Public report: group-level evidence first; no manual scientific inputs.
+function publicEvidence(v,m){
+ const sourceKnown=[0,1,2].includes(v[18]);
+ const affectedParents=[v[0],v[9]].filter(x=>x===0).length;
+ const knownNoPD=v[0]===3&&v[9]===3;
+ const otherFamily=[0,9].some(i=>[1,2,3,4,5].includes(v[i+1])||[1,2,3].includes(v[i+2]));
+ const compatible=sourceKnown&&v[21]===0&&m.prob===50&&m.gene==='LRRK2'&&v[20]===0;
+ if(compatible){
+  const values=cohort.map((row,i)=>({age:40+10*i,carrier:row[0],noncarrier:row[3],projection:(row[0]+row[3])/2}));
+  return {mode:'molecular',values,affectedParents,otherFamily};
+ }
+ return {mode:sourceKnown&&affectedParents===1?'parent-reference':'context-only',affectedParents,otherFamily,knownNoPD,sourceKnown,postSelection:v[21]!==0};
+}
+function publicEvidenceHTML(e){
+ const study=link('https://pubmed.ncbi.nlm.nih.gov/8710070/','Studiul comunitar, 1996 (PMID 8710070)');
+ const taiwan=link('https://pubmed.ncbi.nlm.nih.gov/29881310/','Cohorta populațională din Taiwan, 2018 (PMID 29881310)');
+ if(e.mode==='molecular'){
+  const last=e.values.at(-1);
+  return '<div class="tag">Dovezi moleculare · Proiecție exploratorie</div><h2>Probabilitatea de manifestare a bolii în cursul vieții</h2><div class="value">'+numb(last.projection)+'%</div><p><b>Până la 80 de ani — proiecție teoretică înainte de selecția embrionară.</b></p><p>În scenariul declarat, probabilitatea de moștenire a variantei LRRK2 G2019S este de 50%. Modelul combină incidența cumulativă estimată în cohorta publicată pentru purtători și nepurtători. Nu este o predicție clinică validată pentru copil.</p><div id="public-curve"></div><details><summary>Valori și metodă de calcul</summary><table><thead><tr><th>Vârsta</th><th>Purtători</th><th>Nepurtători</th><th>Proiecție</th></tr></thead><tbody>'+e.values.map(x=>'<tr><td>'+x.age+' ani</td><td>'+numb(x.carrier)+'%</td><td>'+numb(x.noncarrier)+'%</td><td>'+numb(x.projection)+'%</td></tr>').join('')+'</tbody></table><p>Formula: 0,5 × incidența la purtători + 0,5 × incidența la nepurtători. Transferabilitatea între cohorta adultă și viitorul descendent nu a fost validată. Factorii poligenici, de mediu, selecția embrionară și evoluția medicală pot modifica riscul. Nu se calculează un interval de încredere individual din limitele celor două estimări.</p></details><p>Sursă: '+link('https://doi.org/10.1093/brain/awae073','Brain, 2024 · Tabelul 3')+'.</p>';
+ }
+ const explanation=!e.sourceKnown?'Sursele biologice ale gameților nu sunt suficient clarificate pentru o evaluare individuală.':e.affectedParents===2?'Ambii părinți biologici au un diagnostic declarat; nu se extrapolează sau însumează riscurile publicate pentru un singur părinte.':e.mode==='parent-reference'?'Un părinte biologic are un diagnostic declarat de Parkinson. Datele populaționale despre rudele de gradul I sunt relevante ca orientare, nu ca predicție individuală.':e.otherFamily?'Există antecedente familiale declarate, dar relația de rudenie cu viitorul copil și datele disponibile nu permit atribuirea unui procent individual.':e.knownNoPD?'Nu a fost declarat un diagnostic de Parkinson la părinții biologici. Aceasta nu exclude susceptibilitatea genetică sau apariția ulterioară a bolii.':'Istoricul părinților biologici este incomplet; informația necunoscută nu este echivalentă cu un diagnostic absent.';
+ return '<div class="tag">Dovezi epidemiologice · Repere de grup</div><h2>Probabilitatea de manifestare a bolii în cursul vieții</h2><div class="value" style="font-size:clamp(24px,4vw,36px)">Estimare individuală indisponibilă</div><p>'+explanation+'</p>'+(e.mode==='parent-reference'?'<div class="metric"><div><small>Rude de gradul I ale persoanelor cu Parkinson</small><b>2%</b>până la 75 de ani</div><div><small>Rude de gradul I ale grupului de control</small><b>1%</b>până la 75 de ani</div></div><p>Aceste valori provin din grupuri de rude, nu exclusiv din descendenți și nu dintr-o cohortă FIV. '+study+'.</p><p>Într-o altă populație, descendenții persoanelor afectate au avut un risc relativ de <b>1,86</b> (IC 95% 1,63–2,11). Acesta nu este un procent și nu se combină cu valorile studiului anterior. '+taiwan+'.</p>':'<details><summary>Consultați repere epidemiologice generale</summary><p>Într-un studiu comunitar, incidența cumulativă până la 75 de ani a fost de 2% la rudele de gradul I ale persoanelor afectate și 1% la rudele grupului de control. '+study+'. Aceste valori nu sunt atribuite automat descendentului.</p><p>În Taiwan, riscul relativ la descendenții persoanelor afectate a fost 1,86 (IC 95% 1,63–2,11). '+taiwan+'.</p></details>')+(e.postSelection?'<p>În cazul testării sau selecției embrionare, raportul laboratorului are prioritate; reperele populaționale nu descriu embrionul selectat.</p>':'')+'<p>FIV nu primește un coeficient de risc Parkinson în absența unui model validat pentru această populație.</p>';
+}
 function report(){
+ syncSkips();for(let j=0;j<23;j++)if(!Number.isInteger(v[j]))v[j]=fields[j].length;
+ const m=model(v),e=publicEvidence(v,m);
+ const notes=m.notes.length?m.notes.map(t=>'<p>'+t+'</p>').join(''):'<p>Nu există alte constatări afirmative în răspunsurile disponibile.</p>';
+ const image=(src,cap,credit,url,license,licenseURL)=>'<figure style="position:static;width:100%;margin:0"><img src="'+src+'" alt="'+cap+'"><figcaption>'+cap+'<br>'+link(url,credit)+' · '+(licenseURL?link(licenseURL,license):license)+'</figcaption></figure>';
+ page(demo?'NALIA · Caz fictiv precompletat':'NALIA · Raport integrativ · Studiu pilot','Probabilitatea dezvoltării bolii Parkinson la descendent',`<div id="dash" class="plot">${publicEvidenceHTML(e)}</div>
+ <div class="card"><h2>Transmitere genetică</h2><p>${m.prob&&e.sourceKnown?'<strong>'+m.prob+'%</strong> — '+(m.prob===50?'probabilitatea transmiterii variantei familiale':'probabilitatea genotipului bialelic')+' înainte de selecția embrionară.':'Nu se poate stabili o probabilitate genetică individuală din datele disponibile.'}</p><p>Transmiterea unei variante nu înseamnă automat apariția bolii. Un rezultat necunoscut nu înseamnă risc zero.</p></div>
+ <div class="plot"><h2>Arbore genealogic</h2>${pedigree()}<p class="small">Simbolurile pline indică un diagnostic declarat; simbolurile cu ? indică un statut necunoscut. Romboidul reprezintă descendentul ipotetic.</p></div>
+ <div class="card"><h2>Istoric familial și investigații</h2>${notes}<p>Un specialist în genetică medicală poate clarifica rezultatele moleculare și implicațiile acestora înaintea unei decizii reproductive.</p></div>
+ <div class="card"><h2>Contextul FIV</h2><p>PGT-M investighează variante monogenice specifice; PGT-A evaluează numărul cromozomilor. Niciunul nu exclude toate cauzele bolii Parkinson.</p><div class="tiles">${image('assets/ivf-v3/zygote.png','Zigot uman, ziua 1, cu doi pronuclei.',credits[1][0],credits[1][1],'Licență',credits[1][2])}${image('assets/ivf-v3/blastocyst.jpg','Blastocist uman, ziua 5.','Ekem / RWJMS IVF Program','https://commons.wikimedia.org/wiki/File:Blastocyst%2C_day_5.JPG','Domeniu public','')}</div><p class="small">Microfotografii educaționale independente; nu reprezintă embrionul cuplului.</p></div>
+ <details><summary>Răspunsurile și informațiile omise</summary>${fields.map((f,i)=>'<p><b>'+f[0]+'</b><br>'+ (i<18?branch(i)+' · ':'')+(autoSkipped.has(i)?'Omis automat':items(i)[v[i]]||'Necunoscut')+'</p>').join('')}</details>
+ ${refs}<p class="notice">Versiune de cercetare cu date fictive. Nu este un dispozitiv clinic validat și nu poate fundamenta singură decizii privind selecția embrionară.</p>
+ <nav>${btn('Tipăriți raportul sau salvați ca PDF','paper','')}${btn('Revizuiți răspunsurile','edit','')}${btn('Încheiați și ștergeți sesiunea','end')}</nav>
+ <details><summary>Acces separat pentru specialiști și cercetători</summary><p>Laboratorul experimental utilizează parametri ipotetici și nu modifică raportul de mai sus.</p>${btn('Deschideți laboratorul științific','specialist','')}</details>`);
+ if(e.mode==='molecular')$('public-curve').innerHTML=line([[burg,e.values.map(x=>x.projection)]],e.values.map(x=>x.age),4,60)+'<p class="small">Proiecție condițională la reperele publicate; segmentele nu reprezintă interpolare validată.</p>';
+ $('paper').onclick=()=>window.print();$('edit').onclick=()=>show(1);$('end').onclick=clear;$('specialist').onclick=()=>specialistReport();
+}
+
+function specialistReport(){
  syncSkips();for(let j=0;j<23;j++)if(!Number.isInteger(v[j]))v[j]=fields[j].length
  const m=model(v)
  let genetic=m.prob?`<div class="value">${m.prob}%</div>${m.prob===50?'<p>Probabilitatea ca un embrion să moștenească varianta familială <i>LRRK2</i>. În configurația declarată, o persoană este heterozigotă, iar la cealaltă varianta este absentă. Una dintre cele două copii ale genei poartă varianta.</p>':`<p>Probabilitatea ca un embrion să moștenească două copii modificate ale genei <i>${m.gene}</i>, câte una de la fiecare persoană. Transmiterea independentă conduce la ½ × ½ = ¼. În același model, 50% dintre embrioni ar moșteni o singură copie modificată, iar 25% niciuna dintre variantele familiale.</p>`}<p>Calculul se referă la fiecare embrion înaintea selecției. Probabilitatea unei nașteri după un ciclu FIV reprezintă un rezultat distinct.</p>`:'<p><b>Calculul strict necesită clarificări; consultați rezultatele adaptive de mai sus.</b> Datele insuficiente sau neconcordante nu echivalează cu un risc nul.</p><h3>Scenarii mendeliene condiționale (înainte de selecție)</h3><p><b>50%</b> — transmiterea unei variante autozomal dominante dacă un contributor este heterozigot și celălalt nepurtător.</p><p><b>25%</b> — genotip bialelic dacă ambii contributori sunt heterozigoți pentru variante recesive patogene în aceeași genă.</p><p>Aceste procente sunt scenarii teoretice distincte, nu estimări individuale sau limite ale unui interval de încredere. Pentru probabilități condiționale suplimentare, utilizați modulul bayesian din raport.</p><ul>'+m.reasons.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
@@ -140,6 +181,7 @@ function report(){
  app.querySelector('nav:last-child')?.before(advanced);
  if(!advanced.isConnected)app.append(advanced);
  $('rev').textContent='Revizuiți contextul FIV';$('rev').onclick=()=>show(1);$('edit').onclick=()=>show(2);$('end').onclick=clear
+ const back=document.createElement('button');back.textContent='Înapoi la raportul cuplului';back.onclick=()=>report();app.querySelector('h1').after(back);app.querySelector('h1').textContent='Laborator științific · Scenarii experimentale';
 }
 
 function bounds(a,b){const pairs=a.flatMap(x=>b.map(y=>[(1-x)*(1-y),x*(1-y)+(1-x)*y,x*y,1-(1-x)*(1-y)]));return [0,1,2,3].map(i=>[Math.min(...pairs.map(r=>r[i])),Math.max(...pairs.map(r=>r[i]))])}
