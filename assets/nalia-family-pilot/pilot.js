@@ -71,6 +71,7 @@ function report(){
  dashboard(m)
  adaptiveReport()
  bayesianPilot()
+ integratedReference()
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
 
@@ -169,6 +170,23 @@ function bayesianPilot(){
  result.innerHTML=html;
  }
  gene.onchange=reset;section.querySelectorAll('input,select').forEach(e=>{if(e!==gene)e.addEventListener('input',paint)});reset();
+}
+
+
+function cohortProjection(p,row){
+ if(!Number.isFinite(p)||p<0||p>1||!row||row.length!==6)return null;
+ return [p*row[0]+(1-p)*row[3],p*row[1]+(1-p)*row[4],p*row[2]+(1-p)*row[5]];
+}
+function integratedReference(){
+ const rows=adaptiveScenarios(v),r=rows.find(x=>x.g===0&&x.compatible),section=document.createElement('section');section.className='plot';
+ const fmt=x=>x.toLocaleString('ro-RO',{maximumFractionDigits:2})+'%';
+ let html='<div class="tag">NALIA · Integrare v5</div><h2>Rezultatul integrat al chestionarului</h2>';
+ if(r&&v[20]===0){
+ const p=r.range[3][0];html+='<p>Transmiterea G2019S înainte de selecție: <b>'+fmt(100*p)+'</b>.</p><p>Proiecție de cohortă exploratorie: combinarea incidențelor publicate pentru purtători și nepurtători, presupunând transferabilitatea lor la descendentul ipotetic. Nu este prognostic individual validat.</p><table><thead><tr><th>Vârsta</th><th>Proiecție condițională</th><th>Sensibilitate la limitele publicate</th></tr></thead><tbody>'+cohort.map((row,i)=>{const a=cohortProjection(p,row);return '<tr><td>'+(40+i*10)+'</td><td><b>'+fmt(a[0])+'</b></td><td>'+fmt(a[1])+' – '+fmt(a[2])+'</td></tr>'}).join('')+'</tbody></table><p>Limitele ponderate nu constituie un interval de încredere al predicției. Sursa: <a href="https://doi.org/10.1093/brain/awae073" target="_blank" rel="noopener">Brain 2024, tabelul 3</a>.</p>';
+ if(v[21]!==0)html+='<p>Proiecția precedă selecția embrionară; nu descrie embrionul selectat prin PGT.</p>';
+ }else html+='<p>Nu sunt întrunite condițiile pentru aplicarea automată a curbei G2019S. Rezultatele genetice parțiale și scenariile bayesiene rămân disponibile; nu se transferă curba altor variante.</p>';
+ html+='<details><summary>Trasabilitatea celor 23 de răspunsuri</summary><table><tr><th>Item</th><th>Rol în model</th><th>Răspuns</th></tr>'+fields.map((f,i)=>{const role=i<18?['Fenotip descriptiv','Genealogie descriptivă','Genealogie descriptivă','Debut descriptiv','Dovadă familială necuantificată','Citogenetică separată','Eligibilitate moleculară','Selectarea genei','Transmitere condițională'][i%9]:['Sursa biologică','Compatibilitate rapoarte','Selectarea variantei','Context pre/post-selecție','Orizont de consultare'][i-18];return '<tr><td>'+(i+1)+'</td><td>'+role+'</td><td>'+ (skipValue(i,v)!==null?'Omis automat':items(i)[v[i]]||'Necunoscut')+'</td></tr>'}).join('')+'</table></details><p>Versiune de cercetare: calibrare și validare externă neefectuate.</p>';
+ section.innerHTML=html;$('dash').before(section);
 }
 
 addEventListener('pagehide',clear)
