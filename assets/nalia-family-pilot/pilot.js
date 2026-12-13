@@ -72,6 +72,7 @@ function report(){
  adaptiveReport()
  bayesianPilot()
  integratedReference()
+ penetranceLibrary()
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
 
@@ -209,5 +210,33 @@ function integratedReference(){
  html+='<details><summary>Trasabilitatea celor 23 de răspunsuri</summary><table><tr><th>Item</th><th>Rol în model</th><th>Răspuns</th></tr>'+fields.map((f,i)=>{const role=i<18?['Fenotip descriptiv','Genealogie descriptivă','Genealogie descriptivă','Debut descriptiv','Dovadă familială necuantificată','Citogenetică separată','Eligibilitate moleculară','Selectarea genei','Transmitere condițională'][i%9]:['Sursa biologică','Compatibilitate rapoarte','Selectarea variantei','Context pre/post-selecție','Orizont de consultare'][i-18];return '<tr><td>'+(i+1)+'</td><td>'+role+'</td><td>'+ (skipValue(i,v)!==null?'Omis automat':items(i)[v[i]]||'Necunoscut')+'</td></tr>'}).join('')+'</table></details><p>Versiune de cercetare: calibrare și validare externă neefectuate.</p>';
  section.innerHTML=html;$('dash').before(section);
 }
+
+const penetranceRegistryV7=Object.freeze([
+ {gene:'LRRK2',variant:'p.Gly2019Ser (G2019S)',cohort:'Brain 2024; cohort model',source:'https://doi.org/10.1093/brain/awae073',points:cohort.map((r,i)=>[40+10*i,r[0],r[1],r[2]])},
+ {gene:'LRRK2',variant:'p.Gly2019Ser (G2019S)',cohort:'Ashkenazi Jewish kin-cohort, 2015',source:'https://pubmed.ncbi.nlm.nih.gov/26062626/',points:[[80,26,18,36]]},
+ {gene:'LRRK2',variant:'p.Gly2019Ser (G2019S)',cohort:'Two online databases, 2025; GeneReviews summary',source:'https://www.ncbi.nlm.nih.gov/books/NBK1208/',points:[[80,24,null,null]]},
+ {gene:'LRRK2',variant:'p.Arg1441Gly (R1441G)',cohort:'Basque families, 2010',source:'https://doi.org/10.1002/mds.23278',points:[[65,12.5,null,null],[80,83.4,null,null]]},
+ {gene:'LRRK2',variant:'p.Arg1441Cys (R1441C)',cohort:'Primarily familial, Haugarvoll 2008; GeneReviews summary',source:'https://www.ncbi.nlm.nih.gov/books/NBK1208/',points:[[75,95,null,null]]},
+ {gene:'LRRK2',variant:'p.Ile2020Thr (I2020T)',cohort:'Single family, Funayama 2002; GeneReviews summary',source:'https://www.ncbi.nlm.nih.gov/books/NBK1208/',points:[[70,70,null,null]]},
+ ...[
+ ['p.Glu365Lys (E326K)',[[.0055,.0007,.041],[.021,.0079,.055],[.062,.029,.13],[.28,.15,.53],[1.13,.65,1.90]]],
+ ['p.Thr408Met (T369M)',[[.006,.0007,.041],[.018,.007,.047],[.038,.016,.086],[.23,.12,.42],[.84,.48,1.50]]],
+ ['p.Asn409Ser (N370S)',[[.017,.0025,.10],[.034,.014,.082],[.09,.046,.18],[.44,.24,.80],[1.90,1.10,3.30]]],
+ ['p.Leu483Pro (L444P)',[[.033,.0016,.65],[.20,.055,.74],[.48,.16,1.4],[1.40,.55,3.60],[5.42,2.30,13.00]]]
+ ].map(([variant,rows])=>({gene:'GBA1',variant,cohort:'Italian population prevalence-based estimation, 2020; not longitudinal incidence',source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7670574/',points:rows.map((r,i)=>[35+10*i,...r])}))
+]);
+function registryPoint(index,age){
+ const r=penetranceRegistryV7[index];return r?r.points.find(p=>p[0]===age)||null:null;
+}
+function penetranceLibrary(){
+ const section=document.createElement('section');section.className='plot';
+ section.innerHTML='<div class="tag">NALIA · Penetranță v7</div><h2>Bibliotecă numerică de referință</h2><p>Estimări publicate la nivel de grup, păstrate separat pe variantă, metodă și cohortă. Nu sunt estimări individuale. Nu se interpolează și nu se extrapolează reperele.</p><label for="pen-reg">Variantă și cohortă</label><select id="pen-reg">'+penetranceRegistryV7.map((r,i)=>'<option value="'+i+'">'+r.gene+' '+r.variant+' — '+r.cohort+'</option>').join('')+'</select><div id="pen-reg-result"></div>';
+ $('experiments').before(section);
+ const sel=$('pen-reg'),out=$('pen-reg-result'),fmt=x=>x==null?'—':x.toLocaleString('ro-RO',{maximumFractionDigits:4})+'%';
+ if(v[20]===5)sel.value='3';else if(v[7]===5||v[16]===5)sel.value='6';
+ function paint(){const r=penetranceRegistryV7[+sel.value];out.innerHTML='<p>'+r.cohort+'</p><table><thead><tr><th>Vârsta raportată</th><th>Estimare</th><th>IC 95% raportat</th></tr></thead><tbody>'+r.points.map(([age,p,l,u])=>'<tr><td>'+age+'</td><td>'+fmt(p)+'</td><td>'+(l==null?'Nedisponibil în registru':fmt(l)+' – '+fmt(u))+'</td></tr>').join('')+'</tbody></table><p><a href="'+r.source+'" target="_blank" rel="noopener">Sursa bibliografică</a></p><p>Seria GBA1 este derivată din prevalență; nu se combină automat cu probabilități de transmitere sau cu incidența cumulativă LRRK2. Pentru selecția moleculară necunoscută nu se impută o variantă.</p>'}
+ sel.onchange=paint;paint();
+}
+
 addEventListener('pagehide',clear)
 show(0)
