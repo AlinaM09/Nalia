@@ -366,14 +366,43 @@ function calibrationMetrics(rows){
  const bins=Array.from({length:10},(_,i)=>({i,n:0,p:0,y:0}));for(const r of rows){const b=bins[Math.min(9,Math.floor(r.p*10))];b.n++;b.p+=r.p;b.y+=r.y}
  return {n,cases,expected,observed,brier,logLoss,auc,oe:expected>0?observed/expected:null,bins:bins.filter(b=>b.n).map(b=>({...b,p:b.p/b.n,y:b.y/b.n}))};
 }
+
+function calibrationFit(rows,offset=false){
+ if(!rows.length||rows.some(r=>!(r.p>0&&r.p<1))||!rows.some(r=>r.y===1)||!rows.some(r=>r.y===0))return null;
+ const x=rows.map(r=>Math.log(r.p/(1-r.p))),y=rows.map(r=>r.y);
+ if(!offset&&Math.max(...x.slice(0,100000))===Math.min(...x.slice(0,100000)))return null;
+ let a=0,b=1;const sig=z=>z>=0?1/(1+Math.exp(-z)):Math.exp(z)/(1+Math.exp(z));
+ for(let it=0;it<100;it++){let u=0,v=0,w=0,h=0,k=0;for(let i=0;i<x.length;i++){const p=sig(a+b*x[i]),e=y[i]-p,t=p*(1-p);u+=e;v+=e*x[i];w+=t;h+=t*x[i];k+=t*x[i]*x[i]}
+ const det=w*k-h*h;if(w<1e-10||(!offset&&det<1e-10))return null;
+ const da=offset?u/w:(k*u-h*v)/det,db=offset?0:(w*v-h*u)/det;
+ const scale=Math.max(1,Math.abs(da)/2,Math.abs(db)/2);a+=da/scale;b+=db/scale;
+ if(!Number.isFinite(a+b)||Math.abs(a)>50||Math.abs(b)>50)return null;
+ if(Math.max(Math.abs(da),Math.abs(db))<1e-8)return {intercept:a,slope:b};
+ }return null;
+}
+function calibrationBootstrap(rows,n=200,seed=20261213){
+ if(rows.length>5000||rows.length<2)throw Error('Bootstrap interactiv: 2–5000 observații independente.');
+ let state=seed>>>0;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+ const keys=['brier','auc','oe'],samples=Object.fromEntries(keys.map(k=>[k,[]]));
+ for(let i=0;i<n;i++){const m=calibrationMetrics(Array.from({length:rows.length},()=>rows[Math.floor(rand()*rows.length)]));for(const k of keys)if(Number.isFinite(m[k]))samples[k].push(m[k])}
+ return Object.fromEntries(keys.map(k=>{const a=samples[k].sort((x,y)=>x-y);return [k,{valid:a.length,ci:a.length?[a[Math.floor(.025*(a.length-1))],a[Math.ceil(.975*(a.length-1))]]:null}]}));
+}
+function calibrationAdvanced(rows){
+ const a=calibrationFit(rows,true),b=calibrationFit(rows,false),fmt=x=>x==null?'Nedefinit':x.toLocaleString('ro-RO',{maximumFractionDigits:5});
+ let html='<h3>Regresie logistică de calibrare</h3><table><tr><th>Indicator</th><th>Valoare</th></tr><tr><td>Intercept cu pantă fixată la 1</td><td>'+fmt(a?.intercept)+'</td></tr><tr><td>Pantă cu intercept liber</td><td>'+fmt(b?.slope)+'</td></tr><tr><td>Intercept comun estimat</td><td>'+fmt(b?.intercept)+'</td></tr></table><p>Rezultatele nedefinite pot indica predicții 0/1, lipsa ambelor clase, predictor constant, separare sau neconvergență. Nu se impută coeficienți.</p>';
+ if(rows.length>=2&&rows.length<=5000){const boot=calibrationBootstrap(rows);html+='<h3>Bootstrap percentilic · 200 replicări</h3><table><tr><th>Indicator</th><th>IC exploratoriu 95%</th><th>Replicări valide</th></tr>'+Object.entries(boot).map(([k,r])=>'<tr><td>'+k+'</td><td>'+(r.ci?r.ci.map(fmt).join(' – '):'Nedefinit')+'</td><td>'+r.valid+'</td></tr>').join('')+'</table><p>Presupune observații independente, model fixat și absența cenzurării. Nu corectează optimismul dezvoltării modelului. 200 replicări sunt demonstrative.</p>'}
+ return html;
+}
+
 function calibrationPilot(){
  const section=document.createElement('section');section.className='plot';
- section.innerHTML='<div class="tag">NALIA · Calibrare v12</div><h2>Evaluarea probabilităților pe rezultate observate</h2><p>Exclusiv date sintetice în această interfață pilot. Nu introduceți date de pacienți. Fiecare rând reprezintă o predicție fixată anterior evaluării și un rezultat binar observat la același orizont temporal. Nu utilizați date cenzurate în acest evaluator simplu.</p><label for="cal-data">CSV sintetic, coloane p,y (p între 0 și 1; y=0 sau 1)</label><textarea id="cal-data" rows="8" style="width:100%" spellcheck="false"></textarea><p><button id="cal-example" type="button">Încarcă exemplu sintetic</button> <button id="cal-run" type="button">Evaluează</button></p><div id="cal-out" aria-live="polite"></div><p>Evaluarea nu ajustează modelul și nu dovedește calibrare clinică. Interceptul și panta necesită regresie logistică adecvată și verificarea separării; datele longitudinale necesită metode de supraviețuire și tratarea cenzurării. Nu sunt calculate aici.</p>';
+ section.innerHTML='<div class="tag">NALIA · Calibrare v13</div><h2>Evaluarea probabilităților pe rezultate observate</h2><p>Exclusiv date sintetice în această interfață pilot. Nu introduceți date de pacienți. Fiecare rând reprezintă o predicție fixată anterior evaluării și un rezultat binar observat la același orizont temporal. Nu utilizați date cenzurate în acest evaluator simplu.</p><label for="cal-data">CSV sintetic, coloane p,y (p între 0 și 1; y=0 sau 1)</label><textarea id="cal-data" rows="8" style="width:100%" spellcheck="false"></textarea><p><button id="cal-example" type="button">Încarcă exemplu sintetic</button> <button id="cal-run" type="button">Evaluează</button></p><div id="cal-out" aria-live="polite"></div><p>Evaluarea nu ajustează modelul și nu dovedește calibrare clinică. Interceptul și panta sunt estimate prin regresie logistică; datele longitudinale cenzurate necesită un evaluator separat.</p>';
  $('experiments').before(section);
  const fmt=x=>x==null?'Nedefinit':x.toLocaleString('ro-RO',{maximumFractionDigits:5});
  function run(){try{const lines=$('cal-data').value.trim().split(/\r?\n/);if(lines[0].trim()!=='p,y')throw Error('Antetul trebuie să fie p,y');if(lines.length>100001)throw Error('Maximum 100000 de rânduri');const rows=lines.slice(1).map(l=>{const a=l.split(',').map(x=>x.trim());if(a.length!==2||a.some(x=>x===''||!/^\d+(\.\d+)?$/.test(x)))throw Error('Rând invalid');return {p:+a[0],y:+a[1]}});const m=calibrationMetrics(rows);
  const x=p=>50+330*p,y=p=>360-330*p;
  $('cal-out').innerHTML='<p><b>N='+m.n+'; evenimente='+m.cases+'</b></p><table><tr><th>Indicator</th><th>Valoare</th></tr>'+[['Brier Score',m.brier],['Log Loss',m.logLoss],['AUROC',m.auc],['Frecvență observată',m.observed],['Probabilitate medie',m.expected],['Observat / așteptat',m.oe]].map(([l,z])=>'<tr><td>'+l+'</td><td>'+fmt(z)+'</td></tr>').join('')+'</table><h3>Diagramă de calibrare</h3><svg viewBox="0 0 430 410" style="width:100%;max-width:520px" role="img" aria-label="Probabilități medii prezise și proporții observate"><path d="M50 30V360H380 M50 360L380 30" fill="none" stroke="#99878c" stroke-dasharray="4 4"/>'+[0,.25,.5,.75,1].map(t=>'<text x="'+x(t)+'" y="380" text-anchor="middle" font-size="12">'+t+'</text><text x="44" y="'+(y(t)+4)+'" text-anchor="end" font-size="12">'+t+'</text>').join('')+m.bins.map(b=>'<circle cx="'+x(b.p)+'" cy="'+y(b.y)+'" r="6" fill="#873953" tabindex="0"><title>n='+b.n+'; prezis='+fmt(b.p)+'; observat='+fmt(b.y)+'</title></circle>').join('')+'<text x="215" y="404" text-anchor="middle" font-size="13">Probabilitate prezisă</text><text transform="translate(12 195) rotate(-90)" text-anchor="middle" font-size="13">Proporție observată</text></svg><table><tr><th>Interval</th><th>N</th><th>Prezis</th><th>Observat</th></tr>'+m.bins.map(b=>'<tr><td>'+b.i/10+'–'+(b.i+1)/10+'</td><td>'+b.n+'</td><td>'+fmt(b.p)+'</td><td>'+fmt(b.y)+'</td></tr>').join('')+'</table>';
+ $('cal-out').insertAdjacentHTML('beforeend',calibrationAdvanced(rows));
  }catch(e){$('cal-out').textContent=e.message}}
  $('cal-example').onclick=()=>{$('cal-data').value='p,y\n'+[.1,.3,.5,.7,.9].flatMap(p=>Array.from({length:100},(_,i)=>p+','+Number(i<Math.round(p*100)))).join('\n');run()};$('cal-run').onclick=run;
 }
