@@ -23,7 +23,7 @@ for(const name of scripts){
 const run=code=>JSON.parse(vm.runInContext('JSON.stringify('+code+')',ctx));
 const close=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<=tol,a+' != '+b);
 assert.equal(run('fields.length'),23);
-assert.equal(run('steps.flatMap(([a,b])=>Array.from({length:b-a},(_,i)=>a+i)).length'),23);
+assert.deepEqual(run('steps.flat().sort((a,b)=>a-b)'),Array.from({length:23},(_,i)=>i));
 const demo=[3,1,0,4,0,0,0,0,0,3,0,0,6,5,0,0,0,1,0,0,0,0,3];
 const d=JSON.stringify(demo);
 assert.equal(run('model('+d+').prob'),50);
@@ -31,6 +31,11 @@ const rec=[...demo];rec[7]=rec[16]=1;rec[8]=rec[17]=0;rec[20]=2;assert.equal(run
 const missing=[...demo];missing[19]=3;assert.equal(run('model('+JSON.stringify(missing)+').prob??null'),null);
 assert.equal(run('skipValue(12,'+d+')'),6);
 assert.equal(run('skipValue(13,'+d+')'),5);
+const unknownCase=[4,6,4,7,6,5,7,8,5,4,6,4,7,6,5,7,8,5,4,4,6,4,5];
+assert.equal(run('eligiblePair('+JSON.stringify(unknownCase)+')'),false);
+assert.equal(run('model('+JSON.stringify(unknownCase)+').prob??null'),null);
+assert.equal(run('skipValue(7,'+JSON.stringify(unknownCase)+')'),8);
+assert.equal(run('skipValue(20,'+JSON.stringify(unknownCase)+')'),6);
 assert.deepEqual(run('predictiveCross([0,1,0],[0,1,0])'),[.25,.5,.25]);
 assert.deepEqual(run('predictiveCross([1,0,0],[0,1,0])'),[.5,.5,0]);
 close(run('conditionalNegative(.5,.99,.99)'),.01);
