@@ -7,6 +7,9 @@ on:
     paths:
       - 'public-educational-pilot-*'
       - 'nalia-integrated-genetics.js'
+      - 'nalia-current-pilot.html'
+      - 'nalia-research/native-pilot-analysis.html'
+      - 'nalia-research/verify-*'
       - '.github/workflows/nalia-public-pilot-validation.yml'
   workflow_dispatch:
 permissions:
@@ -36,3 +39,32 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Real Chromium desktop and mobile regression
         run: python public-educational-pilot-browser-test.py
+      - name: Native integrated numerical and branch regression
+        run: |
+          set -o pipefail
+          mkdir -p verification-results
+          node nalia-research/verify-native-pilot.cjs | tee verification-results/javascript.json
+      - name: Independent integrated R reference
+        run: |
+          set -o pipefail
+          Rscript nalia-research/verify-integrated-genetics.R | tee verification-results/R.txt
+      - name: Independent integrated GNU Octave reference
+        run: |
+          set -o pipefail
+          octave --no-gui --quiet nalia-research/verify-integrated-genetics.m | tee verification-results/Octave.txt
+      - name: Native browser and analytics regression
+        run: |
+          set -o pipefail
+          python nalia-research/verify-native-browser.py | tee verification-results/browser.txt
+      - name: Record environment and SHA256
+        if: always()
+        run: |
+          mkdir -p verification-results
+          { echo "Commit: $(git rev-parse HEAD)"; node --version; Rscript --version; octave --version; python --version; python -m pip show playwright; } > verification-results/environment.txt 2>&1
+          sha256sum nalia-current-pilot.html nalia-integrated-genetics.js nalia-research/native-pilot-analysis.html nalia-research/verify-native-pilot.cjs nalia-research/verify-native-browser.py nalia-research/verify-integrated-genetics.R nalia-research/verify-integrated-genetics.m > verification-results/SHA256SUMS.txt
+      - name: Archive synthetic verification outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NALIA-native-verification
+          path: verification-results
