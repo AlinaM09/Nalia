@@ -31,6 +31,12 @@ const rec=[...demo];rec[7]=rec[16]=1;rec[8]=rec[17]=0;rec[20]=2;assert.equal(run
 const missing=[...demo];missing[19]=3;assert.equal(run('model('+JSON.stringify(missing)+').prob??null'),null);
 assert.equal(run('skipValue(12,'+d+')'),6);
 assert.equal(run('skipValue(13,'+d+')'),5);
+const ev=run('publicEvidence('+d+',model('+d+'))');assert.equal(ev.mode,'molecular');close(ev.values[4].projection,27.89);
+const parent=[...demo];parent[0]=0;parent[6]=6;parent[19]=3;parent[20]=4;
+assert.equal(run('publicEvidence('+JSON.stringify(parent)+',model('+JSON.stringify(parent)+')).mode'),'parent-reference');
+const two=[...parent];two[9]=0;assert.equal(run('publicEvidence('+JSON.stringify(two)+',model('+JSON.stringify(two)+')).mode'),'context-only');
+const selected=[...demo];selected[21]=1;assert.notEqual(run('publicEvidence('+JSON.stringify(selected)+',model('+JSON.stringify(selected)+')).mode'),'molecular');
+const donors=[...demo];donors[18]=3;assert.notEqual(run('publicEvidence('+JSON.stringify(donors)+',model('+JSON.stringify(donors)+')).mode'),'molecular');
 const unknownCase=[4,6,4,7,6,5,7,8,5,4,6,4,7,6,5,7,8,5,4,4,6,4,5];
 assert.equal(run('eligiblePair('+JSON.stringify(unknownCase)+')'),false);
 assert.equal(run('model('+JSON.stringify(unknownCase)+').prob??null'),null);
