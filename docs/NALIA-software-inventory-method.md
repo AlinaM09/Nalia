@@ -21,3 +21,7 @@ Execution status: consult CI results and artifacts; no PASS asserted in this fil
 ## Executed reference build — 13 December 2026
 
 Run https://github.com/AlinaM09/Nalia/actions/runs/49168124009 succeeded. Artifact https://github.com/AlinaM09/Nalia/actions/runs/49168124009/artifacts/16699085683 was downloaded and inspected. SPDX-2.3: 222 entries, 182 Debian packages, 25 R packages and 6 hosted Python packages (inventory scopes overlap). All 17 files in SHA256SUMS were independently rehashed and matched. 31 entries report licenseDeclared=NOASSERTION; 23 have corresponding Debian copyright files. 199 entries report licenseConcluded=NOASSERTION. No clearance is inferred. The remaining declared-license metadata gaps include six Simple Launcher entries, Python 3.12.8 and the local image entry. The actual deployment has not been independently reconciled.
+
+## Reconciliation of NOASSERTION entries, 14 December 2026
+
+See [the reconciliation report](NALIA-spdx-missing-license-reconciliation-2026-12-14.md) and [the individual register](NALIA-spdx-missing-license-reconciliation-2026-12-14.csv). Six of six vendored Windows executables match pip 24.3.1 by SHA-256. CPython's exact-version license is documented and the image root is classified as aggregate. All 31 entries have an identified evidence category; full binary redistribution clearance is not asserted.
