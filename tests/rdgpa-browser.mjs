@@ -49,6 +49,14 @@ for(const [name,engine,settings] of [
   await Promise.all([page.waitForURL(canonical),canonicalButton.click()]);
   await page.locator('#next').waitFor({state:'visible'});
   assert.equal(await page.locator('iframe').count(),0);
+   await page.locator('#demo').click();
+   assert.match(await page.locator('#dash h2').innerText(),/70 de ani/);
+   assert.equal(await page.locator('#dash .value').innerText(),'13,02%');
+   await page.locator('#dash details summary').click();
+   assert.match(await page.locator('#dash table').innerText(),/27,89%/);
+   assert.equal(await page.locator('#public-curve svg').count(),1);
+   await page.locator('#end').click();
+   await page.locator('#next').waitFor({state:'visible'});
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),page.getByRole('link',{name:'Acasă – interfața principală NALIA'}).click()]);
   await page.locator('#nalia-home-cover').waitFor({state:'visible'});
   // Verify that the obsolete internal entry also redirects in the unmodified app.
@@ -148,29 +156,38 @@ for(const [name,engine,settings] of [
   const production=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   assert(production?.ok(),'Return to unmodified production index');
   await nav('motion');
-  const stageImage=page.locator('#embStageImage'), chapterButtons=page.locator('#embchapters button');
-  await stageImage.waitFor({state:'visible',timeout:30000});
-  assert.equal(await chapterButtons.count(),16);
-  const seen=new Set();
-  for(let i=0;i<16;i++){
-   await chapterButtons.nth(i).click();
-   assert.equal(await stageImage.getAttribute('data-stage'),String(i));
-   assert.equal(await chapterButtons.nth(i).getAttribute('aria-pressed'),'true');
-   assert((await stageImage.getAttribute('alt'))?.length>8);
-   const src=await stageImage.getAttribute('src'); assert(src); assert(!seen.has(src),'Duplicate stage image '+i); seen.add(src);
-   await page.waitForFunction(()=>{const el=document.getElementById('embStageImage');return el.complete&&el.naturalWidth>0;},null,{timeout:30000});
-   assert(await stageImage.isVisible(),'Image unavailable for stage '+i);
-  }
-  await page.locator('#resetemb').click();
-  assert.equal(await stageImage.getAttribute('data-stage'),'0');
-  await page.locator('#embslider').fill('7');
-  assert.equal(await stageImage.getAttribute('data-stage'),'7');
-  await page.locator('#resetemb').click();
-  await page.locator('#playemb').click();
-  await page.waitForFunction(()=>document.getElementById('embStageImage').dataset.stage==='1',null,{timeout:12000});
-  await page.locator('#pauseemb').click();
-  assert.equal(await stageImage.getAttribute('data-stage'),'1');
-  console.log(name+': PASS – 16 distinct decoded embryology illustrations, chapters, slider, auto advance, pause, restart');
+  // Romanian production atlas supersedes the hidden legacy 16-stage panel.
+   await page.evaluate(()=>document.documentElement.lang='ro');
+   const emb=page.locator('#nalia-embriologie'), pick=emb.locator('#pick'), stageImage=emb.locator('#photo');
+   await emb.waitFor({state:'visible',timeout:30000});
+   assert.equal(await pick.locator('option').count(),43);
+   const titles=new Set(), sources=new Set();
+   for(let i=0;i<43;i++){
+    await pick.selectOption(String(i));
+    assert.equal(await emb.locator('#count').innerText(),(i+1)+' / 43');
+    assert.equal(await emb.locator('#range').inputValue(),String(i));
+    const title=await emb.locator('#heading h2').innerText();assert(title.trim());assert(!titles.has(title),'Duplicate stage title: '+title);titles.add(title);
+    assert((await emb.locator('#copy').innerText()).trim().length>20);
+    const gallery=emb.locator('#gallery button');
+    for(let k=0;k<await gallery.count();k++){
+     if(await gallery.nth(k).isVisible())await gallery.nth(k).click();
+     if(!await stageImage.isVisible())continue;
+     assert((await stageImage.getAttribute('alt'))?.length>0);
+     await stageImage.evaluate(img=>img.decode());
+     assert(await stageImage.evaluate(img=>img.naturalWidth>0));
+     sources.add(await stageImage.getAttribute('src'));
+    }
+   }
+   assert(sources.size>=16,'Insufficient distinct decoded atlas images: '+sources.size);
+   assert(await emb.locator('#next').isDisabled());
+   await pick.selectOption('0');assert(await emb.locator('#prev').isDisabled());
+   await emb.locator('#next').click();assert.equal(await pick.inputValue(),'1');
+   await emb.locator('#prev').click();assert.equal(await pick.inputValue(),'0');
+   await emb.locator('#range').fill('7');assert.equal(await pick.inputValue(),'7');
+   await pick.selectOption('0');await emb.locator('#play').click();
+   await pick.evaluate(el=>new Promise((resolve,reject)=>{const end=Date.now()+20000;const check=()=>{if(el.value==='1')resolve();else if(Date.now()>end)reject(Error('Auto advance did not reach stage 1'));else setTimeout(check,100)};check()}));
+   await emb.locator('#play').click();assert.equal(await pick.inputValue(),'1');
+   console.log(name+': PASS – 43 Romanian atlas stages, decoded gallery assets, navigation, slider and autoplay');
   // Verify real experimental molecular renders and optional conceptual diagrams.
   await nav('epi');
   const epiPick=page.locator('#epipick'), epiResult=page.locator('#epiresult');

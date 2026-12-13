@@ -96,8 +96,8 @@ const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
     const quick=page.locator('#nalia-home-cover button[data-nalia-target="'+id+'"]');
     if(await quick.isVisible()) await quick.click();
     else {
-     await page.locator('#nalia-cover-nav button[data-nalia-category="modules"]').click();
-     await page.locator('#nalia-dialog-options button').filter({hasText:await tab.innerText()}).click();
+     await page.locator('#nalia-home-cover button[data-nalia-category="modules"]').click();
+     await page.locator('#nalia-dialog-options').getByRole('button',{name:(await tab.textContent()).trim(),exact:true}).click();
     }
    }
    await page.locator('#'+id).waitFor({state:'visible'});
@@ -105,29 +105,38 @@ const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
 
 if(suite==='embryology'){
   await nav('motion');
-  const stageImage=page.locator('#embStageImage'), chapterButtons=page.locator('#embchapters button');
-  await stageImage.waitFor({state:'visible',timeout:30000});
-  assert.equal(await chapterButtons.count(),16);
-  const seen=new Set();
-  for(let i=0;i<16;i++){
-   await chapterButtons.nth(i).click();
-   assert.equal(await stageImage.getAttribute('data-stage'),String(i));
-   assert.equal(await chapterButtons.nth(i).getAttribute('aria-pressed'),'true');
-   assert((await stageImage.getAttribute('alt'))?.length>8);
-   const src=await stageImage.getAttribute('src'); assert(src); assert(!seen.has(src),'Duplicate stage image '+i); seen.add(src);
-   await page.waitForFunction(()=>{const el=document.getElementById('embStageImage');return el.complete&&el.naturalWidth>0;},null,{timeout:30000});
-   assert(await stageImage.isVisible(),'Image unavailable for stage '+i);
-  }
-  await page.locator('#resetemb').click();
-  assert.equal(await stageImage.getAttribute('data-stage'),'0');
-  await page.locator('#embslider').fill('7');
-  assert.equal(await stageImage.getAttribute('data-stage'),'7');
-  await page.locator('#resetemb').click();
-  await page.locator('#playemb').click();
-  await page.waitForFunction(()=>document.getElementById('embStageImage').dataset.stage==='1',null,{timeout:12000});
-  await page.locator('#pauseemb').click();
-  assert.equal(await stageImage.getAttribute('data-stage'),'1');
-  console.log(name+': PASS – 16 distinct decoded embryology illustrations, chapters, slider, auto advance, pause, restart');
+  // Romanian production atlas supersedes the hidden legacy 16-stage panel.
+   await page.evaluate(()=>document.documentElement.lang='ro');
+   const emb=page.locator('#nalia-embriologie'), pick=emb.locator('#pick'), stageImage=emb.locator('#photo');
+   await emb.waitFor({state:'visible',timeout:30000});
+   assert.equal(await pick.locator('option').count(),43);
+   const titles=new Set(), sources=new Set();
+   for(let i=0;i<43;i++){
+    await pick.selectOption(String(i));
+    assert.equal(await emb.locator('#count').innerText(),(i+1)+' / 43');
+    assert.equal(await emb.locator('#range').inputValue(),String(i));
+    const title=await emb.locator('#heading h2').innerText();assert(title.trim());assert(!titles.has(title),'Duplicate stage title: '+title);titles.add(title);
+    assert((await emb.locator('#copy').innerText()).trim().length>20);
+    const gallery=emb.locator('#gallery button');
+    for(let k=0;k<await gallery.count();k++){
+     if(await gallery.nth(k).isVisible())await gallery.nth(k).click();
+     if(!await stageImage.isVisible())continue;
+     assert((await stageImage.getAttribute('alt'))?.length>0);
+     await stageImage.evaluate(img=>img.decode());
+     assert(await stageImage.evaluate(img=>img.naturalWidth>0));
+     sources.add(await stageImage.getAttribute('src'));
+    }
+   }
+   assert(sources.size>=16,'Insufficient distinct decoded atlas images: '+sources.size);
+   assert(await emb.locator('#next').isDisabled());
+   await pick.selectOption('0');assert(await emb.locator('#prev').isDisabled());
+   await emb.locator('#next').click();assert.equal(await pick.inputValue(),'1');
+   await emb.locator('#prev').click();assert.equal(await pick.inputValue(),'0');
+   await emb.locator('#range').fill('7');assert.equal(await pick.inputValue(),'7');
+   await pick.selectOption('0');await emb.locator('#play').click();
+   await pick.evaluate(el=>new Promise((resolve,reject)=>{const end=Date.now()+20000;const check=()=>{if(el.value==='1')resolve();else if(Date.now()>end)reject(Error('Auto advance did not reach stage 1'));else setTimeout(check,100)};check()}));
+   await emb.locator('#play').click();assert.equal(await pick.inputValue(),'1');
+   console.log(name+': PASS – 43 Romanian atlas stages, decoded gallery assets, navigation, slider and autoplay');
 
 }
 if(suite==='epigenetics'){
@@ -305,7 +314,7 @@ if(suite==='neurodevelopment'){
   // Home-only module menu must be visible before using the public navigation path.
   const ndHome=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   assert(ndHome?.ok(),'Atlas home HTTP '+ndHome?.status());
-  await page.locator('#nalia-cover-nav button[data-nalia-category="modules"]').waitFor({state:'visible',timeout:30000});
+  await page.locator('#nalia-home-cover button[data-nalia-category="modules"]').waitFor({state:'visible',timeout:30000});
   await nav('neurodev');
   const nd=page.locator('#nalia-neuro-atlas');
   await nd.waitFor({state:'visible',timeout:30000});
@@ -404,7 +413,28 @@ const expected='GRI-0.1.3-demo';
    await page.locator('#naliaResult').waitFor({state:'visible'});
    assert.match(await page.locator('#naliaResult').innerText(),/50%/);
   };
-  await nav('study');
+  const fixtureURL=new URL('index.html',url).href;
+  const legacyHandler=async route=>{
+   const response=await route.fetch();
+   assert(response.ok(),'Legacy fixture index must load');
+   const html=await response.text();
+   const guard=/function show\(id\)\{if\(\['study','family','risk','intergen'\]\.includes\(id\)\)\{window\.location\.assign\('nalia-family-pilot\.html(?:\?[^']*)?'\);return\}/g;
+   assert.equal([...html.matchAll(guard)].length,1,'Legacy fixture must match exactly one current redirect guard');
+   // The production stylesheet intentionally hides retired panels even after the
+   // redirect is removed. Restore visibility only in this isolated fixture;
+   // the native production navigation above remains completely unmodified.
+   const retiredStyle=/<style id="nalia-retired-analysis">[^<]*<\/style>/g;
+   assert.equal([...html.matchAll(retiredStyle)].length,1,'Legacy fixture must match exactly one retired-panel stylesheet');
+   await route.fulfill({response,body:html.replace(guard,'function show(id){').replace(retiredStyle,'')});
+  };
+  await page.route(fixtureURL,legacyHandler);
+  await page.goto(fixtureURL,{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(v=>window.naliaRDGPAInfo?.version===v,expected,{timeout:30000});
+  const legacyNav=async id=>{
+   await page.locator('#tab-'+id).evaluate(b=>b.click());
+   await page.locator('#'+id).waitFor({state:'visible'});
+  };
+  await legacyNav('study');
   // Exercise all four arm/form combinations with deterministic random bits.
   let demoCSV;
   const key={A:[1,2,2,3,0,1,2],B:[2,3,0,1,2,3,0]};
@@ -466,11 +496,12 @@ const expected='GRI-0.1.3-demo';
    await study.getByRole('button',{name:/Abandonează și șterge sesiunea|Withdraw and erase session/}).click();
    assert.equal(await study.locator('input[type=checkbox]').isChecked(),false);
   }
-  await nav('family');await fillCalc();
+  await legacyNav('family');await fillCalc();
   await calc.getByRole('button',{name:/Resetează datele|Reset data/}).click();
   assert.equal(await page.locator('#naliaResult').count(),0);
   console.log(name+': PASS – all 4 GRI arm/form paths, scoring, CSV, erasure and calculator');
-  const centralURL=new URL('gri-centralizer.html',url).href;
+  await page.unroute(fixtureURL,legacyHandler);
+   const centralURL=new URL('gri-centralizer.html',url).href;
   let centralResponse;
   for(let n=0;n<6;n++){centralResponse=await page.goto(centralURL,{waitUntil:'domcontentloaded'});if(centralResponse?.ok())break;await page.waitForTimeout(5000)}
   assert(centralResponse?.ok(),'Centralizer HTTP '+centralResponse?.status());

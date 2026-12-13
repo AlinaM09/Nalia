@@ -36,6 +36,19 @@ assert.deepEqual(ev.values.map(x=>x.age),[40,50,60,70,80]);
 assert.deepEqual(ev.values[4].carrierCI,[43.61,54.32]);assert.deepEqual(ev.values[4].noncarrierCI,[6.45,7.24]);
 [.30,1.39,4.805,13.02,27.89].forEach((p,i)=>close(ev.values[i].projection,p));
 assert.match(run('publicEvidenceHTML(publicEvidence('+d+',model('+d+')))'),/Estimarea clinică individuală a descendentului nu este disponibilă/);
+for(let i=0;i<5;i++){
+ const c=[...demo];c[22]=i;const arg=JSON.stringify(c);
+ const evAge=run('publicEvidence('+arg+',model('+arg+'))');
+ assert.equal(evAge.selectedIndex,i);
+ const h=run('publicEvidenceHTML(publicEvidence('+arg+',model('+arg+')))');
+ assert.match(h,new RegExp('Proiecție de cohortă până la '+(40+10*i)+' de ani'));
+ assert.ok(h.includes('<div class="value">'+run('numb('+evAge.values[i].projection+')')+'%</div>'));
+}
+const only=[...demo];only[22]=5;const onlyArg=JSON.stringify(only);
+assert.doesNotMatch(run('publicEvidenceHTML(publicEvidence('+onlyArg+',model('+onlyArg+')))'),/public-curve|27,89%|class="value"/);
+const noAge=[...demo];noAge[22]=7;const noAgeArg=JSON.stringify(noAge);
+assert.equal(run('publicEvidence('+noAgeArg+',model('+noAgeArg+')).selectedIndex'),null);
+assert.doesNotMatch(run('publicEvidenceHTML(publicEvidence('+noAgeArg+',model('+noAgeArg+')))'),/class="value"/);
 const omitted=[...demo];omitted[4]=7;omitted[5]=5;assert.equal(run('model('+JSON.stringify(omitted)+').prob'),50);
 const invalid=[...demo];invalid[5]=6;assert.equal(run('model('+JSON.stringify(invalid)+').prob??null'),null);
 const ambiguousDonors=[...demo];ambiguousDonors[18]=3;assert.equal(run('model('+JSON.stringify(ambiguousDonors)+').prob??null'),null);
