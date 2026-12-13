@@ -6,7 +6,7 @@ const atlas={"LRRK2": {"info": ["Kinaza LRRK2", "Trafic vezicular", "Autozomal d
 const style=document.createElement('style');style.textContent=`#genes.gaRO *{box-sizing:border-box}#genes.gaRO{--ink:#49333a;--gold:#865e17;--wine:#73394e;--edge:#decac1;--paper:#fffaf6;--rose:#f7e9e7}#genes.gaRO{color:var(--ink);font:20px/1.53 "Times New Roman",Times,"Liberation Serif",serif}#genes.gaRO h1,#genes.gaRO h2,#genes.gaRO h3{font-family:Georgia,"Noto Serif",serif;font-weight:600;line-height:1.22;color:var(--gold);text-wrap:balance}#genes.gaRO h1{font-size:clamp(28px,4vw,43px);margin:15px 0 12px}#genes.gaRO h2{font-size:clamp(25px,3vw,34px);margin:7px 0 14px}#genes.gaRO h3{font-size:clamp(21px,2.1vw,25px);margin:0 0 12px}#genes.gaRO p{margin:0 0 .85em;max-width:84ch}#genes.gaRO .brand,#genes.gaRO .tag{font-size:15px;text-transform:uppercase;letter-spacing:.11em;color:var(--wine)}#genes.gaRO .brand span{padding:0 10px;color:#b38d75}#genes.gaRO #geneChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px 0 24px;border-bottom:1px solid var(--edge)}#genes.gaRO button{cursor:pointer;background:var(--paper);color:var(--wine);font:inherit;border:1px solid #cba7a7;border-radius:10px;padding:10px 16px}#genes.gaRO #geneChoices button{font-weight:bold;letter-spacing:.04em}#genes.gaRO button:is(:focus-visible,:hover),#genes.gaRO a:focus-visible,#genes.gaRO summary:focus-visible{outline:2px solid #ae7887;outline-offset:3px}#genes.gaRO #geneChoices button[aria-pressed=true]{color:white;background:var(--wine);border-color:var(--wine)}#genes.gaRO .gaHeading{padding:25px 0 7px}#genes.gaRO .meta{color:var(--wine);font-size:18px}#genes.gaRO .mechanism{display:grid;grid-template-columns:1fr 1.05fr;gap:32px;align-items:start;margin:17px 0 28px}#genes.gaRO figure{margin:0;border:1px solid var(--edge);background:white;overflow:hidden;border-radius:15px}#genes.gaRO .zoom{display:block;width:100%;padding:14px;border:0;background:white;cursor:zoom-in;text-align:right}#genes.gaRO .zoom img{width:100%;max-height:430px;object-fit:contain;display:block}#genes.gaRO .zoom span{display:inline-block;margin:7px 0 0;font-size:16px;text-decoration:underline;text-underline-offset:3px}#genes.gaRO figcaption{padding:16px 21px;background:var(--paper);line-height:1.46;font-size:17px}#genes.gaRO figcaption b,#genes.gaRO figcaption small{display:block;color:var(--wine)}#genes.gaRO figcaption b{font-size:19px;margin-bottom:5px}#genes.gaRO figcaption small{margin-top:10px;font-size:15px}#genes.gaRO a{color:var(--wine);text-underline-offset:3px;overflow-wrap:anywhere}#genes.gaRO .gaFamily{padding:22px 26px;background:var(--rose);border-left:3px solid #b77c87;margin:24px 0 30px}#genes.gaRO .gaFamily p{margin:0}#genes.gaRO .map{overflow-x:auto;background:white;border-radius:12px;border:1px solid var(--edge)}#genes.gaRO .map svg{width:100%;min-width:685px}#genes.gaRO .mapnote,#genes.gaRO footer{font-size:17px;margin-top:12px}#genes.gaRO footer{padding-top:18px;border-top:1px solid var(--edge);margin-top:26px}#genes.gaRO .links{display:flex;flex-wrap:wrap;gap:7px 20px}#genes.gaRO #gaLarge{background:white;border:0;border-radius:15px;width:95vw;max-width:95vw;max-height:94vh;padding:14px}#genes.gaRO #gaLarge::backdrop{background:#31202acf}#genes.gaRO #gaLarge form{position:sticky;top:0;text-align:right;z-index:2}#genes.gaRO #gaLarge button{background:var(--wine);color:white}#genes.gaRO #gaLarge img{width:100%;max-width:100%;max-height:78vh;display:block;margin:auto;object-fit:contain;cursor:zoom-in}#genes.gaRO #gaLarge.full img{width:auto;max-height:none;max-width:none;cursor:zoom-out}
 @media(max-width:780px){#genes.gaRO{font-size:18px}#genes.gaRO #geneChoices{grid-template-columns:repeat(3,1fr);gap:7px}#genes.gaRO #geneChoices button{padding:9px 3px}#genes.gaRO .mechanism{grid-template-columns:1fr;gap:7px}#genes.gaRO .brand,#genes.gaRO .tag{font-size:13px}#genes.gaRO .gaFamily{padding:18px}#genes.gaRO .meta{font-size:17px}#genes.gaRO #gaLarge form{position:sticky;left:0}}
 
-#genes:not(.gaRO) .gaBlock,#genes.gaRO>label[for=gene],#genes.gaRO>#gene,#genes.gaRO #gdesc,#genes.gaRO #gname,#genes.gaRO>.tile+.muted{display:none!important}
+#genes:not(.gaRO) .gaBlock,#genes.gaRO #gdesc,#genes.gaRO #gname,#genes.gaRO>.tile+.muted{display:none!important}
 #genes.gaRO #geneContent section,#genes.gaRO #geneContent article{display:block;min-width:0;border-radius:0;box-shadow:none}
 #genes.gaRO #geneContent section:not(.gaFamily){padding:0;margin:0;border:0;background:transparent}
 #genes.gaRO #geneContent p,#genes.gaRO #geneContent figcaption,#genes.gaRO #gaPost p,#genes.gaRO .gaBlock a{font-family:"Times New Roman",Times,serif;line-height:1.52}
@@ -14,7 +14,7 @@ const style=document.createElement('style');style.textContent=`#genes.gaRO *{box
 #genes.gaRO .mechanism>*{min-width:0}
 #genes.gaRO #geneChoices button{min-width:0}
 #genes.gaRO #geneAtlasImage{overflow-x:auto!important}
-#genes.gaRO #geneAtlasImage svg{min-width:685px}
+#genes.gaRO #gene{margin:12px 0 0 14px;font:inherit}
 #genes.gaRO #gaLarge:not([open]){display:none}
 #genes.gaRO #gaLarge.full img{max-width:none!important;max-height:none!important}
 #genes.gaRO #gaPost{padding-top:18px;border-top:1px solid var(--edge);margin-top:24px}
@@ -61,13 +61,17 @@ buttons.onclick=e=>{const b=e.target.closest('button');if(b){picker.value=b.data
 content.onclick=e=>{const b=e.target.closest('.zoom');if(b){const img=large.querySelector('img');img.src=b.querySelector('img').src;img.alt=b.querySelector('img').alt;large.classList.remove('full');large.showModal();large.scrollTo(0,0)}};
 large.querySelector('img').onclick=()=>large.classList.toggle('full');
 
+const label=root.querySelector('label[for=gene]');
+const start=document.createComment('gene selection');label.before(start);
+picker.addEventListener('change',()=>{if(root.classList.contains('gaRO')&&picker.matches(':focus')){buttons.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});buttons.scrollIntoView({block:'center'})}});
 let current='';
 window.naliaGeneticProfile=(k,language)=>{
  const show=language==='ro'&&!!atlas[k];
  root.classList.toggle('gaRO',show);
- if(!show){if(large.open)large.close();return}
- if(!geneAtlasCache.has(k))geneAtlasCache.set(k,atlas[k].tx);
+ if(!show){if(large.open)large.close();if(picker.previousElementSibling===label&&picker===root.lastElementChild)start.after(label,picker);return}
+ if(picker!==root.lastElementChild)root.append(label,picker);
  if(current!==k){render(k);current=k}
 };
+window.naliaSavedTranscript=k=>atlas[k]?.tx;
 if(!root.hidden)gene();
 })();
