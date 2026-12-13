@@ -58,19 +58,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 
-/* Replace the legacy study entry everywhere, preserving its archived code. */
+/* Single canonical, local questionnaire route. Preserve the archived study code. */
 (()=>{
 'use strict';
-const destination='nalia-family-pilot.html';
+const destination='nalia-current-pilot.html?v=20261213-original2';
 function setup(){
- const tab=document.getElementById('tab-study');
- if(!tab)return;
  const title=()=>document.documentElement.lang==='ro'?'Chestionar FIV–Parkinson — istoricul familial':'IVF–Parkinson family history questionnaire';
- function route(e){e.preventDefault();e.stopImmediatePropagation();window.location.assign(destination);}
- tab.addEventListener('click',route,true);
- const rename=()=>{if(tab.textContent!==title())tab.textContent=title();};
+ function route(e){
+   if(e.target.closest?.('#tab-study')){e.preventDefault();e.stopImmediatePropagation();window.location.assign(destination);}
+ }
+ document.addEventListener('click',route,true);
+ const rename=()=>{const tab=document.getElementById('tab-study');if(tab&&tab.textContent!==title())tab.textContent=title();};
  rename();
- new MutationObserver(rename).observe(tab,{childList:true,characterData:true,subtree:true});
  new MutationObserver(rename).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
