@@ -9,22 +9,22 @@
 <label>2. Vârstă de referință fictivă (ani)<input id="age" type="number" min="18" max="100" step="1" value="70" required></label>
 <label>3. Penetranță ipotetică până la acea vârstă (%)<input id="pen" type="number" min="0" max="100" step=".1" value="30" required></label>
 <label>4. Probabilitate ipotetică de naștere vie per ciclu FIV (%)<input id="ivf" type="number" min="0" max="100" step=".1" value="40" required></label>
-<label>5. Dovadă fictivă privind genotipul țintă<select id="evidence"><option value="none">Fără rezultat suplimentar</option><option value="positive">Rezultat pozitiv fictiv</option><option value="negative">Rezultat negativ fictiv</option></select></label></div>
-<p class="muted">Valorile 30%, 40% și caracteristicile testului (sensibilitate și specificitate 90%) sunt alegeri demonstrative, nu valori clinice sau date CDC. Dovezile ipotetice nu reprezintă un raport PGT-M. FIV este modelată fără selecție genetică, cu aceeași probabilitate de naștere vie indiferent de genotip.</p><button type="submit">Calculează scenariul</button><button type="reset" class="secondary">Resetează</button></form></section>
+<label>5. Dovadă fictivă privind genotipul țintă<select id="evidence"><option value="none">Fără rezultat suplimentar</option><option value="positive">Rezultat pozitiv fictiv</option><option value="negative">Rezultat negativ fictiv</option></select></label><div id="test-params" hidden><label>Sensibilitate ipotetică (%)<input id="sens" type="number" min="0" max="100" step=".1" value="90" required disabled></label><label>Specificitate ipotetică (%)<input id="spec" type="number" min="0" max="100" step=".1" value="90" required disabled></label></div></div><p id="calc-error" role="alert"></p>
+<p class="muted">Valorile inițiale (30%, 40%, sensibilitate și specificitate 90%) sunt ipoteze demonstrative, nu estimări clinice. Caracteristicile dovezii fictive se pot modifica. Dovezile ipotetice nu reprezintă un raport PGT-M. FIV este modelată fără selecție genetică, cu aceeași probabilitate de naștere vie indiferent de genotip.</p><button type="submit">Calculează scenariul</button><button type="reset" class="secondary">Resetează</button></form></section>
 <div id="results" aria-live="polite">
 <section><h2>2. Genealogia pe trei generații</h2><div id="pedigree"></div><p id="ped-note" class="muted"></p></section>
 <section><h2>3. Probabilități condiționale</h2><div class="grid" id="metrics"></div><p id="interpretation"></p></section>
 <section><h2>4. Grafic unic de sensibilitate</h2><svg id="chart" viewBox="0 0 640 320" role="img" aria-labelledby="charttitle"><title id="charttitle">Probabilitatea comună în funcție de penetranța ipotetică</title></svg><p class="muted">Axa orizontală: penetranța ipotetică până la vârsta selectată. Axa verticală: probabilitatea evenimentului comun. Graficul variază parametrul matematic, nu estimează evoluția clinică cu vârsta.</p></section>
 <section><h2>5. Verificare Monte Carlo</h2><p id="mc-summary"></p><table><thead><tr><th>Eveniment</th><th>Analitic</th><th>Simulat</th><th>Diferență (pp)</th></tr></thead><tbody id="mc-table"></tbody></table><p class="muted">Generator pseudorandom cu seed fix; diferența dintre estimarea analitică și simulare reprezintă eroare de eșantionare, nu validare clinică.</p></section>
 <section><h2>6. Reproductibilitate</h2><p>P(G | E) = P(E | G)P(G) / [P(E | G)P(G) + P(E | ¬G)(1 − P(G))]. P(G ∩ M | E) = P(G | E) × P(M | G). În ipoteza de independență declarată, P(B ∩ G ∩ M | E) = P(B) × P(G | E) × P(M | G). G = genotip țintă; M = manifestare până la vârsta de referință; B = naștere vie.</p><button id="print" type="button">Imprimă / salvează PDF</button><button id="export" class="secondary" type="button">Export JSON sintetic</button><button id="code" class="secondary" type="button">Export algoritm JS</button></section>
-</div><footer>Versiune staging-0.1.0 · fără date empirice · fără validare clinică. Componenta este separată de GRI/CRS și de manuscrisul FIV.</footer>
-</main><script id="kernel">function kernel(prior,penetrance,ivf,evidence){
- for(const p of [prior,penetrance,ivf]) if(!Number.isFinite(p)||p<0||p>1)throw Error("Invalid probability");
+</div><footer>Versiune staging-0.2.0 · fără date empirice · fără validare clinică. Componenta este separată de GRI/CRS și de manuscrisul FIV.</footer>
+</main><script id="kernel">function kernel(prior,penetrance,ivf,evidence,sensitivity=.9,specificity=.9){
+ for(const p of [prior,penetrance,ivf,sensitivity,specificity]) if(!Number.isFinite(p)||p<0||p>1)throw Error("Invalid probability");
  if(!["none","positive","negative"].includes(evidence))throw Error("Invalid evidence");
- const sensitivity=.9,specificity=.9;
  const a=evidence==="positive"?sensitivity:evidence==="negative"?1-sensitivity:1;
  const b=evidence==="positive"?1-specificity:evidence==="negative"?specificity:1;
  const denominator=prior*a+(1-prior)*b;
+ if(denominator===0)throw Error("Dovada selectată are probabilitate zero în acest model; actualizarea bayesiană nu este definită.");
  const posterior=prior*a/denominator;
  return {prior,posterior,penetrance,ivf,joint:posterior*penetrance,ivfJoint:posterior*penetrance*ivf,sensitivity,specificity};
 }
@@ -55,10 +55,12 @@ function drawChart(r){
  const series=[[r.prior,"#8a7888","7 5","Anterior"],[r.posterior,"#8c405c","","Posterior"],[r.posterior*r.ivf,"#ad795a","","Naștere vie × posterior"]];
  series.forEach(([p,c,d,l],i)=>{s.append(svg("line",{x1:x(0),y1:y(0),x2:x(1),y2:y(p),stroke:c,"stroke-width":3,"stroke-dasharray":d}),svg("circle",{cx:x(r.penetrance),cy:y(p*r.penetrance),r:5,fill:c}),svg("line",{x1:62+i*185,y1:300,x2:86+i*185,y2:300,stroke:c,"stroke-width":3,"stroke-dasharray":d}),svg("text",{x:92+i*185,y:304,"font-size":11,fill:"#442f36"},l))});
 }
+function syncEvidence(){const active=$("evidence").value!=="none";$("test-params").hidden=!active;$("sens").disabled=!active;$("spec").disabled=!active}
 function recalc(){
+ snapshot=null;$("results").hidden=true;$("calc-error").textContent="";syncEvidence();
  if(!$("form").reportValidity())return;
  const model=$("model").value,m=models[model],age=+$("age").value,pen=+$("pen").value/100,ivf=+$("ivf").value/100,evidence=$("evidence").value;
- const r=kernel(m.prior,pen,ivf,evidence),mc=simulation(r);
+ let r;try{r=kernel(m.prior,pen,ivf,evidence,evidence==="none"?.9:+$("sens").value/100,evidence==="none"?.9:+$("spec").value/100)}catch(e){$("calc-error").textContent=e.message;return}const mc=simulation(r);
  $("pedigree").replaceChildren();
  m.rows.forEach((items,i)=>{const p=node("p","Generația "+(i+1),$("pedigree"));p.style.fontWeight="600";const g=node("div","",$("pedigree"));g.className="grid";items.forEach(v=>{const box=node("div",v,g);box.className="metric"});if(i<2)node("p","↓",$("pedigree")).style.textAlign="center"});
  $("ped-note").textContent=m.note;
@@ -66,8 +68,8 @@ function recalc(){
  $("interpretation").textContent="La vârsta fictivă de "+age+" ani, evenimentul comun genotip țintă și manifestare are probabilitatea "+fmt(r.joint)+" sub ipotezele introduse. Aceasta exclude manifestarea din alte cauze și nu este riscul total de Parkinson. Evenimentul comun cu nașterea vie este "+fmt(r.ivfJoint)+" per ciclu FIV, numai sub independența declarată.";
  drawChart(r);$("mc-summary").textContent=mc.n.toLocaleString("ro-RO")+" simulări sintetice · seed "+mc.seed;
  $("mc-table").replaceChildren();for(const [key,label,a] of [["genotype","Genotip țintă",r.posterior],["joint","Genotip și manifestare",r.joint],["birth","Naștere vie",r.ivf],["ivfJoint","Naștere vie, genotip și manifestare",r.ivfJoint]]){const tr=node("tr","",$("mc-table"));[label,fmt(a),fmt(mc[key]),(100*(mc[key]-a)).toFixed(3)].forEach(v=>node("td",v,tr))}
- snapshot={version:"staging-0.1.0",synthetic:true,model,age,evidence,assumptions:{hypothetical:true,independence:true,embryoSelection:false},analytic:r,simulation:mc};
+ $("results").hidden=false;snapshot={version:"staging-0.2.0",synthetic:true,model,age,evidence,assumptions:{hypothetical:true,independence:true,embryoSelection:false},analytic:r,simulation:mc};
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("form").addEventListener("submit",e=>{e.preventDefault();recalc()});$("form").addEventListener("reset",()=>setTimeout(recalc,0));$("form").addEventListener("input",()=>{$("results").hidden=true;snapshot=null});$("form").addEventListener("submit",()=>{if(snapshot)$("results").hidden=false});$("form").addEventListener("reset",()=>setTimeout(()=>{$("results").hidden=!snapshot},0));$("print").onclick=()=>window.print();$("export").onclick=()=>{if(snapshot)download("NALIA-synthetic-scenario.json",JSON.stringify(snapshot,null,2),"application/json")};$("code").onclick=()=>download("NALIA-staging-algorithms.js",$("kernel").textContent,"text/javascript");recalc();
+$("form").addEventListener("submit",e=>{e.preventDefault();recalc()});$("form").addEventListener("reset",()=>setTimeout(recalc,0));$("form").addEventListener("input",()=>{syncEvidence();$("results").hidden=true;snapshot=null;$("calc-error").textContent=""});$("form").addEventListener("submit",()=>{if(snapshot)$("results").hidden=false});$("form").addEventListener("reset",()=>setTimeout(()=>{$("results").hidden=!snapshot},0));$("print").onclick=()=>window.print();$("export").onclick=()=>{if(snapshot)download("NALIA-synthetic-scenario.json",JSON.stringify(snapshot,null,2),"application/json")};$("code").onclick=()=>download("NALIA-staging-algorithms.js",$("kernel").textContent,"text/javascript");recalc();
 </script></body></html>
