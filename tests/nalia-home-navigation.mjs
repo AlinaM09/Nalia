@@ -34,6 +34,23 @@ try {
    assert.equal(await page.evaluate(()=>window.scrollY),0);
    console.log('PASS',id);
   }
+  // Analysis must open the current questionnaire, not the independent GRI experiment.
+  await page.locator('[data-nalia-category="analysis"]').click();
+  const pilot=page.locator('#nalia-analysis-current-pilot');
+  await pilot.waitFor({state:'visible'});
+  assert.equal(await pilot.count(),1);
+  assert.equal(await page.locator('#nalia-dialog-options button').evaluateAll(bs=>bs.some(b=>b.textContent.trim()===document.getElementById('tab-study').textContent.trim())),false);
+  await page.locator('#nalia-dialog-close').click();
+  await page.locator('[data-nalia-category="research"]').click();
+  assert.equal(await page.locator('#nalia-dialog-options button').evaluateAll(bs=>bs.some(b=>b.textContent.trim()===document.getElementById('tab-study').textContent.trim())),true);
+  await page.locator('#nalia-dialog-close').click();
+  await page.locator('[data-nalia-category="analysis"]').click();
+  const expectedPilot='https://nalia-pilot-educational-am.curvedguide.chatgpt.site/';
+  await page.route(expectedPilot,route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Pilot route stub</title>'}));
+  await Promise.all([page.waitForURL(expectedPilot),pilot.click()]);
+  await page.unroute(expectedPilot);
+  await visit('index.html');
+  console.log('PASS Analysis → current pilot URL; Research → separate GRI');
   await page.locator('#tab-epi').evaluate(b=>b.click());
   await page.evaluate(()=>document.documentElement.lang='en');
   await link.getByText('Home',{exact:true}).waitFor();
