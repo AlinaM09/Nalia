@@ -78,6 +78,9 @@ for(const [name,engine,settings] of [
     await plainPage.locator('#next').click();
     await plainPage.locator('#dash').waitFor({state:'visible'});
     assert.match(await plainPage.locator('#dash').innerText(),/Estimare individuală indisponibilă/);
+    assert.deepEqual(await plainPage.locator('#population-benchmark b').allTextContents(),['2%','1%']);
+    assert.equal(await plainPage.locator('#epidemiology-curve svg polyline').count(),2);
+    assert.equal(await plainPage.locator('#epidemiology-curve svg circle').count(),4);
     assert.equal(await plainPage.locator('#specialist,#scenario-a,#scenario-b,#bp-q,#nalia-advanced').count(),0);
   }finally{await plainPage.close()}
   // Research tools have a deliberately separate entry, never linked by the couple report.

@@ -28,6 +28,13 @@ assert.equal(run('fields.every((f,i)=>f.length===(i<18?common[i%9]:calc[i-18]).l
 const everyUnknown=run('fields.map((_,i)=>unknownValue(i))');
 assert.equal(run('model('+JSON.stringify(everyUnknown)+').prob??null'),null);
 assert.equal(run('publicEvidence('+JSON.stringify(everyUnknown)+',model('+JSON.stringify(everyUnknown)+')).mode'),'context-only');
+assert.deepEqual(run('familyReference'),{age:75,affected:2,controls:1});
+assert.deepEqual(run('familyAgeReference.map(r=>[r.age,r.affected,r.controls])'),[[65,1.7,1.1],[80,5.9,4.1]]);
+const generalHTML=run('publicEvidenceHTML(publicEvidence('+JSON.stringify(everyUnknown)+',model('+JSON.stringify(everyUnknown)+')))');
+assert.match(generalHTML,/id="population-benchmark"/);
+assert.match(generalHTML,/id="epidemiology-curve"/);
+assert.match(generalHTML,/Repere de grup, nu procentul personal/);
+assert.match(generalHTML,/PMC2836931/);
 assert.deepEqual(run('steps.flat().sort((a,b)=>a-b)'),Array.from({length:23},(_,i)=>i));
 const demo=[3,1,0,4,0,0,0,0,0,3,0,0,6,5,0,0,0,1,0,0,0,0,3];
 const d=JSON.stringify(demo);

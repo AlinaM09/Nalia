@@ -124,6 +124,22 @@ function skipValue(j,v){
 }
 
 // Public report: group-level evidence first; no manual scientific inputs.
+// Published epidemiological reference points, not predictions for FIV descendants.
+// Community study, PMID 8710070: cumulative incidence at 75, first-degree relatives.
+// Kin-cohort study, PMC2836931: all relatives of case probands (n=1330)
+// and relatives of controls (n=647), ages 65 and 80. Early-onset-enriched sampling.
+const familyReference={age:75,affected:2,controls:1};
+const familyAgeReference=[
+ {age:65,affected:1.7,affectedCI:[0.9,3.3],controls:1.1,controlsCI:[0.3,3.4]},
+ {age:80,affected:5.9,affectedCI:[3.7,9.3],controls:4.1,controlsCI:[1.7,9.8]}
+];
+function referenceContext(e){
+ if(!e.sourceKnown||e.affectedParents===2)return 'Ambele grupuri sunt prezentate pentru orientare; nu se atribuie un procent individual.';
+ if(e.mode==='parent-reference')return 'Istoricul declarat face relevantă comparația cu rudele de gradul I ale persoanelor afectate; aceasta nu este o estimare pentru copil.';
+ if(e.otherFamily)return 'Există cazuri în familie, dar relația de rudenie și informațiile disponibile nu permit transferarea directă a valorilor.';
+ if(e.knownNoPD)return 'Nu a fost declarat un diagnostic la părinții biologici. Grupul de control este un reper comparativ, nu o confirmare a absenței riscului.';
+ return 'Istoricul este incomplet. Niciunul dintre grupuri nu poate fi atribuit automat copilului.';
+}
 function publicEvidence(v,m){
  const sourceKnown=[0,1,2].includes(v[18]);
  const affectedParents=[v[0],v[9]].filter(x=>x===0).length;
@@ -134,7 +150,7 @@ function publicEvidence(v,m){
   const values=cohort.map((row,i)=>({age:40+10*i,carrier:row[0],carrierCI:[row[1],row[2]],noncarrier:row[3],noncarrierCI:[row[4],row[5]],projection:(row[0]+row[3])/2}));
   return {mode:'molecular',values,affectedParents,otherFamily,selectedIndex:Number.isInteger(v[22])&&v[22]>=0&&v[22]<5?v[22]:null,transmissionOnly:v[22]===5};
  }
- return {mode:sourceKnown&&affectedParents===1?'parent-reference':'context-only',affectedParents,otherFamily,knownNoPD,sourceKnown,postSelection:v[21]!==0};
+ return {mode:sourceKnown&&affectedParents===1?'parent-reference':'context-only',affectedParents,otherFamily,knownNoPD,sourceKnown,postSelection:v[21]!==0,transmissionOnly:eligiblePair(v)&&v[19]===0&&[0,5].includes(v[20])&&v[22]===5};
 }
 function publicEvidenceHTML(e){
  const study=link('https://pubmed.ncbi.nlm.nih.gov/8710070/','Studiul comunitar, 1996 (PMID 8710070)');
@@ -144,8 +160,18 @@ function publicEvidenceHTML(e){
   const selected=e.selectedIndex===null?null:e.values[e.selectedIndex];
   return '<div class="tag">Dovezi moleculare · Proiecție exploratorie</div><h2>'+(selected?'Proiecție de cohortă până la '+selected.age+' de ani':'Proiecții de cohortă în funcție de vârstă')+'</h2><p><b>Estimarea clinică individuală a descendentului nu este disponibilă.</b></p>'+(selected?'<div class="value">'+numb(selected.projection)+'%</div>':'<p>Nu ați indicat o vârstă; sunt prezentate reperele publicate fără a selecta arbitrar un orizont.</p>')+'<p><b>Scenariu matematic exploratoriu, înainte de selecția embrionară; nu reprezintă riscul personal al copilului.</b></p><p>În scenariul declarat, probabilitatea de moștenire a variantei LRRK2 G2019S este de 50%. Modelul combină incidența cumulativă estimată în cohorta publicată pentru purtători și nepurtători. Nu este o predicție clinică validată pentru copil.</p><div id="public-curve"></div><details><summary>Valori și metodă de calcul</summary><table><thead><tr><th>Vârsta</th><th>Purtători (IC 95%)</th><th>Nepurtători (IC 95%)</th><th>Proiecție teoretică</th></tr></thead><tbody>'+e.values.map(x=>'<tr><td>'+x.age+' ani</td><td>'+numb(x.carrier)+'% ('+x.carrierCI.map(numb).join('–')+'%)</td><td>'+numb(x.noncarrier)+'% ('+x.noncarrierCI.map(numb).join('–')+'%)</td><td>'+numb(x.projection)+'%</td></tr>').join('')+'</tbody></table><p>Formula: 0,5 × incidența la purtători + 0,5 × incidența la nepurtători. Valorile provin din modelul Weibull AFT al studiului, la valorile medii ale covariatelor; grupul nepurtător nu este o estimare universală pentru populația generală. Transferabilitatea între cohorta adultă și viitorul descendent nu a fost validată. Factorii poligenici, de mediu, selecția embrionară și evoluția medicală pot modifica riscul. Nu se calculează un interval de încredere individual din limitele celor două estimări.</p></details><p>Sursă: '+link('https://doi.org/10.1093/brain/awae073','Brain, 2024 · Tabelul 3')+'.</p>';
  }
- const explanation=!e.sourceKnown?'Sursele biologice ale gameților nu sunt suficient clarificate pentru o evaluare individuală.':e.affectedParents===2?'Ambii părinți biologici au un diagnostic declarat; nu se extrapolează sau însumează riscurile publicate pentru un singur părinte.':e.mode==='parent-reference'?'Un părinte biologic are un diagnostic declarat de Parkinson. Datele populaționale despre rudele de gradul I sunt relevante ca orientare, nu ca predicție individuală.':e.otherFamily?'Există antecedente familiale declarate, dar relația de rudenie cu viitorul copil și datele disponibile nu permit atribuirea unui procent individual.':e.knownNoPD?'Nu a fost declarat un diagnostic de Parkinson la părinții biologici. Aceasta nu exclude susceptibilitatea genetică sau apariția ulterioară a bolii.':'Istoricul părinților biologici este incomplet; informația necunoscută nu este echivalentă cu un diagnostic absent.';
- return '<div class="tag">Dovezi epidemiologice · Repere de grup</div><h2>Ce indică datele disponibile despre manifestarea bolii?</h2><div class="value" style="font-size:clamp(24px,4vw,36px)">Estimare individuală indisponibilă</div><p>'+explanation+'</p>'+(e.mode==='parent-reference'?'<div class="metric"><div><small>Rude de gradul I ale persoanelor cu Parkinson</small><b>2%</b>până la 75 de ani</div><div><small>Rude de gradul I ale grupului de control</small><b>1%</b>până la 75 de ani</div></div><p>Aceste valori provin din grupuri de rude, nu exclusiv din descendenți și nu dintr-o cohortă FIV. '+study+'.</p><p>Într-o altă populație, descendenții persoanelor afectate au avut un risc relativ de <b>1,86</b> (IC 95% 1,63–2,11). Acesta nu este un procent și nu se combină cu valorile studiului anterior. '+taiwan+'.</p>':'<details><summary>Consultați repere epidemiologice generale</summary><p>Într-un studiu comunitar, incidența cumulativă până la 75 de ani a fost de 2% la rudele de gradul I ale persoanelor afectate și 1% la rudele grupului de control. '+study+'. Aceste valori nu sunt atribuite automat descendentului.</p><p>În Taiwan, riscul relativ la descendenții persoanelor afectate a fost 1,86 (IC 95% 1,63–2,11). '+taiwan+'.</p></details>')+(e.postSelection?'<p>În cazul testării sau selecției embrionare, raportul laboratorului are prioritate; reperele populaționale nu descriu embrionul selectat.</p>':'')+'<p>FIV nu primește un coeficient de risc Parkinson în absența unui model validat pentru această populație.</p>';
+ if(e.transmissionOnly)return '<div class="tag">Transmitere genetică</div><h2>Transmiterea variantei familiale</h2><p>Ați ales numai transmiterea genetică. Reperele de manifestare a bolii nu sunt afișate.</p>';
+ const explanation=referenceContext(e);
+ const cohortStudy=link('https://pmc.ncbi.nlm.nih.gov/articles/PMC2836931/','Studiul kin-cohort · PMC2836931');
+ return '<div class="tag">Dovezi epidemiologice · Repere de grup</div><h2>Probabilitatea de apariție a bolii Parkinson în studiile publicate</h2>'+
+ '<p>Incidența cumulativă observată până la vârsta de '+familyReference.age+' de ani:</p><div class="metric" id="population-benchmark"><div><small>Rude de gradul I ale persoanelor cu Parkinson</small><b>'+familyReference.affected+'%</b>până la 75 de ani</div><div><small>Rude de gradul I ale grupului de control</small><b>'+familyReference.controls+'%</b>până la 75 de ani</div></div>'+
+ '<p><b>Repere de grup, nu procentul personal al viitorului copil.</b> '+explanation+' '+study+'.</p>'+
+ '<h3>Cum variază probabilitatea cumulativă odată cu vârsta?</h3><p>Comparație dintr-un alt studiu, între rudele persoanelor cu Parkinson (eșantion cu debut precoce suprareprezentat) și rudele grupului de control. Nu este o cohortă FIV.</p><div id="epidemiology-curve"></div>'+
+ '<details><summary>Valorile publicate și incertitudinea statistică</summary><table><thead><tr><th>Vârsta</th><th>Rude ale cazurilor (IC 95%)</th><th>Rude ale controalelor (IC 95%)</th></tr></thead><tbody>'+familyAgeReference.map(r=>'<tr><td>'+r.age+' ani</td><td>'+numb(r.affected)+'% ('+r.affectedCI.map(numb).join('–')+'%)</td><td>'+numb(r.controls)+'% ('+r.controlsCI.map(numb).join('–')+'%)</td></tr>').join('')+'</tbody></table><p>Valorile celor două studii sunt prezentate separat; nu sunt mediate, multiplicate sau extrapolate la descendent.</p></details><p>Sursă grafic: '+cohortStudy+'.</p>'+
+ (e.mode==='parent-reference'?'<p>Într-o altă populație, descendenții persoanelor afectate au avut un risc relativ de <b>1,86</b> (IC 95% 1,63–2,11). Nu este un procent. '+taiwan+'.</p>':'')+
+ '<p class="small"><b>Estimare individuală indisponibilă.</b> Datele nu permit un prognostic clinic personal validat; FIV nu primește un coeficient de risc inventat.</p>'+
+ (e.postSelection?'<p>În cazul testării sau selecției embrionare, raportul laboratorului are prioritate; reperele nu descriu embrionul selectat.</p>':'');
+
 }
 function report(){
  syncSkips();for(let j=0;j<23;j++)if(!Number.isInteger(v[j]))v[j]=fields[j].length;
@@ -162,6 +188,7 @@ function report(){
  <nav>${btn('Tipăriți raportul sau salvați ca PDF','paper','')}${btn('Revizuiți răspunsurile','edit','')}${btn('Încheiați și ștergeți sesiunea','end')}</nav>
  ${researchMode()?'<details><summary>Laborator științific — exclusiv cercetare</summary><p>Parametrii sunt sintetici, nu reprezintă riscul unui cuplu și nu modifică raportul.</p>'+btn('Deschideți laboratorul științific','specialist','')+'</details>':''}`);
  if(e.mode==='molecular'&&!e.transmissionOnly)$('public-curve').innerHTML=line([[burg,e.values.map(x=>x.projection)],[ochre,e.values.map(x=>x.carrier)],[teal,e.values.map(x=>x.noncarrier)]],e.values.map(x=>x.age),e.selectedIndex,60)+'<div class="keys"><span style="--ink:'+burg+'">Proiecție teoretică NALIA</span><span style="--ink:'+ochre+'">Purtători în cohortă</span><span style="--ink:'+teal+'">Nepurtători în cohortă</span></div><p class="small">Axa orizontală: vârsta în ani. Segmentele unesc exclusiv reperele publicate, fără interpolare validată.</p>';
+ if($('epidemiology-curve'))$('epidemiology-curve').innerHTML=line([[burg,familyAgeReference.map(r=>r.affected)],[teal,familyAgeReference.map(r=>r.controls)]],familyAgeReference.map(r=>r.age),null,8)+'<div class="keys"><span style="--ink:'+burg+'">Rude ale cazurilor</span><span style="--ink:'+teal+'">Rude ale controalelor</span></div><p class="small">Vârsta în ani. Liniile unesc numai cele două repere publicate; nu reprezintă o predicție continuă între ele. Intervalele de încredere sunt în tabel.</p>';
  $('paper').onclick=()=>window.print();$('edit').onclick=()=>show(1);$('end').onclick=clear;if(researchMode()&&$('specialist'))$('specialist').onclick=()=>specialistReport();
 }
 

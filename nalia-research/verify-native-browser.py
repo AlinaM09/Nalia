@@ -51,7 +51,11 @@ try:
         expect(page.locator('#dash')).to_contain_text('Estimarea clinică individuală a descendentului nu este disponibilă')
         expect(page.locator('#public-curve svg polyline')).to_have_count(3)
         assert page.locator('#app input, #app select, #app textarea').count()==0
-        page.get_by_text('Acces separat pentru specialiști și cercetători',exact=True).click()
+        assert page.locator('#specialist,#scenario-a,#scenario-b,#nalia-advanced').count()==0
+        # The research laboratory is accessible only through a separate explicit synthetic route.
+        page.goto(BASE+'nalia-family-pilot.html?mode=research')
+        page.locator('#demo').click()
+        page.get_by_text('Laborator științific — exclusiv cercetare',exact=True).click()
         page.locator('#specialist').click()
         page.locator('#nalia-advanced > summary').click()
         expect(page.locator('#mc-n')).to_have_value('100000')
@@ -66,7 +70,7 @@ try:
         expect(page.get_by_role('link',name='Evaluare independentă (specialiști)')).to_be_visible()
         assert not errors,errors
         assert not foreign,foreign
-        page.locator('#reset').click()
+        page.goto(BASE+'nalia-family-pilot.html')
         expect(page.locator('#demo')).to_be_visible()
         # No reports: three screens, ten core responses, no genotype or test-performance inputs.
         page.locator('#next').click()
@@ -82,6 +86,9 @@ try:
             page.locator('#next').click()
         expect(page.locator('h1')).to_contain_text('Probabilitatea dezvoltării bolii Parkinson')
         expect(page.locator('#dash')).to_contain_text('Estimare individuală indisponibilă')
+        assert page.locator('#population-benchmark b').all_text_contents()==['2%','1%']
+        expect(page.locator('#epidemiology-curve svg polyline')).to_have_count(2)
+        expect(page.locator('#epidemiology-curve svg circle')).to_have_count(4)
         assert page.locator('#app input, #app select, #app textarea').count()==0
         assert not errors,errors
         page.locator('#reset').click()
