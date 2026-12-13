@@ -11,13 +11,20 @@ function p = cross_ref(a,b)
   endfor
  endfor
 endfunction
-function m = posterior_ref(t,q)
+function m = posterior_ref(t,q,status=NaN(1,8),age=NaN(1,8),risk=[])
  h=[(1-q)^2,2*q*(1-q),q^2];m=zeros(8,3);z=0;
  for n=0:6560
   g=dec2base(n,3,8)-'0';
   if any(!isnan(t) & g!=t), continue; endif
   p5=cross_ref(g(1),g(2));p6=cross_ref(g(3),g(4));p7=cross_ref(g(5),g(6));
   w=prod(h(g(1:4)+1))*p5(g(5)+1)*p6(g(6)+1)*p7(g(7)+1)*p7(g(8)+1);
+  if !isempty(risk)
+   for j=find(!isnan(status))
+    assert(isfinite(age(j)) && age(j)>=0 && age(j)<=120);
+    f=risk(g(j)+1)*min(1,(age(j)/80)^3);
+    if status(j)==1, w*=f; else w*=1-f; endif
+   endfor
+  endif
   z+=w;
   for j=1:8, m(j,g(j)+1)+=w; endfor
  endfor
@@ -39,3 +46,24 @@ for a=0:2
 endfor
 assert(total==100000);
 disp("PASS: 100000 synthetic offspring; deterministic fixtures.");
+
+% Full-pedigree synthetic phenotype and impossible-evidence fixtures.
+t=NaN(1,8);status=NaN(1,8);age=NaN(1,8);risk=[.05,.3,.6];
+status(7)=1;age(7)=80;w=[.81,.18,.01].*risk;
+m=posterior_ref(t,.1,status,age,risk);assert(max(abs(m(7,:)-w/sum(w)))<1e-10);
+status(7)=0;age(7)=40;w=[.81,.18,.01].*(1-risk/8);
+m=posterior_ref(t,.1,status,age,risk);assert(max(abs(m(7,:)-w/sum(w)))<1e-10);
+for q=[0,1e-8,.001,.1,.5,.99999999,1]
+ m=posterior_ref(t,q);assert(max(abs(sum(m,2)-1))<1e-10);assert(max(abs(m(:,3)-q*q))<1e-10);
+endfor
+t(5:7)=[0,0,1];rejected=false;
+try
+ posterior_ref(t,.1);
+catch
+ rejected=true;
+end_try_catch
+assert(rejected);
+child=cross_ref(1,1);target=child(3);res=(1-.99)*target/((1-.99)*target+.99*(1-target));
+assert(abs(res-.0025/.745)<1e-12);
+disp("PASS: phenotype, rare priors, incompatible evidence and recessive PGT fixtures.");
+disp(version());
