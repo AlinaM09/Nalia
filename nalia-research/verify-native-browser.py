@@ -28,11 +28,15 @@ try:
         page.locator('#next').click()
         page.locator('#next').click()
         expect(page.locator('#err')).to_contain_text('Selectați')
-        for a,b in [(0,5),(5,9),(9,14),(14,18),(18,23)]:
-            for i in range(a,b):
+        # Reproductive context, then one adaptive screen per biological source.
+        for stage,ids in [(1,[18,21]),(2,[0,1,2,3,6,7,8,4,5]),(3,[9,10,11,12,15,16,17,13,14]),(4,[19,20,22])]:
+            for i in ids:
                 el=page.locator('#q'+str(i))
+                if i in (4,5,13,14,22) and page.locator('#optional-info').is_visible():
+                    if page.locator('#optional-info').get_attribute('open') is None:
+                        page.locator('#optional-info summary').click()
                 if el.is_visible(): el.select_option(str(answers[i]))
-            if a==9:
+            if stage==3:
                 expect(page.locator('#q12')).to_be_hidden()
                 expect(page.locator('#q13')).to_be_hidden()
                 page.select_option('#q10','1')
@@ -43,6 +47,8 @@ try:
             page.locator('#next').click()
         expect(page.locator('h1')).to_contain_text('Transmitere genetică')
         expect(page.locator('#app')).to_contain_text('50%')
+        expect(page.locator('#mc-n')).to_be_hidden()
+        page.locator('#nalia-advanced > summary').click()
         expect(page.locator('#mc-n')).to_have_value('100000')
         page.locator('#mc-run').click()
         expect(page.locator('#mc-out')).not_to_be_empty()
@@ -57,7 +63,28 @@ try:
         assert not foreign,foreign
         page.locator('#reset').click()
         expect(page.locator('#demo')).to_be_visible()
+        # No reports: three screens, ten core responses, no genotype or test-performance inputs.
+        page.locator('#next').click()
+        page.select_option('#q18','4')
+        page.select_option('#q21','4')
+        page.locator('#next').click()
+        for base in (0,9):
+            for i,answer in [(0,'4'),(1,'6'),(2,'4'),(6,'7')]:
+                page.select_option('#q'+str(base+i),answer)
+            expect(page.locator('#q'+str(base+3))).to_be_hidden()
+            expect(page.locator('#q'+str(base+7))).to_be_hidden()
+            expect(page.locator('#q'+str(base+8))).to_be_hidden()
+            page.locator('#next').click()
+        expect(page.locator('h1')).to_contain_text('Transmitere genetică')
+        expect(page.locator('#dash')).to_contain_text('Nedeterminată')
+        expect(page.locator('#mc-n')).to_be_hidden()
+        expect(page.locator('#bp-q')).to_be_hidden()
+        expect(page.locator('#cal-data')).to_be_hidden()
+        assert not errors,errors
+        page.locator('#reset').click()
         page.locator('#demo').click()
+        expect(page.locator('#mc-n')).to_be_hidden()
+        page.locator('#nalia-advanced > summary').click()
         expect(page.locator('#mc-n')).to_be_visible()
         home.click()
         expect(page).to_have_url(BASE+'index.html')
