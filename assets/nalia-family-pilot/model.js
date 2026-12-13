@@ -21,7 +21,7 @@ const cohort=[[0.54,0.44,0.65,0.06,0.05,0.07],[2.51,2.13,2.98,0.27,0.24,0.30],[8
 function model(v){
  const [src,docs,variant,pgt,age]=v.slice(18)
  const reasons=[],notes=[],branches=['ovocit','spermatozoid']
- if(v.length!==23||Array.from(v).some((x,i)=>!Number.isInteger(x)||x<0||x>(i<18?common[i%9]:calc[i-18]).length+1))return {reasons:['Formular incomplet.'],notes}
+ if(v.length!==23||Array.from(v).some((x,i)=>!Number.isInteger(x)||x<0||x>(i<18?common[i%9]:calc[i-18]).length))return {reasons:['Formular incomplet.'],notes}
  for(const [j,label] of branches.entries()){
  let [dx,f,s,onset,rel,k,test,gene,r]=v.slice(j*9,j*9+9)
  let tag='Ramura '+label+' · '
