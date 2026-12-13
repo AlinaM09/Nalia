@@ -70,6 +70,7 @@ function report(){
  page(demo?'Caz fictiv precompletat · Simulare':'Calculator probabilistic · Simulare','Transmitere genetică și manifestare clinică',`<div id="dash"></div><div class="card"><h2>Transmiterea înainte de selecția embrionară</h2>${genetic}</div><div class="notice"><b>Probabilitatea individuală de apariție a bolii Parkinson rămâne nedeterminată.</b> Moștenirea unei variante și apariția bolii sunt evenimente distincte. Un prognostic personal necesită dovezi clinice suplimentare și un model validat pentru populația vizată.</div><div id="experiments"></div>${m.prob?'<h2>Context molecular · '+m.gene+'</h2>'+fig(m.gene==='LRRK2'?2:4):'<h2>Context reproductiv · ICSI</h2>'+fig(0)}<h2>Istoric familial și investigații</h2><p>Antecedentele, vârsta la debut și rezultatele citogenetice orientează evaluarea de specialitate. Ele sunt descrise separat, fără ponderi numerice arbitrare.</p>${m.notes.map(t=>'<p>'+t+'</p>').join('')}<details><summary>Revizuiți răspunsurile și câmpurile omise</summary>${fields.map((f,i)=>`<p><b>${i+1} · ${i<18?branch(i):'FIV'}</b><br>${f[0]}<br><i>${skipValue(i,v)!==null?'Omis automat':items(i)[v[i]]}</i></p>`).join('')}</details>${refs}<nav>${btn('Revizuiți calculatorul','rev','')}${btn('Revizuiți chestionarul','edit','')}${btn('Încheiați și ștergeți sesiunea','end')}</nav>`)
  dashboard(m)
  adaptiveReport()
+ bayesianPilot()
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
 
@@ -119,5 +120,56 @@ function adaptiveReport(){
  function reset(){const r=rows.find(x=>x.g===sel.selectedIndex);a.value=r&&r.a.known?200*r.a.p[0]:'';b.value=r&&r.b.known?200*r.b.p[0]:'';paint()}
  sel.onchange=reset;a.oninput=b.oninput=paint;reset();
 }
+
+/* Exact single-variant pedigree inference. All priors and test likelihoods below are explicit
+   synthetic scenario parameters, not estimated from the Parkinson questionnaire. */
+function pedigreePosterior(q,observations){
+ if(!Number.isFinite(q)||q<0||q>1)throw Error('Frecvență alelică invalidă');
+ const prior=[(1-q)**2,2*q*(1-q),q*q],sum=[0,0,0];let evidence=0;
+ for(let f=0;f<3;f++)for(let m=0;m<3;m++){
+ const a=f/2,b=m/2,c=[(1-a)*(1-b),a*(1-b)+(1-a)*b,a*b];
+ for(let k=0;k<3;k++){
+ const w=prior[f]*prior[m]*c[k]*observations[0][f]*observations[1][m]*observations[2][k];
+ sum[k]+=w;evidence+=w;
+ }}
+ return evidence>0?sum.map(x=>x/evidence):null;
+}
+function predictiveCross(a,b){
+ const t=d=>d[1]/2+d[2];const x=t(a),y=t(b);
+ return [(1-x)*(1-y),x*(1-y)+(1-x)*y,x*y];
+}
+function conditionalNegative(p,se,sp){
+ const den=p*(1-se)+(1-p)*sp;
+ return den>0?p*(1-se)/den:null;
+}
+function bayesianPilot(){
+ const section=document.createElement('section');section.className='plot';
+ const names=['LRRK2','PRKN','PINK1','SNCA','VPS35','GBA1','PARK7'];
+ section.innerHTML='<div class="tag">NALIA · Laborator bayesian v4</div><h2>Inferență genealogică și PGT-M</h2><p>Simulare de cercetare pentru aceeași variantă autozomală în ambele ramuri. Modelul marginalizează genotipurile necunoscute ale bunicilor și ale contributorilor. Istoricul clinic nu identifică singur o variantă. Frecvența alelică și parametrii de testare sunt ipoteze explicite, nu estimări clinice.</p><label for="bp-gene">Genă</label><select id="bp-gene">'+names.map(g=>'<option>'+g+'</option>').join('')+'</select><label for="bp-q">Frecvență alelică ipotetică la fondatori (%)</label><input id="bp-q" type="number" min="0" max="100" step="any" value="1"><small>Valoarea inițială de 1% este exclusiv demonstrativă.</small><div class="tiles">'+[0,1].map((j)=>'<fieldset><legend>'+['Ramura ovocitului','Ramura spermatozoidului'][j]+'</legend>'+['Tată biologic','Mamă biologică','Contributor'].map((l,k)=>'<label for="bp-'+j+'-'+k+'">'+l+'</label><select id="bp-'+j+'-'+k+'"><option value="">Necunoscut / neconfirmat</option><option value="0">0 copii ale variantei țintă</option><option value="1">1 copie confirmată</option><option value="2">2 copii confirmate</option></select>').join('')+'</fieldset>').join('')+'</div><p id="bp-context"></p><label for="bp-se">Sensibilitate PGT-M ipotetică (%)</label><input id="bp-se" type="number" min="0" max="100" step="any"><label for="bp-sp">Specificitate PGT-M ipotetică (%)</label><input id="bp-sp" type="number" min="0" max="100" step="any"><div id="bp-result" aria-live="polite"></div><p class="small">Metodologie: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2274007/" target="_blank" rel="noopener">BayesMendel</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1867463/" target="_blank" rel="noopener">Bayesian risk assessment</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK1223/" target="_blank" rel="noopener">GeneReviews</a>. Implementare independentă, fără coeficienți importați din oncologie.</p>';
+ $('experiments').before(section);
+ const gene=$('bp-gene'),q=$('bp-q'),se=$('bp-se'),sp=$('bp-sp'),result=$('bp-result'),fmt=x=>(100*x).toLocaleString('ro-RO',{maximumFractionDigits:4})+'%';
+ const rows=adaptiveScenarios(v);if(rows.length)gene.selectedIndex=rows[0].g;
+ function reset(){
+ for(let j=0;j<2;j++)for(let k=0;k<3;k++)$('bp-'+j+'-'+k).value='';
+ const r=rows.find(x=>x.g===gene.selectedIndex);
+ if(r&&r.compatible){$('bp-0-2').value=String(2*r.a.p[0]);$('bp-1-2').value=String(2*r.b.p[0]);}
+ $('bp-context').textContent=r&&r.compatible?'Genotipurile compatibile au fost preluate din fișă.':'Confirmați explicit genotipurile pentru aceeași variantă; fișa nu demonstrează compatibilitatea moleculară.';
+ paint();
+ }
+ const read=j=>[0,1,2].map(k=>{const val=$('bp-'+j+'-'+k).value;return val===''?[1,1,1]:[0,1,2].map(i=>i===+val?1:0)});
+ function paint(){
+ if(q.value===''||!q.checkValidity()){result.textContent='Introduceți o frecvență alelică validă.';return}
+ const a=pedigreePosterior(+q.value/100,read(0)),b=pedigreePosterior(+q.value/100,read(1));
+ if(!a||!b){result.textContent='Ipotezele și genotipurile sunt incompatibile; revizuiți intrările.';return}
+ const d=predictiveCross(a,b),rec=[1,2,6].includes(gene.selectedIndex),target=rec?d[2]:d[1]+d[2];
+ let html='<h3>Rezultat condițional al scenariului</h3><table><thead><tr><th>Copii ale variantei</th><th>Ovocit: contributor</th><th>Spermatozoid: contributor</th><th>Descendent</th></tr></thead><tbody>'+d.map((x,i)=>'<tr><td>'+i+'</td><td>'+fmt(a[i])+'</td><td>'+fmt(b[i])+'</td><td>'+fmt(x)+'</td></tr>').join('')+'</tbody></table><p><b>'+fmt(target)+'</b> · '+(rec?'două copii':'cel puțin o copie')+' înainte de selecție. Nu reprezintă riscul clinic total de Parkinson.</p>';
+ const p=+q.value/100,grid=[p/10,p,Math.min(1,p*10)];
+ html+='<h3>Sensibilitate la frecvența alelică</h3><table><tr><th>Frecvență ipotetică</th><th>Categoria genetică țintă</th></tr>'+grid.map(z=>{const aa=pedigreePosterior(z,read(0)),bb=pedigreePosterior(z,read(1));if(!aa||!bb)return '<tr><td>'+fmt(z)+'</td><td>Incompatibil</td></tr>';const t=predictiveCross(aa,bb);return '<tr><td>'+fmt(z)+'</td><td>'+fmt(rec?t[2]:t[1]+t[2])+'</td></tr>'}).join('')+'</table>';
+ if(se.value!==''&&sp.value!==''&&se.checkValidity()&&sp.checkValidity()){const x=conditionalNegative(target,+se.value/100,+sp.value/100);html+='<h3>PGT-M: scenariu binar după un rezultat negativ</h3><p>Probabilitate reziduală a categoriei țintă: <b>'+(x===null?'nedeterminată':fmt(x))+'</b>. Parametrii sunt ipotetici; raportul laboratorului are prioritate.</p>'}
+ result.innerHTML=html;
+ }
+ gene.onchange=reset;section.querySelectorAll('input,select').forEach(e=>{if(e!==gene)e.addEventListener('input',paint)});reset();
+}
+
 addEventListener('pagehide',clear)
 show(0)
