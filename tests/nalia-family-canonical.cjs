@@ -32,6 +32,12 @@ const missing=[...demo];missing[19]=3;assert.equal(run('model('+JSON.stringify(m
 assert.equal(run('skipValue(12,'+d+')'),6);
 assert.equal(run('skipValue(13,'+d+')'),5);
 const ev=run('publicEvidence('+d+',model('+d+'))');assert.equal(ev.mode,'molecular');close(ev.values[4].projection,27.89);
+assert.deepEqual(ev.values.map(x=>x.age),[40,50,60,70,80]);
+assert.deepEqual(ev.values[4].carrierCI,[43.61,54.32]);assert.deepEqual(ev.values[4].noncarrierCI,[6.45,7.24]);
+[.30,1.39,4.805,13.02,27.89].forEach((p,i)=>close(ev.values[i].projection,p));
+assert.match(run('publicEvidenceHTML(publicEvidence('+d+',model('+d+')))'),/Estimarea clinică individuală a descendentului nu este disponibilă/);
+const omitted=[...demo];omitted[4]=7;omitted[5]=6;assert.equal(run('model('+JSON.stringify(omitted)+').prob'),50);
+const ambiguousDonors=[...demo];ambiguousDonors[18]=3;assert.equal(run('model('+JSON.stringify(ambiguousDonors)+').prob??null'),null);
 const parent=[...demo];parent[0]=0;parent[6]=6;parent[19]=3;parent[20]=4;
 assert.equal(run('publicEvidence('+JSON.stringify(parent)+',model('+JSON.stringify(parent)+')).mode'),'parent-reference');
 const two=[...parent];two[9]=0;assert.equal(run('publicEvidence('+JSON.stringify(two)+',model('+JSON.stringify(two)+')).mode'),'context-only');
