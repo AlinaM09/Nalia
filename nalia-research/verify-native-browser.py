@@ -1,127 +1,72 @@
-"""Native NALIA browser regression; synthetic fictional cases only."""
+"""Browser regression of the canonical NALIA calculator; fictional cases only."""
 from pathlib import Path
-import json
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent.parent
-URL=(ROOT/'nalia-current-pilot.html').as_uri()
-with sync_playwright() as p:
+server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
+Thread(target=server.serve_forever,daemon=True).start()
+BASE=f"http://127.0.0.1:{server.server_port}/"
+answers=[3,1,0,4,0,0,0,0,0,3,0,0,6,5,0,0,0,1,0,0,0,0,3]
+try:
+ with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
     for viewport in [{'width':1440,'height':900},{'width':390,'height':844}]:
-        page=browser.new_page(viewport=viewport,accept_downloads=True)
-        errors=[]; external=[]
+        page=browser.new_page(viewport=viewport)
+        errors=[]; foreign=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
-        page.on('request',lambda r: external.append(r.url) if r.url.startswith(('http://','https://')) else None)
-        page.goto(URL)
-        expect(page.locator('.original-figure img')).to_be_visible()
-        page.wait_for_function("document.querySelector('.original-figure img').naturalWidth > 0")
-        expect(page.get_by_role('link',name='Acasă — interfața principală NALIA')).to_have_attribute('href','./index.html')
+        page.on('request',lambda r: foreign.append(r.url) if not r.url.startswith(BASE) and urlparse(r.url).scheme in ('http','https') else None)
+        page.goto(BASE+'nalia-current-pilot.html')
+        expect(page).to_have_url(lambda url: urlparse(url).path.endswith('/nalia-family-pilot.html'))
+        home=page.get_by_role('link',name='Acasă – interfața principală NALIA')
+        expect(home).to_be_visible()
+        expect(page.locator('figure img').first).to_be_visible()
+        page.wait_for_function("document.querySelector('figure img').naturalWidth > 0")
         assert page.locator('iframe').count()==0
-        expect(page.locator('#start')).to_be_visible()
-        page.locator('#start').click()
         page.locator('#next').click()
-        expect(page.locator('#question-error')).to_contain_text('Selectați un răspuns')
-        page.select_option('#q0','3');page.select_option('#q1','0');page.select_option('#q2','0')
-        expect(page.locator('#field-3')).to_be_hidden()
-        expect(page.locator('#field-4')).to_be_hidden()
-        page.select_option('#q1','1')
-        expect(page.locator('#field-3')).to_be_visible()
-        expect(page.locator('#q3')).to_have_value('')
-        expect(page.locator('#field-4')).to_be_visible()
-        page.select_option('#q3','4');page.select_option('#q4','0')
         page.locator('#next').click()
-        page.select_option('#q5','0');page.select_option('#q6','6')
-        expect(page.locator('#field-7')).to_be_hidden()
-        expect(page.locator('#field-8')).to_be_hidden()
-        page.select_option('#q6','0');expect(page.locator('#field-7')).to_be_visible()
-        page.select_option('#q7','0');page.select_option('#q8','0')
-        page.locator('#next').click()
-        page.select_option('#q9','3');page.select_option('#q10','0');page.select_option('#q11','0')
-        expect(page.locator('#field-12')).to_be_hidden()
-        expect(page.locator('#field-13')).to_be_hidden()
-        page.locator('#next').click()
-        page.select_option('#q14','0');page.select_option('#q15','0');page.select_option('#q16','0');page.select_option('#q17','1')
-        page.locator('#next').click()
-        page.select_option('#q18','0');page.select_option('#q19','3')
-        expect(page.locator('#field-20')).to_be_hidden()
-        expect(page.locator('#field-22')).to_be_hidden()
-        page.select_option('#q19','0')
-        expect(page.locator('#field-20')).to_be_visible()
-        page.select_option('#q20','0');page.select_option('#q21','0');page.select_option('#q22','3')
-        page.locator('#next').click()
-        expect(page.locator('#automatic-report')).to_be_visible()
-        expect(page.locator('#automatic-report')).to_contain_text('50%')
-        expect(page.locator('#automatic-report')).to_contain_text('Monte Carlo')
-        expect(page.locator('#report-curve svg')).to_be_visible()
-        expect(page.locator('#report-readout')).to_contain_text('70')
-        page.locator('#advanced-section > summary').click()
-        expect(page.locator('#bridge')).to_be_visible()
-        page.locator('#apply-answers').click()
-        expect(page.locator('#mapping-message')).to_contain_text('Confirmați')
-        page.locator('#confirm-mapping').check();page.locator('#apply-answers').click()
-        expect(page.locator('#ng-form')).to_be_visible()
-        expect(page.locator('#ng-t6')).to_have_value('1')
-        expect(page.locator('#ng-partner')).to_have_value('0')
-        page.fill('#ng-prior','10')
-        page.locator('#ng-form button[type=submit]').click()
-        expect(page.locator('#ng-out')).to_contain_text('50.00%')
-        expect(page.locator('#ng-out')).to_contain_text('Analiză de sensibilitate cu recalcularea posteriorului')
-        with page.expect_download() as d:
-            page.get_by_role('button',name='Exportă raport sintetic (JSON)').click()
-        data=json.loads(d.value.path().read_text())
-        assert data['synthetic'] is True and data['questionnaire']['completed']
-        assert len(data['questionnaire']['answers'])==23
-        assert data['questionnaire']['metrics']['missingAttempts']>=1
-        assert abs(data['offspring'][1]-.5)<1e-10
-        assert len(data['sensitivity'])==3
-        assert data['monteCarlo']['n']==100000
-        # Run all conditional reproductive and phenotype branches.
-        page.select_option('#ng-context','pgt');page.fill('#ng-se','99');page.fill('#ng-sp','99')
-        page.fill('#ng-live','40');page.fill('#ng-ntrans','2')
-        page.select_option('#ng-phen','yes')
-        for i,v in enumerate(['0','30','60']):page.fill('#ng-r'+str(i),v)
-        page.select_option('#ng-d6','yes');page.fill('#ng-a6','60')
-        page.locator('#ng-form button[type=submit]').click()
-        expect(page.locator('#ng-out')).to_contain_text('PGT-M – scenariu binar')
-        expect(page.locator('#ng-out')).to_contain_text('64.00%')
-        expect(page.locator('#ng-out')).to_contain_text('Manifestare la 80 ani')
-        with page.expect_download() as d:
-            page.get_by_role('button',name='Exportă raport sintetic (JSON)').click()
-        data=json.loads(d.value.path().read_text())
-        assert len(data['pgt']['sensitivity'])==9
-        assert len(data['sensitivity'])==9
-        assert abs(data['pgt']['residual']-.01)<1e-10
-        page.select_option('#ng-phen','no');expect(page.locator('#ng-risks')).to_be_hidden()
-        page.select_option('#ng-context','natural');expect(page.locator('#ng-pgt')).to_be_hidden()
-        page.locator('#ng-validate').click();expect(page.locator('#ng-validation')).to_contain_text('6/6 teste deterministe')
-        with page.expect_download() as d:
-            page.locator('#export-answers').click()
-        questionnaire=json.loads(d.value.path().read_text())
-        # Exercise the local aggregate tool with duplicate and malformed inputs.
-        page.goto((ROOT/'nalia-research/native-pilot-analysis.html').as_uri())
-        data1=json.dumps(questionnaire).encode()
-        page.locator('#files').set_input_files([{'name':'one.json','mimeType':'application/json','buffer':data1},{'name':'duplicate.json','mimeType':'application/json','buffer':data1},{'name':'bad.json','mimeType':'application/json','buffer':b'{}'}])
-        page.locator('#run').click()
-        expect(page.locator('#status')).to_contain_text('Dubluri: 1')
-        expect(page.locator('#status')).to_contain_text('Invalide: 1')
-        expect(page.locator('#summary')).to_contain_text('Sesiuni: 1')
-        with page.expect_download() as d:page.locator('#export').click()
-        report=json.loads(d.value.path().read_text())
-        assert report['complete']==1 and len(report['items'])==23
-        page.goto(URL);page.locator('#demo').click();page.locator('#reset-session').click()
-        expect(page.locator('#start')).to_be_visible()
-        expect(page.locator('#family')).to_be_hidden()
-        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 2')
+        expect(page.locator('#err')).to_contain_text('Selectați')
+        for a,b in [(0,5),(5,9),(9,14),(14,18),(18,23)]:
+            for i in range(a,b):
+                el=page.locator('#q'+str(i))
+                if el.is_visible(): el.select_option(str(answers[i]))
+            if a==9:
+                expect(page.locator('#q12')).to_be_hidden()
+                expect(page.locator('#q13')).to_be_hidden()
+                page.select_option('#q10','1')
+                expect(page.locator('#q12')).to_be_visible()
+                expect(page.locator('#q12')).to_have_value('')
+                page.select_option('#q10','0')
+                expect(page.locator('#q12')).to_be_hidden()
+            page.locator('#next').click()
+        expect(page.locator('h1')).to_contain_text('Transmitere genetică')
+        expect(page.locator('#app')).to_contain_text('50%')
+        expect(page.locator('#mc-n')).to_have_value('100000')
+        page.locator('#mc-run').click()
+        expect(page.locator('#mc-out')).not_to_be_empty()
+        page.locator('#cal-example').click()
+        expect(page.locator('#cal-out')).to_contain_text('N=500')
+        expect(page.locator('#cal-out')).to_contain_text('Brier Score')
+        page.locator('#cal-data').fill('p,y\n1.2,0')
+        page.locator('#cal-run').click()
+        expect(page.locator('#cal-out')).to_contain_text('Date invalide')
+        expect(page.get_by_role('link',name='Evaluare independentă (specialiști)')).to_be_visible()
         assert not errors,errors
-        assert not external,external
-        page.get_by_role('link',name='Acasă — interfața principală NALIA').click()
-        expect(page).to_have_url((ROOT/'index.html').as_uri())
-        expect(page.locator('[data-nalia-category="analysis"]')).to_be_visible(timeout=20000)
+        assert not foreign,foreign
+        page.locator('#reset').click()
+        expect(page.locator('#demo')).to_be_visible()
+        page.locator('#demo').click()
+        expect(page.locator('#mc-n')).to_be_visible()
+        home.click()
+        expect(page).to_have_url(BASE+'index.html')
         page.locator('[data-nalia-category="analysis"]').click()
-        page.locator('#nalia-dialog-options').get_by_role('button',name='Chestionar FIV–Parkinson — istoricul familial').click()
-        expect(page).to_have_url(URL+'?v=20261213-original2')
-        expect(page.locator('#start')).to_be_visible()
-        page.get_by_role('link',name='Acasă — interfața principală NALIA').click()
-        expect(page).to_have_url((ROOT/'index.html').as_uri())
-        print('PASS native questionnaire, calculator, local analysis and Acasa round trip',viewport)
+        page.locator('#nalia-dialog-options').get_by_role('button',name='Calculator integrativ FIV–Parkinson',exact=True).click()
+        expect(page).to_have_url(lambda url: urlparse(url).path.endswith('/nalia-family-pilot.html'))
+        expect(page.locator('#next')).to_be_visible()
+        print('PASS canonical questionnaire, conditional fields, report, Monte Carlo, calibration, reset, and Acasă',viewport)
         page.close()
     browser.close()
+finally:
+ server.shutdown()
