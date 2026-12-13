@@ -206,10 +206,13 @@ if(suite==='medical'){
   const medTitles=await medCards.locator('summary strong').allTextContents();
   assert.equal(new Set(medTitles).size,28);
   const medArt=new Set(), medReferences=new Set(), medFailures=[];
-  // Current rights-aware atlas: five original-source-only placements, never embedded.
-  const expectedMedia=[1,1,1,1,1,3,1,1,3,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1];
-  const linkOnlyCards=new Set([6,12,18,25,27]);
-  let medIndex=0, medTotal=0, medLinkOnly=0;
+  // Preserve the approved replacement assets and verify their declared provenance.
+  const expectedMedia=[1,1,1,1,1,3,1,1,3,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2];
+  const localCards=new Map([[6,['elisa-1.jpg']],[12,['karyo-1.jpg']],[18,['tug-1.jpg']],[25,['bp-1.png']],[27,['lcr-1.jpg','lcr-2.png']]]);
+  const manifest=JSON.parse(await readFile(new URL('../assets/clinical-atlas-approved/provenance.json',import.meta.url),'utf8'));
+  assert.equal(manifest.length,6);
+  const localVerified=new Set();
+  let medIndex=0, medTotal=0;
   for(const item of await medCards.all()){
     const title=await item.locator('summary strong').innerText();
     await item.locator('summary').click();
@@ -226,26 +229,31 @@ if(suite==='medical'){
       assert(await fig.locator('figcaption a[href^="https://"]').count()>=2);
       const source=await fig.locator('figcaption a').first().getAttribute('href');
       assert.match(source,/^https:\/\//);assert(!medReferences.has(source),'Duplicate source '+source);medReferences.add(source);
-      if(linkOnlyCards.has(cardIndex)){
-        assert.equal(await media.count(),0,title+' must remain source-only');
-        const sourceLink=fig.locator('p.note a').first();assert(await sourceLink.isVisible());
-        const expectedLink=cardIndex===18?'https://www.youtube.com/watch?v=tNay64Mab78':source;
-        assert.equal(await sourceLink.getAttribute('href'),expectedLink);
-        assert.equal(await sourceLink.getAttribute('target'),'_blank');
-        assert.match(await sourceLink.getAttribute('rel'),/noopener/);
-        if(cardIndex===18){
-          assert.match(title,/Timed Up and Go/);
-          assert.match(source,/commons\.wikimedia\.org\/wiki\/File:/);
-          assert.equal(await fig.locator('figcaption a[href="https://www.cdc.gov/steadi/hcp/clinical-resources/index.html"]').count(),1);
-          assert.equal(await fig.locator('figcaption a[href="https://www.youtube.com/watch?v=tNay64Mab78"]').count(),1);
-          assert.equal(await fig.locator('video,iframe').count(),0);
-          console.log(name+': MEDICAL TUG official CDC link and clinical-resource fallback verified (playback external)');
-        }
-        medLinkOnly++;continue;
-      }
       assert.equal(await media.count(),1,title);
       const src=await media.getAttribute('src');
-      assert.match(src,/^https:\/\//);
+      if(localCards.has(cardIndex)){
+        assert.equal(await fig.locator('img').count(),1,title);
+        const permitted=localCards.get(cardIndex).map(file=>'assets/clinical-atlas-approved/'+file);
+        assert(permitted.includes(src),title+' unexpected local replacement '+src);
+        const record=manifest.find(a=>a.file===src);
+        assert(record,title+' missing provenance');
+        assert.equal(source,record.source);
+        assert.equal(await fig.locator('figcaption a').nth(1).getAttribute('href'),record.license_url);
+        assert.match(record.sha256,/^[a-f0-9]{64}$/);
+        assert(!localVerified.has(src),'Duplicate local asset '+src);
+        localVerified.add(src);
+        if(cardIndex===18){
+          assert.match(title,/Timed Up and Go/);
+          assert.match(await fig.locator('figcaption strong').innerText(),/FallSkip distinct de TUG standard/);
+          const official=item.locator('.clinical-grid > p.note a[href="https://www.cdc.gov/steadi/hcp/clinical-resources/index.html"]');
+          assert.equal(await official.count(),1);assert(await official.isVisible());
+          assert.equal(await official.getAttribute('target'),'_blank');
+          assert.match(await official.getAttribute('rel'),/noopener/);
+          assert.equal(await item.locator('video,iframe').count(),0);
+        }
+      } else {
+        assert.match(src,/^https:\/\//);
+      }
       assert(!cardSources.has(src),'Duplicate media within '+title);
       cardSources.add(src);medArt.add(src);medTotal++;
       assert((await fig.locator('figcaption strong').innerText()).trim().length>10);
@@ -273,10 +281,10 @@ if(suite==='medical'){
     assert.match(await item.locator('.ref a').getAttribute('href'),/^https:\/\//);
     await item.locator('summary').click();
   }
-  assert.equal(medTotal,29);
-  assert.equal(medArt.size,29);
-  assert.equal(medLinkOnly,5);
-  assert.equal(medReferences.size,34);
+  assert.equal(medTotal,35);
+  assert.equal(medArt.size,35);
+  assert.equal(localVerified.size,6);
+  assert.equal(medReferences.size,35);
   assert.deepEqual(medFailures,[],'Clinical media load/render failures');
   const medSearch=medicalFrame.locator('#q');
   await medSearch.fill('cariotip');
@@ -295,7 +303,7 @@ if(suite==='medical'){
   assert.equal(await page.locator('#nalia-medical-atlas a').getAttribute('href'),'nalia-medical-investigations.html');
   assert.deepEqual(medicalErrors,[]);
   page.off('pageerror',onMedicalError);
-  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 29 embedded media decoded or metadata loaded, 5 source-only references, 34 distinct clinical sources, filters and accent-insensitive search');
+  console.log(name+': PASS – medical atlas, 28 cards, 16 references, 35 embedded media decoded or metadata loaded, six local replacements checked against provenance, 35 distinct clinical sources, filters and accent-insensitive search');
   // Verify direct access in a separate context without disrupting main navigation.
   const directMedical=await browser.newPage(settings);
   try {
