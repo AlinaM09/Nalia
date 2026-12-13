@@ -55,6 +55,9 @@ for(const [name,engine,settings] of [
    await page.locator('#dash details summary').click();
    assert.match(await page.locator('#dash table').innerText(),/27,89%/);
    assert.equal(await page.locator('#public-curve svg').count(),1);
+   // The public report never exposes manual scientific inputs, even in collapsed details.
+   assert.equal(await page.locator('#specialist,#scenario-a,#scenario-b,#scenario-gene,#bp-q,#nalia-advanced').count(),0);
+   assert.equal(await page.locator('#app input[type="number"]').count(),0);
    await page.locator('#end').click();
    await page.locator('#next').waitFor({state:'visible'});
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),page.getByRole('link',{name:'Acasă – interfața principală NALIA'}).click()]);
@@ -62,6 +65,21 @@ for(const [name,engine,settings] of [
   // Verify that the obsolete internal entry also redirects in the unmodified app.
   await Promise.all([page.waitForURL(canonical),page.locator('#tab-study').evaluate(b=>b.click())]);
   console.log(name+': PASS – public canonical calculator and obsolete entry redirect');
+  // Research tools have a deliberately separate entry, never linked by the couple report.
+  const researchPage=await browser.newPage(settings);
+  try{
+    const researchURL=new URL('nalia-family-pilot.html?mode=research',url).href;
+    const response=await researchPage.goto(researchURL,{waitUntil:'domcontentloaded'});assert(response?.ok());
+    await researchPage.locator('#demo').click();
+    await researchPage.locator('details').filter({has:researchPage.locator('#specialist')}).locator('summary').click();
+    await researchPage.locator('#specialist').click();
+    assert.equal(await researchPage.locator('#scenario-a,#scenario-b,#scenario-gene').count(),3);
+    await researchPage.locator('#nalia-advanced > summary').click();
+    await researchPage.locator('#scenario-gene').selectOption({label:'PARK7'});
+    await researchPage.locator('#scenario-a').fill('100');await researchPage.locator('#scenario-b').fill('100');
+    assert.match(await researchPage.locator('#scenario-point').innerText(),/25%/);
+  }finally{await researchPage.close()}
+  console.log(name+': PASS – separate specialist route; no hypothetical controls in public report');
 
   // Retained GRI scoring/export logic is a separate legacy regression. Restore only
   // its internal tab entry in an in-memory test fixture; never expose it in production.
