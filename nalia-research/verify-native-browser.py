@@ -48,6 +48,8 @@ try:
         expect(page.locator('h1')).to_contain_text('Probabilitatea dezvoltării bolii Parkinson')
         expect(page.locator('#app')).to_contain_text('50%')
         expect(page.locator('#dash')).to_contain_text('27,89%')
+        expect(page.locator('#dash')).to_contain_text('Estimarea clinică individuală a descendentului nu este disponibilă')
+        expect(page.locator('#public-curve svg polyline')).to_have_count(3)
         assert page.locator('#app input, #app select, #app textarea').count()==0
         page.get_by_text('Acces separat pentru specialiști și cercetători',exact=True).click()
         page.locator('#specialist').click()
@@ -85,14 +87,24 @@ try:
         page.locator('#reset').click()
         page.locator('#demo').click()
         expect(page.locator('#dash')).to_contain_text('27,89%')
+        expect(page.locator('#dash')).to_contain_text('Estimarea clinică individuală a descendentului nu este disponibilă')
+        expect(page.locator('#public-curve svg polyline')).to_have_count(3)
         assert page.locator('#app input, #app select, #app textarea').count()==0
         for img in page.locator('#app img').all():
             expect(img).to_be_visible()
         page.wait_for_function("Array.from(document.querySelectorAll('#app img')).every(i=>i.complete&&i.naturalWidth>0)")
         home.click()
         expect(page).to_have_url(BASE+'index.html')
+        # The large homepage initializes its navigation asynchronously after parsing.
+        # Wait for the actual dialog created by the navigation script before clicking.
+        expect(page.locator('#nalia-cover-dialog')).to_be_attached(timeout=30000)
+        expect(page.locator('#nalia-home-cover')).to_be_visible(timeout=30000)
         page.locator('[data-nalia-category="analysis"]').click()
-        page.locator('#nalia-dialog-options').get_by_role('button',name='Calculator integrativ FIV–Parkinson',exact=True).click()
+        expect(page.locator('#nalia-cover-dialog')).to_be_visible()
+        options=page.locator('#nalia-dialog-options button')
+        expect(options).to_have_count(1)
+        assert options.first.inner_text().strip() in ('Calculator integrativ FIV–Parkinson','Integrated IVF–Parkinson calculator'), options.all_inner_texts()
+        options.first.click()
         page.wait_for_url(lambda url: urlparse(url).path.endswith('/nalia-family-pilot.html'))
         assert urlparse(page.url).path.endswith('/nalia-family-pilot.html'), page.url
         expect(page.locator('#next')).to_be_visible()
