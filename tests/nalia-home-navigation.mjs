@@ -66,11 +66,22 @@ try {
    await home.waitFor({state:'visible'});
    if(category==='analysis'){
     await page.locator('#demo').click();
+    await page.getByRole('heading',{name:'Probabilitatea dezvoltării bolii Parkinson la descendent',exact:true}).waitFor();
+    await page.locator('#dash').waitFor({state:'visible'});
+    assert.equal(await page.locator('#cal-example, #mc-n, #specialist').count(),0,'public report must not expose research controls');
+    await home.waitFor({state:'visible'});
+    console.log('PASS public demo report without research inputs');
+    await visit('nalia-family-pilot.html?mode=research');
+    await page.locator('#demo').click();
+    await page.getByText('Laborator științific — exclusiv cercetare',{exact:true}).click();
+    await page.locator('#specialist').click();
+    await page.locator('#nalia-advanced > summary').click();
     await page.locator('#cal-example').waitFor({state:'visible'});
     await page.locator('#cal-example').click();
     await page.locator('#cal-out').getByText('Brier Score',{exact:true}).waitFor();
     assert.equal(await page.locator('#mc-n').count(),1);
     await page.getByRole('link',{name:'Evaluare independentă (specialiști)'}).waitFor();
+    console.log('PASS separate research laboratory calibration');
    }
    await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),home.click()]);
    await page.locator('#nalia-home-cover').waitFor({state:'visible'});
