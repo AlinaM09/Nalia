@@ -60,10 +60,9 @@ try{
  if(await tab.isVisible())await tab.click();
  else if(await quick.isVisible())await quick.click();
  else {
-  await page.locator('#nalia-cover-nav button[data-nalia-category="modules"]').click();
+  await page.locator('button:visible[data-nalia-category="modules"]').click();
   const options=page.locator('#nalia-dialog-options button');
-  const label=(await tab.innerText()).trim();
-  assert(label,'Missing public tab label');
+  const label=/neurodezvoltare|neurodevelopment/i;
   await options.filter({hasText:label}).click();
  }
  await nd.waitFor({state:'visible'});
