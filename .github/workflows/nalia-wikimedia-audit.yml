@@ -1,0 +1,24 @@
+name: NALIA multimedia source evidence
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/nalia-wikimedia-audit.py'
+      - '.github/workflows/nalia-wikimedia-audit.yml'
+      - 'docs/NALIA-rights-reconciliation-2026-12-13.csv'
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/nalia-wikimedia-audit.py --self-test
+      - run: python3 scripts/nalia-wikimedia-audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nalia-wikimedia-file-evidence
+          path: audit-output/wikimedia-evidence.*
+          if-no-files-found: warn
