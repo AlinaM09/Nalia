@@ -1,0 +1,44 @@
+name: NALIA software inventory and licenses
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/nalia-software-inventory.sh'
+      - '.github/workflows/nalia-software-inventory.yml'
+      - 'server/**/requirements*.txt'
+      - 'server/*requirements*.txt'
+      - 'server/professional-stage/Dockerfile'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact repository Dockerfile (no production deployment)
+        run: docker build --file server/professional-stage/Dockerfile --tag nalia-sbom:local .
+      - name: Collect installed dependency evidence
+        run: bash scripts/nalia-software-inventory.sh
+      - name: Generate SPDX SBOM from built container
+        uses: anchore/sbom-action@v0
+        with:
+          image: nalia-sbom:local
+          format: spdx-json
+          output-file: audit-output/software/container.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Check SBOM and refresh evidence digests
+        run: |
+          python3 -c 'import json; d=json.load(open("audit-output/software/container.spdx.json")); assert d["spdxVersion"].startswith("SPDX-"); assert len(d["packages"])>0; print("SPDX_PACKAGES",len(d["packages"]))'
+          cd audit-output/software
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nalia-software-inventory-evidence
+          path: audit-output/software/
+          if-no-files-found: warn
