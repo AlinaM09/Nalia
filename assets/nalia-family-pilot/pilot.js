@@ -9,8 +9,38 @@ const images=[
 function fig(i){const [src,cap,by,url,license]=images[i];return `<figure><button id="zoom"><img src="${src}" alt="${cap}">Mărește imaginea ↗</button><figcaption>${cap}<br>${link(url,by)} · ${link(license,'Licență')}</figcaption></figure>`}
 $('close').onclick=()=>dialog.close()
 let v=[],stage=0,demo=false
-const fields=[...common,...common,...calc],steps=[[0,5],[5,9],[9,14],[14,18],[18,23]]
-const titles=['Antecedente neurologice','Investigații citogenetice și moleculare','Antecedente neurologice','Investigații citogenetice și moleculare','Contextul genetic al procedurii FIV']
+const autoSkipped=new Set()
+const fields=[...common,...common,...calc].map(f=>[...f])
+const steps=[[18,21],[0,1,2,3,6,7,8,4,5],[9,10,11,12,15,16,17,13,14],[19,20,22]]
+const titles=['Contextul procedurii FIV','Istoricul persoanei de la care provine ovocitul','Istoricul persoanei de la care provine spermatozoidul','Clarificări din rapoartele genetice']
+const optional=new Set([4,5,13,14,22])
+const prompts=[
+ 'Această persoană are un diagnostic neurologic?', 'Care dintre părinții biologici au un diagnostic de boală Parkinson?', 'Mai există rude biologice diagnosticate cu boala Parkinson?', 'La ce vârstă au început primele simptome motorii în cazul cu debutul cel mai timpuriu din această familie?', 'Cunoașteți rezultatul unui test genetic al unei rude afectate?', 'Cunoașteți rezultatul analizei cromozomilor (cariotip)?', 'A fost efectuat un test genetic molecular pentru această persoană?', 'Ce genă este menționată în raportul genetic?', 'Ce rezultat este menționat în raportul genetic?'
+]
+for(let i=0;i<18;i++)fields[i][0]=prompts[i%9]
+fields[18][0]='De la cine provin ovocitul și spermatozoidul utilizate în FIV?'
+fields[19][0]='A confirmat un specialist că rezultatele genetice ale celor două persoane pot fi interpretate împreună?'
+fields[19][1]='Da, ambele rapoarte sunt disponibile și compatibilitatea a fost confirmată'
+fields[20][0]='Ce configurație genetică a confirmat specialistul în raportul de cuplu?'
+fields[21][0]='A fost efectuată testarea genetică a embrionilor?'
+fields[22][0]='Doriți să consultați date publicate pentru o anumită vârstă?'
+for(const i of [6,15])fields[i][7]='Nu a fost efectuat un test genetic molecular'
+for(const i of [8,17]){
+ fields[i][1]='Raportul indică o variantă patogenă sau probabil patogenă în stare heterozigotă (pe una dintre cele două copii ale genei)'
+ fields[i][2]='Raportul confirmă că varianta familială căutată nu a fost identificată'
+ fields[i][3]='Raportul indică două variante sau o variantă în stare homozigotă'
+}
+function eligiblePair(v){
+ return [0,1,2].includes(v[7])&&v[7]===v[16]&&[0,1,2,3].includes(v[6])&&[0,1,2,3].includes(v[15])&&[0,1].includes(v[8])&&[0,1].includes(v[17])
+}
+function syncSkips(){
+ for(let j=0;j<23;j++){
+  const z=skipValue(j,v)
+  if(z!==null){v[j]=z;autoSkipped.add(j)}
+  else if(autoSkipped.has(j)){v[j]=undefined;autoSkipped.delete(j)}
+ }
+}
+function fieldGroup(i){return field(i)}
 const refs=`<details><summary>Repere metodologice și bibliografie</summary><p>Modelul presupune transmitere mendeliană autozomală simplă, fără mozaicism, variante suplimentare, mutații de novo sau selecție embrionară. Datele declarate necesită verificarea rapoartelor originale în cadrul consilierii genetice.</p><p>${link('https://www.ncbi.nlm.nih.gov/books/NBK1223/','GeneReviews · Forme monogenice de boală Parkinson')} · ${link('https://www.ncbi.nlm.nih.gov/books/NBK1208/','LRRK2')} · ${link('https://www.ncbi.nlm.nih.gov/books/NBK1478/','PRKN')} · ${link('https://www.ncbi.nlm.nih.gov/books/NBK26472/','PINK1')}</p><p>${link('https://www.genome.gov/genetics-glossary/Karyotype','NHGRI · Cariotip')} · ${link('https://www.asrm.org/practice-guidance/practice-committee-documents/indications-and-management-of-preimplantation-genetic-testing-for-monogenic-conditions-a-committee-opinion-2023/','ASRM · Testarea genetică preimplantațională')} · ${link('https://doi.org/10.1093/brain/awae073','Brain, 2024 · Tabelul 3')}</p></details>`
 function page(tag,title,body){
  app.innerHTML=`<div class="tag">${tag}</div><h1 tabindex="-1">${title}</h1>${body}`
@@ -19,52 +49,64 @@ function page(tag,title,body){
 }
 const btn=(txt,id='next',c='primary')=>`<button id="${id}" class="${c}">${txt}</button>`
 const branch=i=>i<9?'Sursa ovocitului':'Sursa spermatozoidului'
-const items=i=>[...fields[i].slice(1),unknown,omit]
+const items=i=>[...fields[i].slice(1),'Nu știu / nu am informația',omit]
 const numb=x=>x.toFixed(2).replace('.',',')
 function field(i){
- return `<label for="q${i}"><b>${String(i+1).padStart(2,'0')}</b> ${fields[i][0]}</label><select autocomplete="off" id="q${i}"><option value="">Selectați răspunsul</option>${items(i).map((t,j)=>`<option value="${j}" ${v[i]===j?'selected':''}>${t}</option>`).join('')}</select>`
+ return `<label for="q${i}">${fields[i][0]}</label><select autocomplete="off" id="q${i}"><option value="">Selectați răspunsul</option>${items(i).map((t,j)=>`<option value="${j}" ${v[i]===j?'selected':''}>${t}</option>`).join('')}</select>`
 }
-function clear(){v=[];demo=false;if(dialog.open)dialog.close();show(0)}
+function clear(){v=[];autoSkipped.clear();demo=false;if(dialog.open)dialog.close();show(0)}
 $('reset').onclick=clear
 function show(n){
  stage=n
  if(!n){
- page('NALIA · Studiu pilot · Previzualizare','Istoricul familial al bolii Parkinson în contextul fertilizării in vitro',`<article><div><p>Chestionarul documentează antecedentele neurologice din cele două ramuri biologice ale familiei și investigațiile genetice disponibile înaintea unei proceduri de fertilizare in vitro (FIV).</p><p>Completați până la nouă întrebări pentru fiecare persoană de la care provin gameții. Calculatorul preia răspunsurile și solicită până la cinci precizări despre procedură și rezultatele genetice.</p><div class="notice"><b>Versiune pentru testare cu date fictive</b><p>Folosiți un caz imaginar. Răspunsurile rămân temporar în memoria paginii și se șterg la reîncărcare. Participarea la o cercetare cu date reale este dezactivată.</p></div><nav>${btn('Începeți chestionarul')}${btn('Deschideți un raport demonstrativ','demo','')}</nav></div>${fig(0)}</article><p>Rezultatul descrie transmiterea unor variante genetice înainte de selecția embrionară. Pentru anumite variante există și estimări publicate privind manifestarea bolii la diferite vârste. Aplicabilitatea lor clinică se evaluează prin consiliere genetică.</p>${refs}`)
- $('next').onclick=()=>{demo=false;show(1)};$('demo').onclick=()=>{demo=true;v=[3,1,0,4,0,0,0,0,0,3,0,0,6,5,0,0,0,1,0,0,0,0,3];show(6)};return
+ page('NALIA · Studiu pilot · Previzualizare','Istoricul familial al bolii Parkinson în contextul fertilizării in vitro',`<article><div><p>Chestionarul documentează antecedentele neurologice din cele două ramuri biologice ale familiei și investigațiile genetice disponibile înaintea unei proceduri de fertilizare in vitro (FIV).</p><p>Răspundeți la câteva întrebări despre procedură, istoricul familial și analizele disponibile. Întrebările suplimentare apar numai când sunt relevante. Nu sunt necesare cunoștințe de genetică sau rapoarte medicale pentru a parcurge fișa.</p><div class="notice"><b>Versiune pentru testare cu date fictive</b><p>Folosiți un caz imaginar. Răspunsurile rămân temporar în memoria paginii și se șterg la reîncărcare. Participarea la o cercetare cu date reale este dezactivată.</p></div><nav>${btn('Începeți chestionarul')}${btn('Deschideți un raport demonstrativ','demo','')}</nav></div>${fig(0)}</article><p>Rezultatul descrie transmiterea unor variante genetice înainte de selecția embrionară. Pentru anumite variante există și estimări publicate privind manifestarea bolii la diferite vârste. Aplicabilitatea lor clinică se evaluează prin consiliere genetică.</p>${refs}`)
+ $('next').onclick=()=>{demo=false;show(1)};$('demo').onclick=()=>{demo=true;autoSkipped.clear();v=[3,1,0,4,0,0,0,0,0,3,0,0,6,5,0,0,0,1,0,0,0,0,3];show(6)};return
  }
  if(n===6)return report()
- const [a,b]=steps[n-1],isCalc=n===5,who=a<9?'persoana de la care provine ovocitul':'persoana de la care provine spermatozoidul'
- let lead=isCalc?'Datele celor două ramuri au fost preluate. Întrebările fără obiect sunt omise automat. Verificați concordanța dintre rapoartele ambelor persoane și datele despre procedura FIV.':`Completați această secțiune pentru <b>${who}</b>. În cazul donației, folosiți exclusiv informațiile disponibile despre donator. Pentru datele care lipsesc, selectați „Informație necunoscută”.`
- page(isCalc?'Calculator probabilistic · 5 întrebări':`Studiu pilot · ${n} / 4 · ${branch(a)}`,titles[n-1],`<progress value="${a}" max="23" aria-label="Întrebări parcurse"></progress><p>${lead}</p>${demo?'<div class="notice">Caz demonstrativ precompletat · Ștergeți sesiunea pentru a începe o fișă nouă.</div>':''}<small>Date fictive · Răspunsuri păstrate numai în această pagină</small><article><div>${Array.from({length:b-a},(_,j)=>field(a+j)).join('')}<p role="alert" id="err"></p><nav>${btn('Înapoi','back','')}${btn(isCalc?'Calculați și consultați rezultatul':n===4?'Continuați la calculator':'Continuați')}</nav></div>${isCalc?'<div class="card"><h2>Sinteza fișelor genetice</h2>'+[0,9].map(i=>'<b>'+branch(i)+'</b><p>'+[i+7,i+8].map(j=>items(j)[v[j]]).join(' · ')+'</p>').join('')+'<p>Fiecare fișă poate fi revizuită înainte de calcul.</p><img src="assets/embriologie-ro/icsi.jpg" alt="Microinjecție intracitoplasmatică a spermatozoidului"><small>'+link('https://commons.wikimedia.org/wiki/File:ICSI.jpg','Eugene Ermolovich · CC BY-SA 3.0')+'</small></div>':fig(n)}</article><details><summary>Terminologie</summary><p>Cariotiparea examinează numărul și structura cromozomilor. Testarea moleculară caută modificări la nivelul ADN-ului. Heterozigoția desemnează prezența unei variante pe una dintre cele două copii ale unei gene autozomale.</p></details>`)
+ if(n===4&&!eligiblePair(v)){syncSkips();return report()}
+ const ids=steps[n-1],isBranch=n===2||n===3,base=n===2?0:9
+ const essential=ids.filter(i=>!optional.has(i)),extra=ids.filter(i=>optional.has(i))
+ const lead=n===1?'Precizați contextul FIV. Dacă informația nu este disponibilă, alegeți „Nu știu”.':isBranch?'Răspundeți doar pe baza informațiilor cunoscute. În cazul donației, descrieți istoricul donatorului biologic, dacă este disponibil.':'Consultați raportul sau recomandarea specialistului. Nu este necesar să interpretați singur(ă) variantele genetice.'
+ page('NALIA · Etapa '+n+' din '+(n===4?4:3+(eligiblePair(v)?1:0)),titles[n-1],`<progress value="${n}" max="${n===4?4:3+(eligiblePair(v)?1:0)}" aria-label="Etapa chestionarului"></progress><p>${lead}</p><small>Date fictive · Răspunsurile rămân numai în această pagină</small><article><div>${essential.map(fieldGroup).join('')}${extra.length?'<details id="optional-info"><summary>Informații suplimentare (opțional)</summary>'+extra.map(fieldGroup).join('')+'</details>':''}<p role="alert" id="err"></p><nav>${btn('Înapoi','back','')}${btn(n===4?'Consultați rezultatul':n===3?'Continuați la rezultat':'Continuați')}</nav></div>${fig(n===1?0:n===2?1:n===3?3:2)}</article><details><summary>Explicații pentru termenii medicali</summary><p>Un test genetic molecular analizează ADN-ul. O variantă genetică este o modificare a ADN-ului; semnificația sa medicală trebuie stabilită în raportul specialistului. Cariotiparea examinează cromozomii. Dacă nu aveți raportul, alegeți „Nu știu”.</p></details>`)
  function adapt(){
-   for(let j=a;j<b;j++){
-     let z=skipValue(j,v),el=$('q'+j)
-     if(z!==null){v[j]=z;el.value=z;el.dataset.skip='1'}
-     else if(el.dataset.skip){delete el.dataset.skip;v[j]=undefined;el.value=''}
-     el.hidden=z!==null;el.previousElementSibling.hidden=z!==null
-   }
+  syncSkips()
+  for(const i of ids){
+   const el=$('q'+i),hidden=autoSkipped.has(i)
+   el.hidden=hidden;el.previousElementSibling.hidden=hidden
+   el.value=Number.isInteger(v[i])?String(v[i]):''
+  }
+  const opt=$('optional-info')
+  if(opt)opt.hidden=extra.every(i=>autoSkipped.has(i))
  }
  adapt()
- function progress(){app.querySelector('progress').value=a+v.slice(a,b).filter(Number.isInteger).length}
- progress()
- for(let i=a;i<b;i++)$('q'+i).onchange=e=>{v[i]=e.target.value===''?undefined:+e.target.value;$('err').textContent='';adapt();progress()}
+ for(const i of ids)$('q'+i).onchange=e=>{v[i]=e.target.value===''?undefined:+e.target.value;$('err').textContent='';adapt()}
  $('back').onclick=()=>show(n-1)
- $('next').onclick=()=>{for(let i=a;i<b;i++)if(v[i]===undefined){$('err').textContent='Selectați o opțiune la întrebarea '+(i+1)+'. Puteți alege și „Prefer să omit”.';$('q'+i).focus();return}show(n+1)}
+ $('next').onclick=()=>{
+  for(const i of essential)if(!autoSkipped.has(i)&&v[i]===undefined){$('err').textContent='Selectați un răspuns. Dacă nu cunoașteți informația, alegeți „Nu știu”.';$('q'+i).focus();return}
+  for(const i of extra)if(!Number.isInteger(v[i]))v[i]=fields[i].length
+  syncSkips()
+  if(n===3&&!eligiblePair(v)||n===4){for(let i=0;i<23;i++)if(!Number.isInteger(v[i]))v[i]=fields[i].length;return show(6)}
+  show(n+1)
+ }
 }
 function skipValue(j,v){
  const k=j%9,base=j-k
  if(j<18){
-  const [dx,f,s,onset,rel,kary,test]=v.slice(base,base+7)
-  if(k===3&&dx===3&&f===0&&s===0)return 6
-  if(k===4&&f===0&&s===0)return 5
-  if((k===7||k===8)&&[5,6].includes(test))return k===7?8:5
+  const [dx,f,s,onset,rel,kary,test,gene]=v.slice(base,base+8)
+  const affected=dx===0||[1,2,3,4,5].includes(f)||[1,2,3].includes(s)
+  if(k===3&&!affected)return dx===3&&f===0&&s===0?6:7
+  if(k===4&&![1,2,3,4,5].includes(f)&&![1,2,3].includes(s))return f===0&&s===0?5:6
+  if(k===7&&![0,1,2,3].includes(test))return 8
+  if(k===8&&(![0,1,2,3].includes(test)||![0,1,2,3,4,5,6,7].includes(gene)))return 5
  }
- if(j===20&&v[19]===3)return 4
- if(j===22&&v[20]!==undefined&&![0,5].includes(v[20]))return 5
+ if(j===19&&!eligiblePair(v))return 4
+ if(j===20&&(!eligiblePair(v)||v[19]!==0))return 6
+ if(j===22&&![0,5].includes(v[20]))return 5
  return null
 }
+
 function report(){
- for(let j=0;j<23;j++){const skip=skipValue(j,v);if(skip!==null)v[j]=skip}
+ syncSkips();for(let j=0;j<23;j++)if(!Number.isInteger(v[j]))v[j]=fields[j].length
  const m=model(v)
  let genetic=m.prob?`<div class="value">${m.prob}%</div>${m.prob===50?'<p>Probabilitatea ca un embrion să moștenească varianta familială <i>LRRK2</i>. În configurația declarată, o persoană este heterozigotă, iar la cealaltă varianta este absentă. Una dintre cele două copii ale genei poartă varianta.</p>':`<p>Probabilitatea ca un embrion să moștenească două copii modificate ale genei <i>${m.gene}</i>, câte una de la fiecare persoană. Transmiterea independentă conduce la ½ × ½ = ¼. În același model, 50% dintre embrioni ar moșteni o singură copie modificată, iar 25% niciuna dintre variantele familiale.</p>`}<p>Calculul se referă la fiecare embrion înaintea selecției. Probabilitatea unei nașteri după un ciclu FIV reprezintă un rezultat distinct.</p>`:'<p><b>Calculul strict necesită clarificări; consultați rezultatele adaptive de mai sus.</b> Datele insuficiente sau neconcordante nu echivalează cu un risc nul.</p><h3>Scenarii mendeliene condiționale (înainte de selecție)</h3><p><b>50%</b> — transmiterea unei variante autozomal dominante dacă un contributor este heterozigot și celălalt nepurtător.</p><p><b>25%</b> — genotip bialelic dacă ambii contributori sunt heterozigoți pentru variante recesive patogene în aceeași genă.</p><p>Aceste procente sunt scenarii teoretice distincte, nu estimări individuale sau limite ale unui interval de încredere. Pentru probabilități condiționale suplimentare, utilizați modulul bayesian din raport.</p><ul>'+m.reasons.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
  page(demo?'Caz fictiv precompletat · Simulare':'Calculator probabilistic · Simulare','Transmitere genetică și manifestare clinică',`<div id="dash"></div><div class="card"><h2>Transmiterea înainte de selecția embrionară</h2>${genetic}</div><div class="notice"><b>Probabilitatea individuală de apariție a bolii Parkinson rămâne nedeterminată.</b> Moștenirea unei variante și apariția bolii sunt evenimente distincte. Un prognostic personal necesită dovezi clinice suplimentare și un model validat pentru populația vizată.</div><div id="experiments"></div>${m.prob?'<h2>Context molecular · '+m.gene+'</h2>'+fig(m.gene==='LRRK2'?2:4):'<h2>Context reproductiv · ICSI</h2>'+fig(0)}<h2>Istoric familial și investigații</h2><p>Antecedentele, vârsta la debut și rezultatele citogenetice orientează evaluarea de specialitate. Ele sunt descrise separat, fără ponderi numerice arbitrare.</p>${m.notes.map(t=>'<p>'+t+'</p>').join('')}<details><summary>Revizuiți răspunsurile și câmpurile omise</summary>${fields.map((f,i)=>`<p><b>${i+1} · ${i<18?branch(i):'FIV'}</b><br>${f[0]}<br><i>${skipValue(i,v)!==null?'Omis automat':items(i)[v[i]]}</i></p>`).join('')}</details>${refs}<nav>${btn('Revizuiți calculatorul','rev','')}${btn('Revizuiți chestionarul','edit','')}${btn('Încheiați și ștergeți sesiunea','end')}</nav>`)
@@ -77,12 +119,27 @@ function report(){
  mcPilot()
  pgtPilot()
  calibrationPilot()
- const reportSections=[...app.querySelectorAll('section.plot')];
- const nav=document.createElement('nav');nav.setAttribute('aria-label','Secțiuni raport');nav.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#fffaf6;border:1px solid #e7d6ca;border-radius:12px';
- reportSections.forEach((section,i)=>{section.id='nalia-report-part-'+i;const a=document.createElement('a');a.href='#'+section.id;a.textContent=section.querySelector('h2')?.textContent||'Analiză '+(i+1);a.style.cssText='padding:6px 10px;border:1px solid #c7aba9;border-radius:6px;text-decoration:none';nav.append(a)});
- const review=document.createElement('a');review.href='./nalia-calculator-expert-review.html';review.textContent='Evaluare independentă (specialiști)';review.style.cssText='padding:6px 10px;border:1px solid #c7aba9;border-radius:6px;text-decoration:none';nav.append(review);
- app.querySelector('h1').after(nav);
- $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
+ // Keep all scientific tools available, but never require their inputs for the public report.
+ const advanced=document.createElement('details');advanced.id='nalia-advanced';advanced.className='card';
+ const summary=document.createElement('summary');summary.textContent='Detalii științifice și laborator de simulare (opțional)';advanced.append(summary);
+ const intro=document.createElement('p');intro.textContent='Secțiune pentru specialiști și cercetători. Parametrii ipotetici nu modifică rezultatul fișei și nu reprezintă estimări clinice individuale.';advanced.append(intro);
+ const publicResult=document.createElement('div');publicResult.className='card';
+ const rows=adaptiveScenarios(v),facts=rows.flatMap(r=>[r.a,r.b].map((x,i)=>x.known?'<p><b>'+r.gene+' · '+['Sursa ovocitului','Sursa spermatozoidului'][i]+'</b>: '+x.why+'. '+(x.p[0]===.5?'Transmiterea variantei declarate de această persoană: 50%, înainte de selecție.':'Varianta familială căutată este raportată absentă.')+'</p>':'').filter(Boolean))
+ publicResult.innerHTML='<h2>Ce putem stabili din informațiile disponibile?</h2>'+(facts.length?facts.join(''):'<p>Istoricul familial poate orienta evaluarea genetică, dar fără un rezultat molecular suficient nu se poate calcula o probabilitate individuală de transmitere.</p>')+'<p>Informațiile necunoscute nu sunt considerate rezultate negative. Absența unui calcul nu înseamnă absența riscului.</p>';
+ $('dash').after(publicResult);
+ const detailSections=[...app.querySelectorAll('section.plot')];detailSections.forEach(section=>advanced.append(section));
+ const print=$('paper');if(print)app.querySelector('nav:last-child')?.prepend(print);
+ advanced.append($('experiments'));
+ const review=document.createElement('a');review.href='./nalia-calculator-expert-review.html';review.textContent='Evaluare independentă (specialiști)';advanced.append(review);
+ const mainCard=[...app.children].find(el=>el.classList.contains('card')&&el.querySelector('h2')?.textContent==='Transmiterea înainte de selecția embrionară');
+ if(mainCard&&!m.prob){
+  const h3=mainCard.querySelector('h3');
+  if(h3){const details=document.createElement('details'),sum=document.createElement('summary');sum.textContent='De ce nu se poate calcula? Scenarii teoretice';details.append(sum);h3.before(details);while(details.nextSibling)details.append(details.nextSibling)}
+  const p=mainCard.querySelector('p');if(p)p.textContent='Probabilitatea de transmitere nu poate fi determinată din informațiile disponibile. Nu echivalează cu risc zero.'
+ }
+ app.querySelector('nav:last-child')?.before(advanced);
+ if(!advanced.isConnected)app.append(advanced);
+ $('rev').textContent='Revizuiți contextul FIV';$('rev').onclick=()=>show(1);$('edit').onclick=()=>show(2);$('end').onclick=clear
 }
 
 function bounds(a,b){const pairs=a.flatMap(x=>b.map(y=>[(1-x)*(1-y),x*(1-y)+(1-x)*y,x*y,1-(1-x)*(1-y)]));return [0,1,2,3].map(i=>[Math.min(...pairs.map(r=>r[i])),Math.max(...pairs.map(r=>r[i]))])}
