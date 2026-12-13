@@ -46,3 +46,21 @@ for(a in 0:2) for(b in 0:2) {
   cat(a,b,p,x,"\n")
 }
 cat("PASS: 100000 synthetic offspring; deterministic fixtures.\n")
+
+# Full-pedigree synthetic phenotype and impossible-evidence fixtures.
+risk <- c(.05,.3,.6)
+s <- rep(NA_integer_,8); a <- rep(NA_real_,8); s[7] <- 1L; a[7] <- 80
+w <- dbinom(0:2,2,.1)*risk
+stopifnot(max(abs(posterior(q=.1,status=s,age=a,risk=risk)[7,]-w/sum(w)))<1e-10)
+s[7]<-0L; a[7]<-40
+w<-dbinom(0:2,2,.1)*(1-risk/8)
+stopifnot(max(abs(posterior(q=.1,status=s,age=a,risk=risk)[7,]-w/sum(w)))<1e-10)
+for(q in c(0,1e-8,.001,.1,.5,.99999999,1)) {
+ m<-posterior(q=q);stopifnot(max(abs(rowSums(m)-1))<1e-10,max(abs(m[,3]-q*q))<1e-10)
+}
+t<-rep(NA_integer_,8);t[5:7]<-c(0L,0L,1L)
+stopifnot(inherits(try(posterior(t),silent=TRUE),"try-error"))
+child<-reference(1,1); target<-child[3];res<-(1-.99)*target/((1-.99)*target+.99*(1-target))
+stopifnot(abs(res-.0025/.745)<1e-12)
+cat("PASS: phenotype, rare priors, incompatible evidence and recessive PGT fixtures.\n")
+print(R.version.string)
