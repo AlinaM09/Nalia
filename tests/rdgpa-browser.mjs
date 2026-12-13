@@ -65,6 +65,21 @@ for(const [name,engine,settings] of [
   // Verify that the obsolete internal entry also redirects in the unmodified app.
   await Promise.all([page.waitForURL(canonical),page.locator('#tab-study').evaluate(b=>b.click())]);
   console.log(name+': PASS – public canonical calculator and obsolete entry redirect');
+  // A respondent with no genetic knowledge can finish using only simple factual answers.
+  const plainPage=await browser.newPage(settings);
+  try{
+    const response=await plainPage.goto(new URL('nalia-family-pilot.html',url).href,{waitUntil:'domcontentloaded'});assert(response?.ok());
+    await plainPage.locator('#next').click();
+    const chooseUnknown=async id=>{const el=plainPage.locator('#q'+id);await el.selectOption({label:'Nu știu / nu am informația'});};
+    await chooseUnknown(18);await plainPage.locator('#next').click();
+    for(const id of [0,1,2])await chooseUnknown(id);
+    await plainPage.locator('#next').click();
+    for(const id of [9,10,11])await chooseUnknown(id);
+    await plainPage.locator('#next').click();
+    await plainPage.locator('#dash').waitFor({state:'visible'});
+    assert.match(await plainPage.locator('#dash').innerText(),/Estimare individuală indisponibilă/);
+    assert.equal(await plainPage.locator('#specialist,#scenario-a,#scenario-b,#bp-q,#nalia-advanced').count(),0);
+  }finally{await plainPage.close()}
   // Research tools have a deliberately separate entry, never linked by the couple report.
   const researchPage=await browser.newPage(settings);
   try{

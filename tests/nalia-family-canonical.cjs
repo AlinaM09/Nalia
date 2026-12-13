@@ -23,6 +23,11 @@ for(const name of scripts){
 const run=code=>JSON.parse(vm.runInContext('JSON.stringify('+code+')',ctx));
 const close=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<=tol,a+' != '+b);
 assert.equal(run('fields.length'),23);
+assert.deepEqual(run('[...requiredFacts].sort((a,b)=>a-b)'),[0,1,2,9,10,11,18]);
+assert.equal(run('fields.every((f,i)=>f.length===(i<18?common[i%9]:calc[i-18]).length&&items(i)[unknownValue(i)]==="Nu știu / nu am informația"&&items(i).at(-1)===omit)'),true);
+const everyUnknown=run('fields.map((_,i)=>unknownValue(i))');
+assert.equal(run('model('+JSON.stringify(everyUnknown)+').prob??null'),null);
+assert.equal(run('publicEvidence('+JSON.stringify(everyUnknown)+',model('+JSON.stringify(everyUnknown)+')).mode'),'context-only');
 assert.deepEqual(run('steps.flat().sort((a,b)=>a-b)'),Array.from({length:23},(_,i)=>i));
 const demo=[3,1,0,4,0,0,0,0,0,3,0,0,6,5,0,0,0,1,0,0,0,0,3];
 const d=JSON.stringify(demo);

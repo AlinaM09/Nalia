@@ -16,22 +16,38 @@ const fields=[...common,...common,...calc].map(f=>[...f])
 const steps=[[18,21],[0,1,2,3,6,7,8,4,5],[9,10,11,12,15,16,17,13,14],[19,20,22]]
 const titles=['Contextul procedurii FIV','Istoricul persoanei de la care provine ovocitul','Istoricul persoanei de la care provine spermatozoidul','Clarificări din rapoartele genetice']
 const optional=new Set([4,5,13,14,22])
+// Only simple factual questions require a selection; all have an explicit unknown option.
+const requiredFacts=new Set([18,0,1,2,9,10,11]);
+const unknownValue=i=>fields[i].length-1;
 const prompts=[
- 'Această persoană are un diagnostic neurologic?', 'Care dintre părinții biologici au un diagnostic de boală Parkinson?', 'Mai există rude biologice diagnosticate cu boala Parkinson?', 'La ce vârstă au început primele simptome motorii în cazul cu debutul cel mai timpuriu din această familie?', 'Cunoașteți rezultatul unui test genetic al unei rude afectate?', 'Cunoașteți rezultatul analizei cromozomilor (cariotip)?', 'A fost efectuat un test genetic molecular pentru această persoană?', 'Ce genă este menționată în raportul genetic?', 'Ce rezultat este menționat în raportul genetic?'
+ 'A primit această persoană un diagnostic de boală Parkinson sau o afecțiune asemănătoare?',
+ 'Mama sau tatăl biologic al acestei persoane a fost diagnosticat cu boala Parkinson?',
+ 'Mai sunt alte rude de sânge diagnosticate cu boala Parkinson?',
+ 'Dacă știți, la ce vârstă au început primele simptome ale celui mai tânăr caz din familie?',
+ 'Dacă aveți informația, ce rezultat a comunicat medicul despre testul genetic al unei rude cu Parkinson?',
+ 'Dacă aveți rezultatul analizei cromozomilor (cariotip), ce scrie în raport?',
+ 'A făcut această persoană un test ADN pentru boala Parkinson? Dacă aveți raportul, alegeți tipul testului.',
+ 'Dacă aveți raportul genetic, ce nume de genă apare în el?',
+ 'Ce rezultat este scris în raportul genetic? Nu este nevoie să îl interpretați.'
 ]
 for(let i=0;i<18;i++)fields[i][0]=prompts[i%9]
-fields[18][0]='De la cine provin ovocitul și spermatozoidul utilizate în FIV?'
-fields[19][0]='A confirmat un specialist că rezultatele genetice ale celor două persoane pot fi interpretate împreună?'
-fields[19][1]='Da, ambele rapoarte sunt disponibile și compatibilitatea a fost confirmată'
-fields[20][0]='Ce configurație genetică a confirmat specialistul în raportul de cuplu?'
-fields[21][0]='A fost efectuată testarea genetică a embrionilor?'
-fields[22][0]='Doriți să consultați date publicate pentru o anumită vârstă?'
-for(const i of [6,15])fields[i][7]='Nu a fost efectuat un test genetic molecular'
-for(const i of [8,17]){
- fields[i][1]='Raportul indică o variantă patogenă sau probabil patogenă în stare heterozigotă (pe una dintre cele două copii ale genei)'
- fields[i][2]='Raportul confirmă că varianta familială căutată nu a fost identificată'
- fields[i][3]='Raportul indică două variante sau o variantă în stare homozigotă'
+for(const b of [0,9]){
+ fields[b].splice(1,4,'Da, boala Parkinson confirmată de neurolog','Altă afecțiune cu simptome asemănătoare (sindrom parkinsonian)','Este în curs de evaluare medicală','Nu are un asemenea diagnostic cunoscut')
+ fields[b+1].splice(1,6,'Nici mama, nici tatăl (istoricul ambilor este cunoscut)','Mama; tatăl nu are diagnostic cunoscut','Tatăl; mama nu are diagnostic cunoscut','Ambii','Mama; nu cunosc istoricul tatălui','Tatăl; nu cunosc istoricul mamei')
+ fields[b+2].splice(1,4,'Nu cunosc alte rude afectate','Frați, surori sau copii','Bunici, unchi sau mătuși (rude de gradul II)','Rude din ambele categorii')
+ fields[b+4].splice(1,6,'Medicul a confirmat o modificare genetică patogenă sau probabil patogenă','Medicul a spus că semnificația modificării este incertă','Nu a fost identificată o modificare relevantă','Rezultatul este în așteptare','Ruda afectată nu a făcut test genetic','Nu există rude afectate cunoscute')
+ fields[b+5].splice(1,4,'Raportul spune că analiza cromozomilor este normală','Raportul menționează o modificare a cromozomilor','Rezultatul este în așteptare','Analiza cromozomilor nu a fost făcută')
+ fields[b+6].splice(1,7,'Test pentru o modificare genetică deja cunoscută în familie','Test pentru o singură genă','Test pentru mai multe gene (panel genetic)','Test extins al ADN-ului (exom sau genom)','Alt test sau test comercial fără confirmare clinică','Testul este în curs','Nu a făcut un test ADN pentru Parkinson')
+ fields[b+8].splice(1,6,'Raportul spune explicit că o copie a genei are o modificare patogenă sau probabil patogenă (heterozigot)','Raportul confirmă că modificarea genetică familială căutată nu a fost găsită','Raportul menționează două modificări sau aceeași modificare pe ambele copii ale genei','Raportul spune că semnificația modificării este incertă','Raportul este negativ, fără să precizeze dacă a fost căutată modificarea familială','Alt rezultat sau nu am raportul')
 }
+fields[18][0]='De la cine provin ovocitul și spermatozoidul utilizate în FIV?'
+fields[19][0]='V-a confirmat medicul genetician că poate interpreta împreună ambele rapoarte genetice?'
+fields[19][1]='Da, medicul a confirmat că ambele rapoarte pot fi interpretate împreună'
+fields[20][0]='Numai dacă medicul a precizat explicit: care dintre situațiile de mai jos apare în concluzia genetică a cuplului?'
+fields[20].splice(1,6,'LRRK2 G2019S: medicul a confirmat modificarea la o persoană și absența ei la cealaltă','Altă modificare dominantă LRRK2: confirmată la o persoană și exclusă la cealaltă','Medicul a confirmat câte o modificare patogenă recesivă în aceeași genă la ambele persoane','Altă situație sau rezultat incert','Nicio modificare genetică documentată','LRRK2 R1441G: confirmată la o persoană și exclusă la cealaltă')
+fields[21][0]='Ați făcut sau intenționați să faceți testarea genetică a embrionilor?'
+fields[21].splice(1,5,'Încă nu a avut loc selecția embrionilor sau nu s-a făcut testul pentru boala genetică familială (PGT-M)','Există un rezultat al testului pentru boala genetică familială (PGT-M)','Testul PGT-M este în curs sau rezultatul este neclar','A fost efectuată numai analiza numărului de cromozomi (PGT-A)','Nu am decis încă')
+fields[22][0]='Pentru ce vârstă a viitorului copil, ajuns adult, doriți să vedeți datele publicate, dacă sunt aplicabile?'
 function eligiblePair(v){
  return [0,1,2].includes(v[7])&&v[7]===v[16]&&[0,1,2,3].includes(v[6])&&[0,1,2,3].includes(v[15])&&[0,1].includes(v[8])&&[0,1].includes(v[17])
 }
@@ -54,7 +70,7 @@ const branch=i=>i<9?'Sursa ovocitului':'Sursa spermatozoidului'
 const items=i=>[...fields[i].slice(1),'Nu știu / nu am informația',omit]
 const numb=x=>(Math.round(x*100+1e-9)/100).toFixed(2).replace('.',',')
 function field(i){
- return `<label for="q${i}">${fields[i][0]}</label><select autocomplete="off" id="q${i}"><option value="">Selectați răspunsul</option>${items(i).map((t,j)=>`<option value="${j}" ${v[i]===j?'selected':''}>${t}</option>`).join('')}</select>`
+ return `<label for="q${i}">${fields[i][0]}${requiredFacts.has(i)?'':' <small>Opțional — dacă nu știți, puteți continua fără răspuns.</small>'}</label><select autocomplete="off" id="q${i}"><option value="">Selectați răspunsul</option>${items(i).map((t,j)=>`<option value="${j}" ${v[i]===j?'selected':''}>${t}</option>`).join('')}</select>`
 }
 function clear(){v=[];autoSkipped.clear();demo=false;if(dialog.open)dialog.close();show(0)}
 $('reset').onclick=clear
@@ -68,7 +84,7 @@ function show(n){
  if(n===4&&!eligiblePair(v)){syncSkips();return report()}
  const ids=steps[n-1],isBranch=n===2||n===3,base=n===2?0:9
  const essential=ids.filter(i=>!optional.has(i)),extra=ids.filter(i=>optional.has(i))
- const lead=n===1?'Precizați contextul FIV. Dacă informația nu este disponibilă, alegeți „Nu știu”.':isBranch?'Răspundeți doar pe baza informațiilor cunoscute. În cazul donației, descrieți istoricul donatorului biologic, dacă este disponibil.':'Consultați raportul sau recomandarea specialistului. Nu este necesar să interpretați singur(ă) variantele genetice.'
+ const lead=n===1?'Precizați contextul FIV. Dacă informația nu este disponibilă, alegeți „Nu știu”.':isBranch?'Răspundeți doar pe baza informațiilor cunoscute. În cazul donației, descrieți istoricul donatorului biologic, dacă este disponibil.':'Răspundeți numai dacă aveți concluzia specialistului. Puteți lăsa toate aceste câmpuri necompletate și consulta rezultatul disponibil.'
  page('NALIA · Etapa '+n+' din '+(n===4?4:3+(eligiblePair(v)?1:0)),titles[n-1],`<progress value="${n}" max="${n===4?4:3+(eligiblePair(v)?1:0)}" aria-label="Etapa chestionarului"></progress><p>${lead}</p><small>Date fictive · Răspunsurile rămân numai în această pagină</small><article><div>${essential.map(fieldGroup).join('')}${extra.length?'<details id="optional-info"><summary>Informații suplimentare (opțional)</summary>'+extra.map(fieldGroup).join('')+'</details>':''}<p role="alert" id="err"></p><nav>${btn('Înapoi','back','')}${btn(n===4?'Consultați rezultatul':n===3?'Continuați la rezultat':'Continuați')}</nav></div>${fig(n===1?0:n===2?1:n===3?3:2)}</article><details><summary>Explicații pentru termenii medicali</summary><p>Un test genetic molecular analizează ADN-ul. O variantă genetică este o modificare a ADN-ului; semnificația sa medicală trebuie stabilită în raportul specialistului. Cariotiparea examinează cromozomii. Dacă nu aveți raportul, alegeți „Nu știu”.</p></details>`)
  function adapt(){
   syncSkips()
@@ -84,8 +100,8 @@ function show(n){
  for(const i of ids)$('q'+i).onchange=e=>{v[i]=e.target.value===''?undefined:+e.target.value;$('err').textContent='';adapt()}
  $('back').onclick=()=>show(n-1)
  $('next').onclick=()=>{
-  for(const i of essential)if(!autoSkipped.has(i)&&v[i]===undefined){$('err').textContent='Selectați un răspuns. Dacă nu cunoașteți informația, alegeți „Nu știu”.';$('q'+i).focus();return}
-  for(const i of extra)if(!Number.isInteger(v[i]))v[i]=fields[i].length
+  for(const i of essential)if(requiredFacts.has(i)&&!autoSkipped.has(i)&&v[i]===undefined){$('err').textContent='Selectați un răspuns. Dacă nu cunoașteți informația, alegeți „Nu știu”.';$('q'+i).focus();return}
+  for(const i of ids)if(!Number.isInteger(v[i]))v[i]=unknownValue(i)
   syncSkips()
   if(n===3&&!eligiblePair(v)||n===4){for(let i=0;i<23;i++)if(!Number.isInteger(v[i]))v[i]=fields[i].length;return show(6)}
   show(n+1)
