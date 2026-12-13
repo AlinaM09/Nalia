@@ -75,7 +75,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         button=document.createElement('button');
         button.type='button';
         button.id='nalia-analysis-current-pilot';
-        button.addEventListener('click',()=>window.location.assign(pilotUrl));
+        button.addEventListener('click',()=>window.location.assign('nalia-current-pilot.html'));
         options.prepend(button);
       }
       if(button.textContent!==label())button.textContent=label();
