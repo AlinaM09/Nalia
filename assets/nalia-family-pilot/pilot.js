@@ -177,17 +177,37 @@ function cohortProjection(p,row){
  if(!Number.isFinite(p)||p<0||p>1||!row||row.length!==6)return null;
  return [p*row[0]+(1-p)*row[3],p*row[1]+(1-p)*row[4],p*row[2]+(1-p)*row[5]];
 }
+
+const naliaGeneLibrary=Object.freeze([
+ ...['LRRK2','SNCA','VPS35','RAB32'].map(g=>({g,mode:'AD',limit:g==='RAB32'?'p.Ser71Arg; penetranță redusă':'Interpretare specifică variantei'})),
+ ...['PRKN','PINK1','PARK7','ATP13A2','DNAJC6','FBXO7','PLA2G6','SYNJ1','VPS13C'].map(g=>({g,mode:'AR',limit:'Confirmare bialelică și fază moleculară'})),
+ {g:'RAB39B',mode:'XL',limit:'Necesită model separat legat de X'},
+ {g:'GBA1',mode:'Susceptibilitate',limit:'Penetranță dependentă de variantă și cohortă'}
+]);
+function referenceFor(v,r){
+ if(!r||!r.compatible||r.g!==0)return null;
+ if(v[20]===0)return {variant:'LRRK2 G2019S',source:'https://doi.org/10.1093/brain/awae073',type:'mix',ages:[40,50,60,70,80],rows:cohort};
+ if(v[20]===5)return {variant:'LRRK2 R1441G',source:'https://pubmed.ncbi.nlm.nih.gov/20721916/',type:'carrier',ages:[65,80],rows:[12.5,83.4]};
+ return null;
+}
 function integratedReference(){
  const rows=adaptiveScenarios(v),r=rows.find(x=>x.g===0&&x.compatible),section=document.createElement('section');section.className='plot';
  const fmt=x=>x.toLocaleString('ro-RO',{maximumFractionDigits:2})+'%';
- let html='<div class="tag">NALIA · Integrare v5</div><h2>Rezultatul integrat al chestionarului</h2>';
- if(r&&v[20]===0){
- const p=r.range[3][0];html+='<p>Transmiterea G2019S înainte de selecție: <b>'+fmt(100*p)+'</b>.</p><p>Proiecție de cohortă exploratorie: combinarea incidențelor publicate pentru purtători și nepurtători, presupunând transferabilitatea lor la descendentul ipotetic. Nu este prognostic individual validat.</p><table><thead><tr><th>Vârsta</th><th>Proiecție condițională</th><th>Sensibilitate la limitele publicate</th></tr></thead><tbody>'+cohort.map((row,i)=>{const a=cohortProjection(p,row);return '<tr><td>'+(40+i*10)+'</td><td><b>'+fmt(a[0])+'</b></td><td>'+fmt(a[1])+' – '+fmt(a[2])+'</td></tr>'}).join('')+'</tbody></table><p>Limitele ponderate nu constituie un interval de încredere al predicției. Sursa: <a href="https://doi.org/10.1093/brain/awae073" target="_blank" rel="noopener">Brain 2024, tabelul 3</a>.</p>';
- if(v[21]!==0)html+='<p>Proiecția precedă selecția embrionară; nu descrie embrionul selectat prin PGT.</p>';
- }else html+='<p>Nu sunt întrunite condițiile pentru aplicarea automată a curbei G2019S. Rezultatele genetice parțiale și scenariile bayesiene rămân disponibile; nu se transferă curba altor variante.</p>';
+ const ref=referenceFor(v,r),age=v[22]<5?40+10*v[22]:null;
+ let html='<div class="tag">NALIA · Integrare v6</div><h2>Rezultatul integrat al chestionarului</h2>';
+ if(ref){
+ const p=r.range[3][0];html+='<p>Transmiterea '+ref.variant+' înainte de selecție: <b>'+fmt(100*p)+'</b>.</p>';
+ if(ref.type==='mix'){
+ html+='<p>Proiecție exploratorie de cohortă, presupunând transferabilitatea incidențelor publicate către descendentul ipotetic. Nu este prognostic individual.</p><table><thead><tr><th>Vârsta</th><th>Proiecție condițională</th><th>Limite ponderate</th></tr></thead><tbody>'+ref.rows.map((row,i)=>{const a=cohortProjection(p,row);return '<tr><td>'+ref.ages[i]+(age===ref.ages[i]?' (selectată)':'')+'</td><td><b>'+fmt(a[0])+'</b></td><td>'+fmt(a[1])+' – '+fmt(a[2])+'</td></tr>'}).join('')+'</tbody></table><p>Limitele ponderate nu sunt intervale de încredere individuale.</p>';
+ }else{
+ html+='<p>Estimări de penetranță la purtători din familii basce; nu sunt disponibile aici date comparabile pentru nepurtători. Se afișează numai componenta condițională P(purtător) × P(boală | purtător), nu riscul total.</p><table><tr><th>Vârsta</th><th>Penetranța purtătorilor</th><th>Componenta condițională</th></tr>'+ref.rows.map((x,i)=>'<tr><td>'+ref.ages[i]+'</td><td>'+fmt(x)+'</td><td>'+fmt(p*x)+'</td></tr>').join('')+'</table>';
+ }
+ html+='<p>Sursă: <a href="'+ref.source+'" target="_blank" rel="noopener">'+ref.variant+'</a>.</p>';
+ if(v[21]!==0)html+='<p>Estimările precedă selecția embrionară; nu descriu embrionul selectat prin PGT.</p>';
+ }else html+='<p>Nu există o curbă empirică eligibilă pentru configurația declarată. Rezultatele genetice parțiale și scenariile bayesiene rămân disponibile; nu se atribuie un risc clinic artificial.</p>';
+ html+='<details><summary>Bibliotecă de referință — 15 gene</summary><p>Catalog de mecanisme genetice, nu bază de date de variante clasificate clinic. Numai variantele cu dovezi numerice eligibile activează proiecțiile. <a href="https://www.ncbi.nlm.nih.gov/books/NBK1223/" target="_blank" rel="noopener">GeneReviews</a>.</p><table><tr><th>Genă</th><th>Model</th><th>Limită</th></tr>'+naliaGeneLibrary.map(x=>'<tr><td>'+x.g+'</td><td>'+x.mode+'</td><td>'+x.limit+'</td></tr>').join('')+'</table></details>';
  html+='<details><summary>Trasabilitatea celor 23 de răspunsuri</summary><table><tr><th>Item</th><th>Rol în model</th><th>Răspuns</th></tr>'+fields.map((f,i)=>{const role=i<18?['Fenotip descriptiv','Genealogie descriptivă','Genealogie descriptivă','Debut descriptiv','Dovadă familială necuantificată','Citogenetică separată','Eligibilitate moleculară','Selectarea genei','Transmitere condițională'][i%9]:['Sursa biologică','Compatibilitate rapoarte','Selectarea variantei','Context pre/post-selecție','Orizont de consultare'][i-18];return '<tr><td>'+(i+1)+'</td><td>'+role+'</td><td>'+ (skipValue(i,v)!==null?'Omis automat':items(i)[v[i]]||'Necunoscut')+'</td></tr>'}).join('')+'</table></details><p>Versiune de cercetare: calibrare și validare externă neefectuate.</p>';
  section.innerHTML=html;$('dash').before(section);
 }
-
 addEventListener('pagehide',clear)
 show(0)
