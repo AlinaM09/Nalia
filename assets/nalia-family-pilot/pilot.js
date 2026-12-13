@@ -74,6 +74,7 @@ function report(){
  integratedReference()
  penetranceLibrary()
  phenotypePilot()
+ mcPilot()
  $('rev').onclick=()=>show(5);$('edit').onclick=()=>show(1);$('end').onclick=clear
 }
 
@@ -283,6 +284,41 @@ function phenotypePilot(){
  const read=(j,usePhen)=>[0,1,2].map(k=>{const id='ph-'+j+'-'+k,g=$(id+'-g').value,status=usePhen?$(id+'-s').value:'unknown';if(status==='unknown')return phenotypeObservation(g,status,0,[0,0,0]);const a=$(id+'-a'),rs=[0,1,2].map(n=>$(id+'-r'+n));if([a,...rs].some(e=>e.value===''||!e.checkValidity()))return null;return phenotypeObservation(g,status,+a.value,rs.map(e=>+e.value/100))});
  function paint(){if(q.value===''||!q.checkValidity()){out.textContent='Introduceți o frecvență validă.';return}const prior=+q.value/100,base=[0,1].map(j=>pedigreePosterior(prior,read(j,false))),obs=[0,1].map(j=>read(j,true));if(obs.some(r=>r.some(x=>x===null))){out.textContent='Completați vârsta și cele trei probabilități pentru fiecare fenotip selectat; calculul genetic independent rămâne disponibil în raport.';return}const post=obs.map(o=>pedigreePosterior(prior,o));if([...base,...post].some(x=>!x)){out.textContent='Dovezi incompatibile cu ipotezele scenariului.';return}const before=predictiveCross(...base),after=predictiveCross(...post);out.innerHTML='<h3>Efectul includerii fenotipurilor</h3><table><tr><th>Copii ale variantei la descendent</th><th>Numai genotipuri</th><th>Cu fenotipuri</th></tr>'+after.map((x,i)=>'<tr><td>'+i+'</td><td>'+fmt(before[i])+'</td><td><b>'+fmt(x)+'</b></td></tr>').join('')+'</table><p>Rezultatele reprezintă distribuții genetice condiționate de ipotezele sintetice, nu riscul clinic de Parkinson.</p>'}
  section.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',paint));paint();
+}
+
+
+function naliaMC(a,b,n,seed){
+ if(![a,b].every(d=>Array.isArray(d)&&d.length===3&&d.every(x=>Number.isFinite(x)&&x>=0&&x<=1)&&Math.abs(d.reduce((u,v)=>u+v,0)-1)<1e-8)||!Number.isInteger(n)||n<1||n>1000000||!Number.isInteger(seed))throw Error('Parametri Monte Carlo invalizi');
+ let state=seed>>>0;
+ const rand=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};
+ const sample=d=>{const u=rand();return u<d[0]?0:u<d[0]+d[1]?1:2};
+ const counts=[0,0,0],trace=[],checkpoints=[100,1000,10000,n].filter((x,i,z)=>x<=n&&z.indexOf(x)===i).sort((a,b)=>a-b);
+ for(let i=1;i<=n;i++){const x=sample(a),y=sample(b);counts[Number(rand()<x/2)+Number(rand()<y/2)]++;if(checkpoints.includes(i))trace.push({n:i,p:counts.map(c=>c/i)})}
+ return {n,seed,counts,p:counts.map(c=>c/n),trace};
+}
+function mcWilson(k,n){
+ const p=k/n,z=1.959963984540054,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [Math.max(0,c-h),Math.min(1,c+h)];
+}
+function mcPilot(){
+ const section=document.createElement('section');section.className='plot';
+ section.innerHTML='<div class="tag">NALIA · Monte Carlo v10</div><h2>Simulare reproductibilă a transmiterii</h2><p>Simularea folosește posteriorii actuali ai celor doi contributori din laboratorul fenotipic. Dacă fenotipurile sunt incomplete, folosește distribuțiile genetice ale laboratorului bayesian, cu indicarea explicită a sursei. Se simulează genotipurile și segregarea fiecărui gamet. Incertitudinea Monte Carlo nu este incertitudine clinică sau a parametrilor.</p><label for="mc-n">Număr de replicări</label><select id="mc-n"><option>10000</option><option selected>100000</option><option>500000</option></select><label for="mc-seed">Sămânță reproductibilă</label><input id="mc-seed" type="number" min="0" max="4294967295" step="1" value="20261213"><button id="mc-run" type="button">Rulează simularea</button><div id="mc-out" aria-live="polite"></div>';
+ $('experiments').before(section);
+ const fmt=x=>(100*x).toLocaleString('ro-RO',{maximumFractionDigits:5})+'%';
+ function input(){
+ const ph=$('ph-q'),q=$('bp-q');
+ if(ph&&ph.value!==''&&ph.checkValidity()){
+ const obs=[0,1].map(j=>[0,1,2].map(k=>{const id='ph-'+j+'-'+k,g=$(id+'-g').value,st=$(id+'-s').value;if(st==='unknown')return phenotypeObservation(g,st,0,[]);const a=$(id+'-a'),rs=[0,1,2].map(i=>$(id+'-r'+i));if([a,...rs].some(e=>e.value===''||!e.checkValidity()))return null;return phenotypeObservation(g,st,+a.value,rs.map(e=>+e.value/100))}));
+ if(obs.every(d=>d.every(x=>x!==null))){const p=obs.map(d=>pedigreePosterior(+ph.value/100,d));if(p.some(x=>!x))throw Error('Dovezi fenotipice incompatibile.');return {p,source:'Laborator fenotipic experimental',rec:false,mode:'Distribuție de 0, 1, 2 copii; gena nu este specificată în laboratorul fenotipic.'}}
+ }
+ if(!q||q.value===''||!q.checkValidity())throw Error('Completați frecvența din laboratorul bayesian.');
+ const p=[0,1].map(j=>pedigreePosterior(+q.value/100,[0,1,2].map(k=>{const x=$('bp-'+j+'-'+k).value;return x===''?[1,1,1]:[0,1,2].map(i=>i===+x?1:0)})));
+ if(p.some(x=>!x))throw Error('Dovezi genetice incompatibile.');
+ return {p,source:'Laborator bayesian genetic (fenotipuri indisponibile)',rec:[1,2,6].includes($('bp-gene').selectedIndex),mode:'Genă: '+$('bp-gene').selectedOptions[0].textContent};
+ }
+ function run(){try{const seed=$('mc-seed'),n=+$('mc-n').value;if(seed.value===''||!seed.checkValidity())throw Error('Sămânță invalidă.');const {p,source,mode}=input(),exact=predictiveCross(...p),sim=naliaMC(...p,n,+seed.value);
+ $('mc-out').innerHTML='<p><b>'+source+'</b> · '+mode+' · n='+n.toLocaleString('ro-RO')+' · seed='+sim.seed+'</p><table><thead><tr><th>Copii</th><th>Exact</th><th>Simulat</th><th>Diferență absolută</th><th>IC Wilson 95% (simulare)</th></tr></thead><tbody>'+sim.p.map((x,i)=>'<tr><td>'+i+'</td><td>'+fmt(exact[i])+'</td><td>'+fmt(x)+'</td><td>'+ (100*Math.abs(x-exact[i])).toFixed(5)+' pp</td><td>'+mcWilson(sim.counts[i],n).map(fmt).join(' – ')+'</td></tr>').join('')+'</tbody></table><h3>Convergență</h3><table><tr><th>Replicări</th><th>0 copii</th><th>1 copie</th><th>2 copii</th></tr>'+sim.trace.map(t=>'<tr><td>'+t.n+'</td>'+t.p.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</table><p>Intervalele Wilson descriu exclusiv eroarea de eșantionare a simulatorului. Parametrii biologici sunt considerați fixați. Rezultatul nu reprezintă risc clinic validat.</p>';
+ }catch(e){$('mc-out').textContent=e.message}}
+ $('mc-run').onclick=run;run();
 }
 
 addEventListener('pagehide',clear)
