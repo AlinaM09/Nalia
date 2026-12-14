@@ -1,0 +1,105 @@
+"""Candidate HTTP integration, closed unless an approved private release is supplied.
+Never use with the synthetic service. Production rollout requires separate review."""
+import hashlib
+import html
+import json
+import re
+import threading
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+from collector import BANKS, Receiver, validate_manifest
+from prelaunch import application as closed
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+
+def git_blob(data):
+    return hashlib.sha1(("blob %d\0" % len(data)).encode()+data).hexdigest()
+
+def once(s, old, new):
+    if s.count(old)!=1:
+        raise ValueError("Frozen page structure mismatch")
+    return s.replace(old,new,1)
+
+def research_page(domain, consent, version, path):
+    raw=Path(path).read_bytes()
+    if git_blob(raw)!=BANKS[domain][2]:
+        raise ValueError("Frozen instrument changed")
+    s=raw.decode("utf-8")
+    s=once(s,"<body>",'<body data-research-domain="'+domain+'" data-research-consent-version="'+html.escape(version,quote=True)+'">')
+    s,n=re.subn(r'<p class="note">.*?</p>', '<p class="note">Participare voluntară la cercetarea NALIA. Rezultatele se transmit automat numai după acordul informat și finalizarea evaluării.</p>',s,count=1,flags=re.S)
+    if n!=1: raise ValueError("Missing version note")
+    replacement='<fieldset class="consent-panel"><legend>Informare și consimțământ</legend><div style="white-space:pre-wrap">'+html.escape(consent)+'</div><label class="consent-choice" for="participation-consent"><input type="checkbox" id="participation-consent" required autocomplete="off"><span>Confirm că am citit informarea aprobată și accept voluntar participarea și transmiterea răspunsurilor conform acesteia.</span></label></fieldset>'
+    s,n=re.subn(r'<fieldset class="consent-panel".*?</fieldset>',lambda _:replacement,s,count=1,flags=re.S)
+    if n!=1: raise ValueError("Missing consent panel")
+    s=once(s,"Începe evaluarea demonstrativă","Începe evaluarea")
+    s=once(s,"Au fost înregistrate '+records.length+' răspunsuri demonstrative.","Au fost completate '+records.length+' răspunsuri. Se așteaptă confirmarea serverului.")
+    s=once(s,"Exportați răspunsurile demonstrative pentru verificarea fluxului de colectare. Baremul este gestionat separat.","Nu închideți pagina înaintea confirmării salvării.")
+    s=once(s,'<button id="json">Export JSON</button><button id="csv">Export CSV</button>','<button id="json" hidden disabled>Export JSON</button><button id="csv" hidden disabled>Export CSV</button>')
+    s=once(s,'<button id="reset" class="secondary">Sesiune nouă</button>','<button id="reset" class="secondary" hidden>Sesiune nouă</button>')
+    s=once(s,'const consentVersion="NALIA-DEMO-CONSENT-1.0";','const consentVersion='+json.dumps(version,ensure_ascii=True)+';')
+    s=once(s,"mode:'demo'","mode:'research'")
+    s=once(s,'<script src="nalia-prof-client-demo.js" defer></script>','<script src="/research/participant.js" defer></script>')
+    s=once(s,'<script src="nalia-home-navigation.js" defer></script>','')
+    return s.encode("utf-8")
+
+def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None):
+    m=validate_manifest(manifest)
+    if hashlib.sha256(consent.encode("utf-8")).hexdigest()!=m["consent_sha256"]:
+        raise ValueError("Consent document digest mismatch")
+    u=urlsplit(origin)
+    if u.scheme!="https" or not u.hostname or u.username or u.password or u.path not in ("","/") or u.query or u.fragment:
+        raise ValueError("HTTPS origin required")
+    origin=origin.rstrip("/")
+    pages={d:research_page(d,consent,m["consent_version"],Path(bank_root)/("nalia-"+d.lower()+"-demo.html")) for d in BANKS}
+    r=receiver or Receiver(dsn,m)
+    adapter=(HERE/"participant.js").read_bytes()
+    lock=threading.Lock(); hits=[]
+    def limited():
+        now=time.monotonic()
+        with lock:
+            hits[:]=[t for t in hits if now-t<60]
+            if len(hits)>=240:return True
+            hits.append(now)
+            return False
+    def app(env,start):
+        method=env.get("REQUEST_METHOD","GET");path=env.get("PATH_INFO","")
+        def respond(status,data,kind="application/json"):
+            if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False).encode()
+            start(status,[("Content-Type",kind),("Content-Length",str(len(data))),("Cache-Control","no-store"),("X-Content-Type-Options","nosniff"),("Referrer-Policy","no-referrer"),("X-Frame-Options","DENY"),("Strict-Transport-Security","max-age=31536000"),("X-Robots-Tag","noindex, nofollow"),("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")])
+            return [data]
+        if env.get("HTTP_HOST")!=u.netloc:
+            return respond("403 Forbidden",{"error":"Invalid host"})
+        if method=="GET":
+            if path=="/research/api/status":return respond("200 OK",{"real_collection":True,"consent_version":m["consent_version"]})
+            if path=="/research/participant.js":return respond("200 OK",adapter,"text/javascript; charset=utf-8")
+            if path in ("/amg","/aml"):return respond("200 OK",pages[path[1:].upper()],"text/html; charset=utf-8")
+            return respond("404 Not Found",{"error":"Not found"})
+        if method!="POST" or path not in ("/research/api/join","/research/api/submit"):
+            return respond("405 Method Not Allowed",{"error":"Unavailable"})
+        if env.get("HTTP_ORIGIN")!=origin or env.get("CONTENT_TYPE","").split(";")[0]!="application/json":
+            return respond("403 Forbidden",{"error":"Invalid origin or content"})
+        if limited():return respond("429 Too Many Requests",{"error":"Retry later"})
+        try:
+            n=int(env.get("CONTENT_LENGTH","0"))
+            if not 0<n<=32768:raise ValueError()
+            data=json.loads(env["wsgi.input"].read(n))
+            if not isinstance(data,dict):raise ValueError()
+            if path.endswith("/join"):
+                if set(data)!={"domain","capability","consent_given","consent_version"} or data["consent_given"] is not True:raise ValueError()
+                out=r.join(data["domain"],data["capability"],data["consent_version"])
+            else:
+                auth=env.get("HTTP_AUTHORIZATION","")
+                if set(data)!={"domain","payload"} or not auth.startswith("Bearer "):raise ValueError()
+                out=r.submit(data["domain"],auth[7:],data["payload"])
+            return respond("200 OK",out)
+        except (ValueError,TypeError,KeyError,AttributeError):
+            return respond("400 Bad Request",{"error":"Request not accepted"})
+        except Exception:
+            return respond("503 Service Unavailable",{"error":"Save not confirmed"})
+    return app
+
+# No automatic launch based on an environment flag. The approved production
+# deployment must explicitly construct build() with its private manifest and
+# independently verified consent, persistent DSN and approved media service.
+application=closed
