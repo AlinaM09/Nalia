@@ -146,6 +146,9 @@ def main():
                 for key in ("aspect_ratio_relative_difference","normalized_rgb_mae"):
                     rec[key]=float(p[key])
                 rec.update(comparison=p["comparison"],comparison_mode="reused_hash_bound_prior_evidence",prior_run_id=p["run_id"],prior_artifact_id=p["artifact_id"])
+                rec["prior_comparison_mode"]=p.get("comparison_mode","still_image")
+                if p.get("comparison_mode")=="video_frame_3s_top65_crop":
+                    rec.update(source_full_width=976,source_full_height=int(p["source_full_height"]),crop_top_px=int(p["crop_top_px"]),full_frame_rgb_mae=float(p["full_frame_rgb_mae"]),full_frame_dhash_hamming=int(p["full_frame_dhash_hamming"]))
                 rows.append(rec)
                 continue
             if rate_limited:
