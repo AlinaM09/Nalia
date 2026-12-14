@@ -1,0 +1,84 @@
+name: NALIA public AML visual verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nalia-public-aml-visual.yml'
+      - 'nalia-aml-demo.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Verify the deployed questionnaire in a real browser
+        run: |
+          mkdir -p public-aml-evidence
+          python - <<'PY'
+          import json, hashlib, re
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          out = Path('public-aml-evidence')
+          base = 'https://nalia-educational-pilot.onrender.com'
+          expected = {
+              'AML03': ['assets/ivf-v3/follicles.jpg', 'assets/clinical-atlas-approved/elisa-1.jpg'],
+              'AML07': ['assets/endocrinologie-v4/natural-05.jpg'],
+              'AML08': ['assets/endocrinologie-v5/testicul.jpg', 'assets/endocrinologie-v5/leydig.jpg']
+          }
+          evidence = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              context = browser.new_context(viewport={'width': 1440, 'height': 1000}, device_scale_factor=1, service_workers='block')
+              page = context.new_page()
+              errors = []
+              page.on('pageerror', lambda e: errors.append(str(e)))
+              response = page.goto(base + '/nalia-aml-demo.html', wait_until='domcontentloaded', timeout=60000)
+              assert response and response.ok, 'Public questionnaire HTTP failure'
+              bank = json.loads(page.locator('#bank').text_content())
+              for item in bank:
+                  if item['id'] in expected:
+                      assert all(any(v[0] == src for v in item['visuals']) for src in expected[item['id']]), item['id'] + ' has stale visual references'
+              page.locator('#participation-consent').check()
+              page.locator('#start').click()
+              for i in range(1, 9):
+                  item = 'AML%02d' % i
+                  assert item in page.locator('#counter').inner_text(), 'Unexpected item order'
+                  if item in expected:
+                      for src in expected[item]:
+                          img = page.locator('#visuals img[src="' + src + '"]')
+                          assert img.count() == 1, (item, src)
+                          img.scroll_into_view_if_needed()
+                          img.wait_for(state='visible')
+                          page.wait_for_function('(src) => {const e = Array.from(document.querySelectorAll("#visuals img")).find(e => e.getAttribute("src") === src); return !!e && e.complete && e.naturalWidth > 0 && e.naturalHeight > 0 && !e.hidden && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0}', arg=src, timeout=20000)
+                          meta = img.evaluate('(e) => ({width:e.naturalWidth,height:e.naturalHeight,url:e.currentSrc,renderedWidth:e.getBoundingClientRect().width,renderedHeight:e.getBoundingClientRect().height})')
+                          asset = context.request.get(base + '/' + src, timeout=20000)
+                          assert asset.ok and asset.headers.get('content-type','').startswith('image/'), (src,asset.status)
+                          assert hashlib.sha256(asset.body()).hexdigest() == hashlib.sha256(Path(src).read_bytes()).hexdigest(), src + ' differs from repository'
+                          evidence.append({'item':item,'file':src,'http':asset.status,**meta,'sha256':hashlib.sha256(asset.body()).hexdigest()})
+                          print('PASS', item, src, meta, flush=True)
+                      page.locator('#visuals').screenshot(path=str(out / (item + '.png')), timeout=30000)
+                  if i < 8:
+                      page.locator('input[name="answer"][value="A"]').check()
+                      page.locator('#next').click()
+              assert len(evidence) == 5
+              assert not errors, errors
+              (out/'results.json').write_text(json.dumps({'page':page.url,'browser':browser.version,'images':evidence,'pageErrors':errors,'submitted':False},indent=2))
+              browser.close()
+          PY
+      - name: Archive visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NALIA-public-AML-visual-evidence
+          path: public-aml-evidence/
+          if-no-files-found: warn
