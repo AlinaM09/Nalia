@@ -1,0 +1,26 @@
+name: NALIA embryology film archive verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/nalia-film-archive-audit.py'
+      - 'docs/NALIA-film-archive-reference-2026-12-14.json'
+      - '.github/workflows/nalia-film-archive.yml'
+      - 'assets/embriologie-ro/film-v1-*.bin'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python3 scripts/nalia-film-archive-audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film-archive-comparison
+          path: audit-output/nalia-film-archive-comparison.json
+          if-no-files-found: warn

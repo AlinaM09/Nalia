@@ -1,0 +1,247 @@
+{
+  "archived_filename": "NALIA-Embriologie-Completa.mp4",
+  "archive_created": "2026-12-13",
+  "archive_model_generated": true,
+  "archive_size": 58400578,
+  "archive_sha256": "1430561f14948553f005f3f1ec5d4130326bf46104299755f554ab00d800baa0",
+  "archive_video": {
+    "codec": "h264",
+    "width": 1280,
+    "height": 832,
+    "fps": 24,
+    "duration": 563.5
+  },
+  "archive_audio": {
+    "codec": "aac",
+    "sample_rate": 44100,
+    "channels": 2,
+    "duration": 563.501995
+  },
+  "method": "16 preselected timestamps 15..540 s, grayscale area-scaled 9x8 dHash (64 bits), 2 s audio mono 8 kHz RMS over 250 ms windows; exploratory perceptual correspondence only",
+  "samples": [
+    {
+      "seconds": 15,
+      "dhash": "c4f275f0f0f0f8f8",
+      "audio_rms": [
+        1577,
+        2485,
+        1218,
+        2940,
+        2469,
+        1388,
+        870,
+        3717
+      ]
+    },
+    {
+      "seconds": 50,
+      "dhash": "64f370e0f0e0f0f0",
+      "audio_rms": [
+        1185,
+        661,
+        327,
+        496,
+        314,
+        191,
+        236,
+        1858
+      ]
+    },
+    {
+      "seconds": 85,
+      "dhash": "e8fcccdcdcdcecf8",
+      "audio_rms": [
+        2646,
+        1517,
+        1143,
+        656,
+        1330,
+        3608,
+        2328,
+        1397
+      ]
+    },
+    {
+      "seconds": 120,
+      "dhash": "e8de685cf8f0f8f0",
+      "audio_rms": [
+        639,
+        1977,
+        3041,
+        1309,
+        610,
+        1624,
+        2146,
+        725
+      ]
+    },
+    {
+      "seconds": 155,
+      "dhash": "c0f2b0f0f0f0f0b0",
+      "audio_rms": [
+        1333,
+        717,
+        3492,
+        1648,
+        923,
+        461,
+        792,
+        552
+      ]
+    },
+    {
+      "seconds": 190,
+      "dhash": "e8aca8c8e4f072b0",
+      "audio_rms": [
+        801,
+        710,
+        1063,
+        2282,
+        1074,
+        724,
+        409,
+        2264
+      ]
+    },
+    {
+      "seconds": 225,
+      "dhash": "d0ecd870e26cd894",
+      "audio_rms": [
+        3627,
+        2925,
+        1471,
+        757,
+        488,
+        2967,
+        1495,
+        671
+      ]
+    },
+    {
+      "seconds": 260,
+      "dhash": "e02c062993e77b1e",
+      "audio_rms": [
+        1663,
+        2451,
+        1114,
+        878,
+        422,
+        3330,
+        1891,
+        1009
+      ]
+    },
+    {
+      "seconds": 295,
+      "dhash": "d0add798d89999f1",
+      "audio_rms": [
+        663,
+        592,
+        3015,
+        1797,
+        1266,
+        554,
+        2245,
+        1453
+      ]
+    },
+    {
+      "seconds": 330,
+      "dhash": "c4f2e2e46bf6ac98",
+      "audio_rms": [
+        1391,
+        670,
+        290,
+        1845,
+        2274,
+        927,
+        790,
+        1520
+      ]
+    },
+    {
+      "seconds": 365,
+      "dhash": "d8cccfced4d4dcc8",
+      "audio_rms": [
+        2403,
+        1998,
+        1226,
+        3235,
+        1682,
+        2263,
+        1901,
+        833
+      ]
+    },
+    {
+      "seconds": 400,
+      "dhash": "e036a0b0d6dce065",
+      "audio_rms": [
+        2874,
+        2428,
+        1074,
+        704,
+        456,
+        2602,
+        1938,
+        1701
+      ]
+    },
+    {
+      "seconds": 435,
+      "dhash": "688ce6e0d2d3e2e0",
+      "audio_rms": [
+        477,
+        223,
+        2130,
+        1423,
+        744,
+        371,
+        585,
+        3219
+      ]
+    },
+    {
+      "seconds": 470,
+      "dhash": "d0dc365fabd7d6f4",
+      "audio_rms": [
+        1194,
+        796,
+        478,
+        3079,
+        1251,
+        2539,
+        2051,
+        1155
+      ]
+    },
+    {
+      "seconds": 505,
+      "dhash": "c8aee762e9f9f0f4",
+      "audio_rms": [
+        1640,
+        572,
+        269,
+        1815,
+        2785,
+        1059,
+        736,
+        413
+      ]
+    },
+    {
+      "seconds": 540,
+      "dhash": "70b2b372f2f3eae8",
+      "audio_rms": [
+        565,
+        3927,
+        2396,
+        782,
+        347,
+        3402,
+        2596,
+        1145
+      ]
+    }
+  ]
+}

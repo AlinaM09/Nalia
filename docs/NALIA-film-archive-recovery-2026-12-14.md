@@ -1,0 +1,9 @@
+# NALIA — recovered embryology film archive (14 December 2026)
+
+Recovered original-library file: NALIA-Embriologie-Completa.mp4, dated 13 December 2026; library record marks model_generated=true. Archive byte count 58,400,578; independent SHA-256 1430561f14948553f005f3f1ec5d4130326bf46104299755f554ab00d800baa0. ffprobe: H.264, 1280 × 832, 24 fps, 563.5 s; AAC stereo 44.1 kHz, duration 563.501995 s. Metadata title NALIA • Embriologie explicată. The deployed six segments have a combined length of 49,572,053 bytes and therefore cannot be assumed byte-identical.
+
+The project creation discussion requests original continuous animation and calm piano or violin, without copying sites. The contemporary project discussion describes an original piano soundtrack and 3D models, and describes the final 52-chapter version as prepared for segmented publication. These are historical project statements, not independent source-code or input-rights evidence. No external soundtrack license is inferred; original model, animation-generation scripts, source inputs and soundtrack composition/performance records have not been independently recovered.
+
+The archived file was decoded at 16 prespecified times. An automatic workflow reconstructs the six public segments and compares the frame dHash and audio RMS envelope to the independently computed archive reference. It reports duration, stream metadata, digests and per-sample differences. A passing test supports sampled audio-visual correspondence, not complete identity, legal ownership or independent scientific validation. No video or audio samples from the private library are published, only derived numerical fingerprints and the digest.
+
+No rights clearance is inferred and no application or artwork changed. The raw archived film remains in the private library. See NALIA-film-archive-reference-2026-12-14.json and the workflow for measured evidence.
