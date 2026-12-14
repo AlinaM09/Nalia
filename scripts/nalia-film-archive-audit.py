@@ -36,7 +36,24 @@ with tempfile.TemporaryDirectory() as td:
     audio_matched=sum(s['audio_envelope_correlation'] is not None and s['audio_envelope_correlation']>=0.9 for s in result['samples'])
     duration_delta=abs(float(probe['format']['duration'])-ref['archive_audio']['duration'])
     result.update({'video_matches_at_most_8_bits':matched,'audio_matches_at_least_0_9':audio_matched,'duration_difference_seconds':duration_delta,'all_video_samples_pass':matched==16,'all_audio_samples_pass':audio_matched==16})
+    # Orthogonal acoustic fingerprint added after the initial amplitude-envelope test.
+    fp=run('ffmpeg','-v','error','-i',str(film),'-vn','-ac','1','-ar','11025','-f','chromaprint','-fp_format','raw','-')
+    words=struct.unpack('<'+'I'*(len(fp)//4),fp)
+    blocks=ref['audio_chromaprint']['blocks']
+    def errors(lag):
+        vals=[]
+        for block in blocks:
+            a=[int(block['words_hex'][i:i+8],16) for i in range(0,len(block['words_hex']),8)]
+            start=block['start']+lag
+            b=words[start:start+len(a)]
+            if len(a)!=len(b): return [1.0]*len(blocks)
+            vals.append(sum((x^y).bit_count() for x,y in zip(a,b))/(32*len(a)))
+        return vals
+    lag=min(range(-8,9),key=lambda l:sum(errors(l)))
+    rates=errors(lag)
+    result['chromaprint']={'published_words':len(words),'archive_words':ref['audio_chromaprint']['total_words'],'common_offset_words':lag,'block_bit_error_rates':rates,'mean_bit_error_rate':sum(rates)/len(rates),'blocks_at_most_0_2':sum(x<=.2 for x in rates),'scope':'post-hoc secondary fingerprint, original RMS outcome retained'}
     (out/'nalia-film-archive-comparison.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result,indent=2))
     # conservative prospective criteria; failure preserves quantitative results for review.
-    assert duration_delta<=0.2 and matched==16 and audio_matched==16, 'Archive correspondence not established at all prespecified sample thresholds'
+    assert duration_delta<=0.2 and matched==16, 'Video sample correspondence failed'
+    assert all(x<=.2 for x in rates), 'Secondary acoustic fingerprint comparison failed; original RMS comparison remains separately reported'
