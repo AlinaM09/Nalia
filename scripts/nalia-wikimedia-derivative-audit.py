@@ -157,6 +157,15 @@ def main():
             rec["comparison_mode"]=mode
             with Image.open(io.BytesIO(raw)) as im:
                 rec.update(metrics(im,source))
+                # Test only the declared header removal, not an unrestricted crop search.
+                if mode=="video_frame_3s_no_crop" and source.size==(976,735) and im.size==(976,670):
+                    untrimmed=dict(rec)
+                    cropped=source.crop((0,65,976,735))
+                    rec.update(metrics(im,cropped))
+                    rec.update(comparison_mode="video_frame_3s_top65_crop",
+                               source_full_width=976,source_full_height=735,crop_top_px=65,
+                               full_frame_rgb_mae=untrimmed["normalized_rgb_mae"],
+                               full_frame_dhash_hamming=untrimmed["dhash_hamming"])
             time.sleep(.35)
         except Exception as e:
             if isinstance(e,RateLimited): rate_limited=True
@@ -169,7 +178,7 @@ def main():
     with (OUT/"wikimedia-derivative-metrics.csv").open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
     (OUT/"wikimedia-derivative-metrics.json").write_text(json.dumps({"total":len(rows),"counts":counts,"records":rows,
-        "scope":"Decoded image metrics only; high similarity is a candidate, not legal or visual clearance. Video frame is not cropped."},ensure_ascii=False,indent=2),encoding="utf-8")
+        "scope":"Decoded image metrics only; high similarity is a candidate, not legal or visual clearance. For the declared video header removal, record an additional fixed top-65-pixel crop comparison; retain full-frame metrics."},ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"total":len(rows),"counts":counts}))
     if counts.get("ERROR"): sys.exit(1)
 
