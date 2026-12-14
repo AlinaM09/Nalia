@@ -23,13 +23,13 @@ def main():
         ref=[n for n,s in src.items() if path in s]
         results.append({"path":path,"git_blob_sha":blob(data),"sha256":digest(data),"bytes":len(data),"literal_source_references":ref,"reference_scope":"literal path matches in tracked public client source; dynamic and embedded use may not be detected","rights_status":r["rights_status"]})
     with (ROOT/"docs/NALIA-library-media-evidence-2026-12-14.csv").open(encoding="utf-8",newline="") as f: recovered=list(csv.DictReader(f))
-    assert len(recovered)==18 and len({r["path"] for r in recovered})==18
-    assert sum(r["library_model_generated"]=="true" for r in recovered)==17
+    assert len(recovered)==19 and len({r["path"] for r in recovered})==19
+    assert sum(r["library_model_generated"]=="true" for r in recovered)==18
     by_path={r["path"]:r for r in results}
     for r in recovered:
         actual=by_path[r["path"]]
         assert actual["git_blob_sha"]==r["git_blob_sha"] and actual["sha256"]==r["sha256"] and actual["bytes"]==int(r["bytes"]),r["path"]
-    print("Verified 18 recovered library hashes, including 17 marked model-generated; rights not cleared.")
+    print("Verified 19 recovered library hashes, including 18 marked model-generated or extracted from a generated archive; rights not cleared.")
     logo = by_path["assets/nalia-logo-final.webp"]
     assert logo["sha256"] == "babff0c6cb7a3532b121a914bdbf5212277921bb0138daac3e3598c9144f7061" and logo["bytes"] == 537242, "archived embedded WebP digest drift"
     print("Verified additional archive-linked embedded WebP digest; rights not cleared.")
