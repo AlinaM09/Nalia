@@ -19,7 +19,7 @@ async function api(path,token,body){
 }
 function session(d,a){
   const p={instrument:cat[d].instrument,mode:"demo",session_id:randomUUID(),consent_given:true,consent_version:"NALIA-DEMO-CONSENT-1.0",records:cat[d].items.map(i=>({item_id:i.id,response:a,confidence_pct:75,response_ms:1000}))};
-  if(d!=="AMF")p.stimulus_set={BFKT:"BFKT-clinical-common-0.4.1",AML:"AML-laboratory-convergence-0.2",AMG:"AMG-clinical-endocrine-embryology-0.1.1"}[d];
+  if(d!=="AMF")p.stimulus_set={BFKT:"BFKT-clinical-common-0.4.1",AML:"AML-laboratory-convergence-0.2.2-visual",AMG:"AMG-clinical-endocrine-embryology-0.1.1"}[d];
   return p;
 }
 try{
