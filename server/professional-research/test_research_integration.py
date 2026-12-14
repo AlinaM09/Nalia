@@ -119,7 +119,7 @@ class Integration(unittest.TestCase):
             body=b"".join(app({"PATH_INFO":path,"REQUEST_METHOD":"GET","ci_verified_identity":identity},lambda s,h:status.append(s)))
             return int(status[0][:3]),body
         allowed={"subject":"ci-researcher","mfa_verified":True}
-        for path in ("/",*(f"/export/{d}.csv" for d in BANKS)):
+        for path in ("/",*(f"/export/{d}.{fmt}" for d in (*BANKS,"all") for fmt in ("csv","json"))):
             self.assertEqual(request(path)[0],403)
             self.assertEqual(request(path,{"subject":"ci-researcher","mfa_verified":False})[0],403)
             self.assertEqual(request(path,{"subject":"other","mfa_verified":True})[0],403)
@@ -137,6 +137,24 @@ class Integration(unittest.TestCase):
             self.assertEqual(len(rows),10)
             self.assertEqual({r["domain"] for r in rows},{d})
             self.assertEqual({r["item_id"] for r in rows},set(item_ids(d)))
+            status,body=request("/export/"+d+".json",allowed)
+            self.assertEqual(status,200)
+            result=json.loads(body)
+            self.assertEqual(len(result),1)
+            self.assertEqual(result[0]["domain"],d)
+            self.assertEqual({item["item_id"] for item in result[0]["payload"]["records"]},set(item_ids(d)))
+        status,body=request("/export/all.csv",allowed)
+        self.assertEqual(status,200)
+        combined=list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
+        self.assertEqual(len(combined),40)
+        for d in BANKS:
+            self.assertEqual({r["item_id"] for r in combined if r["domain"]==d},set(item_ids(d)))
+        status,body=request("/export/all.json",allowed)
+        self.assertEqual(status,200)
+        combined_json=json.loads(body)
+        self.assertEqual(len(combined_json),4)
+        self.assertEqual({r["domain"] for r in combined_json},set(BANKS))
+        self.assertEqual(sum(len(r["payload"]["records"]) for r in combined_json),40)
         with psycopg.connect(reader_dsn,autocommit=True) as c:
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 c.execute("SELECT token_digest FROM nalia_research.invitations")
