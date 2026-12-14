@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-14",
+  "scope": "Two replacements in current tree; no deletion of historical commits or blanket legal clearance; source attribution visible in atlas",
+  "source_audit_run": "https://github.com/AlinaM09/Nalia/actions/runs/49167860426",
+  "replacements": [
+    {
+      "path": "assets/embriologie-ro/2.jpg",
+      "key": "2.jpg",
+      "historic_sha": "74631684aa2db74eb863420bd1638eb397c18625",
+      "historic_sha256": "f2294fa6453b9c629a7b7168f5dce346de0024b40c6a62785406e9c424d51d52",
+      "source_path": "assets/ivf-v3/cleavage.jpg",
+      "sha": "9b468f8cc5e658fa42f4f29d5a3a72c5b4757926",
+      "sha256": "6943d854c5ca774aaacd186ec3f54fa4697094126f6a3efecca48923e79eac5d",
+      "bytes": 21973,
+      "credit": "Ajay Kumar Chaurasiya · Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Eight-_Cell_Embryo-Blastomeres.jpg?oldid=1225392068",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "path": "assets/embriologie-ro/4.jpg",
+      "key": "4.jpg",
+      "historic_sha": "13ebb6af37e56ed69cd2b449631e716b3e26d2fe",
+      "historic_sha256": "780835a65ab1a320bbb0d9ca1a502f2c38b75ce3469564cd347b898095b88de0",
+      "source_path": "assets/ivf-v3/blastocyst.jpg",
+      "sha": "a3d57f75f091d838032df6ac285164782a4f0a0a",
+      "sha256": "e51dbebc5cd3e214f914918b7ea752d95c83a5b3693afd3c177c542b5df68010",
+      "bytes": 23960,
+      "credit": "Ekem / RWJMS IVF Program · Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Blastocyst%2C_day_5.JPG?oldid=825494194",
+      "license": "Domeniu public declarat de autor",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ]
+}
