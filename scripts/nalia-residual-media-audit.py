@@ -30,6 +30,9 @@ def main():
         actual=by_path[r["path"]]
         assert actual["git_blob_sha"]==r["git_blob_sha"] and actual["sha256"]==r["sha256"] and actual["bytes"]==int(r["bytes"]),r["path"]
     print("Verified 18 recovered library hashes, including 17 marked model-generated; rights not cleared.")
+    logo = by_path["assets/nalia-logo-final.webp"]
+    assert logo["sha256"] == "babff0c6cb7a3532b121a914bdbf5212277921bb0138daac3e3598c9144f7061" and logo["bytes"] == 537242, "archived embedded WebP digest drift"
+    print("Verified additional archive-linked embedded WebP digest; rights not cleared.")
     def embedded(path):
         s=(ROOT/path).read_text(encoding="utf-8")
         return {digest(base64.b64decode(m,validate=True)) for m in re.findall(r"data:image/png;base64,([A-Za-z0-9+/=]+)",s)}
