@@ -8,7 +8,7 @@ from api import make_app
 DSN=os.environ["NALIA_STAGE_TEST_DSN"]
 def session(domain,answer="A"):
     p={"instrument":stage.CAT[domain]["instrument"],"mode":"demo","session_id":str(uuid.uuid4()),"consent_given":True,"consent_version":stage.demo.CONSENT,"records":[{"item_id":i["id"],"response":answer,"confidence_pct":75,"response_ms":1000} for i in stage.CAT[domain]["items"]]}
-    if domain!="AMF":p["stimulus_set"]={"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[domain]
+    if domain!="AMF":p["stimulus_set"]={"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2.2-visual","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[domain]
     return p
 class Test(unittest.TestCase):
     def setUp(self):self.s=stage.Stage(DSN)

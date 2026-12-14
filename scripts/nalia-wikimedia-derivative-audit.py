@@ -133,6 +133,7 @@ def main():
             time.sleep(.35)
         except Exception as e:
             rec.update(comparison="ERROR",error=str(e))
+            print(json.dumps({"path":path,"error_type":type(e).__name__,"error":str(e)},ensure_ascii=False),flush=True)
         rows.append(rec)
     counts={}
     for r in rows: counts[r["comparison"]]=counts.get(r["comparison"],0)+1

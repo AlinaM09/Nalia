@@ -22,7 +22,7 @@ def validate_session(domain, p):
     sid = p["session_id"]
     if not isinstance(sid, str) or not re.fullmatch(r"[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",sid):
         raise ValueError("Cod de sesiune invalid.")
-    if domain != "AMF" and p["stimulus_set"] != {"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2.1","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[domain]:
+    if domain != "AMF" and p["stimulus_set"] != {"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2.2-visual","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[domain]:
         raise ValueError("Versiune stimuli incompatibilă.")
     rows=p["records"]
     ids=[i["id"] for i in CAT[domain]["items"]]
@@ -72,6 +72,10 @@ class Store:
             CREATE TABLE IF NOT EXISTS responses(domain TEXT, sid TEXT, data TEXT NOT NULL, PRIMARY KEY(domain,sid));
             CREATE TABLE IF NOT EXISTS ratings(domain TEXT, snapshot TEXT, evaluator TEXT, data TEXT NOT NULL, PRIMARY KEY(domain,snapshot,evaluator));""")
             c.executemany("INSERT OR IGNORE INTO state(domain,phase) VALUES (?,'paused')",[(d,) for d in DOMAINS])
+            # Never mix responses from earlier AML stimuli with this catalog.
+            for (raw,) in c.execute("SELECT data FROM responses WHERE domain='AML'"):
+                if json.loads(raw).get("stimulus_set") != "AML-laboratory-convergence-0.2.2-visual":
+                    raise RuntimeError("AML: use a new synthetic database for the current stimulus release; preserve the old database unchanged.")
     def connect(self):
         return sqlite3.connect(self.path,timeout=10)
     def state(self,c,d):

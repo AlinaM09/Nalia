@@ -7,7 +7,7 @@ spec=importlib.util.spec_from_file_location("prof", ROOT/"server/nalia-professio
 prof=importlib.util.module_from_spec(spec);spec.loader.exec_module(prof)
 def session(d,answer="A"):
     p={"instrument":prof.CAT[d]["instrument"],"mode":"demo","session_id":str(uuid.uuid4()),"consent_given":True,"consent_version":prof.CONSENT,"records":[{"item_id":i["id"],"response":answer,"confidence_pct":80,"response_ms":1000} for i in prof.CAT[d]["items"]]}
-    if d!="AMF":p["stimulus_set"]={"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2.1","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[d]
+    if d!="AMF":p["stimulus_set"]={"BFKT":"BFKT-clinical-common-0.4.1","AML":"AML-laboratory-convergence-0.2.2-visual","AMG":"AMG-clinical-endocrine-embryology-0.1.1"}[d]
     return p
 class Test(unittest.TestCase):
     def setUp(self):
@@ -79,6 +79,23 @@ class Test(unittest.TestCase):
         wrong=copy.deepcopy(candidate);wrong["domains"][d]["source_blob"]="bad"
         with self.assertRaises(ValueError):scoring.validate_keys(wrong,prof.CAT)
         with self.assertRaises(ValueError):scoring.load_keys(ROOT/"server/professional-catalog-demo.json",prof.CAT,ROOT)
+    def test_aml_visual_release_alignment(self):
+        import hashlib, re
+        raw=(ROOT/"nalia-aml-demo.html").read_bytes()
+        html=raw.decode("utf-8")
+        bank=json.loads(re.search(r'<script[^>]*id="bank"[^>]*>([\s\S]*?)</script>',html).group(1))
+        blob=hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()
+        self.assertEqual(prof.CAT["AML"]["items"],bank)
+        self.assertEqual(prof.CAT["AML"]["source_blob"],blob)
+        current=session("AML")
+        self.assertEqual(prof.validate_session("AML",current)["stimulus_set"],"AML-laboratory-convergence-0.2.2-visual")
+        for old in ("AML-laboratory-convergence-0.2","AML-laboratory-convergence-0.2.1"):
+            with self.assertRaises(ValueError):
+                prof.validate_session("AML",{**current,"stimulus_set":old})
+        for item in bank:
+            for visual in item["visuals"]:
+                if visual[0].startswith("assets/"):
+                    self.assertTrue((ROOT/visual[0]).is_file(),visual[0])
     def test_visual_catalog(self):
         for d,b in prof.CAT.items():
             self.assertEqual(len(b["items"]),10)
