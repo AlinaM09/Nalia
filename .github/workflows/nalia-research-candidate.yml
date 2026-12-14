@@ -1,0 +1,35 @@
+name: NALIA isolated research candidate integration
+on:
+  push:
+    branches: [research-amg-aml-collector-candidate]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nalia_ci
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: nalia_research
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nalia_ci -d nalia_research"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NALIA_DISPOSABLE_CI: 'yes'
+      NALIA_RESEARCH_CI_DSN: postgresql://nalia_ci:local_ci_only@127.0.0.1:5432/nalia_research
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'psycopg[binary]>=3.2,<4'
+      - run: python server/professional-research/test_prelaunch.py -v
+      - run: python server/professional-research/test_research_integration.py

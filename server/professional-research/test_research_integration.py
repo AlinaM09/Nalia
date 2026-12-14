@@ -1,0 +1,98 @@
+"""Disposable CI database and artificial payloads only; never use a real DSN."""
+import hashlib
+import io
+import json
+import os
+import secrets
+import unittest
+from pathlib import Path
+import psycopg
+from collector import BANKS, digest
+from research_http import build, git_blob
+
+HERE=Path(__file__).resolve().parent
+ORIGIN="https://nalia-ci.invalid"
+CONSENT="SYNTHETIC CI ONLY — not an approved participant notice."
+VERSION="SYNTHETIC-TEST-CONSENT"
+def manifest():
+    return dict(launch_authorized=True,approval_reference="SYNTHETIC-CI-NOT-AN-APPROVAL",
+        consent_version=VERSION,operator="CI disposable test",retention_policy="destroy CI DB",
+        withdrawal_policy="synthetic test only",hosting_authorization="CI only",
+        bank_blobs={d:b[2] for d,b in BANKS.items()},
+        consent_sha256=hashlib.sha256(CONSENT.encode()).hexdigest(),
+        shared_cohort_recruitment_authorized=True)
+def payload(d,sid):
+    return dict(instrument=BANKS[d][0],stimulus_set=BANKS[d][1],session_id=sid,
+      mode="research",consent_given=True,consent_version=VERSION,
+      records=[dict(item_id=f"{d}{i:02}",response="ABCD"[i%4],confidence_pct=75,response_ms=1000+i) for i in range(1,11)])
+class Integration(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if os.environ.get("NALIA_DISPOSABLE_CI")!="yes":
+            raise RuntimeError("Only disposable CI may run this suite")
+        cls.dsn=os.environ["NALIA_RESEARCH_CI_DSN"]
+        with psycopg.connect(cls.dsn,autocommit=True) as c:
+            if c.execute("SELECT current_database(),current_user").fetchone()!=("nalia_research","nalia_ci"):
+                raise RuntimeError("Incorrect test database")
+            if c.execute("SELECT to_regnamespace('nalia_research')").fetchone()[0] is not None:
+                raise RuntimeError("Expected fresh database")
+            c.execute((HERE/"001-schema.sql").read_text())
+        cls.app=staticmethod(build(manifest(),CONSENT,cls.dsn,ORIGIN))
+        cls.codes={d:secrets.token_urlsafe(32) for d in BANKS}
+        with psycopg.connect(cls.dsn) as c:
+            for d,code in cls.codes.items():
+                c.execute("INSERT INTO nalia_research.cohorts(domain,capability_digest,state,expires_at,capacity) VALUES(%s,%s,'open',now()+interval '1 hour',20)",(d,digest(code)))
+    def request(self,path,body=None,token=None,origin=ORIGIN,host="nalia-ci.invalid"):
+        raw=json.dumps(body).encode() if body is not None else b""
+        env=dict(PATH_INFO=path,REQUEST_METHOD="POST" if body is not None else "GET",
+            HTTP_HOST=host,HTTP_ORIGIN=origin,CONTENT_TYPE="application/json",CONTENT_LENGTH=str(len(raw)))
+        env["wsgi.input"]=io.BytesIO(raw)
+        if token:env["HTTP_AUTHORIZATION"]="Bearer "+token
+        status=[]
+        result=b"".join(self.app(env,lambda s,h:status.append((s,h))))
+        return int(status[0][0][:3]),result
+    def join(self,d,code):
+        return self.request("/research/api/join",dict(domain=d,capability=code,consent_given=True,consent_version=VERSION))
+    def test_01_pages_and_rejection(self):
+        for d in BANKS:
+            status,page=self.request("/"+d.lower())
+            self.assertEqual(status,200)
+            self.assertIn(b'data-research-domain="'+d.encode()+b'"',page)
+            self.assertIn(CONSENT.encode(),page)
+            self.assertIn(b'/research/participant.js',page)
+            self.assertNotIn(b'nalia-prof-client-demo.js',page)
+            original=(HERE.parents[1]/("nalia-"+d.lower()+"-demo.html")).read_bytes()
+            self.assertEqual(git_blob(original),BANKS[d][2])
+            import re
+            bank=lambda x: re.search(rb'<script[^>]*id="bank"[^>]*>(.*?)</script>',x,re.S).group(1)
+            self.assertEqual(bank(page),bank(original))
+        self.assertEqual(self.request("/research/api/status",host="bad.invalid")[0],403)
+        self.assertEqual(self.join("AML",self.codes["AMG"])[0],400)
+        self.assertEqual(self.request("/research/api/join",dict(domain="AMG",capability=self.codes["AMG"],consent_given=False,consent_version=VERSION))[0],400)
+        self.assertEqual(self.request("/research/api/join",{},origin="https://other.invalid")[0],403)
+        self.assertEqual(self.request("/research/api/submit")[0],404)
+    def test_02_submit_retry_and_isolation(self):
+        for d in BANKS:
+            status,raw=self.join(d,self.codes[d])
+            self.assertEqual(status,200)
+            token=json.loads(raw)["token"]
+            p=payload(d,secrets.token_hex(16))
+            other="AMG" if d=="AML" else "AML"
+            self.assertEqual(self.request("/research/api/submit",dict(domain=other,payload=payload(other,p["session_id"])),token)[0],400)
+            self.assertEqual(self.request("/research/api/submit",dict(domain=d,payload={**p,"mode":"demo"}),token)[0],400)
+            self.assertEqual(self.request("/research/api/submit",dict(domain=d,payload={**p,"records":p["records"][:-1]}),token)[0],400)
+            data=dict(domain=d,payload=p)
+            status,raw=self.request("/research/api/submit",data,token)
+            self.assertEqual((status,json.loads(raw)),(200,dict(accepted=True,duplicate=False)))
+            status,raw=self.request("/research/api/submit",data,token)
+            self.assertEqual((status,json.loads(raw)),(200,dict(accepted=True,duplicate=True)))
+            changed={**p,"records":[{**x,"response":"A"} for x in p["records"]]}
+            self.assertEqual(self.request("/research/api/submit",dict(domain=d,payload=changed),token)[0],400)
+            second=json.loads(self.join(d,self.codes[d])[1])["token"]
+            self.assertEqual(self.request("/research/api/submit",data,second)[0],400)
+        with psycopg.connect(self.dsn) as c:
+            rows=c.execute("SELECT c.domain,count(*) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id GROUP BY c.domain ORDER BY c.domain").fetchall()
+            self.assertEqual(rows,[("AMG",1),("AML",1)])
+            c.execute("UPDATE nalia_research.cohorts SET state='closed'")
+        for d in BANKS:self.assertEqual(self.join(d,self.codes[d])[0],400)
+if __name__=="__main__":unittest.main(verbosity=2)
