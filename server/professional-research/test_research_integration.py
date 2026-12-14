@@ -37,6 +37,9 @@ class Integration(unittest.TestCase):
             if c.execute("SELECT to_regnamespace('nalia_research')").fetchone()[0] is not None:
                 raise RuntimeError("Expected fresh database")
             c.execute((HERE/"001-schema.sql").read_text())
+            c.execute((HERE/"002-researcher-views.sql").read_text())
+            c.execute("CREATE ROLE nalia_ci_reader LOGIN PASSWORD 'local_ci_reader_only'")
+            c.execute("GRANT nalia_research_reader TO nalia_ci_reader")
         cls.app=staticmethod(build(manifest(),CONSENT,cls.dsn,ORIGIN))
         cls.codes={d:secrets.token_urlsafe(32) for d in BANKS}
         with psycopg.connect(cls.dsn) as c:
@@ -95,4 +98,35 @@ class Integration(unittest.TestCase):
             self.assertEqual(rows,[("AMG",1),("AML",1)])
             c.execute("UPDATE nalia_research.cohorts SET state='closed'")
         for d in BANKS:self.assertEqual(self.join(d,self.codes[d])[0],400)
+    def test_03_private_centralizer(self):
+        from research_admin import build_admin
+        reader_dsn="postgresql://nalia_ci_reader:local_ci_reader_only@127.0.0.1:5432/nalia_research"
+        # CI identity fixture, not a deployable identity gateway.
+        app=build_admin(reader_dsn,lambda env:env.get("ci_verified_identity"),{"ci-researcher"})
+        def request(path,identity=None):
+            status=[]
+            body=b"".join(app({"PATH_INFO":path,"REQUEST_METHOD":"GET","ci_verified_identity":identity},lambda s,h:status.append(s)))
+            return int(status[0][:3]),body
+        allowed={"subject":"ci-researcher","mfa_verified":True}
+        for path in ("/","/export/AMG.csv","/export/AML.csv"):
+            self.assertEqual(request(path)[0],403)
+            self.assertEqual(request(path,{"subject":"ci-researcher","mfa_verified":False})[0],403)
+            self.assertEqual(request(path,{"subject":"other","mfa_verified":True})[0],403)
+        status,body=request("/",allowed)
+        self.assertEqual(status,200)
+        self.assertIn(b"AMG: 1",body)
+        self.assertIn(b"AML: 1",body)
+        import csv,io
+        for d in BANKS:
+            status,body=request("/export/"+d+".csv",allowed)
+            self.assertEqual(status,200)
+            rows=list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
+            self.assertEqual(len(rows),10)
+            self.assertEqual({r["domain"] for r in rows},{d})
+            self.assertEqual({r["item_id"] for r in rows},{f"{d}{i:02}" for i in range(1,11)})
+        with psycopg.connect(reader_dsn,autocommit=True) as c:
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                c.execute("SELECT token_digest FROM nalia_research.invitations")
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                c.execute("UPDATE nalia_research.cohorts SET state='open'")
 if __name__=="__main__":unittest.main(verbosity=2)
