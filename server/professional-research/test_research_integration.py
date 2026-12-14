@@ -129,4 +129,68 @@ class Integration(unittest.TestCase):
                 c.execute("SELECT token_digest FROM nalia_research.invitations")
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 c.execute("UPDATE nalia_research.cohorts SET state='open'")
+    def test_04_browser_automatic_submit_and_retry(self):
+        # Real Chromium DOM and JS against the actual WSGI app + disposable
+        # PostgreSQL. All network requests are intercepted in CI; no live data.
+        from playwright.sync_api import sync_playwright, expect
+        from urllib.parse import urlsplit
+        codes={d:secrets.token_urlsafe(32) for d in BANKS}
+        with psycopg.connect(self.dsn) as c:
+            for d,code in codes.items():
+                c.execute("INSERT INTO nalia_research.cohorts(domain,capability_digest,state,expires_at,capacity) VALUES(%s,%s,'open',now()+interval '1 hour',20)",(d,digest(code)))
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            for domain,code in codes.items():
+                ctx=browser.new_context()
+                page=ctx.new_page()
+                submissions=[]
+                def route_request(route):
+                    req=route.request
+                    url=urlsplit(req.url)
+                    if url.scheme!="https" or url.netloc!="nalia-ci.invalid":
+                        route.abort()
+                        return
+                    raw=req.post_data_buffer or b""
+                    env=dict(PATH_INFO=url.path,REQUEST_METHOD=req.method,HTTP_HOST=url.netloc,
+                             HTTP_ORIGIN=req.headers.get("origin",""),
+                             CONTENT_TYPE=req.headers.get("content-type",""),CONTENT_LENGTH=str(len(raw)))
+                    env["wsgi.input"]=io.BytesIO(raw)
+                    env["HTTP_AUTHORIZATION"]=req.headers.get("authorization","")
+                    result=[]
+                    data=b"".join(self.app(env,lambda status,headers:result.append((status,headers))))
+                    status,headers=result[0]
+                    if url.path=="/research/api/submit" and req.method=="POST":
+                        submissions.append((int(status[:3]),json.loads(data)))
+                        if domain=="AML" and len(submissions)==1:
+                            # Server committed, but client never receives confirmation.
+                            route.abort()
+                            return
+                    route.fulfill(status=int(status[:3]),headers={k:v for k,v in headers if k.lower()!="content-length"},body=data)
+                ctx.route("**/*",route_request)
+                page.goto(ORIGIN+"/"+domain.lower()+"#access="+code)
+                expect(page.locator("#start")).to_be_disabled()
+                page.locator("#participation-consent").check()
+                expect(page.locator("#start")).to_be_enabled()
+                page.locator("#start").click()
+                expect(page.locator("#assessment")).to_be_visible()
+                for i in range(10):
+                    expect(page.locator("#counter")).to_contain_text("ITEM "+str(i+1)+" / 10")
+                    page.locator('input[name="answer"][value="A"]').check()
+                    page.locator("#confidence").select_option("75")
+                    page.locator("#next").click()
+                expect(page.locator("#finish")).to_be_visible()
+                if domain=="AML":
+                    expect(page.get_by_text("Salvare neconfirmată.",exact=False)).to_be_visible()
+                    page.get_by_role("button",name="Reîncearcă salvarea").click()
+                expect(page.get_by_text("Răspunsurile au fost salvate și confirmate.",exact=False)).to_be_visible()
+                self.assertEqual(submissions[0],(200,{"accepted":True,"duplicate":False}))
+                if domain=="AML":
+                    self.assertEqual(submissions[1],(200,{"accepted":True,"duplicate":True}))
+                else:self.assertEqual(len(submissions),1)
+                ctx.close()
+            browser.close()
+        with psycopg.connect(self.dsn) as c:
+            rows=c.execute("SELECT c.domain,count(*) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id GROUP BY c.domain ORDER BY c.domain").fetchall()
+            self.assertEqual(rows,[("AMG",2),("AML",2)])
+            c.execute("UPDATE nalia_research.cohorts SET state='closed'")
 if __name__=="__main__":unittest.main(verbosity=2)

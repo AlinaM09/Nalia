@@ -32,4 +32,6 @@ jobs:
           python-version: '3.12'
       - run: pip install 'psycopg[binary]>=3.2,<4'
       - run: python server/professional-research/test_prelaunch.py -v
+      - run: pip install 'playwright>=1.50,<2'
+      - run: python -m playwright install --with-deps chromium
       - run: python server/professional-research/test_research_integration.py
