@@ -1,0 +1,9 @@
+# NALIA — residual provenance, 14 December 2026
+
+The 13 December register is a historical inventory of 229 standalone visual paths. This supplemental reconciliation covers its 32 unresolved paths, plus six binary segments of one film outside that scope. All 32 images and six segments have a current Git blob and byte count recorded against b549183af826f7747769ae03cba4eccff2a5e7ab. The combined film is not six independent works. The local poster and video entered Git in commit 9d471ac1fcbd1fc7ba14ca5386e420448d57d8c3; this does not establish rights in animation, soundtrack, narration or inputs.
+
+Two Research Studio images have explicit generated-illustration alternative text in the checked client code. The exact tool, input permissions, date and rights are not known. Two background paths have identical Git blobs. Two wordmark SVGs share an embedded PNG payload; a third embeds WebP. This evidence does not establish author or a license. The other rows retain the precise scope of observed evidence. No change to the original 229-row historical classifications and no rights clearance implied.
+
+The CI audit checks file hashes, the shared PNG bytes, duplicate background and combined video digest; it scans literal source references and reports inventory drift. Absence of a literal path is not proof of no runtime use or no public availability. It does not publish private metadata or download sources. Current external evidence and institutional permissions remain needed; do not activate real collection. No assets or application behavior changed.
+
+For each missing source, use original creation record or source URL/version plus rights grant, scope and adaptation. If the record cannot be recovered, an authorized, documented scientific replacement or restriction is necessary. For the film, obtain explicit rights for all visual and audio components. Keep private permission evidence out of the public repository.

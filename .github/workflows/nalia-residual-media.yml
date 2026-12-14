@@ -1,0 +1,24 @@
+name: NALIA residual media traceability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/nalia-residual-media-audit.py'
+      - 'docs/NALIA-provenance-residual-2026-12-14.csv'
+      - '.github/workflows/nalia-residual-media.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/nalia-residual-media-audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residual-media-traceability
+          path: audit-output/nalia-residual-media.json
+          if-no-files-found: warn
