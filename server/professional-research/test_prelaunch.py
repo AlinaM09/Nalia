@@ -13,6 +13,15 @@ class Tests(unittest.TestCase):
         self.assertIn(b'"real_collection": false',self.request("/research/api/status")[1])
         for path in ("/research/api/join","/research/api/submit"):
             self.assertTrue(self.request(path,"POST")[0].startswith("503"))
+    def test_centralizer_prelaunch(self):
+        status,body=self.request("/centralizator")
+        self.assertTrue(status.startswith("200"))
+        self.assertIn(b"AMG",body)
+        self.assertIn(b"AML",body)
+        self.assertIn(b'content="30"',body)
+        self.assertIn(b"Preactivare",body)
+        for path in ("/admin","/export/AMG.csv","/export/AML.csv","/research/admin"):
+            self.assertTrue(self.request(path)[0].startswith("503"))
     def test_manifest(self):
         with self.assertRaises(ValueError):validate_manifest({})
         with self.assertRaises(ValueError):validate_manifest({"launch_authorized":True})
