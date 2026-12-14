@@ -38,9 +38,13 @@ class Integration(unittest.TestCase):
                 raise RuntimeError("Expected fresh database")
             c.execute((HERE/"001-schema.sql").read_text())
             c.execute((HERE/"002-researcher-views.sql").read_text())
+            c.execute((HERE/"003-writer.sql").read_text())
+            c.execute("CREATE ROLE nalia_ci_writer LOGIN PASSWORD 'local_ci_writer_only'")
+            c.execute("GRANT nalia_research_writer TO nalia_ci_writer")
             c.execute("CREATE ROLE nalia_ci_reader LOGIN PASSWORD 'local_ci_reader_only'")
             c.execute("GRANT nalia_research_reader TO nalia_ci_reader")
-        cls.app=staticmethod(build(manifest(),CONSENT,cls.dsn,ORIGIN))
+        cls.writer_dsn="postgresql://nalia_ci_writer:local_ci_writer_only@127.0.0.1:5432/nalia_research"
+        cls.app=staticmethod(build(manifest(),CONSENT,cls.writer_dsn,ORIGIN))
         cls.codes={d:secrets.token_urlsafe(32) for d in BANKS}
         with psycopg.connect(cls.dsn) as c:
             for d,code in cls.codes.items():
@@ -129,6 +133,12 @@ class Integration(unittest.TestCase):
                 c.execute("SELECT token_digest FROM nalia_research.invitations")
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 c.execute("UPDATE nalia_research.cohorts SET state='open'")
+    def test_035_writer_restrictions(self):
+        with psycopg.connect(self.writer_dsn,autocommit=True) as c:
+            for stmt in ("SELECT payload FROM nalia_research.responses","SELECT token_digest FROM nalia_research.invitations","UPDATE nalia_research.cohorts SET state='open'","DELETE FROM nalia_research.responses"):
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege):c.execute(stmt)
+        from collector import Receiver
+        with self.assertRaises(RuntimeError):Receiver(self.dsn,manifest()).connect()
     def test_04_browser_automatic_submit_and_retry(self):
         # Real Chromium DOM and JS against the actual WSGI app + disposable
         # PostgreSQL. All network requests are intercepted in CI; no live data.

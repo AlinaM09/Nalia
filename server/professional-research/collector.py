@@ -54,53 +54,33 @@ def validate_payload(domain, p, consent_version):
     return {**p,"records":[rows[i] for i in ids]}
 
 class Receiver:
-    """Atomic final submission; a token is scoped to one cohort and one session.
-    The separate infrastructure must provide TLS, rate limits, secure researcher
-    access, backups, retention and operational oversight before launch."""
+    """Atomic final submission via restricted SQL functions, never table-owner login."""
     def __init__(self, dsn, manifest):
         self.m = validate_manifest(manifest)
         self.dsn = dsn
     def connect(self):
         import psycopg
         c = psycopg.connect(self.dsn, connect_timeout=5)
-        if c.execute("SELECT current_database()").fetchone()[0] != "nalia_research":
+        db,writer,reader,superuser=c.execute("SELECT current_database(),pg_has_role(current_user,'nalia_research_writer','member'),pg_has_role(current_user,'nalia_research_reader','member'),(SELECT rolsuper FROM pg_roles WHERE rolname=current_user)").fetchone()
+        if db!="nalia_research" or not writer or reader or superuser:
             c.close()
-            raise RuntimeError("Dedicated research database required")
+            raise RuntimeError("Dedicated restricted writer required")
         return c
     def join(self, domain, capability, consent_version):
         if domain not in BANKS or consent_version != self.m["consent_version"] or not isinstance(capability,str) or not re.fullmatch(r"[A-Za-z0-9_-]{32,128}",capability):
             raise ValueError("Invitation unavailable")
-        token = secrets.token_urlsafe(32)
+        token=secrets.token_urlsafe(32)
         with self.connect() as c:
-            row = c.execute("SELECT id,capacity FROM nalia_research.cohorts WHERE domain=%s AND capability_digest=%s AND state='open' AND expires_at>now() FOR UPDATE",(domain,digest(capability))).fetchone()
-            if not row:
-                raise ValueError("Invitation unavailable")
-            cohort,cap = row
-            n = c.execute("SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s",(cohort,)).fetchone()[0]
-            if n >= cap:
-                raise ValueError("Cohort capacity reached")
-            c.execute("INSERT INTO nalia_research.invitations(cohort_id,token_digest,expires_at,consent_version) VALUES(%s,%s,now()+interval '24 hours',%s)",(cohort,digest(token),consent_version))
+            ok=c.execute("SELECT nalia_research.issue_invitation(%s,%s,%s,%s)",(domain,digest(capability),digest(token),consent_version)).fetchone()[0]
+            if ok is not True:raise ValueError("Invitation unavailable")
         return {"token":token,"consent_version":consent_version}
     def submit(self, domain, token, payload):
         if not isinstance(token,str) or not re.fullmatch(r"[A-Za-z0-9_-]{32,128}",token):
             raise ValueError("Invalid invitation")
-        p = validate_payload(domain,payload,self.m["consent_version"])
+        p=validate_payload(domain,payload,self.m["consent_version"])
         from psycopg.types.json import Jsonb
-        raw = json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=False)
-        checksum = digest(raw)
+        checksum=digest(json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=False))
         with self.connect() as c:
-            row = c.execute("SELECT i.id,i.cohort_id,i.expires_at,i.consent_version,c.state,c.domain FROM nalia_research.invitations i JOIN nalia_research.cohorts c ON c.id=i.cohort_id WHERE i.token_digest=%s FOR UPDATE OF c,i",(digest(token),)).fetchone()
-            if not row or row[5] != domain or row[3] != p["consent_version"]:
-                raise ValueError("Invalid invitation")
-            iid,cohort,expiry,_,state,_ = row
-            old = c.execute("SELECT payload_digest FROM nalia_research.responses WHERE invitation_id=%s",(iid,)).fetchone()
-            if old:
-                if not hmac.compare_digest(old[0],checksum):
-                    raise ValueError("Conflicting retry")
-                return {"accepted":True,"duplicate":True}
-            if expiry <= datetime.now(timezone.utc) or state != "open":
-                raise ValueError("Invitation expired or cohort closed")
-            if c.execute("SELECT 1 FROM nalia_research.responses WHERE cohort_id=%s AND session_id=%s",(cohort,p["session_id"])).fetchone():
-                raise ValueError("Session already registered")
-            c.execute("INSERT INTO nalia_research.responses(invitation_id,cohort_id,session_id,source_blob,consent_sha256,payload_digest,payload) VALUES(%s,%s,%s,%s,%s,%s,%s)",(iid,cohort,p["session_id"],BANKS[domain][2],self.m["consent_sha256"],checksum,Jsonb(p)))
-        return {"accepted":True,"duplicate":False}
+            result=c.execute("SELECT nalia_research.save_response(%s,%s,%s,%s,%s,%s,%s)",(domain,digest(token),p["session_id"],BANKS[domain][2],self.m["consent_sha256"],checksum,Jsonb(p))).fetchone()[0]
+            if result not in ("accepted","duplicate"):raise ValueError("Submission rejected")
+        return {"accepted":True,"duplicate":result=="duplicate"}

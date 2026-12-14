@@ -29,5 +29,10 @@ def main():
               has_table_privilege('nalia_ci_reader','nalia_research.invitations','SELECT'),
               has_table_privilege('nalia_ci_reader','nalia_research.cohorts','UPDATE')""").fetchone()
             if privileges!=(True,False,False):raise AssertionError("Restore permissions mismatch")
-        print("Synthetic restore and private reader grants verified")
+            writer=c.execute("""SELECT
+              has_function_privilege('nalia_ci_writer','nalia_research.issue_invitation(text,text,text,text)','EXECUTE'),
+              has_table_privilege('nalia_ci_writer','nalia_research.responses','SELECT'),
+              has_table_privilege('nalia_ci_writer','nalia_research.responses','DELETE')""").fetchone()
+            if writer!=(True,False,False):raise AssertionError("Restore writer grants mismatch")
+        print("Synthetic restore and private reader/writer grants verified")
 if __name__=="__main__":main()
