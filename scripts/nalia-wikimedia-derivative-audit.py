@@ -6,6 +6,7 @@ No downloaded original or comparison image is published or retained in artifacts
 import csv, hashlib, io, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
@@ -26,6 +27,9 @@ class RestrictedRedirect(HTTPRedirectHandler):
         validate_url(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
+class RateLimited(RuntimeError):
+    pass
+
 def download(url, expected_sha):
     validate_url(url)
     opener = build_opener(RestrictedRedirect())
@@ -39,10 +43,16 @@ def download(url, expected_sha):
             if hashlib.sha1(data).hexdigest() != expected_sha:
                 raise ValueError("source SHA-1 mismatch")
             return data
+        except HTTPError as exc:
+            if exc.code == 429:
+                raise RateLimited('Wikimedia returned HTTP 429; stop remaining downloads for this run; retry after source policy permits') from exc
+            if attempt == 2 or exc.code < 500:
+                raise
+            time.sleep(10 * (attempt + 1))
         except Exception:
             if attempt == 2:
                 raise
-            time.sleep(2**attempt)
+            time.sleep(10 * (attempt + 1))
 
 def rgb(img):
     img = ImageOps.exif_transpose(img).convert("RGBA")
@@ -72,12 +82,14 @@ def metrics(a, b):
 
 def source_image(data, record):
     if record["path"] == "assets/embriologie-ro/eco-18.png" and ".ogv" in record["source_original_url"].lower():
-        if not shutil.which("ffmpeg"):
-            raise ValueError("ffmpeg unavailable for declared 3-second frame")
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            import imageio_ffmpeg
+            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
         with tempfile.TemporaryDirectory() as d:
             src=Path(d)/"source.ogv"; dst=Path(d)/"frame.png"
             src.write_bytes(data)
-            subprocess.run(["ffmpeg","-nostdin","-v","error","-i",str(src),"-ss","3","-frames:v","1",str(dst)],
+            subprocess.run([ffmpeg,"-nostdin","-v","error","-i",str(src),"-ss","3","-frames:v","1",str(dst)],
                            check=True,timeout=60,capture_output=True)
             with Image.open(dst) as im:
                 return rgb(im), "video_frame_3s_no_crop"
@@ -107,7 +119,10 @@ def main():
         baseline={r["path"]:r for r in csv.DictReader(f) if r["binary_comparison"]=="NONIDENTICAL_BYTES_REVIEW"}
     if len(baseline)!=36: raise ValueError("baseline changed")
     bypath={r["path"]:r for r in evidence["records"]}
+    with (ROOT/"docs/NALIA-wikimedia-derivative-evidence-2026-12-14.csv").open(encoding="utf-8",newline="") as f:
+        prior={r["path"]:r for r in csv.DictReader(f)}
     rows=[]
+    rate_limited=False
     for path, old in baseline.items():
         rec=dict(path=path,baseline_blob=old["git_blob_sha"],baseline_revision=old["source_revision_url"],
                  rights_status="REVIEW_REQUIRED",commit=os.getenv("GITHUB_SHA","local"))
@@ -124,6 +139,18 @@ def main():
             rec.update(source_sha1=r["source_sha1"],source_revision=r["source_revision"],
                        source_url=r["source_original_url"],source_license=r["source_license"],
                        local_sha256=hashlib.sha256(raw).hexdigest())
+            p=prior.get(path)
+            if p and p["comparison"]=="HIGH_SIMILARITY_CANDIDATE" and p["baseline_blob"]==blob and p["source_sha1"]==r["source_sha1"] and p["source_revision"]==str(r["source_revision"]):
+                for key in ("local_width","local_height","source_width","source_height","dhash_hamming"):
+                    rec[key]=int(p[key])
+                for key in ("aspect_ratio_relative_difference","normalized_rgb_mae"):
+                    rec[key]=float(p[key])
+                rec.update(comparison=p["comparison"],comparison_mode="reused_hash_bound_prior_evidence",prior_run_id=p["run_id"],prior_artifact_id=p["artifact_id"])
+                rows.append(rec)
+                continue
+            if rate_limited:
+                raise RateLimited("Not requested after prior HTTP 429 in this run")
+            time.sleep(5)
             data=download(r["source_original_url"],r["source_sha1"])
             rec["source_sha256"]=hashlib.sha256(data).hexdigest()
             source, mode=source_image(data,r)
@@ -132,6 +159,7 @@ def main():
                 rec.update(metrics(im,source))
             time.sleep(.35)
         except Exception as e:
+            if isinstance(e,RateLimited): rate_limited=True
             rec.update(comparison="ERROR",error=str(e))
             print(json.dumps({"path":path,"error_type":type(e).__name__,"error":str(e)},ensure_ascii=False),flush=True)
         rows.append(rec)
