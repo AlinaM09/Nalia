@@ -7,7 +7,7 @@ import secrets
 import unittest
 from pathlib import Path
 import psycopg
-from collector import BANKS, digest
+from collector import BANKS, digest, item_ids
 from research_http import build, git_blob
 
 HERE=Path(__file__).resolve().parent
@@ -24,7 +24,7 @@ def manifest():
 def payload(d,sid):
     return dict(instrument=BANKS[d][0],stimulus_set=BANKS[d][1],session_id=sid,
       mode="research",consent_given=True,consent_version=VERSION,
-      records=[dict(item_id=f"{d}{i:02}",response="ABCD"[i%4],confidence_pct=75,response_ms=1000+i) for i in range(1,11)])
+      records=[dict(item_id=item,response="ABCD"[i%4],confidence_pct=75,response_ms=1000+i) for i,item in enumerate(item_ids(d),1)])
 class Integration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -71,7 +71,10 @@ class Integration(unittest.TestCase):
             original=(HERE.parents[1]/("nalia-"+d.lower()+"-demo.html")).read_bytes()
             self.assertEqual(git_blob(original),BANKS[d][2])
             import re
-            bank=lambda x: re.search(rb'<script[^>]*id="bank"[^>]*>(.*?)</script>',x,re.S).group(1)
+            if d in ("AMG","AML"):
+                bank=lambda x: re.search(rb'<script[^>]*id="bank"[^>]*>(.*?)</script>',x,re.S).group(1)
+            else:
+                bank=lambda x: re.search(rb'const version="[^"]+",items=(\[.*?\]);',x,re.S).group(1)
             self.assertEqual(bank(page),bank(original))
         self.assertEqual(self.request("/research/api/status",host="bad.invalid")[0],403)
         self.assertEqual(self.join("AML",self.codes["AMG"])[0],400)
@@ -99,7 +102,7 @@ class Integration(unittest.TestCase):
             self.assertEqual(self.request("/research/api/submit",data,second)[0],400)
         with psycopg.connect(self.dsn) as c:
             rows=c.execute("SELECT c.domain,count(*) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id GROUP BY c.domain ORDER BY c.domain").fetchall()
-            self.assertEqual(rows,[("AMG",1),("AML",1)])
+            self.assertEqual(rows,[(d,1) for d in sorted(BANKS)])
             c.execute("UPDATE nalia_research.cohorts SET state='closed'")
         for d in BANKS:self.assertEqual(self.join(d,self.codes[d])[0],400)
     def test_03_private_centralizer(self):
@@ -112,7 +115,7 @@ class Integration(unittest.TestCase):
             body=b"".join(app({"PATH_INFO":path,"REQUEST_METHOD":"GET","ci_verified_identity":identity},lambda s,h:status.append(s)))
             return int(status[0][:3]),body
         allowed={"subject":"ci-researcher","mfa_verified":True}
-        for path in ("/","/export/AMG.csv","/export/AML.csv"):
+        for path in ("/",*(f"/export/{d}.csv" for d in BANKS)):
             self.assertEqual(request(path)[0],403)
             self.assertEqual(request(path,{"subject":"ci-researcher","mfa_verified":False})[0],403)
             self.assertEqual(request(path,{"subject":"other","mfa_verified":True})[0],403)
@@ -120,6 +123,8 @@ class Integration(unittest.TestCase):
         self.assertEqual(status,200)
         self.assertIn(b"AMG: 1",body)
         self.assertIn(b"AML: 1",body)
+        self.assertIn(b"AMF: 1",body)
+        self.assertIn(b"BFKT: 1",body)
         import csv,io
         for d in BANKS:
             status,body=request("/export/"+d+".csv",allowed)
@@ -127,7 +132,7 @@ class Integration(unittest.TestCase):
             rows=list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
             self.assertEqual(len(rows),10)
             self.assertEqual({r["domain"] for r in rows},{d})
-            self.assertEqual({r["item_id"] for r in rows},{f"{d}{i:02}" for i in range(1,11)})
+            self.assertEqual({r["item_id"] for r in rows},set(item_ids(d)))
         with psycopg.connect(reader_dsn,autocommit=True) as c:
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 c.execute("SELECT token_digest FROM nalia_research.invitations")
@@ -201,6 +206,6 @@ class Integration(unittest.TestCase):
             browser.close()
         with psycopg.connect(self.dsn) as c:
             rows=c.execute("SELECT c.domain,count(*) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id GROUP BY c.domain ORDER BY c.domain").fetchall()
-            self.assertEqual(rows,[("AMG",2),("AML",2)])
+            self.assertEqual(rows,[(d,2) for d in sorted(BANKS)])
             c.execute("UPDATE nalia_research.cohorts SET state='closed'")
 if __name__=="__main__":unittest.main(verbosity=2)

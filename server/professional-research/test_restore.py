@@ -21,7 +21,7 @@ def main():
             before=fingerprint(source,table,order)
             after=fingerprint(target,table,order)
             if before!=after: raise AssertionError(f"Restore differs: {table}")
-            if table=="responses" and before[0]!=4:raise AssertionError("Expected exactly four synthetic sessions")
+            if table=="responses" and before[0]!=8:raise AssertionError("Expected exactly eight synthetic sessions")
             print(f"{table}: {before[0]} rows, SHA-256 match {before[1]}")
         for c in (source,target):
             privileges=c.execute("""SELECT

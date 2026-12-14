@@ -8,9 +8,18 @@ import secrets
 from datetime import datetime, timezone
 
 BANKS = {
+    "AMF": ("AMF-0.1-demo", "AMF-pharmacology-0.1", "07f67f3285435fdfb164ce970f916dc6b8175c64"),
+    "BFKT": ("BFKT-0.4.1-demo", "BFKT-clinical-common-0.4.1", "6a14c8290a48f2192282fd65c0c92713f8280cb8"),
     "AMG": ("AMG-0.1.1-demo", "AMG-clinical-endocrine-embryology-0.1.1", "f91ae538a270d28b0d2f9aa155aef131f42b5b10"),
     "AML": ("AML-0.2.1-demo", "AML-laboratory-convergence-0.2.2-visual", "225ca9dfe041e70fb843356f5a5be030cd7cf9b8"),
 }
+def item_ids(domain):
+    if domain not in BANKS:
+        raise ValueError("Unknown instrument")
+    if domain == "BFKT":
+        return [f"BFKT{i:02}" for i in range(1,7)] + [f"COM{i:02}" for i in range(7,11)]
+    return [f"{domain}{i:02}" for i in range(1,11)]
+
 def digest(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
@@ -40,7 +49,7 @@ def validate_payload(domain, p, consent_version):
         raise ValueError("Invalid consent or instrument")
     if not isinstance(p["session_id"], str) or not re.fullmatch(r"[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",p["session_id"]):
         raise ValueError("Invalid session")
-    ids = [f"{domain}{i:02}" for i in range(1,11)]
+    ids = item_ids(domain)
     if not isinstance(p["records"],list) or len(p["records"]) != len(ids):
         raise ValueError("Incomplete session")
     rows = {}

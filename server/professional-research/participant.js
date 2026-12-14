@@ -7,7 +7,7 @@ const start=document.getElementById("start"),finish=document.getElementById("fin
 const version=document.body.dataset.researchConsentVersion;
 const domain=document.body.dataset.researchDomain;
 const cap=new URLSearchParams(location.hash.slice(1)).get("access");
-if(!start||!finish||!consent||!version||version==="NALIA-DEMO-CONSENT-1.0"||!["AMG","AML"].includes(domain)||location.protocol!=="https:")return;
+if(!start||!finish||!consent||!version||version==="NALIA-DEMO-CONSENT-1.0"||!["AMG","AMF","AML","BFKT"].includes(domain)||location.protocol!=="https:")return;
 let ready=false,token=null,pending=null,busy=false,bypass=false,joining=false;
 const introStatus=document.createElement("p"),status=document.createElement("p"),retry=document.createElement("button");
 introStatus.setAttribute("role","status");start.after(introStatus);status.setAttribute("role","status");finish.append(status,retry);retry.type="button";retry.hidden=true;retry.textContent="Reîncearcă salvarea";

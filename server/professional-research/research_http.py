@@ -33,12 +33,17 @@ def research_page(domain, consent, version, path):
     s,n=re.subn(r'<fieldset class="consent-panel".*?</fieldset>',lambda _:replacement,s,count=1,flags=re.S)
     if n!=1: raise ValueError("Missing consent panel")
     s=once(s,"Începe evaluarea demonstrativă","Începe evaluarea")
-    s=once(s,"Au fost înregistrate '+records.length+' răspunsuri demonstrative.","Au fost completate '+records.length+' răspunsuri. Se așteaptă confirmarea serverului.")
-    s=once(s,"Exportați răspunsurile demonstrative pentru verificarea fluxului de colectare. Baremul este gestionat separat.","Nu închideți pagina înaintea confirmării salvării.")
+    quote = '"' if domain in ("AMF","BFKT") else "'"
+    s=once(s,"Au fost înregistrate "+quote+"+records.length+"+quote+" răspunsuri demonstrative.","Au fost completate "+quote+"+records.length+"+quote+" răspunsuri. Se așteaptă confirmarea serverului.")
+    note = "Exportați răspunsurile demonstrative pentru verificarea fluxului de colectare. Baremul este gestionat separat."
+    if domain in ("AMF","BFKT"): note = note[:-1]+" de interfața participantului."
+    s=once(s,note,"Nu închideți pagina înaintea confirmării salvării.")
     s=once(s,'<button id="json">Export JSON</button><button id="csv">Export CSV</button>','<button id="json" hidden disabled>Export JSON</button><button id="csv" hidden disabled>Export CSV</button>')
     s=once(s,'<button id="reset" class="secondary">Sesiune nouă</button>','<button id="reset" class="secondary" hidden>Sesiune nouă</button>')
     s=once(s,'const consentVersion="NALIA-DEMO-CONSENT-1.0";','const consentVersion='+json.dumps(version,ensure_ascii=True)+';')
-    s=once(s,"mode:'demo'","mode:'research'")
+    s=once(s,"mode:"+quote+"demo"+quote,"mode:"+quote+"research"+quote)
+    if domain=="AMF":
+        s=once(s,'mode:"research",session_id:session','mode:"research",stimulus_set:'+json.dumps(BANKS[domain][1])+',session_id:session')
     s=once(s,'<script src="nalia-prof-client-demo.js" defer></script>','<script src="/research/participant.js" defer></script>')
     s=once(s,'<script src="nalia-home-navigation.js" defer></script>','')
     return s.encode("utf-8")
@@ -73,7 +78,7 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None):
         if method=="GET":
             if path=="/research/api/status":return respond("200 OK",{"real_collection":True,"consent_version":m["consent_version"]})
             if path=="/research/participant.js":return respond("200 OK",adapter,"text/javascript; charset=utf-8")
-            if path in ("/amg","/aml"):return respond("200 OK",pages[path[1:].upper()],"text/html; charset=utf-8")
+            if path in tuple("/"+d.lower() for d in BANKS):return respond("200 OK",pages[path[1:].upper()],"text/html; charset=utf-8")
             return respond("404 Not Found",{"error":"Not found"})
         if method!="POST" or path not in ("/research/api/join","/research/api/submit"):
             return respond("405 Method Not Allowed",{"error":"Unavailable"})

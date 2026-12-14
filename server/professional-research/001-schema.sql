@@ -5,7 +5,7 @@ DO $$ BEGIN IF current_database() <> 'nalia_research' THEN RAISE EXCEPTION 'Wron
 CREATE SCHEMA IF NOT EXISTS nalia_research;
 CREATE TABLE nalia_research.cohorts (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- domain text NOT NULL CHECK(domain IN ('AMG','AML')),
+ domain text NOT NULL CHECK(domain IN ('AMG','AMF','AML','BFKT')),
  capability_digest text NOT NULL UNIQUE CHECK(length(capability_digest)=64),
  state text NOT NULL DEFAULT 'paused' CHECK(state IN ('paused','open','closed')),
  expires_at timestamptz NOT NULL,

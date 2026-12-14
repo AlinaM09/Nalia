@@ -10,7 +10,7 @@ CREATE FUNCTION nalia_research.issue_invitation(p_domain text,p_cap text,p_token
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE v_id bigint; v_capacity integer;
 BEGIN
- IF p_domain NOT IN ('AMG','AML') OR p_cap !~ '^[a-f0-9]{64}$' OR p_token !~ '^[a-f0-9]{64}$' OR coalesce(length(p_consent),0) NOT BETWEEN 1 AND 128 THEN RETURN false; END IF;
+ IF p_domain NOT IN ('AMG','AMF','AML','BFKT') OR p_cap !~ '^[a-f0-9]{64}$' OR p_token !~ '^[a-f0-9]{64}$' OR coalesce(length(p_consent),0) NOT BETWEEN 1 AND 128 THEN RETURN false; END IF;
  SELECT id,capacity INTO v_id,v_capacity FROM nalia_research.cohorts
  WHERE domain=p_domain AND capability_digest=p_cap AND state='open' AND expires_at>now() FOR UPDATE;
  IF NOT FOUND THEN RETURN false; END IF;
@@ -23,7 +23,7 @@ CREATE FUNCTION nalia_research.save_response(p_domain text,p_token text,p_sid te
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE v_id bigint; v_cohort bigint; v_expiry timestamptz; v_consent text; v_state text; v_domain text; v_old text;
 BEGIN
- IF p_domain NOT IN ('AMG','AML') OR p_token !~ '^[a-f0-9]{64}$' OR p_checksum !~ '^[a-f0-9]{64}$'
+ IF p_domain NOT IN ('AMG','AMF','AML','BFKT') OR p_token !~ '^[a-f0-9]{64}$' OR p_checksum !~ '^[a-f0-9]{64}$'
  OR p_consent_hash !~ '^[a-f0-9]{64}$' OR p_blob !~ '^[a-f0-9]{40}$'
  OR p_sid IS NULL OR p_payload IS NULL OR octet_length(p_payload::text)>32768
  OR (p_payload->>'mode') IS DISTINCT FROM 'research'
