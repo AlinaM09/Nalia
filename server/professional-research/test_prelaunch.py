@@ -1,0 +1,26 @@
+import unittest
+from prelaunch import application
+from collector import validate_manifest, validate_payload, BANKS
+
+class Tests(unittest.TestCase):
+    def request(self,path,method="GET"):
+        result=[]
+        data=b"".join(application({"PATH_INFO":path,"REQUEST_METHOD":method},lambda s,h:result.append(s)))
+        return result[0],data
+    def test_closed(self):
+        for path in ("/amg","/aml"):
+            self.assertIn(b"nu este deschis",self.request(path)[1])
+        self.assertIn(b'"real_collection": false',self.request("/research/api/status")[1])
+        for path in ("/research/api/join","/research/api/submit"):
+            self.assertTrue(self.request(path,"POST")[0].startswith("503"))
+    def test_manifest(self):
+        with self.assertRaises(ValueError):validate_manifest({})
+        with self.assertRaises(ValueError):validate_manifest({"launch_authorized":True})
+    def test_payload(self):
+        for domain,bank in BANKS.items():
+            p={"instrument":bank[0],"stimulus_set":bank[1],"session_id":"0"*32,"mode":"research","consent_given":True,"consent_version":"TEST","records":[{"item_id":f"{domain}{i:02}","response":"A","confidence_pct":None,"response_ms":100} for i in range(1,11)]}
+            self.assertEqual(validate_payload(domain,p,"TEST"),p)
+            with self.assertRaises(ValueError):validate_payload(domain,{**p,"mode":"demo"},"TEST")
+            with self.assertRaises(ValueError):validate_payload(domain,{**p,"records":p["records"][:-1]},"TEST")
+            with self.assertRaises(ValueError):validate_payload(domain,{**p,"consent_given":False},"TEST")
+if __name__=="__main__":unittest.main()
