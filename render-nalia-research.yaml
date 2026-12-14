@@ -1,0 +1,12 @@
+# Proposed paid research database only. Approval starts billing.
+# No changes to the existing synthetic or participant services.
+databases:
+  - name: nalia-research-db
+    databaseName: nalia_research
+    user: nalia_research_owner
+    region: frankfurt
+    plan: 0.1c-256mb
+    postgresMajorVersion: "16"
+    diskSizeGB: 1
+    storageAutoscalingEnabled: false
+    ipAllowList: []
