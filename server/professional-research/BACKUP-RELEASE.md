@@ -1,0 +1,3 @@
+# Backup and restore — candidate
+An automated disposable PostgreSQL drill compares row counts and SHA-256 fingerprints of the cohort, invitation, response tables and both researcher views. It verifies that the reader cannot read invitation tokens or update cohorts after restoration. The CI dump contains only artificial responses, is not uploaded as an artifact, and is destroyed with the test database.
+This verifies recoverability of the schema and sample data, not a production backup schedule. Before real collection the approved storage owner must configure encrypted private backups, retention and deletion including backup expiry, restoration exercises, service monitoring, and access controls. No paid database or real participant collection is enabled by this change.

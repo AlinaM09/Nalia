@@ -35,3 +35,14 @@ jobs:
       - run: pip install 'playwright>=1.50,<2'
       - run: python -m playwright install --with-deps chromium
       - run: python server/professional-research/test_research_integration.py
+      - name: Synthetic backup and restore drill
+        env:
+          PG_TEST_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_TEST_CONTAINER" pg_dump -U nalia_ci -d nalia_research --schema=nalia_research -Fc -f /tmp/nalia-research-ci.dump
+          docker exec "$PG_TEST_CONTAINER" createdb -U nalia_ci nalia_research_restore
+          docker exec "$PG_TEST_CONTAINER" pg_restore -U nalia_ci -d nalia_research_restore --exit-on-error /tmp/nalia-research-ci.dump
+          python server/professional-research/test_restore.py
+          docker exec "$PG_TEST_CONTAINER" rm -f /tmp/nalia-research-ci.dump
+          docker exec "$PG_TEST_CONTAINER" dropdb -U nalia_ci nalia_research_restore
