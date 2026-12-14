@@ -1,0 +1,395 @@
+{
+  "scope": "29 private-archive-derived numerical references; not raw images; exploratory full-frame screening only",
+  "targets": [
+    "assets/embriologie-ro/film-coperta.jpg",
+    "assets/epigenetics-snca-hypothesis-v2.webp",
+    "assets/epigenetics-snca-research.png",
+    "assets/nalia-logo-no-leaf.svg",
+    "assets/nalia-studio-03-hd.webp",
+    "assets/nalia-studio-04-hd.webp",
+    "assets/nalia-wordmark-clean-v2.svg",
+    "assets/nalia-wordmark-no-leaf.svg",
+    "nalia-research-background-v2-1352d1f.png",
+    "nalia-research-background.png",
+    "parkinson-fiv.png"
+  ],
+  "references": [
+    {
+      "name": "NALIA-logo-final.svg",
+      "sha256": "babff0c6cb7a3532b121a914bdbf5212277921bb0138daac3e3598c9144f7061",
+      "width": 2172,
+      "height": 724,
+      "dhash": "136d271333120301",
+      "phash": "038dc923e6e3393d",
+      "mean_rgb": [
+        246,
+        238,
+        233
+      ]
+    },
+    {
+      "name": "Elegant Gold N Alia DNA Logo.png",
+      "sha256": "ee40dfdfb7c3fd46c0c351092a0144a575943ddb6da3b8f952359846532c862d",
+      "width": 2135,
+      "height": 737,
+      "dhash": "152b2b0323420b1b",
+      "phash": "038f8e83e6e3391d",
+      "mean_rgb": [
+        245,
+        225,
+        212
+      ]
+    },
+    {
+      "name": "Nalia Biomedical Research Logo(1).png",
+      "sha256": "7f8411d704f889a1920f005ff8bc4c49d77050593fb906c18d79d7f38183c1ab",
+      "width": 2072,
+      "height": 759,
+      "dhash": "46540a1b0b330303",
+      "phash": "9e83c65669893c3d",
+      "mean_rgb": [
+        239,
+        239,
+        233
+      ]
+    },
+    {
+      "name": "NALIA Biomedical Research Logo.png",
+      "sha256": "dc5fde6dc1d045d21720ae76d7714b1eefa0c5d9e997f2f04a8dba4395636d23",
+      "width": 1983,
+      "height": 793,
+      "dhash": "410b44530b2b2b03",
+      "phash": "d2c6c6030bc97c7d",
+      "mean_rgb": [
+        236,
+        236,
+        232
+      ]
+    },
+    {
+      "name": "NALIA Biotech Emblem.png",
+      "sha256": "bd82b2796dc7d3a2f65c892de4717f38939cf1b2ad3871934d74138b44b2208c",
+      "width": 1983,
+      "height": 793,
+      "dhash": "411b2b4d45210102",
+      "phash": "e1f8e1871603c1fd",
+      "mean_rgb": [
+        221,
+        225,
+        224
+      ]
+    },
+    {
+      "name": "NALIA DNA Lineage Emblem.png",
+      "sha256": "bc57c4447e5a149903b4772e1d8fae31fc3176517cf90ff47fd8a73cbf12b86b",
+      "width": 2172,
+      "height": 724,
+      "dhash": "0319294d5529010b",
+      "phash": "7cd2e1060629f97d",
+      "mean_rgb": [
+        212,
+        221,
+        222
+      ]
+    },
+    {
+      "name": "NALIA: Luxury Biomedical Research Emblem.png",
+      "sha256": "e643af3518880d9b53d6cb1691004dd71959b1b7d50ed6958f856509668be585",
+      "width": 2172,
+      "height": 724,
+      "dhash": "23034d0b2b030303",
+      "phash": "74e3c60723a93c3d",
+      "mean_rgb": [
+        245,
+        239,
+        234
+      ]
+    },
+    {
+      "name": "NALIA Biomedical Research Emblem.png",
+      "sha256": "63dbfbc578fca51b55121dc1013ef462fc3d73bc5d35c9d8f7eb59102b8838a4",
+      "width": 1991,
+      "height": 789,
+      "dhash": "212b665a0b232303",
+      "phash": "e3c3860343f93c3d",
+      "mean_rgb": [
+        246,
+        238,
+        234
+      ]
+    },
+    {
+      "name": "Nalia: Gold DNA Heritage Logo.png",
+      "sha256": "6accbe9d349d05179808834ab23f68debeb9c4263842f694c903d534af480dce",
+      "width": 1774,
+      "height": 887,
+      "dhash": "0090692b0382230d",
+      "phash": "0d8987c6e3e33c1d",
+      "mean_rgb": [
+        246,
+        226,
+        218
+      ]
+    },
+    {
+      "name": "IVF, DNA Methylation, and Neuronal Health.png",
+      "sha256": "40b7f52426b6fa85fe3113b0fe9a12153446c8db5976f21cfa2349bd26effa86",
+      "width": 1774,
+      "height": 887,
+      "dhash": "cd8eeae4e4604d01",
+      "phash": "fd43b0ca1075b54b",
+      "mean_rgb": [
+        184,
+        186,
+        201
+      ]
+    },
+    {
+      "name": "Epigenetic Pathway from Conception to Neuronal Function.png",
+      "sha256": "7e464584fed29b68acbc559c2fcbbd9ad7d309944bc0ef6167b0d489d35db590",
+      "width": 1672,
+      "height": 941,
+      "dhash": "172b29d3d30ce8d1",
+      "phash": "07c5843cfb8321fd",
+      "mean_rgb": [
+        238,
+        225,
+        229
+      ]
+    },
+    {
+      "name": "Hypothesized Epigenetic Mechanism Flowchart.png",
+      "sha256": "7ba924321725c5371b4974ac9970e87d360df4a748923199b8f60c264fdf1718",
+      "width": 1672,
+      "height": 941,
+      "dhash": "0e0d4aeaca6e6233",
+      "phash": "83d56d3f3097124d",
+      "mean_rgb": [
+        238,
+        232,
+        233
+      ]
+    },
+    {
+      "name": "From Embryo to Brain: Epigenetic Pathways.png",
+      "sha256": "be8155bf5021c40eed72fc65e5eae7d1a6d4f01eb5bed22e9e2a8aff0509aa15",
+      "width": 1672,
+      "height": 941,
+      "dhash": "c34b092170646060",
+      "phash": "9f2d65bde460c251",
+      "mean_rgb": [
+        230,
+        209,
+        214
+      ]
+    },
+    {
+      "name": "Luxurious Nalia Scientific Education Platform.png",
+      "sha256": "0a6bb8402b09a3e80b36fee7b5b602086497d6d5ab1ed1ceb57055beb18830ac",
+      "width": 1672,
+      "height": 941,
+      "dhash": "24f4d2dbe4cccde2",
+      "phash": "610483b53d976b6b",
+      "mean_rgb": [
+        234,
+        205,
+        205
+      ]
+    },
+    {
+      "name": "NALIA Biomedical Education Portal.png",
+      "sha256": "630425c665992d78b0b1e7a6403446f7ab160db77fa2870d2476b5a1d8564722",
+      "width": 1672,
+      "height": 941,
+      "dhash": "2ce4c2dbd4c4f4c0",
+      "phash": "714083b53d976b69",
+      "mean_rgb": [
+        236,
+        206,
+        207
+      ]
+    },
+    {
+      "name": "Landing page NALIA cu grafic statistic.png",
+      "sha256": "5c6cb95b8dc996787f86c7fd01e09e526b4eeacec39f034b9b314d883a05f229",
+      "width": 1672,
+      "height": 941,
+      "dhash": "2cf8d0d9d4c4e1e2",
+      "phash": "714483b53d974b69",
+      "mean_rgb": [
+        232,
+        207,
+        207
+      ]
+    },
+    {
+      "name": "Fertilization, Genetics, and Parkinson’s Research.png",
+      "sha256": "553ec6f39bfcdb4675e358682374492c6f2111a31a6e0e14e3f83ed3ac00c572",
+      "width": 1671,
+      "height": 941,
+      "dhash": "6460c884d476ccec",
+      "phash": "d5bf90a4f1554ac1",
+      "mean_rgb": [
+        231,
+        212,
+        215
+      ]
+    },
+    {
+      "name": "NALIA: IVF, Genetics & Parkinson’s Research.png",
+      "sha256": "2952093ad1f47090ad300d6963f71e546048c25b9a86309847adb443585527c4",
+      "width": 1672,
+      "height": 941,
+      "dhash": "f8f8e8f0d8d4c8c8",
+      "phash": "951f94f0f5446ae1",
+      "mean_rgb": [
+        220,
+        195,
+        202
+      ]
+    },
+    {
+      "name": "NALIA: IVF and Parkinson’s Science.png",
+      "sha256": "18c3762b9978156cb80c3d0ebbb5387db3f4877b7945b1f719ad033692fe1e43",
+      "width": 1672,
+      "height": 941,
+      "dhash": "b31b4901706c6c60",
+      "phash": "af8131bdf4f0c251",
+      "mean_rgb": [
+        232,
+        206,
+        213
+      ]
+    },
+    {
+      "name": "NALIA Parkinson Research Banner.png",
+      "sha256": "2151f77da4418835c6fc6f14966413f0e55788ed30916d217139141558417702",
+      "width": 1670,
+      "height": 941,
+      "dhash": "2460cc94d474ccec",
+      "phash": "d19f90b4f5554ac1",
+      "mean_rgb": [
+        234,
+        211,
+        216
+      ]
+    },
+    {
+      "name": "Nalia Molecular Intelligence Lab.png",
+      "sha256": "0a691631c46b03c624009c3f9cdedf0ea0170a15094523b7a5180b3dbfd8671e",
+      "width": 1670,
+      "height": 942,
+      "dhash": "2460cc94d464c8e8",
+      "phash": "d95fd0b4a5554ac1",
+      "mean_rgb": [
+        233,
+        210,
+        214
+      ]
+    },
+    {
+      "name": "Elegant Nalia Biology Research Interface.png",
+      "sha256": "5131846d0d732a2f282e715f25e9e611bd8c687d9f570a915ebec11b37adc1fa",
+      "width": 1671,
+      "height": 941,
+      "dhash": "0ce4dadbe4dcccc0",
+      "phash": "612083bd3dd74b69",
+      "mean_rgb": [
+        237,
+        206,
+        207
+      ]
+    },
+    {
+      "name": "Elegant NALIA DNA Emblem Logo.webp",
+      "sha256": "ff3acb4e6f9ae59b63575515155087be268884f83d2459d5cb0813b2b1b63a62",
+      "width": 2048,
+      "height": 682,
+      "dhash": "4e0d335b4333832b",
+      "phash": "6cb8e4463681b97d",
+      "mean_rgb": [
+        242,
+        234,
+        233
+      ]
+    },
+    {
+      "name": "archive-film-frame-0s",
+      "sha256": "",
+      "width": 1280,
+      "height": 832,
+      "dhash": "0000000000000000",
+      "phash": "0101000100010001",
+      "mean_rgb": [
+        5,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "archive-film-frame-1s",
+      "sha256": "",
+      "width": 1280,
+      "height": 832,
+      "dhash": "c8b369c868e0f0f0",
+      "phash": "2d59962434bc9b5b",
+      "mean_rgb": [
+        100,
+        59,
+        55
+      ]
+    },
+    {
+      "name": "archive-film-frame-2s",
+      "sha256": "",
+      "width": 1280,
+      "height": 832,
+      "dhash": "c8b369c86860f0f0",
+      "phash": "0cd9962634bc9b5b",
+      "mean_rgb": [
+        99,
+        58,
+        55
+      ]
+    },
+    {
+      "name": "archive-film-frame-5s",
+      "sha256": "",
+      "width": 1280,
+      "height": 832,
+      "dhash": "e8b369686860f0b0",
+      "phash": "4cd99664341c9bdb",
+      "mean_rgb": [
+        96,
+        55,
+        52
+      ]
+    },
+    {
+      "name": "archive-film-frame-10s",
+      "sha256": "",
+      "width": 1280,
+      "height": 832,
+      "dhash": "e8f37368f9f0f0f0",
+      "phash": "4c99a6e62e2c93d3",
+      "mean_rgb": [
+        92,
+        49,
+        49
+      ]
+    },
+    {
+      "name": "archive-film-frame-15s",
+      "sha256": "",
+      "width": 1280,
+      "height": 832,
+      "dhash": "d8f26070f0f0f8f8",
+      "phash": "9b4936e4d8e43393",
+      "mean_rgb": [
+        106,
+        68,
+        62
+      ]
+    }
+  ]
+}
