@@ -74,7 +74,11 @@ class Integration(unittest.TestCase):
             if d in ("AMG","AML"):
                 bank=lambda x: re.search(rb'<script[^>]*id="bank"[^>]*>(.*?)</script>',x,re.S).group(1)
             else:
-                bank=lambda x: re.search(rb'const version="[^"]+",items=(\[.*?\]);',x,re.S).group(1)
+                # These legacy forms declare items as a JSON-compatible JS array;
+                # parse just that array, not the subsequent consent/client code.
+                def bank(x):
+                    marker=re.search(rb'const version="[^"]+",items=',x)
+                    return json.JSONDecoder().raw_decode(x[marker.end():].decode("utf-8"))[0]
             self.assertEqual(bank(page),bank(original))
         self.assertEqual(self.request("/research/api/status",host="bad.invalid")[0],403)
         self.assertEqual(self.join("AML",self.codes["AMG"])[0],400)
