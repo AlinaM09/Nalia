@@ -1,0 +1,440 @@
+{
+  "status": "inventory-only; not an approval or a media substitution",
+  "banks_ref": "82ec5b8c493e9392cf05f74b85a8a95bbeee824e",
+  "entries": [
+    {
+      "domain": "AMG",
+      "item": "AMG01",
+      "src": "https://s3.us-east-2.amazonaws.com/yalehistology/female_reproductive_system/ovary.jpg",
+      "caption": "Organizarea histologică ovariană și distribuția foliculilor în cortex.",
+      "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php",
+      "credit": "Yale School of Medicine · MedCell, Female Reproductive System",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG01",
+      "src": "https://yalehistology.s3.us-east-2.amazonaws.com/female_reproductive_system/secondary_follicle.jpg",
+      "caption": "Structura histologică a foliculului antral: ovocit, zona pellucida, granuloasă, antru și teacă internă.",
+      "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php",
+      "credit": "Yale School of Medicine · MedCell, Female Reproductive System",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG02",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Mature_ovarian_follicle.png",
+      "caption": "Exemplu ecografic al unui folicul ovarian matur, cu măsurarea diametrelor.",
+      "source": "https://commons.wikimedia.org/wiki/File:Mature_ovarian_follicle.png",
+      "credit": "Luis F. Goncalves · CC BY-SA 3.0",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG03",
+      "src": "https://yalehistology.s3.us-east-2.amazonaws.com/female_reproductive_system/hypothalamus_anterior_pituitary.jpg",
+      "caption": "Organizarea histologică și funcțională a axei hipotalamo-hipofizare implicate în secreția gonadotropinelor.",
+      "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php",
+      "credit": "Yale School of Medicine · MedCell, Female Reproductive System",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG04",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/09/ICSI.jpg",
+      "caption": "Microfotografie a procedurii ICSI: pipeta de susținere și micropipeta de injecție.",
+      "source": "https://commons.wikimedia.org/wiki/File:ICSI.jpg",
+      "credit": "Eugene Ermolovich (CRMI) · CC BY-SA 3.0",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG05",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/7/73/Where_a_Human_Life_Begins.png",
+      "caption": "Secvențe de microscopie time-lapse ale dezvoltării embrionare preimplantatorii, cu suprapunerea vectorilor de flux optic.",
+      "source": "https://commons.wikimedia.org/wiki/File:Where_a_Human_Life_Begins.png",
+      "credit": "LorenzoLorenzo01 · EmbryoScope și analiză optică · CC BY-SA 4.0",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG06",
+      "src": "https://s3.us-east-2.amazonaws.com/yalehistology/female_reproductive_system/secretory.jpg",
+      "caption": "Organizarea histologică a endometrului în faza secretorie, cu evidențierea arhitecturii glandulare și stromale.",
+      "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php",
+      "credit": "Yale School of Medicine · MedCell, Female Reproductive System",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG07",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Dopaminergic_pathways.svg",
+      "caption": "Organizarea căilor dopaminergice cerebrale.",
+      "source": "https://commons.wikimedia.org/wiki/File:Dopaminergic_pathways.svg",
+      "credit": "Slashme, Patrick J. Lynch și Fvasconcellos · CC BY-SA 4.0",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG08",
+      "src": "https://www.frontiersin.org/files/Articles/1383714/xml-images/fnhum-18-1383714-g001.webp",
+      "caption": "Organizarea comparativă a circuitului motor cortico–ganglioni bazali–talamo–cortical și hipofuncția dopaminergică în boala Parkinson.",
+      "source": "https://doi.org/10.3389/fnhum.2024.1383714",
+      "credit": "Manes, Bullock, Meier, Turner, Richardson și Guenther (2024). Frontiers in Human Neuroscience, 18:1383714, Fig. 1 (adaptată în publicația-sursă după Guenther, 2016). CC BY 4.0.",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG08",
+      "src": "https://www.frontiersin.org/files/Articles/1002320/xml-images/fendo-13-1002320-g002.webp",
+      "caption": "Modelul propus al reglării neuroendocrine a secreției GnRH prin interacțiunea dintre prolactină și semnalizarea kisspeptinergică.",
+      "source": "https://doi.org/10.3389/fendo.2022.1002320",
+      "credit": "Kirsch, Kunadia, Shah și Agrawal (2022). Frontiers in Endocrinology, 13:1002320, Fig. 2. CC BY 4.0.",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG09",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6047/PNG",
+      "caption": "Structura moleculară a levodopei.",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6047",
+      "credit": "PubChem CID 6047",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG09",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/54746/PNG",
+      "caption": "Structura moleculară a cabergolinei.",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/54746",
+      "credit": "PubChem CID 54746",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG10",
+      "src": "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41531-019-0078-4/MediaObjects/41531_2019_78_Fig1_HTML.png",
+      "caption": "Caracterizarea imunofluorescentă, moleculară și funcțională a neuronilor dopaminergici în organoizi mezencefalici umani.",
+      "source": "https://doi.org/10.1038/s41531-019-0078-4",
+      "credit": "Smits și colab. (2019). Modeling Parkinson’s disease in midbrain-like organoids. npj Parkinson’s Disease, 5:5, Fig. 1. CC BY 4.0.",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "AMG",
+      "item": "AMG10",
+      "src": "https://www.jove.com/files/ftp_upload/61647/61647fig2v2.jpg",
+      "caption": "Microfotografii reprezentative ale complexului cumulus–ovocit și ale ovocitelor în stadiile maturării in vitro.",
+      "source": "https://www.jove.com/t/61647/op-ivm-combining-vitro-maturation-after-oocyte-retrieval-with",
+      "credit": "Liu și colab. (2021). Journal of Visualized Experiments, 171, e61647, Fig. 2; erratum (2023), doi:10.3791/6565. Imagine accesată la sursa editorială.",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML01",
+      "src": "https://www.sparmed.dk/site/assets/files/1315/ompw-sc01-1.png",
+      "caption": "Recipient gradat pentru recoltare.",
+      "source": "https://www.sparmed.dk/en/products/plasticware/oosafe-sup-sup-4-well-dish-non-treated-surface-12/",
+      "credit": "Sparmed — Oosafe, recipient pentru recoltare, 80 mL",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML01",
+      "src": "https://www.fertembryomedreprodutiva.com.br/images/gallery/lab-semem2.jpg",
+      "caption": "Examinare microscopică în laboratorul de andrologie.",
+      "source": "https://www.fertembryomedreprodutiva.com.br/estrutura/laboratorio-de-semen",
+      "credit": "Fert Embryo — Laboratório de Sêmen",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML02",
+      "src": "https://www.bjpifu.com/attachments/2017/12/67420_201712261730501HqJk.jpg",
+      "caption": "Aspecte morfologice ale spermatozoizilor.",
+      "source": "https://www.bjpifu.com/detail/31547.html",
+      "credit": "Beijing Jiayuan Hospital – exemple morfologice; sursă online identificată",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML02",
+      "src": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fs41598-022-20943-9/MediaObjects/41598_2022_20943_Fig16_HTML.png",
+      "caption": "Traiectorii simulate ale spermatozoizilor, reprezentate prin metoda CASA.",
+      "source": "https://www.nature.com/articles/s41598-022-20943-9/figures/16",
+      "credit": "Choi et al., Scientific Reports 12, 16830 (2022), Fig. 16, CC BY 4.0; imagine integrală la sursă",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML02",
+      "src": "https://images.squarespace-cdn.com/content/v1/608bd20afc841c1e93bac72e/6d6c4d6f-eee9-438d-85bb-5f0db07eeafb/spm.png",
+      "caption": "Evaluare computerizată a motilității seminale.",
+      "source": "https://www.dewintermicroscope.com/casa-software",
+      "credit": "Dewinter – Sperm Pro, modul de motilitate",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML03",
+      "src": "assets/ivf-v3/follicles.jpg",
+      "caption": "Ecografii ovariene reale și exemple de segmentare a foliculilor. Figura ilustrează identificarea foliculară, nu calculul AFC total.",
+      "source": "https://www.frontiersin.org/journals/reproductive-health/articles/10.3389/frph.2022.877216/full",
+      "credit": "Chen, Zhang, Li, Yang și Deng (2022), Frontiers in Reproductive Health, Fig. 4 · CC BY 4.0 · copie locală redimensionată conform atlasului NALIA",
+      "license": null,
+      "kind": "local"
+    },
+    {
+      "domain": "AML",
+      "item": "AML03",
+      "src": "assets/clinical-atlas-approved/elisa-1.jpg",
+      "caption": "Fotografie reală a unei microplăci ELISA, cu schimbarea culorii după adăugarea soluției. Exemplu tehnic general; nu reprezintă un dozaj AMH specific.",
+      "source": "https://wwwn.cdc.gov/phil/Details.aspx?pid=19320",
+      "credit": "Pamela Cassiday, CDC/CDC Connects (2013), PHIL 19320 · Domeniu public (CDC)",
+      "license": null,
+      "kind": "local"
+    },
+    {
+      "domain": "AML",
+      "item": "AML04",
+      "src": "https://abdominalkey.com/wp-content/uploads/2016/09/A301266_1_En_28_Fig2_HTML.gif",
+      "caption": "Dezvoltarea foliculară și reglarea hormonală.",
+      "source": "https://abdominalkey.com/gonadotropin-in-assisted-reproduction-an-evolution-perspective/",
+      "credit": "Leão și Esteves, Gonadotropin in Assisted Reproduction: An Evolution Perspective (2015), Fig. 2, DOI 10.1007/978-1-4939-2140-9_28",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML05",
+      "src": "embedded:image/webp",
+      "caption": "Sistem automatizat de analiză în laborator.",
+      "source": null,
+      "credit": null,
+      "license": null,
+      "kind": "embedded"
+    },
+    {
+      "domain": "AML",
+      "item": "AML05",
+      "src": "https://image4.slideserve.com/9235085/blood-borne-pathogens-hepatitis-b-c-and-hiv-l.jpg",
+      "caption": "Reprezentarea schematică a unor virusuri incluse în screening.",
+      "source": "https://www.slideserve.com/dcoyle/methodologies-and-regulations-in-specimen-collection-and-management-powerpoint-ppt-presentation",
+      "credit": "Specimen Collection and Management – Blood Borne Pathogens, diapozitiv integral",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML06",
+      "src": "embedded:image/webp",
+      "caption": "Manipularea materialului biologic sub control microscopic.",
+      "source": null,
+      "credit": null,
+      "license": null,
+      "kind": "embedded"
+    },
+    {
+      "domain": "AML",
+      "item": "AML06",
+      "src": "https://www.ivf-embryo.gr/sites/default/files/2022-07/ivf-embryo-lab-dp365370122-600X450.jpg",
+      "caption": "Vas de cultură pentru examinare embriologică.",
+      "source": "https://www.ivf-embryo.gr/en/in-vitro-maturation-ivm",
+      "credit": "emBIO — In Vitro Maturation, imagine de referință",
+      "license": null,
+      "kind": "external"
+    },
+    {
+      "domain": "AML",
+      "item": "AML06",
+      "src": "embedded:image/webp",
+      "caption": "Manipularea probelor în laboratorul de embriologie.",
+      "source": null,
+      "credit": null,
+      "license": null,
+      "kind": "embedded"
+    },
+    {
+      "domain": "AML",
+      "item": "AML07",
+      "src": "embedded:image/webp",
+      "caption": "Reprezentare moleculară a FSH.",
+      "source": null,
+      "credit": null,
+      "license": null,
+      "kind": "embedded"
+    },
+    {
+      "domain": "AML",
+      "item": "AML07",
+      "src": "assets/endocrinologie-v4/natural-05.jpg",
+      "caption": "Secțiune anatomică a ovarului: foliculi în diferite stadii, folicul aproape matur, folicul după ovulație și corp galben. Ilustrație anatomică istorică, nu micrografie.",
+      "source": "https://commons.wikimedia.org/wiki/File:Gray1163.png",
+      "credit": "H. V. Carter, după Schrön, Gray’s Anatomy (1918), Fig. 1163 · Domeniu public · copie JPEG locală",
+      "license": null,
+      "kind": "local"
+    },
+    {
+      "domain": "AML",
+      "item": "AML08",
+      "src": "assets/endocrinologie-v5/testicul.jpg",
+      "caption": "Microfotografie a testiculului uman: tubi seminiferi și celule Leydig în interstițiu.",
+      "source": "https://commons.wikimedia.org/wiki/File:Leydig_cells.JPG",
+      "credit": "Jpogi · Microfotografie originală · Domeniu public",
+      "license": null,
+      "kind": "local"
+    },
+    {
+      "domain": "AML",
+      "item": "AML08",
+      "src": "assets/endocrinologie-v5/leydig.jpg",
+      "caption": "Microfotografie histologică la mărire mare: celule Leydig în interstițiul testicular.",
+      "source": "https://commons.wikimedia.org/wiki/File:Leydig_cells_-_very_high_mag.jpg",
+      "credit": "Nephron · Hematoxilină–eozină · CC BY-SA 3.0",
+      "license": null,
+      "kind": "local"
+    },
+    {
+      "domain": "AML",
+      "item": "AML09",
+      "src": "embedded:image/svg+xml",
+      "caption": "Axa hipotalamo-hipofizo-gonadală și feedbackul endocrin al testosteronului.",
+      "source": null,
+      "credit": null,
+      "license": null,
+      "kind": "embedded"
+    },
+    {
+      "domain": "AML",
+      "item": "AML10",
+      "src": "embedded:image/webp",
+      "caption": "Reglarea neuroendocrină a secreției de prolactină – contextul semnalizării dopaminergice.",
+      "source": null,
+      "credit": null,
+      "license": null,
+      "kind": "embedded"
+    },
+    {
+      "domain": "AMF",
+      "item": "molecule",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6047/PNG",
+      "kind": "external",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6047"
+    },
+    {
+      "domain": "AMF",
+      "item": "molecule",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/34359/PNG",
+      "kind": "external",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/34359"
+    },
+    {
+      "domain": "AMF",
+      "item": "molecule",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3052776/PNG",
+      "kind": "external",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3052776"
+    },
+    {
+      "domain": "AMF",
+      "item": "molecule",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/119570/PNG",
+      "kind": "external",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/119570"
+    },
+    {
+      "domain": "AMF",
+      "item": "molecule",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/54746/PNG",
+      "kind": "external",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/54746"
+    },
+    {
+      "domain": "AMF",
+      "item": "molecule",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5994/PNG",
+      "kind": "external",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5994"
+    },
+    {
+      "domain": "BFKT",
+      "item": "posture",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/1/18/Drawings_of_a_Parkinson_patient_by_William_Gowers.jpg",
+      "caption": "Postură parkinsoniană, vedere laterală și frontală.",
+      "source": "https://commons.wikimedia.org/wiki/File:Drawings_of_a_Parkinson_patient_by_William_Gowers.jpg",
+      "credit": "William R. Gowers, ilustrație clinică din anii 1880 · domeniul public",
+      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "BFKT",
+      "item": "pathways",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Dopamine_pathways-en.svg",
+      "caption": "Organizarea căilor dopaminergice cerebrale.",
+      "source": "https://commons.wikimedia.org/wiki/File:Dopamine_pathways-en.svg",
+      "credit": "Jtneill · Wikimedia Commons · CC BY-SA 4.0",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "BFKT",
+      "item": "molecules",
+      "src": "https://cdn.rcsb.org/images/structures/7jvr_chain-A.jpeg",
+      "caption": "Reprezentarea tridimensională a lanțului receptorului D₂ din complexul cu bromocriptină.",
+      "source": "https://www.rcsb.org/structure/7JVR",
+      "credit": "RCSB PDB · 7JVR · Zhuang și colab., 2021",
+      "license": "https://www.rcsb.org/pages/policies",
+      "kind": "external"
+    },
+    {
+      "domain": "BFKT",
+      "item": "systems",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/6/62/Healthy_neuron_%28NIH_BioArt_197%29.png",
+      "caption": "Organizarea morfologică a neuronului.",
+      "source": "https://commons.wikimedia.org/wiki/File:Healthy_neuron_(NIH_BioArt_197).png",
+      "credit": "Courtesy of NIAID · Rose Perry-Gottschalk · BioArt 197",
+      "license": "https://bioart.niaid.nih.gov/",
+      "kind": "external"
+    },
+    {
+      "domain": "BFKT",
+      "item": "systems",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Human_egg_cell.svg",
+      "caption": "Organizarea celulară a ovocitului și a celulelor înconjurătoare.",
+      "source": "https://commons.wikimedia.org/wiki/File:Human_egg_cell.svg",
+      "credit": "KDS444 · Wikimedia Commons · CC BY-SA 3.0",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "kind": "external"
+    },
+    {
+      "domain": "BFKT",
+      "item": "molecules",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6047/PNG",
+      "kind": "external"
+    },
+    {
+      "domain": "BFKT",
+      "item": "molecules",
+      "src": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/54746/PNG",
+      "kind": "external"
+    }
+  ]
+}
