@@ -29,4 +29,4 @@ if __name__=="__main__":
             print("RESEARCH_COLLECTOR_PENDING "+type(e).__name__,flush=True)
             if i==23: raise SystemExit(1)
             time.sleep(5)
-    os.execvp("gunicorn",["gunicorn","--bind","0.0.0.0:"+os.environ.get("PORT","10000"),"--workers","1","--threads","2","prelaunch:application"])
+    os.execvp("gunicorn",["gunicorn","--bind","0.0.0.0:"+os.environ.get("PORT","10000"),"--workers","1","--threads","2","research_application:application"])
