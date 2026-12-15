@@ -7,6 +7,26 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import psycopg
 from bootstrap_empty import initialize
 from collector import BANKS,item_ids
+from psycopg import sql
+
+def provision_writer(dsn,password):
+    if not password or len(password)<32: raise RuntimeError('Missing generated writer credential')
+    name='nalia_research_ingest'
+    with psycopg.connect(dsn,connect_timeout=15) as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!='nalia_research': raise RuntimeError('Wrong database')
+        c.execute('SELECT pg_advisory_xact_lock(31841926)')
+        exists=c.execute('SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=%s)',(name,)).fetchone()[0]
+        if exists:
+            c.execute(sql.SQL('ALTER ROLE {} LOGIN PASSWORD {}').format(sql.Identifier(name),sql.Literal(password)))
+        else:
+            c.execute(sql.SQL('CREATE ROLE {} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD {}').format(sql.Identifier(name),sql.Literal(password)))
+        c.execute(sql.SQL('GRANT nalia_research_writer TO {}').format(sql.Identifier(name)))
+        c.execute(sql.SQL('GRANT CONNECT ON DATABASE nalia_research TO {}').format(sql.Identifier(name)))
+        flags=c.execute('SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication FROM pg_roles WHERE rolname=%s',(name,)).fetchone()
+        if flags!=(False,False,False,False) or c.execute("SELECT pg_has_role(%s,'nalia_research_reader','member')",(name,)).fetchone()[0]: raise RuntimeError('Unexpected role permissions')
+        for table in ('responses','invitations','cohorts'):
+            if any(c.execute('SELECT has_table_privilege(%s,%s,%s)',(name,'nalia_research.'+table,p)).fetchone()[0] for p in ('SELECT','INSERT','UPDATE','DELETE','TRUNCATE')): raise RuntimeError('Unexpected direct data permission')
+
 
 def verify(dsn):
     with psycopg.connect(dsn,connect_timeout=15) as c:
@@ -31,6 +51,8 @@ def main():
         except RuntimeError as e:
             if "already exists" not in str(e): raise
         n,m=verify(dsn)
+        provision_writer(dsn,os.environ.pop("NALIA_WRITER_PASSWORD",None))
+        print("RESEARCH_WRITER_PROVISIONED restricted=true collection=closed")
         print(f"RESEARCH_SCHEMA_VERIFIED domains={n} items={m} cohorts=0 invitations=0 responses=0 collection=closed")
     except Exception as e:
         print("RESEARCH_SCHEMA_SETUP_FAILED "+type(e).__name__)

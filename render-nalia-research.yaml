@@ -27,3 +27,28 @@ services:
         fromDatabase:
           name: nalia-research-db
           property: connectionString
+      - fromGroup: nalia-research-writer-credentials
+  - type: web
+    name: nalia-research-collector
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: off
+    dockerfilePath: ./server/professional-research/Dockerfile.collector
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: nalia-research-writer-credentials
+      - key: NALIA_DB_HOST
+        fromDatabase:
+          name: nalia-research-db
+          property: host
+      - key: NALIA_DB_PORT
+        fromDatabase:
+          name: nalia-research-db
+          property: port
+envVarGroups:
+  - name: nalia-research-writer-credentials
+    envVars:
+      - key: NALIA_WRITER_PASSWORD
+        generateValue: true
