@@ -17,4 +17,4 @@ jobs:
           python-version: '3.12'
       - name: Run isolated prelaunch and HTTP tests
         working-directory: server/professional-research
-        run: python -m unittest -v test_prelaunch test_http_candidate
+        run: python -m unittest -v test_prelaunch test_http_candidate test_research_ui
