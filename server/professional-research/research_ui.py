@@ -64,8 +64,8 @@ def render_bank(domain, root, manifest):
         raise ValueError("Missing finish information")
     page = replace_once(page,'<button id="json">','<button id="json" hidden style="display:none!important">')
     page = replace_once(page,'<button id="csv">','<button id="csv" hidden style="display:none!important">')
-    page = replace_once(page,'<script src="nalia-prof-client-demo.js"></script>','<script type="application/json" id="nalia-research-config">'+config+'</script><script src="/research/client.js"></script>')
-    page = replace_once(page,'<script src="nalia-home-navigation.js"></script>','')
+    page = replace_once(page,'<script src="nalia-prof-client-demo.js" defer></script>','<script type="application/json" id="nalia-research-config">'+config+'</script><script src="/research/client.js" defer></script>')
+    page = replace_once(page,'<script src="nalia-home-navigation.js" defer></script>','')
     page = page.replace('href="nalia-research-studio.html"','href="https://alinam09.github.io/Nalia/nalia-research-studio.html"')
     if domain=="AMG":
         page = page.replace("<title>NALIA — AML | Raționament biologic și analitic integrativ</title>","<title>NALIA — AMG | Raționament clinic, endocrin și embriologic integrativ</title>")
