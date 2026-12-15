@@ -13,6 +13,17 @@ class Tests(unittest.TestCase):
         self.assertIn(b'"real_collection": false',self.request("/research/api/status")[1])
         for path in ("/research/api/join","/research/api/submit"):
             self.assertTrue(self.request(path,"POST")[0].startswith("503"))
+    def test_consent_draft_all_domains(self):
+        for domain in ("amg","aml","amf","bfkt"):
+            status, body=self.request("/"+domain)
+            page=body.decode("utf-8")
+            self.assertTrue(status.startswith("200"))
+            self.assertIn("Consimțământ informat pentru participarea la cercetare",page)
+            self.assertIn('id="participation-consent" required disabled',page)
+            self.assertNotIn(' checked',page)
+            self.assertIn("nu afectează notele",page)
+            self.assertIn("adresa IP",page)
+            self.assertIn("Proiect de informare",page)
     def test_centralizer_prelaunch(self):
         status,body=self.request("/centralizator")
         self.assertTrue(status.startswith("200"))
