@@ -10,3 +10,20 @@ databases:
     diskSizeGB: 1
     storageAutoscalingEnabled: false
     ipAllowList: []
+
+# Temporary zero-cost schema installer; no participant routes.
+services:
+  - type: web
+    name: nalia-research-schema-setup
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: off
+    dockerfilePath: ./server/professional-research/Dockerfile.bootstrap
+    dockerContext: ./server/professional-research
+    healthCheckPath: /healthz
+    envVars:
+      - key: NALIA_MIGRATION_DSN
+        fromDatabase:
+          name: nalia-research-db
+          property: connectionString
