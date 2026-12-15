@@ -11,7 +11,10 @@ def check_manifest(m):
     text = m.get("consent_text")
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Approved consent text required")
-    if hashlib.sha256(text.encode("utf-8")).hexdigest() != m["consent_sha256"]:
+    agreement = m.get("consent_agreement")
+    if not isinstance(agreement, str) or not agreement.strip():
+        raise ValueError("Approved affirmative agreement required")
+    if hashlib.sha256((text+"\n\n"+agreement).encode("utf-8")).hexdigest() != m["consent_sha256"]:
         raise ValueError("Consent digest mismatch")
     if "DRAFT" in m["consent_version"].upper():
         raise ValueError("Draft consent cannot be used")
@@ -41,7 +44,7 @@ def render_bank(domain, root, manifest):
         '<legend>Consimțământ informat pentru participarea la cercetare</legend>'
         '<p id="consent-info" style="white-space:pre-wrap">'+escape(m["consent_text"])+'</p>'
         '<label for="participation-consent"><input type="checkbox" id="participation-consent" required autocomplete="off">'
-        ' Confirm că am citit și am înțeles informarea și îmi exprim liber acordul de a participa și de a permite utilizarea răspunsurilor în scopul cercetării descrise.</label></fieldset>'
+        ' '+escape(m["consent_agreement"])+'</label></fieldset>'
     )
     page, n = re.subn(r'<fieldset class="consent-panel"[^>]*>.*?</fieldset>',lambda _:consent,page,count=1,flags=re.S)
     if n != 1:
