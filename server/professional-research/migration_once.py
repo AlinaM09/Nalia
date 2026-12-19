@@ -5,6 +5,7 @@ the service after verifying the migration. Never use as a participant runtime.
 import os
 import re
 import json
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import psycopg
 from bootstrap_empty import initialize
@@ -64,12 +65,12 @@ def provision_first_amf(dsn,cap_digest):
     print("NALIA_AMF_COHORT_PROVISIONED capacity=1 responses=0 expires_hours=48",flush=True)
 
 def provision_recruitment(dsn,config):
-    if not isinstance(config,dict) or set(config)!={"cohorts","days","capacity"}:
+    if not isinstance(config,dict) or set(config)!={"cohorts","expires_at","capacities"}:
         raise RuntimeError("Invalid recruitment config")
-    groups=config["cohorts"]; days=config["days"]; capacity=config["capacity"]
+    groups=config["cohorts"]; expiry=datetime.fromisoformat(config["expires_at"]); capacities=config["capacities"]
     if not isinstance(groups,dict) or not set(groups)<=set(BANKS) or not groups:
         raise RuntimeError("Unknown group")
-    if type(days) is not int or not 1<=days<=90 or type(capacity) is not int or not 1<=capacity<=500:
+    if expiry.tzinfo is None or not 0<(expiry-datetime.now(timezone.utc)).total_seconds()<=90*86400 or not isinstance(capacities,dict) or set(capacities)!=set(groups) or any(type(n) is not int or not 1<=n<=30 for n in capacities.values()):
         raise RuntimeError("Invalid recruitment limits")
     if any(not isinstance(d,str) or not re.fullmatch(r"[a-f0-9]{64}",d) for d in groups.values()) or len(set(groups.values()))!=len(groups):
         raise RuntimeError("Invalid cohort digests")
@@ -83,15 +84,18 @@ def provision_recruitment(dsn,config):
         before=c.execute("SELECT count(*) FROM nalia_research.responses").fetchone()[0]
         if before<1: raise RuntimeError("First research response not verified")
         for domain,digest in groups.items():
+            capacity=capacities[domain]
+            existing=c.execute("SELECT count(r.invitation_id) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id WHERE c.domain=%s AND c.capability_digest<>%s",(domain,digest)).fetchone()[0]
+            if existing+capacity>30:raise RuntimeError("Domain capacity exceeds 30 including existing responses")
             row=c.execute("SELECT domain,capacity,state,expires_at>now() FROM nalia_research.cohorts WHERE capability_digest=%s",(digest,)).fetchone()
             if row is None:
-                c.execute("INSERT INTO nalia_research.cohorts(domain,capability_digest,state,expires_at,capacity) VALUES (%s,%s,'open',now()+%s*interval '1 day',%s)",(domain,digest,days,capacity))
+                c.execute("INSERT INTO nalia_research.cohorts(domain,capability_digest,state,expires_at,capacity) VALUES (%s,%s,'open',%s,%s)",(domain,digest,expiry,capacity))
             elif row!=(domain,capacity,"open",True):
                 raise RuntimeError("Pre-existing recruitment cohort mismatch")
         after=c.execute("SELECT count(*) FROM nalia_research.responses").fetchone()[0]
         if after!=before: raise RuntimeError("Concurrent submission; retry configuration")
         counts=c.execute("SELECT c.domain,count(r.invitation_id) FROM nalia_research.cohorts c LEFT JOIN nalia_research.responses r ON c.id=r.cohort_id GROUP BY c.domain ORDER BY 1").fetchall()
-    print("NALIA_RECRUITMENT_PROVISIONED domains="+",".join(sorted(groups))+" capacity="+str(capacity)+" days="+str(days)+" preserved_responses="+str(before),flush=True)
+    print("NALIA_RECRUITMENT_PROVISIONED domains="+",".join(sorted(groups))+" capacities="+json.dumps(capacities,sort_keys=True)+" expires_at="+expiry.isoformat()+" preserved_responses="+str(before),flush=True)
     print("NALIA_RECRUITMENT_BASELINE "+",".join(d+"="+str(n) for d,n in counts),flush=True)
 
 def main():
