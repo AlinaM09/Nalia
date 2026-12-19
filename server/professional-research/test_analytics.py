@@ -40,3 +40,30 @@ class Test(unittest.TestCase):
             with c.session_transaction(base_url=base) as s:csrf=s["csrf"]
             self.assertEqual(c.post("/logout",base_url=base,headers=headers,data={"csrf":csrf}).status_code,302)
             self.assertEqual(c.get("/statistics.json",base_url=base).status_code,403)
+
+    def test_owner_only_integrity(self):
+        import admin_app as a
+        from unittest.mock import patch, MagicMock
+        base="https://test.example"
+        with patch.multiple(a,ready=True,email="owner@example"),patch.object(a,"db_connection") as db:
+            conn=MagicMock()
+            db.return_value.__enter__.return_value=conn
+            conn.execute.return_value.fetchall.return_value=[("AMF","SYNTHETIC",1,"2026-01-01",{"test":"example"})]
+            c=a.app.test_client()
+            self.assertEqual(c.get("/integrity-compliance",base_url=base).status_code,302)
+            self.assertEqual(c.get("/integrity-compliance/disclosures.json",base_url=base).status_code,403)
+            with c.session_transaction(base_url=base) as session:
+                session.update(authenticated=True,email="other@example",sub="local-totp")
+            self.assertEqual(c.get("/integrity-compliance",base_url=base).status_code,302)
+            self.assertEqual(c.get("/integrity-compliance/disclosures.json",base_url=base).status_code,403)
+            db.assert_not_called()
+            with c.session_transaction(base_url=base) as session:
+                session.update(authenticated=True,email="owner@example",sub="local-totp")
+            response=c.get("/integrity-compliance",base_url=base)
+            self.assertEqual(response.status_code,200)
+            self.assertIn(b"SYNTHETIC",response.data)
+            self.assertIn("no-store",response.headers["Cache-Control"])
+            response=c.get("/integrity-compliance/disclosures.json",base_url=base)
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.get_json()[0]["code"],"SYNTHETIC")
+            self.assertIn("no-store",response.headers["Cache-Control"])
