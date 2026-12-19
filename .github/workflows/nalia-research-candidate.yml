@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'psycopg[binary]>=3.2,<4'
+      - name: Mirror questionnaire locations in the collector Docker image
+        run: cp nalia-amf-demo.html nalia-amg-demo.html nalia-aml-demo.html nalia-bfkt-demo.html server/professional-research/
       - run: python server/professional-research/test_prelaunch.py -v
       - run: python server/professional-research/test_bootstrap_empty.py
       - run: pip install 'playwright>=1.50,<2'
