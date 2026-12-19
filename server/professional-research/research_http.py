@@ -48,7 +48,7 @@ def research_page(domain, consent, version, path):
     s=once(s,'<script src="nalia-home-navigation.js" defer></script>','')
     return s.encode("utf-8")
 
-def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None):
+def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None):
     m=validate_manifest(manifest)
     if hashlib.sha256(consent.encode("utf-8")).hexdigest()!=m["consent_sha256"]:
         raise ValueError("Consent document digest mismatch")
@@ -56,7 +56,19 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None):
     if u.scheme!="https" or not u.hostname or u.username or u.password or u.path not in ("","/") or u.query or u.fragment:
         raise ValueError("HTTPS origin required")
     origin=origin.rstrip("/")
-    pages={d:research_page(d,consent,m["consent_version"],Path(bank_root)/("nalia-"+d.lower()+"-demo.html")) for d in BANKS}
+    domains = tuple(domains or BANKS)
+    if not domains or not set(domains) <= set(BANKS):
+        raise ValueError("Invalid domain release")
+    pages={d:research_page(d,consent,m["consent_version"],Path(bank_root)/("nalia-"+d.lower()+"-demo.html")) for d in domains}
+    media=media or {}
+    if "AMF" in pages and media:
+        old=b"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/"
+        if pages["AMF"].count(old)!=1:
+            raise ValueError("AMF image route mismatch")
+        if set(media)!={"6047","34359","3052776","119570","54746","5994"}:
+            raise ValueError("AMF media incomplete")
+        pages["AMF"]=pages["AMF"].replace(old,b"/research/media/amf/")
+
     r=receiver or Receiver(dsn,m)
     adapter=(HERE/"participant.js").read_bytes()
     lock=threading.Lock(); hits=[]
@@ -76,9 +88,14 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None):
         if env.get("HTTP_HOST")!=u.netloc:
             return respond("403 Forbidden",{"error":"Invalid host"})
         if method=="GET":
-            if path=="/research/api/status":return respond("200 OK",{"real_collection":True,"consent_version":m["consent_version"]})
+            if path=="/healthz":return respond("200 OK",{"status":"ready"})
+            if path=="/research/api/status":return respond("200 OK",{"real_collection":True,"consent_version":m["consent_version"],"domains":list(domains)})
+            if path.startswith("/research/media/amf/") and path.endswith("/PNG"):
+                cid=path.split("/")[-2]
+                if cid in media:return respond("200 OK",media[cid],"image/png")
+                return respond("404 Not Found",{"error":"Not found"})
             if path=="/research/participant.js":return respond("200 OK",adapter,"text/javascript; charset=utf-8")
-            if path in tuple("/"+d.lower() for d in BANKS):return respond("200 OK",pages[path[1:].upper()],"text/html; charset=utf-8")
+            if path in tuple("/"+d.lower() for d in domains):return respond("200 OK",pages[path[1:].upper()],"text/html; charset=utf-8")
             return respond("404 Not Found",{"error":"Not found"})
         if method!="POST" or path not in ("/research/api/join","/research/api/submit"):
             return respond("405 Method Not Allowed",{"error":"Unavailable"})
@@ -89,7 +106,7 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None):
             n=int(env.get("CONTENT_LENGTH","0"))
             if not 0<n<=32768:raise ValueError()
             data=json.loads(env["wsgi.input"].read(n))
-            if not isinstance(data,dict):raise ValueError()
+            if not isinstance(data,dict) or data.get("domain") not in domains:raise ValueError()
             if path.endswith("/join"):
                 if set(data)!={"domain","capability","consent_given","consent_version"} or data["consent_given"] is not True:raise ValueError()
                 out=r.join(data["domain"],data["capability"],data["consent_version"])
@@ -97,6 +114,8 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None):
                 auth=env.get("HTTP_AUTHORIZATION","")
                 if set(data)!={"domain","payload"} or not auth.startswith("Bearer "):raise ValueError()
                 out=r.submit(data["domain"],auth[7:],data["payload"])
+                if out.get("accepted") is True and out.get("duplicate") is False:
+                    print("NALIA_COMMITTED_SUBMISSION domain="+data["domain"],flush=True)
             return respond("200 OK",out)
         except (ValueError,TypeError,KeyError,AttributeError):
             return respond("400 Bad Request",{"error":"Request not accepted"})

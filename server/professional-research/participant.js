@@ -23,7 +23,7 @@ async function submit(){
  try{
   const v=await request("/research/api/submit",{domain,payload:pending},token);
   if(v.accepted!==true)throw Error("Salvare neconfirmată");
-  status.textContent="Răspunsurile au fost salvate și confirmate. Nu este necesară descărcarea unui fișier.";
+  status.textContent="Răspunsurile au fost salvate și confirmate. Păstrați codul sesiunii pentru eventuale solicitări: "+pending.session_id;
   pending=null;token=null;
  }catch(e){status.textContent="Salvare neconfirmată. Păstrați pagina deschisă și reîncercați.";retry.hidden=false}
  finally{busy=false}
