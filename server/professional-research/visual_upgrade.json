@@ -315,5 +315,35 @@
     "bytes": 2353,
     "git_blob": "9ab9b2af216f8721b9a67f3388c3ee8a0ccac1ed",
     "mime": "image/svg+xml"
+  },
+  {
+    "domain": "BFKT",
+    "item": "COM08",
+    "visual_index": 0,
+    "original_source": "embedded:phenotype",
+    "previous_caption": "Circuitele de control motor și succesiunea etapelor dezvoltării foliculare ovariene – schemă biomedicală.",
+    "reason": "Revizie vizuală la solicitarea cercetătorului; reprezentare anatomică și histologică realistă, cu notații discrete.",
+    "proposed_asset": "assets/questionnaire-visual-review-2026-12-19/bfkt-com08-realistic.jpg",
+    "caption": "Secțiuni anatomice cerebrale și reprezentare histologică a cortexului ovarian. · Ilustrație educațională NALIA EM generată cu AI; nu reprezintă preparate biologice reale.",
+    "method": "OpenAI synthetic original illustration with anatomical/histological callouts; JPEG display conversion",
+    "status": "USER_CONFIRMED_VISUAL_REVISION",
+    "file": "bfkt-com08-realistic.jpg",
+    "route_id": "visual-20261219-bfkt-com08-realistic",
+    "old_src_sha256": "3edbdb5e0adae73bc91b7191efe43330e217d4e94933f8102d57ad6009d7eb54",
+    "sha256": "f692ebb48179f1ffe18c45df91cf0b10c97fa950705ac37e1d18f305e6e1c962",
+    "bytes": 999300,
+    "git_blob": "31dd4835b8a08c7fcff3f9cae5cc78e1a4b89f52",
+    "mime": "image/jpeg",
+    "annotations": [
+      "Cortex cerebral",
+      "Ventricul lateral",
+      "Nucleu caudat",
+      "Substanța neagră",
+      "Folicul antral",
+      "Antru",
+      "Ovocit",
+      "Granuloasă",
+      "Stromă ovariană"
+    ]
   }
 ]

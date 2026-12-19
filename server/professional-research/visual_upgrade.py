@@ -8,8 +8,9 @@ from pathlib import Path
 VERSIONS={
     "AMG":("AMG-clinical-endocrine-embryology-0.1.1","AMG-clinical-endocrine-embryology-0.1.1-visual-r2"),
     "AML":("AML-laboratory-convergence-0.2.2-visual-r1","AML-laboratory-convergence-0.2.2-visual-r2"),
+    "BFKT":("BFKT-clinical-common-0.4.1-r1","BFKT-clinical-common-0.4.1-r2"),
 }
-EXPECTED_COUNTS={"AMG":5,"AML":10}
+EXPECTED_COUNTS={"AMG":5,"AML":10,"BFKT":1}
 
 def activate(domain, manifest, prior):
     if domain not in VERSIONS:
@@ -19,7 +20,7 @@ def activate(domain, manifest, prior):
     if not old.endswith("-r3"):
         raise ValueError("Unexpected consent baseline")
     previous_visual=old[:-3]+"-visual-20261219-r3"
-    version=old[:-3]+("-visual-20261219-r2-r3" if domain=="AMG" else "-visual-20261219-r3")
+    version=old[:-3]+("-visual-20261219-r2-r3" if domain in ("AMG","BFKT") else "-visual-20261219-r3")
     if len(version)>128:
         raise ValueError("Visual release consent identifier too long")
     # Same exact consent text/digest; invitation version distinguishes visual assets.
@@ -73,6 +74,23 @@ def render_upgrade(page, domain, manifest, rows, available_routes):
     marker=previous.encode()
     if page.count(marker)!=1:
         raise ValueError("Visual stimulus identifier mismatch")
+    if domain=="BFKT":
+        entries=[e for e in rows if e["domain"]==domain]
+        if len(entries)!=1:
+            raise ValueError("BFKT visual manifest mismatch")
+        e=entries[0]
+        if (e["item"],e["visual_index"])!=("COM08",0) or e["old_src_sha256"]!=hashlib.sha256(b"phenotype").hexdigest():
+            raise ValueError("Unexpected BFKT visual slot")
+        route="/research/media/shared/"+e["route_id"]
+        old=b'else if(atlasVisuals[id]){appendAtlas(f,id)}'
+        anchor='["COM08","Situație integrativă 08","phenotype"'.encode("utf-8")
+        if route not in available_routes or page.count(old)!=1 or page.count(anchor)!=1:
+            raise ValueError("Frozen BFKT rendering mismatch")
+        branch=('else if(id==="phenotype"){const im=document.createElement("img");im.src='+json.dumps(route)+';im.alt='+json.dumps(e["caption"],ensure_ascii=False)+';im.decoding="async";im.style.cssText="max-width:100%;height:auto;display:block;margin:auto";f.append(im)}').encode("utf-8")
+        old_caption=e["previous_caption"].encode("utf-8")
+        if page.count(old_caption)!=1:
+            raise ValueError("BFKT caption mismatch")
+        return page.replace(old,branch+old,1).replace(old_caption,e["caption"].encode("utf-8"),1).replace(marker,current.encode(),1)
     pattern=rb'(<script type="application/json" id="bank">)(.*?)(</script>)'
     matches=list(re.finditer(pattern,page,re.S))
     if len(matches)!=1:
