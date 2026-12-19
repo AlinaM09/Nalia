@@ -49,7 +49,6 @@ def research_page(domain, consent, version, path):
     # AMG wording-only clarification; frozen source, option order and image sources unchanged.
     # Previous open pages retain the original instrument identifier and remain accepted.
     if domain == "AMG":
-        s=once(s,"Stimularea ovariană și recrutarea foliculară","Stimularea ovariană (stimularea activității ovarelor) și recrutarea foliculară (intrarea mai multor foliculi în creștere)")
         s=once(s,"Caracterizarea receptivității endometriale în raport cu faza luteală.","Evaluarea receptivității endometriale (capacitatea mucoasei uterine de a permite implantarea embrionului) în raport cu faza luteală (perioada ciclului ovarian de după ovulație).")
         s=once(s,"Creșterea disponibilității foliculilor pentru obținerea ovocitelor.","Creșterea numărului de foliculi disponibili pentru obținerea ovocitelor (celule reproductive feminine).")
         s=once(s,"Estimarea competenței genetice a gameților prin dimensiunea foliculară.","Estimarea competenței genetice a gameților (calitatea materialului genetic al celulelor reproductive) pe baza dimensiunii foliculilor.")
