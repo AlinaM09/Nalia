@@ -9,6 +9,7 @@ import pyotp
 from psycopg import connect
 from psycopg.conninfo import make_conninfo
 from analytics import analyze, approved_keys
+from advanced import advanced
 from collector import BANKS
 
 app=Flask(__name__)
@@ -121,7 +122,7 @@ def index():
     try: rows=db_rows(); data=analyze(rows,keys)
     except Exception:return page("<p>Citirea datelor este temporar indisponibilă.</p>"),503
     counts={d:sum(g["n"] for g in data if g["domain"]==d) for d in BANKS}
-    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a></p>'
+    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a> · <a href="/advanced.json">Analize avansate JSON</a> · <a href="/tests.csv">Tabelul tuturor testelor CSV</a> · <a href="/report">Raport științific complet</a></p>'
     if not keys:body+='<section><strong>Barem de scorare neactivat.</strong> Frecvențele, procentele, încrederea și timpii sunt calculați; corectitudinea și psihometria necesită barem aprobat.</section>'
     for g in data:
         body+=f'<section><h2>{esc(g["domain"])} · {g["n"]} sesiuni</h2><p class="muted">{esc(g["instrument"])} / {esc(g["stimulus_set"])}</p><p>Durata totală mediană: {fmt(g["duration_s"]["median"])} s · Încredere mediană: {fmt(g["confidence"]["median"])}%</p>'
@@ -133,6 +134,8 @@ def index():
         for s in g["sessions"]:
             body+=f'<tr><td>{s["index"]}</td><td>{esc(s["received_at"])}</td>'+''.join(f'<td>{esc(x)}</td>' for x in s["responses"])+f'<td>{fmt(s["score"])}</td><td>{fmt(s["duration_s"])}</td></tr>'
         body+='</tbody></table><p class="muted">Rezultate descriptive, separate pe instrument și stimuli. Nu se presupune echivalență între specializări/versiuni. Indicatorii de discriminare și KR-20 nu se estimează sub 10 sesiuni; și peste acest prag rămân exploratorii. IC Wilson per item în exportul JSON.</p></section>'
+    try:body+=advanced_html(advanced(rows,keys))
+    except Exception:body+='<section><p>Analizele avansate sunt temporar indisponibile; rezultatele descriptive rămân intacte.</p></section>'
     return page(body,True)
 @app.get("/statistics.json")
 def stats():
@@ -151,4 +154,47 @@ def export():
             for r in p["records"]:
                 w.writerow([d,counts[d],p["session_id"],BANKS[d][2],p["instrument"],p["stimulus_set"],when.isoformat(),r["item_id"],r["response"],r["confidence_pct"],r["response_ms"]])
         return Response("\ufeff"+out.getvalue(),mimetype="text/csv",headers={"Content-Disposition":"attachment; filename=NALIA-raspunsuri.csv"})
+    except Exception:return "Data unavailable",503
+
+def advanced_html(data):
+    h='<section><h2>Analize avansate — exploratorii</h2><p>Plan '+esc(data["plan"])+' · Holm global: '+str(data["tests_in_family"])+' teste calculabile. Toate rezultatele sunt păstrate, indiferent de semnificație.</p>'
+    for g in data["groups"]:
+        h+='<h3>'+esc(g["domain"])+' · '+esc(g["instrument"])+' · '+esc(g["stimulus_set"])+' · n='+str(g["n"])+'</h3><table><thead><tr><th>Metodă</th><th>Stare</th><th>Statistică</th><th>Efect</th><th>p brut</th><th>p Holm</th><th>Notă</th></tr></thead><tbody>'
+        for t in g["tests"]:
+            h+='<tr>'+''.join('<td>'+esc(f"{t[x]:.6g}" if x in ("p","p_holm") and t.get(x) is not None else fmt(t.get(x)))+'</td>' for x in ["method","status","statistic","effect","p","p_holm","reason"])+'</tr>'
+        h+='</tbody></table><details><summary>Rezultate detaliate, intervale de încredere, bootstrap și calibrare ROC</summary><pre style="white-space:pre-wrap">'+esc(json.dumps(g,ensure_ascii=False,indent=2,allow_nan=False))+'</pre></details>'
+    h+='<p>Fără date: '+esc(", ".join(data["no_data"]) or "—")+'</p><ul>'+''.join('<li>'+esc(x)+'</li>' for x in data["limitations"])+'</ul></section>'
+    return h
+@app.get("/advanced.json")
+def advanced_json():
+    if not auth():return "Access denied",403
+    try:return Response(json.dumps(advanced(db_rows(),keys),ensure_ascii=False,allow_nan=False),mimetype="application/json",headers={"Content-Disposition":"attachment; filename=NALIA-statistica-avansata.json"})
+    except Exception:return "Data unavailable",503
+@app.get("/tests.csv")
+def advanced_csv():
+    if not auth():return "Access denied",403
+    try:
+        data=advanced(db_rows(),keys);out=io.StringIO(newline="");w=csv.writer(out)
+        fields=["method","status","n","statistic","effect","p","p_holm","significant_adjusted","ci95","reason"];w.writerow(["domain","instrument","stimulus_set"]+fields)
+        for g in data["groups"]:
+            for t in g["tests"]:w.writerow([g["domain"],g["instrument"],g["stimulus_set"]]+[t.get(f) for f in fields])
+        return Response("\ufeff"+out.getvalue(),mimetype="text/csv",headers={"Content-Disposition":"attachment; filename=NALIA-teste.csv"})
+    except Exception:return "Data unavailable",503
+@app.get("/report")
+def report():
+    if not auth():return "Access denied",403
+    try:
+        from datetime import datetime,timezone
+        rows=db_rows();base=analyze(rows,keys);data=advanced(rows,keys)
+        h='<p><a href="/">Centralizator</a> · Imprimare / salvare PDF din browser · <a href="/statistics.json">Date statistice JSON</a> · <a href="/tests.csv">Toate testele CSV</a></p><section><h2>Raport științific intermediar</h2><p>Generat '+esc(datetime.now(timezone.utc).isoformat())+' UTC. Aviz declarat: 6/05.08.2026. Studiu observațional, patru instrumente distincte, rezultate exploratorii.</p>'
+        for g in base:
+            h+='<h3>'+esc(g["domain"])+' · '+esc(g["instrument"])+' · '+esc(g["stimulus_set"])+' · n='+str(g["n"])+'</h3>'
+            if g["scoring_enabled"]:
+                h+='<p>Scor: '+esc(json.dumps(g["score"],ensure_ascii=False))+' · KR-20 '+fmt(g["kr20"])+' · Brier '+fmt(g["brier"])+'</p><h4>Distribuția scorurilor</h4>'
+                for k,v in g["score_distribution"].items():h+='<div>'+esc(k)+' / 10 · '+str(v)+' <span style="display:inline-block;background:#856023;height:12px;width:'+str(100*v/g["n"])+'%"></span></div>'
+            h+='<h4>Rezultate per item</h4><table><tr><th>Item</th><th>Corecte (%)</th><th>Discriminare</th><th>KR-20 fără item</th><th>Încredere</th><th>Timp (s)</th></tr>'
+            for i in g["items"]:
+                h+='<tr>'+''.join('<td>'+esc(fmt(x))+'</td>' for x in [i["id"],100*i["proportion_correct"] if "proportion_correct" in i else None,i.get("discrimination"),i.get("kr20_without"),i["confidence"]["mean"],i["time_s"]["median"]])+'</tr>'
+            h+='</table><details><summary>Statistici descriptive integrale (fără răspunsuri individuale)</summary><pre style="white-space:pre-wrap">'+esc(json.dumps({k:v for k,v in g.items() if k!="sessions"},ensure_ascii=False,indent=2))+'</pre></details>'
+        return page(h+'</section>'+advanced_html(data))
     except Exception:return "Data unavailable",503
