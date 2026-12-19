@@ -43,10 +43,45 @@ class Tests(unittest.TestCase):
             return json.loads(re.search(r'<script type="application/json" id="bank">(.*?)</script>',s,re.S)[1])
         old=bank(path.read_text()); rendered=research_page("AMG","test consent","TEST",path).decode(); new=bank(rendered)
         self.assertEqual(len(old),len(new))
+        # AMG r4 explicitly clarified title, choices and captions without changing positions or image sources.
+        permitted = [
+          [
+            "Stimularea ovariană și recrutarea foliculară",
+            "Stimularea ovariană (stimularea activității ovarelor) și recrutarea foliculară (intrarea mai multor foliculi în creștere)"
+          ],
+          [
+            "Caracterizarea receptivității endometriale în raport cu faza luteală.",
+            "Evaluarea receptivității endometriale (capacitatea mucoasei uterine de a permite implantarea embrionului) în raport cu faza luteală (perioada ciclului ovarian de după ovulație)."
+          ],
+          [
+            "Creșterea disponibilității foliculilor pentru obținerea ovocitelor.",
+            "Creșterea numărului de foliculi disponibili pentru obținerea ovocitelor (celule reproductive feminine)."
+          ],
+          [
+            "Estimarea competenței genetice a gameților prin dimensiunea foliculară.",
+            "Estimarea competenței genetice a gameților (calitatea materialului genetic al celulelor reproductive) pe baza dimensiunii foliculilor."
+          ],
+          [
+            "Anticiparea calității embrionare prin numărul foliculilor în creștere.",
+            "Estimarea calității embrionilor pe baza numărului de foliculi aflați în creștere."
+          ],
+          [
+            "Organizarea histologică ovariană și distribuția foliculilor în cortex.",
+            "Organizarea histologică a ovarului (structura țesuturilor la microscop) și distribuția foliculilor în cortex (zona periferică a ovarului)."
+          ],
+          [
+            "Structura histologică a foliculului antral: ovocit, zona pellucida, granuloasă, antru și teacă internă.",
+            "Structura microscopică a foliculului antral: ovocit (celulă reproductivă feminină), zona pellucida (înveliș glicoproteic al ovocitului), granuloasă (strat de celule foliculare), antru (cavitate cu lichid) și teacă internă (strat celular al peretelui foliculului)."
+          ]
+        ]
         for original,revised_item in zip(old,new):
-            self.assertEqual({k:v for k,v in original.items() if k not in {"context","question"}},{k:v for k,v in revised_item.items() if k not in {"context","question"}})
+            expected={k:v for k,v in original.items() if k not in {"context","question"}}
+            encoded=json.dumps(expected,ensure_ascii=False)
+            for before,after in permitted:
+                encoded=encoded.replace(before,after)
+            self.assertEqual(json.loads(encoded),{k:v for k,v in revised_item.items() if k not in {"context","question"}})
         self.assertNotEqual(old[0]["question"],new[0]["question"])
-        self.assertIn("(foliculi ovarieni cu o cavitate plină cu lichid, numită antru)",new[0]["context"])
+        self.assertIn("(structuri ovariene care conțin un ovocit și o cavitate plină cu lichid, numită antru)",new[0]["context"])
         self.assertIn("const version='"+AMG_WORDING_REVISION+"'",rendered)
         p={"instrument":BANKS["AMG"][0],"stimulus_set":BANKS["AMG"][1],"session_id":"0"*32,"mode":"research","consent_given":True,"consent_version":"TEST","records":[{"item_id":i,"response":"A","confidence_pct":None,"response_ms":100} for i in item_ids("AMG")]}
         self.assertEqual(validate_payload("AMG",p,"TEST"),p)
