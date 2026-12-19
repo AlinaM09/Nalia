@@ -6,7 +6,6 @@ import os
 import re
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import psycopg
 from bootstrap_empty import initialize
@@ -134,15 +133,14 @@ def diagnose_access(dsn, config):
            FROM nalia_research.cohorts c WHERE c.domain=%s ORDER BY c.id""",(cap,domain)).fetchall()
     print("NALIA_ACCESS_DIAGNOSTIC "+json.dumps({"domain":domain,"cohorts":[dict(zip(("matches","state","valid","capacity","issued","active_unanswered","complete"),row)) for row in rows]}),flush=True)
 
+
 def repair_amf_access_alias(dsn,config):
-    # Reuse the instructor's exhausted initial link as an alias to the existing AMF recruitment cohort.
-    # This never expands capacity, changes responses, or disables the actual group link.
     import hashlib,secrets
+    from pathlib import Path
     domain=config.get("domain"); cap=config.get("digest")
     if domain!="AMF" or not isinstance(cap,str) or not re.fullmatch(r"[a-f0-9]{64}",cap):
-        raise RuntimeError("Invalid AMF access alias target")
-    source=(HERE if "HERE" in globals() else Path(__file__).resolve().parent)/"003-writer.sql"
-    original=source.read_text(encoding="utf-8")
+        raise RuntimeError("Invalid repair target")
+    original=(Path(__file__).resolve().parent/"003-writer.sql").read_text(encoding="utf-8")
     start=original.index("CREATE FUNCTION nalia_research.issue_invitation")
     end=original.index("CREATE FUNCTION nalia_research.save_response")
     issue=original[start:end].strip()
@@ -151,7 +149,7 @@ def repair_amf_access_alias(dsn,config):
       id=COALESCE((SELECT cohort_id FROM nalia_research.cohort_access_aliases WHERE domain=p_domain AND alias_digest=p_cap),
                   (SELECT id FROM nalia_research.cohorts WHERE domain=p_domain AND capability_digest=p_cap))
       FOR UPDATE;"""
-    if issue.count(old)!=1: raise RuntimeError("Unexpected invitation function source")
+    if issue.count(old)!=1: raise RuntimeError("Unexpected writer function")
     issue=issue.replace("CREATE FUNCTION","CREATE OR REPLACE FUNCTION",1).replace(old,new,1)
     with psycopg.connect(dsn,connect_timeout=15,options="-c statement_timeout=15000") as c:
         if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research": raise RuntimeError("Wrong database")
@@ -161,11 +159,30 @@ def repair_amf_access_alias(dsn,config):
              (SELECT count(*) FROM nalia_research.responses r WHERE r.cohort_id=c.id)
              FROM nalia_research.cohorts c WHERE domain='AMF' ORDER BY id FOR UPDATE""").fetchall()
         pilot=[r for r in rows if r[1]==cap and r[2]==1 and r[3]=="open" and r[4] and r[5]==1 and r[6]==1]
-        group=[r for r in rows if r[1]!=cap and r[2]==29 and r[3]=="open" and r[4] and r[5]<r[2]]
-        if len(pilot)!=1 or len(group)!=1: raise RuntimeError("Expected exhausted pilot and existing available AMF cohort")
+        group=[r for r in rows if r[1]!=cap and r[2]==29 and r[3]=="open" and r[4] and r[5]+2<=r[2]]
+        if len(pilot)!=1 or len(group)!=1: raise RuntimeError("Unexpected cohort state")
         target=group[0]; before=sum(r[6] for r in rows)
         c.execute("""CREATE TABLE IF NOT EXISTS nalia_research.cohort_access_aliases (
-           alias_digest text PRIMARY KEY CHECK(alias_digest ~ '^[a-f0-9]{64}
+           alias_digest text PRIMARY KEY CHECK(alias_digest ~ '^[a-f0-9]{64}$'),
+           domain text NOT NULL CHECK(domain IN ('AMG','AMF','AML','BFKT')),
+           cohort_id bigint NOT NULL REFERENCES nalia_research.cohorts(id)
+        )""")
+        c.execute("REVOKE ALL ON nalia_research.cohort_access_aliases FROM PUBLIC,nalia_research_writer,nalia_research_reader")
+        c.execute("INSERT INTO nalia_research.cohort_access_aliases(alias_digest,domain,cohort_id) VALUES (%s,%s,%s) ON CONFLICT(alias_digest) DO NOTHING",(cap,domain,target[0]))
+        if c.execute("SELECT domain,cohort_id FROM nalia_research.cohort_access_aliases WHERE alias_digest=%s",(cap,)).fetchone()!=(domain,target[0]): raise RuntimeError("Alias mismatch")
+        c.execute(issue)
+        c.execute("SAVEPOINT invitation_check")
+        for code in (cap,target[1]):
+            test_digest=hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+            if c.execute("SELECT nalia_research.issue_invitation(%s,%s,%s,%s)",(domain,code,test_digest,"INTERNAL-ROLLBACK-CHECK")).fetchone()[0] is not True: raise RuntimeError("Invitation test failed")
+            if c.execute("SELECT cohort_id FROM nalia_research.invitations WHERE token_digest=%s",(test_digest,)).fetchone()!=(target[0],): raise RuntimeError("Wrong group")
+        c.execute("ROLLBACK TO SAVEPOINT invitation_check")
+        c.execute("RELEASE SAVEPOINT invitation_check")
+        if c.execute("SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s",(target[0],)).fetchone()[0]!=target[5]: raise RuntimeError("Test rollback failed")
+        if c.execute("SELECT count(*) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id WHERE c.domain='AMF'").fetchone()[0]!=before: raise RuntimeError("Responses changed")
+    print("NALIA_AMF_ACCESS_ALIAS_VERIFIED "+json.dumps({"preserved_completed":before,"group_capacity":target[2],"group_issued":target[5],"group_remaining":target[2]-target[5],"both_links_verified":True,"test_invitations_rolled_back":True}),flush=True)
+
+def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
     try:
@@ -178,80 +195,6 @@ def repair_amf_access_alias(dsn,config):
                 repair_amf_access_alias(dsn,config)
             else:
                 diagnose_access(dsn,config)
-            serve_health()
-            return
-        if reader_password and recruitment: raise RuntimeError("Select exactly one task")
-        if reader_password:
-            provision_reader(dsn,reader_password)
-        elif recruitment:
-            provision_recruitment(dsn,json.loads(recruitment))
-        else:
-            initialize_initial(dsn)
-    except Exception as e:
-        print("RESEARCH_SCHEMA_SETUP_FAILED "+type(e).__name__)
-        raise SystemExit(1)
-    finally:
-        del dsn
-    serve_health()
-
-def initialize_initial(dsn):
-        try:
-            initialize(dsn)
-        except RuntimeError as e:
-            if "already exists" not in str(e): raise
-        cap=os.environ.pop("NALIA_AMF_COHORT_DIGEST",None)
-        n,m=verify(dsn,cap)
-        provision_writer(dsn,os.environ.pop("NALIA_WRITER_PASSWORD",None))
-        if cap: provision_first_amf(dsn,cap)
-        print("RESEARCH_WRITER_PROVISIONED restricted=true collection=closed")
-        print(f"RESEARCH_SCHEMA_VERIFIED domains={n} items={m} cohorts={1 if cap else 0} invitations=0 responses=0")
-
-def serve_health():
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200 if self.path=="/healthz" else 404)
-            self.send_header("Content-Type","text/plain")
-            self.send_header("Cache-Control","no-store")
-            self.end_headers()
-            self.wfile.write(b"ok" if self.path=="/healthz" else b"Not found")
-        def log_message(self,*args): pass
-    HTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
-if __name__=="__main__":main()
-),
-           domain text NOT NULL CHECK(domain IN ('AMG','AMF','AML','BFKT')),
-           cohort_id bigint NOT NULL REFERENCES nalia_research.cohorts(id)
-        )""")
-        c.execute("REVOKE ALL ON nalia_research.cohort_access_aliases FROM PUBLIC,nalia_research_writer,nalia_research_reader")
-        c.execute("INSERT INTO nalia_research.cohort_access_aliases(alias_digest,domain,cohort_id) VALUES (%s,%s,%s) ON CONFLICT(alias_digest) DO NOTHING",(cap,domain,target[0]))
-        if c.execute("SELECT domain,cohort_id FROM nalia_research.cohort_access_aliases WHERE alias_digest=%s",(cap,)).fetchone()!=(domain,target[0]):
-            raise RuntimeError("Conflicting existing access alias")
-        c.execute(issue)
-        # Verify the original and group links through the real function in an isolated savepoint.
-        # Roll back both temporary invitations so they consume no slots and create no participant records.
-        c.execute("SAVEPOINT invitation_check")
-        for code in (cap,target[1]):
-            test_digest=hashlib.sha256(secrets.token_bytes(32)).hexdigest()
-            if c.execute("SELECT nalia_research.issue_invitation(%s,%s,%s,%s)",(domain,code,test_digest,"INTERNAL-ROLLBACK-CHECK")).fetchone()[0] is not True:
-                raise RuntimeError("Access verification rejected")
-            if c.execute("SELECT cohort_id FROM nalia_research.invitations WHERE token_digest=%s",(test_digest,)).fetchone()!=(target[0],):
-                raise RuntimeError("Wrong cohort routing")
-        c.execute("ROLLBACK TO SAVEPOINT invitation_check")
-        c.execute("RELEASE SAVEPOINT invitation_check")
-        if c.execute("SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s",(target[0],)).fetchone()[0]!=target[5]:
-            raise RuntimeError("Invitation rollback failed")
-        if c.execute("SELECT count(*) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id WHERE c.domain='AMF'").fetchone()[0]!=before:
-            raise RuntimeError("AMF response preservation failed")
-    print("NALIA_AMF_ACCESS_ALIAS_VERIFIED "+json.dumps({"preserved_completed":before,"group_capacity":target[2],"group_issued":target[5],"group_remaining":target[2]-target[5],"both_links_verified":True,"test_invitations_rolled_back":True}),flush=True)
-
-def main():
-    dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
-    if not dsn: raise SystemExit("Private database reference missing")
-    try:
-        recruitment=os.environ.pop("NALIA_RECRUITMENT_CONFIG",None)
-        reader_password=os.environ.pop("NALIA_READER_PASSWORD",None)
-        diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
-        if diagnostic:
-            diagnose_access(dsn,json.loads(diagnostic))
             serve_health()
             return
         if reader_password and recruitment: raise RuntimeError("Select exactly one task")
