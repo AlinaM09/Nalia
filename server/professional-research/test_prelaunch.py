@@ -1,6 +1,6 @@
 import unittest
 from prelaunch import application
-from collector import validate_manifest, validate_payload, BANKS, item_ids, AMG_WORDING_REVISION, AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_FOURTH_WORDING_REVISION, AMG_FIFTH_WORDING_REVISION
+from collector import validate_manifest, validate_payload, BANKS, item_ids, AMG_WORDING_REVISION, AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_FOURTH_WORDING_REVISION, AMG_FIFTH_WORDING_REVISION, AMG_SIXTH_WORDING_REVISION
 
 class Tests(unittest.TestCase):
     def request(self,path,method="GET"):
@@ -54,15 +54,15 @@ class Tests(unittest.TestCase):
         permitted = [
           [
             "Caracterizarea receptivității endometriale în raport cu faza luteală.",
-            "Evaluarea receptivității endometriale (capacitatea mucoasei uterine de a permite implantarea embrionului) în raport cu faza luteală (perioada ciclului ovarian de după ovulație)."
+            "Evaluarea receptivității endometriale în raport cu faza luteală."
           ],
           [
             "Creșterea disponibilității foliculilor pentru obținerea ovocitelor.",
-            "Creșterea numărului de foliculi disponibili pentru obținerea ovocitelor (celule reproductive feminine)."
+            "Creșterea numărului de foliculi disponibili pentru obținerea ovocitelor."
           ],
           [
             "Estimarea competenței genetice a gameților prin dimensiunea foliculară.",
-            "Estimarea competenței genetice a gameților (calitatea materialului genetic al celulelor reproductive) pe baza dimensiunii foliculilor."
+            "Estimarea competenței genetice a gameților pe baza dimensiunii foliculilor."
           ],
           [
             "Anticiparea calității embrionare prin numărul foliculilor în creștere.",
@@ -92,7 +92,7 @@ class Tests(unittest.TestCase):
         self.assertIn("const version='"+AMG_WORDING_REVISION+"'",rendered)
         p={"instrument":BANKS["AMG"][0],"stimulus_set":BANKS["AMG"][1],"session_id":"0"*32,"mode":"research","consent_given":True,"consent_version":"TEST","records":[{"item_id":i,"response":"A","confidence_pct":None,"response_ms":100} for i in item_ids("AMG")]}
         self.assertEqual(validate_payload("AMG",p,"TEST"),p)
-        for revision in (AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_FOURTH_WORDING_REVISION, AMG_FIFTH_WORDING_REVISION, AMG_WORDING_REVISION):
+        for revision in (AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_FOURTH_WORDING_REVISION, AMG_FIFTH_WORDING_REVISION, AMG_SIXTH_WORDING_REVISION, AMG_WORDING_REVISION):
             revised={**p,"instrument":revision}
             self.assertEqual(validate_payload("AMG",revised,"TEST"),revised)
     def test_amg_consent_revision(self):
@@ -174,4 +174,25 @@ class Tests(unittest.TestCase):
                 self.assertIn('if(records[pos].confidence_pct===null)',page)
                 self.assertIn('records.findIndex(x=>x.response===null||x.confidence_pct===null)',page)
                 self.assertLess(page.index('if(records[pos].confidence_pct===null)'),page.index('if(pos<items.length-1){pos++;render();return}'))
+    def test_no_parenthetical_explanations_in_answer_options(self):
+        import json, re
+        from pathlib import Path
+        from research_http import research_page
+        for domain in BANKS:
+            with self.subTest(domain=domain):
+                path=Path(__file__).with_name("nalia-"+domain.lower()+"-demo.html")
+                page=research_page(domain,"test consent","TEST",path).decode()
+                if domain in ("AMG","AML"):
+                    items=json.loads(re.search(r'<script type="application/json" id="bank">(.*?)</script>',page,re.S)[1])
+                    options=[item["options"] for item in items]
+                else:
+                    items=json.loads(re.search(r'items=(\[\[.*?\]\])(?=,mol=|;)',page,re.S)[1])
+                    options=[item[5] for item in items]
+                self.assertEqual(len(options),10)
+                for choices in options:
+                    self.assertEqual(len(choices),4)
+                    self.assertEqual(len(set(choices)),4)
+                    for choice in choices:
+                        self.assertNotIn("(",choice)
+                        self.assertNotIn(")",choice)
 if __name__=="__main__":unittest.main()

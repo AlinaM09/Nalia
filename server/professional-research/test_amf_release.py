@@ -1,6 +1,6 @@
 import os, io, json, hashlib, unittest, re
 from pathlib import Path
-from collector import BANKS, AMF_WORDING_REVISION, validate_payload
+from collector import BANKS, AMF_WORDING_REVISION, AMF_PRIOR_WORDING_REVISION, validate_payload
 from research_http import build
 from amf_release import load_media
 
@@ -39,11 +39,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(b),10)
         self.assertEqual([x[:3] for x in a],[x[:3] for x in b])
         self.assertTrue(all(len(x[5])==4 for x in b))
+        self.assertTrue(all("(" not in option and ")" not in option for x in b for option in x[5]))
         self.assertTrue(all(x[4]!=y[4] for x,y in zip(a,b)))
         self.assertIn("bradikineziei (încetinirea mișcărilor)",page)
         self.assertIn('const version="'+AMF_WORDING_REVISION+'"',page)
         self.assertIn('radio.value="ABCD"[i]',page)
-        for version in (BANKS["AMF"][0], AMF_WORDING_REVISION):
+        for version in (BANKS["AMF"][0], AMF_PRIOR_WORDING_REVISION, AMF_WORDING_REVISION):
             p=dict(instrument=version,stimulus_set=BANKS["AMF"][1],session_id="a"*32,records=[dict(item_id=x[0],response="A",confidence_pct=None,response_ms=10) for x in b],consent_given=True,consent_version="TEST",mode="research")
             self.assertEqual(validate_payload("AMF",p,"TEST")["instrument"],version)
     def test_isolation(self):

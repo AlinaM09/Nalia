@@ -49,9 +49,9 @@ def research_page(domain, consent, version, path):
     # AMG wording-only clarification; frozen source, option order and image sources unchanged.
     # Previous open pages retain the original instrument identifier and remain accepted.
     if domain == "AMG":
-        s=once(s,"Caracterizarea receptivității endometriale în raport cu faza luteală.","Evaluarea receptivității endometriale (capacitatea mucoasei uterine de a permite implantarea embrionului) în raport cu faza luteală (perioada ciclului ovarian de după ovulație).")
-        s=once(s,"Creșterea disponibilității foliculilor pentru obținerea ovocitelor.","Creșterea numărului de foliculi disponibili pentru obținerea ovocitelor (celule reproductive feminine).")
-        s=once(s,"Estimarea competenței genetice a gameților prin dimensiunea foliculară.","Estimarea competenței genetice a gameților (calitatea materialului genetic al celulelor reproductive) pe baza dimensiunii foliculilor.")
+        s=once(s,"Caracterizarea receptivității endometriale în raport cu faza luteală.","Evaluarea receptivității endometriale în raport cu faza luteală.")
+        s=once(s,"Creșterea disponibilității foliculilor pentru obținerea ovocitelor.","Creșterea numărului de foliculi disponibili pentru obținerea ovocitelor.")
+        s=once(s,"Estimarea competenței genetice a gameților prin dimensiunea foliculară.","Estimarea competenței genetice a gameților pe baza dimensiunii foliculilor.")
         s=once(s,"Anticiparea calității embrionare prin numărul foliculilor în creștere.","Estimarea calității embrionilor pe baza numărului de foliculi aflați în creștere.")
         s=once(s,"Organizarea histologică ovariană și distribuția foliculilor în cortex.","Organizarea histologică a ovarului (structura țesuturilor la microscop) și distribuția foliculilor în cortex (zona periferică a ovarului).")
         s=once(s,"Structura histologică a foliculului antral: ovocit, zona pellucida, granuloasă, antru și teacă internă.","Structura microscopică a foliculului antral: ovocit (celulă reproductivă feminină), zona pellucida (înveliș glicoproteic al ovocitului), granuloasă (strat de celule foliculare), antru (cavitate cu lichid) și teacă internă (strat celular al peretelui foliculului).")
@@ -83,100 +83,100 @@ def research_page(domain, consent, version, path):
             "După începerea tratamentului cu levodopa, un pacient prezintă reducerea bradikineziei (încetinirea mișcărilor) și a rigidității musculare (înțepenirea mușchilor).",
             "Ce semnificație are această ameliorare pentru înțelegerea efectului medicamentului?",
             [
-              "Încetinirea procesului neurodegenerativ (deteriorarea progresivă a neuronilor), dedusă din răspunsul motor (modificarea capacității de mișcare).",
-              "Compensarea funcțională a deficitului dopaminergic (nivel sau activitate insuficientă a dopaminei), cu ameliorarea simptomelor motorii (legate de mișcare).",
-              "Restabilirea capacității neuronilor afectați de a sintetiza dopamină (de a produce acest mesager chimic).",
-              "Stabilizarea evoluției bolii, demonstrată prin ameliorarea mobilității (capacității de mișcare)."
+              "Încetinirea procesului neurodegenerativ, dedusă din răspunsul motor.",
+              "Compensarea funcțională a deficitului dopaminergic, cu ameliorarea simptomelor motorii.",
+              "Restabilirea capacității neuronilor afectați de a sintetiza dopamină.",
+              "Stabilizarea evoluției bolii, demonstrată prin ameliorarea mobilității."
             ]
           ],
           "AMF02": [
             "Levodopa este frecvent administrată împreună cu carbidopa. Cele două substanțe au roluri farmacologice (legate de acțiunea medicamentelor) complementare.",
             "Care este motivul principal pentru asocierea acestor două substanțe?",
             [
-              "Creșterea stimulării directe a receptorilor dopaminergici (structuri celulare care răspund la dopamină) prin ambele substanțe.",
-              "Reducerea degradării dopaminei la nivel cerebral prin inhibarea MAO-B (enzima monoaminoxidază B).",
-              "Reducerea conversiei periferice a levodopei (transformarea sa în afara sistemului nervos central), favorizând disponibilitatea acesteia pentru sistemul nervos central (creier și măduva spinării).",
-              "Prelungirea acțiunii levodopei prin inhibarea predominantă a COMT (enzima catecol-O-metiltransferază)."
+              "Creșterea stimulării directe a receptorilor dopaminergici prin ambele substanțe.",
+              "Reducerea degradării dopaminei la nivel cerebral prin inhibarea MAO-B.",
+              "Reducerea conversiei periferice a levodopei, favorizând disponibilitatea acesteia pentru sistemul nervos central.",
+              "Prelungirea acțiunii levodopei prin inhibarea predominantă a COMT."
             ]
           ],
           "AMF03": [
             "Rasagilina și pramipexolul sunt utilizate în tratamentul manifestărilor motorii (tulburărilor de mișcare) ale bolii Parkinson.",
             "Care variantă arată corect diferența dintre mecanismele lor de acțiune (modul în care acționează)?",
             [
-              "Rasagilina inhibă MAO-B (enzima monoaminoxidază B), iar pramipexolul stimulează receptorii dopaminergici (structuri celulare care răspund la dopamină).",
-              "Rasagilina stimulează receptorii dopaminergici (structuri celulare care răspund la dopamină), iar pramipexolul inhibă MAO-B (enzima monoaminoxidază B).",
-              "Rasagilina inhibă decarboxilarea periferică (reacție de îndepărtare a unei grupări carboxil, în afara sistemului nervos central), iar pramipexolul furnizează precursorul dopaminei (substanță din care se formează dopamina).",
-              "Rasagilina furnizează precursorul dopaminei (substanță din care se formează dopamina), iar pramipexolul inhibă COMT (enzima catecol-O-metiltransferază)."
+              "Rasagilina inhibă MAO-B, iar pramipexolul stimulează receptorii dopaminergici.",
+              "Rasagilina stimulează receptorii dopaminergici, iar pramipexolul inhibă MAO-B.",
+              "Rasagilina inhibă decarboxilarea periferică, iar pramipexolul furnizează precursorul dopaminei.",
+              "Rasagilina furnizează precursorul dopaminei, iar pramipexolul inhibă COMT."
             ]
           ],
           "AMF04": [
             "Un pacient tratat pentru boala Parkinson spune că își desfășoară activitățile mai ușor în anumite perioade ale zilei, dar dificultățile de mișcare reapar înaintea dozei următoare.",
             "Ce poate indica această observație despre efectul tratamentului?",
             [
-              "O modificare a progresiei bolii (evoluției ei în timp), măsurabilă prin durata autonomiei zilnice (capacității de a desfășura activități fără ajutor).",
-              "O dovadă a pierderii definitive a răspunsului la farmacoterapie (tratamentul medicamentos).",
-              "O ameliorare independentă de variația temporală (schimbarea în timp) a efectului medicamentos.",
-              "O posibilă fluctuație (variație) a efectului simptomatic (asupra simptomelor), relevantă pentru evaluarea clinică a tratamentului."
+              "O modificare a progresiei bolii, măsurabilă prin durata autonomiei zilnice.",
+              "O dovadă a pierderii definitive a răspunsului la farmacoterapie.",
+              "O ameliorare independentă de variația temporală a efectului medicamentos.",
+              "O posibilă fluctuație a efectului simptomatic, relevantă pentru evaluarea clinică a tratamentului."
             ]
           ],
           "AMF05": [
             "O pacientă prezintă hiperprolactinemie (nivel crescut de prolactină în sânge) și tulburări ovulatorii (probleme privind eliberarea ovocitului din ovar). După tratamentul dopaminergic prescris (tratament care acționează asupra sistemului dopaminei), nivelul prolactinei scade.",
             "Ce semnificație poate avea scăderea prolactinei pentru fertilitate?",
             [
-              "Demonstrează creșterea rezervei ovariene (numărul de ovocite rămase în ovar) prin stimulare gonadotropă (stimulare prin hormoni care acționează asupra gonadelor).",
-              "Confirmă ameliorarea calității ovocitelor (celule reproductive feminine) printr-un efect direct asupra ovarului.",
-              "Poate favoriza recuperarea funcției ovulatorii (eliberarea ovocitului) prin reducerea perturbării endocrine (hormonale) asociate hiperprolactinemiei.",
-              "Permite estimarea probabilității de implantare (fixarea embrionului în mucoasa uterină), independent de alte date privind reproducerea."
+              "Demonstrează creșterea rezervei ovariene prin stimulare gonadotropă.",
+              "Confirmă ameliorarea calității ovocitelor printr-un efect direct asupra ovarului.",
+              "Poate favoriza recuperarea funcției ovulatorii prin reducerea perturbării endocrine asociate hiperprolactinemiei.",
+              "Permite estimarea probabilității de implantare, independent de alte date privind reproducerea."
             ]
           ],
           "AMF06": [
             "Pramipexolul este utilizat în neurologie (domeniul bolilor sistemului nervos), iar cabergolina are indicații endocrine (legate de sistemul hormonal) și utilizări specifice în medicina reproductivă.",
             "Ce explică cel mai bine importanța comparării acestor două medicamente?",
             [
-              "Agonismul dopaminergic (activarea receptorilor dopaminei) poate fi utilizat în contexte biologice diferite, pentru obiective terapeutice (scopuri ale tratamentului) distincte.",
-              "Ambele substanțe acționează prin creșterea sintezei endogene a dopaminei (producerea dopaminei de către organism).",
-              "Apartenența la aceeași clasă permite extrapolarea directă (aplicarea directă) a răspunsului terapeutic dintr-un domeniu în celălalt.",
-              "Efectele endocrine (hormonale) ale cabergolinei explică predominant efectul motor (asupra mișcării) al pramipexolului."
+              "Agonismul dopaminergic poate fi utilizat în contexte biologice diferite, pentru obiective terapeutice distincte.",
+              "Ambele substanțe acționează prin creșterea sintezei endogene a dopaminei.",
+              "Apartenența la aceeași clasă permite extrapolarea directă a răspunsului terapeutic dintr-un domeniu în celălalt.",
+              "Efectele endocrine ale cabergolinei explică predominant efectul motor al pramipexolului."
             ]
           ],
           "AMF07": [
             "Într-un protocol de reproducere asistată (plan de tratament care ajută la obținerea unei sarcini), echipa medicală identifică un risc crescut de OHSS (sindrom de hiperstimulare ovariană, complicație a stimulării excesive a ovarelor) și include cabergolină pentru prevenție.",
             "Ce obiectiv urmărește echipa medicală prin administrarea cabergolinei în această situație?",
             [
-              "Optimizarea maturării finale a ovocitelor (celule reproductive feminine) prin activarea receptorilor LH (hormon luteinizant).",
-              "Reducerea riscului unei complicații asociate stimulării ovariene, prin modularea permeabilității vasculare (modificarea trecerii lichidelor prin pereții vaselor de sânge) implicate în OHSS.",
-              "Susținerea receptivității endometriale (capacitatea mucoasei uterine de a primi embrionul) prin activarea receptorilor progesteronici (receptori ai progesteronului).",
-              "Creșterea numărului de foliculi recrutați (foliculi ovarieni care încep să se dezvolte) prin stimularea receptorilor FSH (hormon foliculostimulant)."
+              "Optimizarea maturării finale a ovocitelor prin activarea receptorilor LH.",
+              "Reducerea riscului unei complicații asociate stimulării ovariene, prin modularea permeabilității vasculare implicate în OHSS.",
+              "Susținerea receptivității endometriale prin activarea receptorilor progesteronici.",
+              "Creșterea numărului de foliculi recrutați prin stimularea receptorilor FSH."
             ]
           ],
           "AMF08": [
             "Cabergolina și progesteronul pot avea roluri diferite în tratamentul pentru reproducere asistată, în funcție de indicație (motivul medical al administrării) și protocol (planul de tratament).",
             "Care variantă diferențiază corect scopurile celor două tratamente?",
             [
-              "Ambele urmăresc susținerea fazei luteale (etapa ciclului ovarian de după ovulație) prin mecanisme hormonale diferite.",
-              "Ambele urmăresc prevenirea OHSS (sindrom de hiperstimulare ovariană) prin reducerea secreției de prolactină (eliberarea acestui hormon).",
-              "Cabergolina susține faza luteală (etapa ciclului ovarian de după ovulație), iar progesteronul reduce riscul OHSS prin agonism dopaminergic (activarea receptorilor dopaminei).",
-              "Cabergolina poate contribui la prevenirea OHSS (sindrom de hiperstimulare ovariană) în anumite situații, iar progesteronul susține faza luteală (etapa ciclului ovarian de după ovulație)."
+              "Ambele urmăresc susținerea fazei luteale prin mecanisme hormonale diferite.",
+              "Ambele urmăresc prevenirea OHSS prin reducerea secreției de prolactină.",
+              "Cabergolina susține faza luteală, iar progesteronul reduce riscul OHSS prin agonism dopaminergic.",
+              "Cabergolina poate contribui la prevenirea OHSS în anumite situații, iar progesteronul susține faza luteală."
             ]
           ],
           "AMF09": [
             "O pacientă cu boala Parkinson, aflată sub tratament neurologic, se pregătește pentru o procedură FIV (fertilizare in vitro, în laborator) / ICSI (injectarea unui spermatozoid direct în ovocit). Sunt disponibile prescripțiile și informațiile oficiale ale medicamentelor.",
             "Ce analiză oferă cea mai completă înțelegere a tratamentelor, în limitele competenței asistentului medical de farmacie?",
             [
-              "Evaluarea eficacității (capacității de a produce efectul dorit) neurologice și reproductive a fiecărui medicament în mod separat.",
-              "Corelarea necesității terapeutice (nevoii de tratament), a interacțiunilor posibile (influenței reciproce dintre medicamente) și a datelor de siguranță reproductivă (siguranța privind reproducerea), cu implicarea farmacistului și a echipei medicale.",
-              "Compararea reacțiilor adverse (efectelor nedorite) comune, ca principal criteriu de evaluare a compatibilității.",
-              "Compararea mecanismelor de acțiune (modului de acțiune), considerând diferențele dintre ținte (structurile asupra cărora acționează medicamentele) drept indicator suficient al compatibilității."
+              "Evaluarea eficacității neurologice și reproductive a fiecărui medicament în mod separat.",
+              "Corelarea necesității terapeutice, a interacțiunilor posibile și a datelor de siguranță reproductivă, cu implicarea farmacistului și a echipei medicale.",
+              "Compararea reacțiilor adverse comune, ca principal criteriu de evaluare a compatibilității.",
+              "Compararea mecanismelor de acțiune, considerând diferențele dintre ținte drept indicator suficient al compatibilității."
             ]
           ],
           "AMF10": [
             "Literatura științifică descrie tratamente care acționează asupra semnalizării dopaminergice (transmiterea semnalelor prin dopamină) în neurologie și endocrinologie, precum și tratamente hormonale specifice reproducerii asistate.",
             "Ce concluzie putem formula prin compararea acestor tratamente?",
             [
-              "Răspunsul la terapia dopaminergică în hiperprolactinemie (nivel crescut de prolactină în sânge) poate servi drept indicator al susceptibilității individuale (predispoziției) la Parkinson.",
-              "Utilizarea țintelor farmacologice conexe (structuri înrudite asupra cărora acționează medicamentele) susține extrapolarea (extinderea) efectelor neuroprotectoare (de protecție a neuronilor) la medicația reproductivă.",
-              "Există mecanisme farmacologice comune și obiective terapeutice distincte, relevante pentru investigarea interdisciplinară (cercetare care combină mai multe domenii), fără demonstrarea unei relații cauzale (de cauză și efect) între afecțiuni.",
-              "Convergența farmacologică (existența unor mecanisme de acțiune înrudite) susține o etiologie dopaminergică comună (o cauză comună legată de sistemul dopaminei) pentru infertilitate și boala Parkinson."
+              "Răspunsul la terapia dopaminergică în hiperprolactinemie poate servi drept indicator al susceptibilității individuale la Parkinson.",
+              "Utilizarea țintelor farmacologice conexe susține extrapolarea efectelor neuroprotectoare la medicația reproductivă.",
+              "Există mecanisme farmacologice comune și obiective terapeutice distincte, relevante pentru investigarea interdisciplinară, fără demonstrarea unei relații cauzale între afecțiuni.",
+              "Convergența farmacologică susține o etiologie dopaminergică comună pentru infertilitate și boala Parkinson."
             ]
           ]
         }
