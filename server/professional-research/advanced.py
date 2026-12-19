@@ -5,8 +5,8 @@ from scipy import stats
 from collections import defaultdict
 from collector import BANKS,item_ids
 SEED=20261219
-B=2000
-PLAN="NALIA-exploratory-1.0"
+B=10000
+PLAN="NALIA-exploratory-1.1"
 def num(x):
     return float(x) if np.isfinite(x) else None
 def result(name,status="calculat",**kw):
@@ -37,6 +37,9 @@ def kr(m):
 def bootstrap(m,c,t):
     n=len(m);x=np.random.default_rng(SEED).integers(0,n,(B,n))
     bs=m[x]; scores=bs.sum(axis=-1);out={"replicates":B,"seed":SEED,"unit":"sesiune","score_ci95":ci(scores.mean(axis=1)),"kr20_ci95":ci(kr(bs)),"duration_mean_ci95":ci(t[x].sum(axis=-1).mean(axis=1)),"difficulty_ci95":[ci(bs[:,:,i].mean(axis=1)) for i in range(m.shape[1])]}
+    out["score_median_ci95"]=ci(np.median(scores,axis=1))
+    out["score_sd_ci95"]=ci(scores.std(axis=1,ddof=1))
+    out["cronbach_alpha_ci95"]=out["kr20_ci95"]  # equivalent for dichotomous items
     if np.isfinite(c).all():
         out["brier_ci95"]=ci(((c[x]-bs)**2).mean(axis=(1,2)))
         out["calibration_gap_ci95"]=ci((c[x]-bs).mean(axis=(1,2)))
@@ -77,6 +80,11 @@ def one_group(d,v,stim,records,key):
     t=np.array([[r[i]["response_ms"]/1000 for i in ids] for r in records])
     score=m.mean(axis=1);duration=t.sum(axis=1)
     confidence=np.array([np.mean(row[np.isfinite(row)]) if np.isfinite(row).any() else np.nan for row in c])
+    out["psychometrics"]={"kr20":num(kr(m)),"cronbach_alpha_binary":num(kr(m)),"floor_pct":num(100*np.mean(score==0)),"ceiling_pct":num(100*np.mean(score==1)),"score_mean_pct":num(100*np.mean(score)),"score_sd_pct":num(100*np.std(score,ddof=1)) if n>1 else None,"score_sem_pct":None}
+    reliability=out["psychometrics"]["kr20"]
+    if reliability is not None and 0<=reliability<=1 and n>1:
+        out["psychometrics"]["score_sem_pct"]=num(100*np.std(score,ddof=1)*np.sqrt(1-reliability))
+    out["psychometrics"]["interpretation"]="KR-20 = alfa Cronbach pentru itemi dicotomici; estimările negative sau instabile nu demonstrează fidelitate."
     # Inferential association at session level; no pseudo-replication of items.
     for name,x,y in [("scor–durată",duration,score),("scor–încredere",confidence,score),("durată–încredere",duration,confidence)]:
         mask=np.isfinite(x)&np.isfinite(y);a=x[mask];b=y[mask];k=len(a)
@@ -112,7 +120,7 @@ def one_group(d,v,stim,records,key):
             else:tests.append(wait(name,"Minimum 10 sesiuni complete și variație."))
         out["bootstrap"]=bootstrap(m,c,t)
     else:
-        for name in ["Cochran Q","Friedman: timpi per item","Friedman: încredere per item","Bootstrap 2000 replicări"]:tests.append(wait(name,"Minimum 10 sesiuni."))
+        for name in ["Cochran Q","Friedman: timpi per item","Friedman: încredere per item","Bootstrap 10000 replicări"]:tests.append(wait(name,"Minimum 10 sesiuni."))
     mask=np.isfinite(c);y=m[mask];p=c[mask]
     if len(y):
         bins=[]
