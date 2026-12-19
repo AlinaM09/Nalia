@@ -20,7 +20,7 @@ def activate(domain, manifest, prior):
     if not old.endswith("-r3"):
         raise ValueError("Unexpected consent baseline")
     previous_visual=old[:-3]+"-visual-20261219-r3"
-    version=old[:-3]+("-visual-20261219-aml-r3" if domain=="AML" else "-visual-20261219-r2-r3" if domain in ("AMG","BFKT") else "-visual-20261219-r3")
+    version=old[:-3]+("-visual-20261219-r2-r3" if domain in ("AMG","AML","BFKT") else "-visual-20261219-r3")
     if len(version)>128:
         raise ValueError("Visual release consent identifier too long")
     # Same exact consent text/digest; invitation version distinguishes visual assets.
