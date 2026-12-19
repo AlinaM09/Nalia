@@ -85,7 +85,8 @@ try:
             expect(page.locator('#q'+str(base+7))).to_be_hidden()
             expect(page.locator('#q'+str(base+8))).to_be_hidden()
             page.locator('#next').click()
-        expect(page.locator('h1')).to_contain_text('Probabilitatea dezvoltării bolii Parkinson')
+        expect(page.locator('h1')).to_contain_text('Simulare genetică și repere de cohortă')
+        expect(page.locator('#app')).to_contain_text('Raport demonstrativ pentru un caz fictiv.')
         expect(page.locator('#dash')).to_contain_text('Estimare individuală indisponibilă')
         assert page.locator('#population-benchmark b').all_text_contents()==['2%','1%']
         expect(page.locator('#epidemiology-curve svg polyline')).to_have_count(2)
