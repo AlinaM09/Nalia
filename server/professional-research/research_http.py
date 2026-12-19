@@ -26,13 +26,21 @@ def research_page(domain, consent, version, path):
     if git_blob(raw)!=BANKS[domain][2]:
         raise ValueError("Frozen instrument changed")
     s=raw.decode("utf-8")
-    # Correct only the browser/share title after verifying the frozen instrument.
-    if domain == "AMG":
-        s=once(s,"<title>NALIA — AML | Raționament biologic și analitic integrativ</title>","<title>NALIA — AMG | Raționament biologic și analitic integrativ</title>")
-    elif domain == "AMF":
-        s=once(s,"<title>NALIA | Raționament farmacologic integrativ</title>","<title>NALIA — AMF | Raționament farmacologic integrativ</title>")
-    elif domain == "BFKT":
-        s=once(s,"<title>NALIA | Raționament clinico-funcțional integrativ</title>","<title>NALIA — BFKT | Raționament clinico-funcțional integrativ</title>")
+    # Presentation only: keep the frozen source, bank IDs and storage keys intact.
+    titles = {
+        "AMG": "Raționament clinic, endocrin și embriologic integrativ",
+        "AMF": "Raționament farmacologic integrativ",
+        "AML": "Raționament biologic și analitic integrativ",
+        "BFKT": "Raționament clinico-funcțional integrativ",
+    }
+    s,n=re.subn(r"<title>[^<]*</title>",lambda _: "<title>NALIA EM | "+titles[domain]+"</title>",s,count=1)
+    if n!=1: raise ValueError("Missing browser title")
+    s,n=re.subn(r'(<div class="eyebrow">)NALIA(?: EM)? · CERCETARE EXPERIMENTALĂ · CRS / (?:AMG|AMF|AML|BFKT|FARMACIE)(</div>)',r'\1NALIA EM · CERCETARE EXPERIMENTALĂ\2',s,count=1)
+    if n!=1: raise ValueError("Missing research heading")
+    if domain in ("AMG","AML"):
+        s=once(s,"'ITEM '+(pos+1)+' / '+items.length+' · '+item.id","'Întrebarea '+String(pos+1).padStart(2,'0')+' / '+items.length")
+    else:
+        s=once(s,'"ITEM "+(pos+1)+" / "+items.length+" · "+id','"Întrebarea "+String(pos+1).padStart(2,"0")+" / "+items.length')
     s=once(s,"<body>",'<body data-research-domain="'+domain+'" data-research-consent-version="'+html.escape(version,quote=True)+'">')
     s,n=re.subn(r'<p class="note">.*?</p>', '<p class="note">Participare voluntară la cercetarea NALIA. Rezultatele se transmit automat numai după acordul informat și finalizarea evaluării.</p>',s,count=1,flags=re.S)
     if n!=1: raise ValueError("Missing version note")

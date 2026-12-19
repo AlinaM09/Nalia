@@ -211,7 +211,7 @@ class Integration(unittest.TestCase):
                 page.locator("#start").click()
                 expect(page.locator("#assessment")).to_be_visible()
                 for i in range(10):
-                    expect(page.locator("#counter")).to_contain_text("ITEM "+str(i+1)+" / 10")
+                    expect(page.locator("#counter")).to_contain_text("Întrebarea "+str(i+1).zfill(2)+" / 10")
                     page.locator('input[name="answer"][value="A"]').check()
                     page.locator("#confidence").select_option("75")
                     page.locator("#next").click()
