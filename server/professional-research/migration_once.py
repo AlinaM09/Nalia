@@ -182,6 +182,45 @@ def repair_amf_access_alias(dsn,config):
         if c.execute("SELECT count(*) FROM nalia_research.responses r JOIN nalia_research.cohorts c ON c.id=r.cohort_id WHERE c.domain='AMF'").fetchone()[0]!=before: raise RuntimeError("Responses changed")
     print("NALIA_AMF_ACCESS_ALIAS_VERIFIED "+json.dumps({"preserved_completed":before,"group_capacity":target[2],"group_issued":target[5],"group_remaining":target[2]-target[5],"both_links_verified":True,"test_invitations_rolled_back":True}),flush=True)
 
+
+def release_unsubmitted_amg(dsn, config):
+    """Authorized operational cleanup; never delete a saved response."""
+    import hashlib,secrets
+    domain=config.get("domain"); cap=config.get("digest")
+    if domain!="AMG" or not isinstance(cap,str) or not re.fullmatch(r"[a-f0-9]{64}",cap):
+        raise RuntimeError("Invalid cleanup target")
+    with psycopg.connect(dsn,connect_timeout=15,options="-c statement_timeout=15000 -c lock_timeout=5000") as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research":
+            raise RuntimeError("Wrong database")
+        c.execute("SELECT pg_advisory_xact_lock(31841926)")
+        cohort=c.execute("""SELECT id,capacity FROM nalia_research.cohorts
+          WHERE domain='AMG' AND capability_digest=%s AND state='open'
+            AND expires_at>now() FOR UPDATE""",(cap,)).fetchone()
+        if not cohort or cohort[1]!=30:
+            raise RuntimeError("Unexpected AMG cohort")
+        cid,capacity=cohort
+        before=c.execute("SELECT count(*) FROM nalia_research.responses WHERE cohort_id=%s",(cid,)).fetchone()[0]
+        issued=c.execute("SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s",(cid,)).fetchone()[0]
+        if issued!=capacity or before>=capacity:
+            raise RuntimeError("Cleanup only allowed for a full cohort with unsubmitted invitations")
+        removed=c.execute("""DELETE FROM nalia_research.invitations i
+          WHERE i.cohort_id=%s AND NOT EXISTS
+            (SELECT 1 FROM nalia_research.responses r WHERE r.invitation_id=i.id)
+          """,(cid,)).rowcount
+        after=c.execute("SELECT count(*) FROM nalia_research.responses WHERE cohort_id=%s",(cid,)).fetchone()[0]
+        remaining=c.execute("SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s",(cid,)).fetchone()[0]
+        if after!=before or removed!=issued-before or remaining!=before:
+            raise RuntimeError("Preservation check failed")
+        c.execute("SAVEPOINT invitation_check")
+        test=hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+        if c.execute("SELECT nalia_research.issue_invitation(%s,%s,%s,%s)",(domain,cap,test,"INTERNAL-ROLLBACK-CHECK")).fetchone()[0] is not True:
+            raise RuntimeError("Invitation verification failed")
+        c.execute("ROLLBACK TO SAVEPOINT invitation_check")
+        c.execute("RELEASE SAVEPOINT invitation_check")
+        if c.execute("SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s",(cid,)).fetchone()[0]!=remaining:
+            raise RuntimeError("Test rollback failed")
+    print("NALIA_AMG_UNSUBMITTED_RELEASED "+json.dumps({"complete_preserved":before,"unsubmitted_removed":removed,"capacity":capacity,"remaining":capacity-remaining,"original_link_verified":True,"test_rolled_back":True}),flush=True)
+
 def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
@@ -191,7 +230,9 @@ def main():
         diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
         if diagnostic:
             config=json.loads(diagnostic)
-            if config.get("repair") is True:
+            if config.get("release_unsubmitted") is True:
+                release_unsubmitted_amg(dsn,config)
+            elif config.get("repair") is True:
                 repair_amf_access_alias(dsn,config)
             else:
                 diagnose_access(dsn,config)
