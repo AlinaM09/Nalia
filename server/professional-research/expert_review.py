@@ -1,4 +1,4 @@
-"""Retrospective AMF, BFKT and AMG expert reviews; no student records are read or written."""
+"""Retrospective AMF, BFKT, AMG and AML expert reviews; no student records are read or written."""
 import hashlib, hmac, json, os, re, threading, time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -10,6 +10,8 @@ ORIGIN=os.environ.get("NALIA_AMF_ORIGIN","").rstrip("/")
 HOST=urlsplit(ORIGIN).netloc
 VERSION="NALIA-EXPERT-RETRO-1.0"
 CONFIG=json.loads(os.getenv("NALIA_EXPERT_CONFIG","{}"))
+if os.getenv("NALIA_EXPERT_AML_CONFIG"):
+    CONFIG["AML"]=json.loads(os.environ["NALIA_EXPERT_AML_CONFIG"])
 LOCK=threading.Lock()
 HITS=deque()
 def digest(s):return hashlib.sha256(s.encode("utf-8")).hexdigest()
@@ -23,12 +25,12 @@ def live_page(app,domain):
     return b
 def bank(app,domain="AMF"):
     b=live_page(app,domain)
-    if domain=="AMG":
+    if domain in ("AMG","AML"):
         m=re.search(r'<script type="application/json" id="bank">(.*?)</script>',b,re.S)
         v=re.search(r"const version='([^']+)'",b)
         if not m or not v:raise RuntimeError("AMG bank missing")
         rows=json.loads(m[1])
-        if [row["id"] for row in rows]!=["AMG%02d"%i for i in range(1,11)]:raise RuntimeError("AMG bank mismatch")
+        if [row["id"] for row in rows]!=[domain+"%02d"%i for i in range(1,11)]:raise RuntimeError("AMG bank mismatch")
         items=[dict(id=row["id"],title=row["title"],context=row["context"],question=row["question"],options=row["options"],visuals=row["visuals"],extra=row["extra"],images=[]) for row in rows]
         return {"instrument":v[1],"bank_hash":digest(json.dumps({"items":items,"visual_sha256":digest(amg_visual(b))},ensure_ascii=False,sort_keys=True,separators=(",",":"))),"items":items}
     if domain=="BFKT":
@@ -67,6 +69,11 @@ def expert_html(app,domain):
         body=body.replace('imgs.className="images";','imgs.className="amg-visual";visuals(item,imgs);')
         body=body.replace("</style>",".amg-visual figure{margin:12px 0}.amg-visual svg,.amg-visual img{max-width:100%;height:auto}.amg-visual table{border-collapse:collapse;width:100%}.amg-visual td,.amg-visual th{border:1px solid #ccc;padding:6px}.amg-visual .figgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.amg-visual img{display:block;width:100%;object-fit:contain}</style>")
         body=body.replace('"use strict";','"use strict";\n'+amg_visual(live_page(app,domain)),1)
+    if domain=="AML":
+        body=body.replace("AMF","AML").replace("Farmacie ·","Medicină de laborator ·").replace("Farmacist","Medic de laborator").replace("raționament farmacologic","raționament biologic și de laborator").replace("/expert/amf/","/expert/aml/")
+        body=body.replace('imgs.className="images";','imgs.className="amg-visual";visuals(item,imgs);')
+        body=body.replace("</style>",".amg-visual figure{margin:12px 0}.amg-visual svg,.amg-visual img{max-width:100%;height:auto}.amg-visual table{border-collapse:collapse;width:100%}.amg-visual td,.amg-visual th{border:1px solid #ccc;padding:6px}.amg-visual .figgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.amg-visual img{display:block;width:100%;object-fit:contain}</style>")
+        body=body.replace('"use strict";','"use strict";\n'+amg_visual(live_page(app,domain)),1)
     if domain=="BFKT":
         body=body.replace("AMF","BFKT").replace("Farmacie ·","Kinetoterapie ·").replace("Farmacist","Kinetoterapeut").replace("raționament farmacologic","raționament clinico-funcțional integrativ").replace("/expert/amf/","/expert/bfkt/")
         body=body.replace("imgs.className=\"images\";","imgs.className=\"bfkt-visual\";drawVisual(item.visual,imgs);")
@@ -82,7 +89,7 @@ def handle(env,start,amf_app,domain="AMF"):
     if not HOST or env.get("HTTP_HOST")!=HOST:return out("403 Forbidden",{"error":"Access unavailable"})
     path=env.get("PATH_INFO")
     prefix="/expert/"+domain.lower()
-    if domain not in ("AMF","BFKT","AMG"):return out("404 Not Found",{"error":"Not found"})
+    if domain not in ("AMF","BFKT","AMG","AML"):return out("404 Not Found",{"error":"Not found"})
     if path==prefix and env.get("REQUEST_METHOD")=="GET":
         return out("200 OK",expert_html(amf_app,domain),"text/html; charset=utf-8")
     if path not in (prefix+"/access",prefix+"/submit") or env.get("REQUEST_METHOD")!="POST":return out("404 Not Found",{"error":"Not found"})
