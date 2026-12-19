@@ -44,3 +44,33 @@ class Advanced(unittest.TestCase):
         except ModuleNotFoundError:self.skipTest("local factor dependency unavailable")
         rng=np.random.default_rng(42);latent=rng.normal(size=(180,1));m=(latent+rng.normal(scale=.9,size=(180,6))>0).astype(int)
         a=efa(m);self.assertEqual(a["status"],"calculat");self.assertEqual(len(a["loadings"]),6);json.dumps(a,allow_nan=False)
+
+    def test_extensions(self):
+        from stat_extensions import interval, rank_biserial, clustered_auc, factor_diagnostics
+        rng=np.random.default_rng(42);x=rng.normal(size=20)
+        ix=rng.integers(0,20,(10000,20))
+        j=np.array([np.delete(x,i).mean() for i in range(len(x))])
+        z=interval(x[ix].mean(axis=1),x.mean(),j)
+        self.assertEqual(z["method"],"BCa");self.assertLess(z["ci95"][0],z["ci95"][1])
+        self.assertIsNone(interval(np.ones(10000),1,np.ones(20))["ci95"])
+        self.assertAlmostEqual(rank_biserial(np.array([1.,2.,-3.])),0)
+        self.assertEqual(rank_biserial(np.array([0.,1.,2.])),1)
+        m=rng.integers(0,2,(20,4));c=rng.random((20,4))
+        self.assertIsNotNone(clustered_auc(m,c)["ci95"])
+        diag=factor_diagnostics(rng.integers(0,2,(150,6)))
+        self.assertEqual(diag["status"],"calculat")
+    def test_version_gate(self):
+        from analytics import version_scoring
+        rows,keys=self.data(30)
+        d=rows[0][0];v,stim,_=BANKS[d]
+        self.assertTrue(version_scoring(d,v,stim,keys[d])["scoring_allowed"])
+        self.assertFalse(version_scoring(d,"unknown",stim,keys[d])["scoring_allowed"])
+        self.assertEqual(version_scoring(d,v+"-wording-r7",stim,keys[d])["status"],"scorare provizorie pe versiune istorică")
+    def test_extended_group(self):
+        g=advanced(*self.data(30))["groups"][0]
+        self.assertIn("intervals",g["bootstrap"])
+        self.assertIn("auc_bootstrap",g["calibration"])
+        self.assertIn("ece_5_bins",g["calibration"])
+        self.assertTrue(any("diagnostics" in t for t in g["tests"]))
+        self.assertTrue(any("bootstrap_interval" in t for t in g["tests"]))
+        json.dumps(g,allow_nan=False)
