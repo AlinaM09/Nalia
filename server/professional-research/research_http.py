@@ -48,7 +48,7 @@ def research_page(domain, consent, version, path):
     s=once(s,'<script src="nalia-home-navigation.js" defer></script>','')
     return s.encode("utf-8")
 
-def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None):
+def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None, visual_revisions=None):
     m=validate_manifest(manifest)
     if hashlib.sha256(consent.encode("utf-8")).hexdigest()!=m["consent_sha256"]:
         raise ValueError("Consent document digest mismatch")
@@ -61,13 +61,15 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains
         raise ValueError("Invalid domain release")
     pages={d:research_page(d,consent,m["consent_version"],Path(bank_root)/("nalia-"+d.lower()+"-demo.html")) for d in domains}
     media=media or {}
-    if "AMF" in pages and media:
+    if ("AMF" in pages or "BFKT" in pages) and media:
         old=b"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/"
-        if pages["AMF"].count(old)!=1:
-            raise ValueError("AMF image route mismatch")
+        for domain in ("AMF","BFKT"):
+            if domain in pages and pages[domain].count(old)!=1:
+                raise ValueError("Molecular image route mismatch")
         if set(media)!={"6047","34359","3052776","119570","54746","5994"}:
             raise ValueError("AMF media incomplete")
-        pages["AMF"]=pages["AMF"].replace(old,b"/research/media/amf/")
+        for domain in ("AMF","BFKT"):
+            if domain in pages:pages[domain]=pages[domain].replace(old,b"/research/media/amf/")
 
     shared_media = shared_media or {}
     shared_routes={}
@@ -77,6 +79,15 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains
         shared_routes[route]=(data,mime)
         for domain in pages:
             pages[domain]=pages[domain].replace(src.encode(),route.encode())
+    for domain,entry in (visual_revisions or {}).items():
+        if domain not in pages:continue
+        for old,new in entry["text_replacements"].items():
+            if pages[domain].count(old.encode())!=1: raise ValueError("Visual credit mismatch")
+            pages[domain]=pages[domain].replace(old.encode(),new.encode())
+        override=m.get("stimulus_overrides",{}).get(domain)
+        if override!=BANKS[domain][1]+"-r1":raise ValueError("Missing visual release version")
+        if pages[domain].count(BANKS[domain][1].encode())!=1:raise ValueError("Version mismatch")
+        pages[domain]=pages[domain].replace(BANKS[domain][1].encode(),override.encode())
     r=receiver or Receiver(dsn,m)
     adapter=(HERE/"participant.js").read_bytes()
     lock=threading.Lock(); hits=[]

@@ -100,5 +100,140 @@
     "source": "https://www.jove.com/t/61647/op-ivm-combining-vitro-maturation-after-oocyte-retrieval-with",
     "original_sha256": "eb9072ebbbb692498832dce628ee384245c2614e2600b897a0773513d668fa7b",
     "display_processing": "whole image, resized within 1600x1600 and encoded WebP Q95; no content or labels intentionally changed"
+  },
+  "https://www.sparmed.dk/site/assets/files/1315/ompw-sc01-1.png": {
+    "id": "d35df4397b7e780c796a",
+    "mime": "image/webp",
+    "source": "https://www.mbt-srl.com/wp-content/uploads/2018/08/sparmed_plasticware_2018.pdf#page=4",
+    "original_sha256": "efab12d6a489706d9a62ec42f6c5e0d0d81af8a22320ba7d598812a521d9a766",
+    "replacement_for": "https://www.sparmed.dk/site/assets/files/1315/ompw-sc01-1.png",
+    "display_processing": "whole image, resized within 1600x1600 and encoded WebP Q95; no content intentionally changed",
+    "sha256": "fb93f98135d05f2c1e0fdf9b9a73809f61c1b50eee146692d68509c75fd6fa12"
+  },
+  "https://www.fertembryomedreprodutiva.com.br/images/gallery/lab-semem2.jpg": {
+    "id": "bec6bdc2b56936d6f31f",
+    "mime": "image/webp",
+    "source": "https://commons.wikimedia.org/wiki/File:A_step_of_semen_analysis.jpg",
+    "original_sha256": "50f698ba39bc5b61fe3d5cc717f1c8da755322b862613a0e91363a8f1588dc0f",
+    "replacement_for": "https://www.fertembryomedreprodutiva.com.br/images/gallery/lab-semem2.jpg",
+    "display_processing": "whole image, resized within 1600x1600 and encoded WebP Q95; no content intentionally changed",
+    "sha256": "4f107d1351a7aee9e5fe6143b03b64670bf35f96631eba7c1d8b7bbeaec83107"
+  },
+  "https://www.bjpifu.com/attachments/2017/12/67420_201712261730501HqJk.jpg": {
+    "id": "0734ac5f337ffd5d79b1",
+    "mime": "image/jpeg",
+    "source": "https://www.bjpifu.com/detail/31547.html",
+    "original_sha256": "86ac89b0f5d8982399a59f5f849777cdc0745c39e1659a2a56acf1aceb14b2e6",
+    "sha256": "86ac89b0f5d8982399a59f5f849777cdc0745c39e1659a2a56acf1aceb14b2e6"
+  },
+  "https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fs41598-022-20943-9/MediaObjects/41598_2022_20943_Fig16_HTML.png": {
+    "id": "1a2a46a86cc0623afd1e",
+    "mime": "image/png",
+    "source": "https://www.nature.com/articles/s41598-022-20943-9/figures/16",
+    "original_sha256": "23d5d90e4a07075a609474584587923fc5babf9ffb827d10007a698d6d26ae43",
+    "sha256": "23d5d90e4a07075a609474584587923fc5babf9ffb827d10007a698d6d26ae43"
+  },
+  "https://images.squarespace-cdn.com/content/v1/608bd20afc841c1e93bac72e/6d6c4d6f-eee9-438d-85bb-5f0db07eeafb/spm.png": {
+    "id": "8e826fe7631053d9ca8b",
+    "mime": "image/webp",
+    "source": "https://www.dewintermicroscope.com/casa-software",
+    "original_sha256": "056d3ec00b11b90e8079f891ac259b04775628bbaad50a0001a7f863b5f37a44",
+    "display_processing": "whole image, resized within 1600x1600 and encoded WebP Q95; no content intentionally changed",
+    "sha256": "30d73d0972db28a0760d31e4e193842380858780464ea4746a1d295a3a06c2fb"
+  },
+  "assets/ivf-v3/follicles.jpg": {
+    "id": "818e276b39622d352208",
+    "mime": "image/jpeg",
+    "source": "https://www.frontiersin.org/journals/reproductive-health/articles/10.3389/frph.2022.877216/full",
+    "original_sha256": "42727933e10b83a01c2057a99cb91f2b83431debe6944699fec4aa398e23e5a1",
+    "sha256": "42727933e10b83a01c2057a99cb91f2b83431debe6944699fec4aa398e23e5a1"
+  },
+  "assets/clinical-atlas-approved/elisa-1.jpg": {
+    "id": "9897c970b9bb6b6809a1",
+    "mime": "image/jpeg",
+    "source": "https://wwwn.cdc.gov/phil/Details.aspx?pid=19320",
+    "original_sha256": "9f63facc6ed42d054bd3564a9dba19b2f25936d881364de270513f64f6f3174e",
+    "sha256": "9f63facc6ed42d054bd3564a9dba19b2f25936d881364de270513f64f6f3174e"
+  },
+  "https://abdominalkey.com/wp-content/uploads/2016/09/A301266_1_En_28_Fig2_HTML.gif": {
+    "id": "2874122307c96f06a7d5",
+    "mime": "image/gif",
+    "source": "https://abdominalkey.com/gonadotropin-in-assisted-reproduction-an-evolution-perspective/",
+    "original_sha256": "2a1ca59cce76ad1e75a05b18559a39527dfa6bf457e2ac5f236a319610b84c18",
+    "sha256": "2a1ca59cce76ad1e75a05b18559a39527dfa6bf457e2ac5f236a319610b84c18"
+  },
+  "https://image4.slideserve.com/9235085/blood-borne-pathogens-hepatitis-b-c-and-hiv-l.jpg": {
+    "id": "4a61ff0d1b8f27537de4",
+    "mime": "image/webp",
+    "source": "https://www.slideserve.com/dcoyle/methodologies-and-regulations-in-specimen-collection-and-management-powerpoint-ppt-presentation",
+    "original_sha256": "102e3cfd8cd02fce94ad37c7f44ba794e516d85bf642124d97802cb57c4b97be",
+    "display_processing": "whole image, resized within 1600x1600 and encoded WebP Q95; no content intentionally changed",
+    "sha256": "71ef51b5314088a8d28f2f29763e22c3883651b88fd9adb496d5e2890c93efc3"
+  },
+  "https://www.ivf-embryo.gr/sites/default/files/2022-07/ivf-embryo-lab-dp365370122-600X450.jpg": {
+    "id": "3e63bd91b0e379c0c2b6",
+    "mime": "image/webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Microdrop_embryo_culture_dish.jpg",
+    "original_sha256": "bb1e1198a584fceec9c01f8f70cb3ea70f6c1d606fee22bcef9e4d2dc57e99ea",
+    "replacement_for": "https://www.ivf-embryo.gr/sites/default/files/2022-07/ivf-embryo-lab-dp365370122-600X450.jpg",
+    "display_processing": "whole image, resized within 1600x1600 and encoded WebP Q95; no content intentionally changed",
+    "sha256": "066cd81d7e2943e94ed424683ea76dc312d31767ebf5bb7d6d617ff5e724ab52"
+  },
+  "assets/endocrinologie-v4/natural-05.jpg": {
+    "id": "28bea3618b260d0e4c77",
+    "mime": "image/jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray1163.png",
+    "original_sha256": "e2b34b027729636f5185c713da55cfec19a8d0d4fee3cab0a686a065ffdf5639",
+    "sha256": "e2b34b027729636f5185c713da55cfec19a8d0d4fee3cab0a686a065ffdf5639"
+  },
+  "assets/endocrinologie-v5/testicul.jpg": {
+    "id": "57ec2d9208fcb6de65d4",
+    "mime": "image/jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Leydig_cells.JPG",
+    "original_sha256": "7c07a760a3f8e24fb19c79ae77b8280a44e5321700831c7ce1602c7fe1ee0914",
+    "sha256": "7c07a760a3f8e24fb19c79ae77b8280a44e5321700831c7ce1602c7fe1ee0914"
+  },
+  "assets/endocrinologie-v5/leydig.jpg": {
+    "id": "d3c424cfaadff3a69363",
+    "mime": "image/jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Leydig_cells_-_very_high_mag.jpg",
+    "original_sha256": "2d4503758d7b2dc2e8fbf48171dd85ee81695aa53de1a58ec4079aceb0074efb",
+    "sha256": "2d4503758d7b2dc2e8fbf48171dd85ee81695aa53de1a58ec4079aceb0074efb"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/1/18/Drawings_of_a_Parkinson_patient_by_William_Gowers.jpg": {
+    "id": "e94e0a3353ba8d735597",
+    "mime": "image/jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Drawings_of_a_Parkinson_patient_by_William_Gowers.jpg",
+    "original_sha256": "7b7f0261f93528e83af7cd9968ff12700b983d2e1c43213d0c9f3c30ecacd761",
+    "sha256": "7b7f0261f93528e83af7cd9968ff12700b983d2e1c43213d0c9f3c30ecacd761"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/c/c5/Dopamine_pathways-en.svg": {
+    "id": "a2f3d9f9ede5d4885c7e",
+    "mime": "image/svg+xml",
+    "source": "https://commons.wikimedia.org/wiki/File:Dopamine_pathways-en.svg",
+    "original_sha256": "aadcd650ee958e0d2158ae8187649177fd4398949eed2952c527b0eccbc89c06",
+    "sha256": "aadcd650ee958e0d2158ae8187649177fd4398949eed2952c527b0eccbc89c06"
+  },
+  "https://cdn.rcsb.org/images/structures/7jvr_chain-A.jpeg": {
+    "id": "0cfe646a1a76ed28814c",
+    "mime": "image/png",
+    "source": "https://www.ebi.ac.uk/pdbe/entry/pdb/7jvr",
+    "original_sha256": "ee20bbfdad750711e79cb0542a04d780cae3f7a347c773c6ca3e91a7c0eb7e84",
+    "replacement_for": "https://cdn.rcsb.org/images/structures/7jvr_chain-A.jpeg",
+    "sha256": "ee20bbfdad750711e79cb0542a04d780cae3f7a347c773c6ca3e91a7c0eb7e84"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/6/62/Healthy_neuron_%28NIH_BioArt_197%29.png": {
+    "id": "52e25ce6263c0b70f799",
+    "mime": "image/png",
+    "source": "https://commons.wikimedia.org/wiki/File:Healthy_neuron_(NIH_BioArt_197).png",
+    "original_sha256": "e6f0ceac45c744008ab902099578560cbd41d1b53ae3401df0306f0cae805877",
+    "sha256": "e6f0ceac45c744008ab902099578560cbd41d1b53ae3401df0306f0cae805877"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/f/fc/Human_egg_cell.svg": {
+    "id": "a7e33c9600019d1d8679",
+    "mime": "image/svg+xml",
+    "source": "https://commons.wikimedia.org/wiki/File:Human_egg_cell.svg",
+    "original_sha256": "09fe0ab560e3aab1ec04002fa74fd74670d2bbd44b88c74917a35ae333a80c27",
+    "sha256": "09fe0ab560e3aab1ec04002fa74fd74670d2bbd44b88c74917a35ae333a80c27"
   }
 }

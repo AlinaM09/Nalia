@@ -38,14 +38,17 @@ def validate_manifest(m):
         raise ValueError("Shared-link recruitment not authorized")
     if m.get("consent_version") == "NALIA-DEMO-CONSENT-1.0":
         raise ValueError("Demo consent is not research consent")
+    overrides=m.get("stimulus_overrides",{})
+    if not isinstance(overrides,dict) or any(d not in ("AML","BFKT") or v!=BANKS[d][1]+"-r1" for d,v in overrides.items()):
+        raise ValueError("Invalid visual release override")
     return m
 
-def validate_payload(domain, p, consent_version):
+def validate_payload(domain, p, consent_version, stimulus_override=None):
     bank = BANKS.get(domain)
     expected = {"instrument","stimulus_set","session_id","records","consent_given","consent_version","mode"}
     if not bank or not isinstance(p, dict) or set(p) != expected:
         raise ValueError("Invalid payload")
-    if p["mode"] != "research" or p["consent_given"] is not True or p["consent_version"] != consent_version or (p["instrument"],p["stimulus_set"]) != bank[:2]:
+    if p["mode"] != "research" or p["consent_given"] is not True or p["consent_version"] != consent_version or (p["instrument"],p["stimulus_set"]) != (bank[0],stimulus_override or bank[1]):
         raise ValueError("Invalid consent or instrument")
     if not isinstance(p["session_id"], str) or not re.fullmatch(r"[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",p["session_id"]):
         raise ValueError("Invalid session")
@@ -86,7 +89,7 @@ class Receiver:
     def submit(self, domain, token, payload):
         if not isinstance(token,str) or not re.fullmatch(r"[A-Za-z0-9_-]{32,128}",token):
             raise ValueError("Invalid invitation")
-        p=validate_payload(domain,payload,self.m["consent_version"])
+        p=validate_payload(domain,payload,self.m["consent_version"],self.m.get("stimulus_overrides",{}).get(domain))
         from psycopg.types.json import Jsonb
         checksum=digest(json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=False))
         with self.connect() as c:

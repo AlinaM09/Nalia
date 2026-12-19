@@ -1,0 +1,19 @@
+{
+ "AML":{"version":"AML-laboratory-convergence-0.2.2-visual-r1","text_replacements":{
+ "Recipient gradat pentru recoltare.":"Recipient de recoltare a spermei Oosafe, 80 mL.",
+ "https://www.sparmed.dk/en/products/plasticware/oosafe-sup-sup-4-well-dish-non-treated-surface-12/":"https://www.mbt-srl.com/wp-content/uploads/2018/08/sparmed_plasticware_2018.pdf#page=4",
+ "Sparmed — Oosafe, recipient pentru recoltare, 80 mL":"SparMED, Oosafe OOPW-SC01, catalogul 2018, p. 4; fotografie de produs extrasă din catalog.",
+ "Examinare microscopică în laboratorul de andrologie.":"Materiale utilizate în pregătirea examinării microscopice a spermei.",
+ "https://www.fertembryomedreprodutiva.com.br/estrutura/laboratorio-de-semen":"https://commons.wikimedia.org/wiki/File:A_step_of_semen_analysis.jpg",
+ "Fert Embryo — Laboratório de Sêmen":"Ajay Kumar Chaurasiya, A step of semen analysis, CC BY-SA 4.0, Wikimedia Commons; redimensionare pentru afișare.",
+ "Vas de cultură pentru examinare embriologică.":"Vas de cultură cu micro-picături sub ulei; exemplu experimental cu embrioni de șoarece, nu cu embrioni umani.",
+ "https://www.ivf-embryo.gr/en/in-vitro-maturation-ivm":"https://commons.wikimedia.org/wiki/File:Microdrop_embryo_culture_dish.jpg",
+ "emBIO — In Vitro Maturation, imagine de referință":"S.Y.M.B.I.O.N.T., Microdrop embryo culture dish, CC BY-SA 4.0, Wikimedia Commons; redimensionare pentru afișare."
+ }},
+ "BFKT":{"version":"BFKT-clinical-common-0.4.1-r1","text_replacements":{
+ "Reprezentarea tridimensională a lanțului receptorului D₂ din complexul cu bromocriptină.":"Reprezentarea tridimensională a complexului receptor D₂–proteină Gi, cu bromocriptină legată (7JVR).",
+ "https://www.rcsb.org/structure/7JVR":"https://www.ebi.ac.uk/pdbe/entry/pdb/7jvr",
+ "RCSB PDB · 7JVR · Zhuang și colab., 2021":"PDBe · 7JVR · Zhuang și colab., Cell 2021, doi:10.1016/j.cell.2021.01.027; imagine din PDBe.",
+ "https://www.rcsb.org/pages/policies":"https://www.ebi.ac.uk/pdbe/citing-us"
+ }}
+}

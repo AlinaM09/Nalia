@@ -13,6 +13,7 @@ def extras():
     from psycopg.conninfo import make_conninfo
     dsn=make_conninfo(host=os.environ["NALIA_DB_HOST"],port=os.environ["NALIA_DB_PORT"],dbname="nalia_research",user="nalia_research_ingest",password=os.environ["NALIA_WRITER_PASSWORD"],sslmode="require",connect_timeout=5)
     sources=json.loads((HERE/"shared_media_manifest.json").read_text())
+    revisions=json.loads((HERE/"visual_revisions.json").read_text()) if (HERE/"visual_revisions.json").exists() else {}
     media={}
     for src,e in sources.items():
         b=(HERE/"shared_media"/e["id"]).read_bytes()
@@ -22,7 +23,7 @@ def extras():
     for domain,entry in cfg.items():
         if domain not in ("AMG","AML","BFKT"):raise RuntimeError("Unexpected additional domain")
         m=entry["manifest"];consent=entry["consent"]
-        apps[domain]=build(m,consent,dsn,os.environ["NALIA_AMF_ORIGIN"],bank_root=HERE,domains=(domain,),media=load_media(),shared_media=media)
+        apps[domain]=build(m,consent,dsn,os.environ["NALIA_AMF_ORIGIN"],bank_root=HERE,domains=(domain,),media=load_media(),shared_media=media,visual_revisions=revisions)
     return apps
 
 APPS={"AMF":amf_app,**extras()}
