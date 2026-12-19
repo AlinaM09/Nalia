@@ -1,0 +1,33 @@
+import unittest,datetime,json
+import numpy as np
+from advanced import advanced,auc,efa,kr,bootstrap
+from collector import BANKS,item_ids
+class Advanced(unittest.TestCase):
+    def data(self,n):
+        rng=np.random.default_rng(42);d="AMG";ids=item_ids(d);rows=[]
+        for j in range(n):
+            records=[dict(item_id=i,response="A" if rng.random()<.3+.5*j/max(n,1) else "B",confidence_pct=int(rng.integers(30,100)),response_ms=int(rng.integers(1000,10000))) for i in ids]
+            rows.append((d,datetime.datetime(2026,1,1,tzinfo=datetime.timezone.utc),dict(instrument=BANKS[d][0],stimulus_set=BANKS[d][1],records=records)))
+        return rows,{d:{i:"A" for i in ids}}
+    def test_empty(self):
+        a=advanced([],{});self.assertEqual(len(a["no_data"]),4)
+    def test_small(self):
+        a=advanced(*self.data(1));self.assertEqual(a["tests_in_family"],0);self.assertIsNone(a["groups"][0]["bootstrap"]);json.dumps(a,allow_nan=False)
+    def test_full(self):
+        a=advanced(*self.data(30));g=a["groups"][0];self.assertEqual(g["bootstrap"]["replicates"],2000);self.assertGreater(a["tests_in_family"],0);self.assertTrue(all(t["p_holm"]>=t["p"] for t in g["tests"] if t.get("p") is not None));self.assertTrue(any("EFA" in t["method"] and t["status"]=="în așteptare" for t in g["tests"]));json.dumps(a,allow_nan=False)
+    def test_auc(self):
+        self.assertEqual(auc([0,0,1,1],[.1,.2,.3,.4]),1)
+        self.assertEqual(auc([0,1],[.5,.5]),.5)
+    def test_kr(self):
+        self.assertIsNone(auc([1,1],[.1,.2]));self.assertAlmostEqual(float(kr(np.array([[0,0],[1,1],[1,1]]))),1.0)
+    def test_auth(self):
+        try:from admin_app import app
+        except ModuleNotFoundError:self.skipTest("local dependencies unavailable")
+        c=app.test_client()
+        for u in ["/advanced.json","/tests.csv","/report"]:self.assertEqual(c.get(u).status_code,403)
+
+    def test_efa_synthetic(self):
+        try:import factor_analyzer
+        except ModuleNotFoundError:self.skipTest("local factor dependency unavailable")
+        rng=np.random.default_rng(42);latent=rng.normal(size=(180,1));m=(latent+rng.normal(scale=.9,size=(180,6))>0).astype(int)
+        a=efa(m);self.assertEqual(a["status"],"calculat");self.assertEqual(len(a["loadings"]),6);json.dumps(a,allow_nan=False)
