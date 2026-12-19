@@ -10,7 +10,7 @@ COPY assets/endocrinologie-v5/testicul.jpg /app/shared_media/57ec2d9208fcb6de65d
 COPY assets/endocrinologie-v5/leydig.jpg /app/shared_media/d3c424cfaadff3a69363
 COPY assets/questionnaire-visual-review-2026-12-19/ /app/visual_release_media/
 RUN python fetch_shared_media.py
-RUN python -m unittest -v test_prelaunch test_amf_release test_visual_upgrade
+RUN python -m unittest -v test_prelaunch test_amf_release test_visual_upgrade test_ai_disclosure
 RUN useradd --system --uid 10001 nalia
 USER nalia
 CMD ["sh","-c","exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 2 multi_release:application"]
