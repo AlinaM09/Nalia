@@ -1,6 +1,6 @@
 import unittest
 from prelaunch import application
-from collector import validate_manifest, validate_payload, BANKS, item_ids, AMG_WORDING_REVISION, AMG_PRIOR_WORDING_REVISION
+from collector import validate_manifest, validate_payload, BANKS, item_ids, AMG_WORDING_REVISION, AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION
 
 class Tests(unittest.TestCase):
     def request(self,path,method="GET"):
@@ -42,14 +42,15 @@ class Tests(unittest.TestCase):
         def bank(s):
             return json.loads(re.search(r'<script type="application/json" id="bank">(.*?)</script>',s,re.S)[1])
         old=bank(path.read_text()); rendered=research_page("AMG","test consent","TEST",path).decode(); new=bank(rendered)
-        self.assertEqual(old[1:],new[1:])
-        self.assertEqual({k:v for k,v in old[0].items() if k not in {"context","question"}},{k:v for k,v in new[0].items() if k not in {"context","question"}})
+        self.assertEqual(len(old),len(new))
+        for original,revised_item in zip(old,new):
+            self.assertEqual({k:v for k,v in original.items() if k not in {"context","question"}},{k:v for k,v in revised_item.items() if k not in {"context","question"}})
         self.assertNotEqual(old[0]["question"],new[0]["question"])
         self.assertIn("(foliculi ovarieni cu o cavitate plină cu lichid, numită antru)",new[0]["context"])
         self.assertIn("const version='"+AMG_WORDING_REVISION+"'",rendered)
         p={"instrument":BANKS["AMG"][0],"stimulus_set":BANKS["AMG"][1],"session_id":"0"*32,"mode":"research","consent_given":True,"consent_version":"TEST","records":[{"item_id":i,"response":"A","confidence_pct":None,"response_ms":100} for i in item_ids("AMG")]}
         self.assertEqual(validate_payload("AMG",p,"TEST"),p)
-        for revision in (AMG_PRIOR_WORDING_REVISION, AMG_WORDING_REVISION):
+        for revision in (AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_WORDING_REVISION):
             revised={**p,"instrument":revision}
             self.assertEqual(validate_payload("AMG",revised,"TEST"),revised)
 if __name__=="__main__":unittest.main()
