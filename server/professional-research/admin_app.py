@@ -108,7 +108,6 @@ def login_post():
     if not ready:return "Unavailable",503
     if not form_valid():
         print("NALIA_LOGIN_FORM_REJECTED origin_match="+str(request.headers.get("Origin")==origin)+" csrf_present="+str(bool(session.get("csrf"))),flush=True)
-        session.clear()
         return page('<section><h2>Sesiune expirată sau formular invalid</h2><p>Deschide din nou formularul de autentificare pentru a crea o sesiune validă. Parola și cheia Authenticator nu au fost modificate.</p><a class="button" href="/login">Reîncearcă autentificarea</a></section>'),403
     if not accept_credentials(request.form.get("password",""),request.form.get("code","")):
         return login_page(True),403
