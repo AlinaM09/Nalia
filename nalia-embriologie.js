@@ -27,94 +27,14 @@ chapters.forEach((row,i)=>{
  row[2]=[...(primary[i]?[first]:[]),...rest.filter(claim)];
 });
 const el=id=>root.getElementById(id);
-const movieChapters=[[0,"Ovocitul"],[11.5,"Fecundația"],[23,"Cei doi pronuclei"],[34.5,"Segmentarea"],[46,"Morula"],[57.5,"Compactarea"],[69,"Blastocistul"],[80.5,"Peretele blastocistului"],[92,"Eclozarea"],[103.5,"Nidația"],[115,"Discul bilaminar"],[126.5,"Vilozitățile coriale"],[138,"Gastrulația"],[149.5,"Inducția neurală"],[161,"Placa neurală"],[172.5,"Închiderea tubului neural"],[184,"Închiderea neuroporilor"],[194.5,"Creasta neurală"],[205,"Somitele"],[215.5,"Diferențierea somitelor"],[226,"Plierea corpului"],[236.5,"Embrionul curbat"],[247,"Inima primitivă"],[257.5,"Veziculele cerebrale"],[268,"Cele cinci vezicule"],[278.5,"Vezicula optică"],[289,"Invaginarea veziculei"],[299.5,"Retina și cristalinul"],[310,"Foseta otică"],[320.5,"Vezicula otică"],[331,"Auz și echilibru"],[341.5,"Mirosul"],[352,"Gustul"],[362.5,"Mugurii membrelor"],[373,"Schelet și mușchi"],[383.5,"Placa mâinii"],[394,"Separarea degetelor"],[404.5,"Mâna fetală"],[415,"Perioada fetală"],[425.5,"Placenta și cordonul"],[436,"Mișcările mâinilor"],[446.5,"Conexiunile nervoase"],[457,"Mișcările picioarelor"],[467.5,"Ramificarea bronșică"],[478,"Săculeții terminali"],[488.5,"Conturul feței"],[499,"Aproape de termen"],[509.5,"Începutul travaliului"],[520,"Coborârea capului"],[530.5,"Primele clipe"],[541,"Primele respirații"],[551.5,"Nou-născutul"]];
+// Temporarily link to university-hosted films until rights in the local audiovisual work are verified.
 const panel=document.createElement('section');
-panel.setAttribute('aria-label','Film de embriologie în limba română');
-panel.innerHTML=`<style>
-#cinema{margin:18px 0 32px;padding-bottom:24px;border-bottom:1px solid var(--line)}
-#cinema video{width:100%;display:block;max-height:72vh;aspect-ratio:20/13;background:#130f10;object-fit:contain;border-radius:14px}
-#cinema .filmbar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:14px 0 0}
-#cinema select{flex:1 1 270px;max-width:100%}#cinema a{color:var(--wine);font-size:17px;text-underline-offset:4px}#cinema .date{margin:0 0 10px}
-</style><div class="date">De la fecundație la naștere · 9 min 24 s · 52 de capitole</div>
-<video controls playsinline preload="none" aria-label="De la fecundație la naștere, film în limba română"></video>
-<div class="filmbar"><label for="scenes">Capitol</label><select id="scenes"></select><a download="NALIA-Embriologie-Completa.mp4">Descarcă filmul MP4</a></div>
-<p role="status" hidden></p>`;
 panel.id='cinema';
+panel.setAttribute('aria-label','Resurse video de embriologie');
+panel.innerHTML='<p><a href="https://embryology.med.unsw.edu.au/embryology/index.php/Movies" target="_blank" rel="noopener noreferrer">Filme de embriologie — resursa universitară UNSW ↗</a></p>';
+panel.style.cssText='margin:18px 0 24px;padding-bottom:12px;border-bottom:1px solid var(--line)';
 const atlas=document.createElement('h2');atlas.textContent='Atlas interactiv';
 root.querySelector('h1').after(panel,atlas);
-const film=panel.querySelector('video'),scenes=panel.querySelector('select'),saveMovie=panel.querySelector('a'),notice=panel.querySelector('p');
-movieChapters.forEach(([s,title])=>scenes.add(new Option([Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')+' · '+title,s)));
-const partSizes=[2500000,9800000,9800000,9800000,9800000,7872053];
-let fetching=null,fullURL='',targetTime=0,playRequested=false;
-const startFilm=document.createElement('button');
-startFilm.type='button';startFilm.textContent='▶ Redă filmul';
-startFilm.style.cssText='background:var(--wine);color:white';
-panel.querySelector('.filmbar').prepend(startFilm);
-saveMovie.href='#cinema';
-function initMovie(){
- film.poster='assets/embriologie-ro/film-coperta.jpg';
- film.controls=false;film.style.cursor='pointer';
- film.onclick=()=>{if(!film.controls)startFilm.click()};
-}
-const messageFilm=t=>{notice.textContent=t;notice.hidden=!t};
-async function prepareMovie(){
- const mime='video/mp4; codecs="avc1.640020, mp4a.40.2"';
- let ms,sb;
- if(window.MediaSource?.isTypeSupported(mime)){
-   ms=new MediaSource();
-   const opened=new Promise(r=>ms.addEventListener('sourceopen',r,{once:true}));
-   film.src=URL.createObjectURL(ms);film.preload='auto';
-   await opened; URL.revokeObjectURL(film.src);
-   try{sb=ms.addSourceBuffer(mime);ms.duration=563.5}catch{sb=null}
- }
- const parts=[];
- for(let i=0;i<partSizes.length;i++){
-   messageFilm('Se încarcă filmul · '+(i+1)+' din 6');
-   const r=await fetch('assets/embriologie-ro/film-v1-'+i+'.bin');
-   if(!r.ok)throw Error('HTTP '+r.status);
-   const chunk=await r.arrayBuffer();
-   if(chunk.byteLength!==partSizes[i])throw Error('Fișier incomplet');
-   parts.push(chunk);
-   if(sb)try{
-     await new Promise((ok,fail)=>{
-       sb.addEventListener('updateend',ok,{once:true});
-       sb.addEventListener('error',fail,{once:true});
-       sb.appendBuffer(chunk)
-     });
-     if(i===0){film.controls=true;startFilm.hidden=true;film.currentTime=targetTime;if(playRequested)film.play().catch(()=>{})}
-   }catch{sb=null}
- }
- fullURL=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
- saveMovie.href=fullURL;
- if(sb&&ms.readyState==='open')ms.endOfStream();
- else{
-   film.src=fullURL;film.controls=true;startFilm.hidden=true;film.currentTime=targetTime;
-   if(playRequested)film.play().catch(()=>{});
- }
- messageFilm('');
-}
-function requestFilm(){
- if(!fetching)fetching=prepareMovie().then(()=>true).catch(()=>{
-   fetching=null;film.removeAttribute('src');film.load();film.controls=false;
-   startFilm.hidden=false;startFilm.textContent='Reîncearcă';
-   messageFilm('Încărcarea filmului a fost întreruptă. Verifică legătura la internet și reîncearcă.');
-   return false;
- });
- return fetching;
-}
-function playChapter(t){
- targetTime=t;playRequested=true;stop();
- if(film.controls){film.currentTime=t;film.play().catch(()=>{})}
- else requestFilm();
-}
-startFilm.onclick=()=>playChapter(targetTime);
-saveMovie.onclick=async e=>{if(!fullURL){e.preventDefault();if(await requestFilm())saveMovie.click()}};
-scenes.onchange=()=>playChapter(+scenes.value);
-film.ontimeupdate=()=>{if(root.activeElement!==scenes)scenes.selectedIndex=movieChapters.findLastIndex(([s])=>s<=film.currentTime+.001)};
-scenes.onblur=()=>{if(film.controls)film.ontimeupdate()};
-film.onplay=()=>{stop();playRequested=true};
-film.onpause=()=>{playRequested=false};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){playRequested=false;film.pause()}});
 let step=0,timer;
 const link=(t,u)=>u?'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+t+' ↗</a>':t;
 let group;
@@ -149,7 +69,7 @@ function draw(i,manual=true){
 el('pick').onchange=e=>draw(+e.target.value);el('range').oninput=e=>draw(+e.target.value);
 el('prev').onclick=()=>draw(step-1);el('next').onclick=()=>draw(step+1);
 for(const [id,n] of [['back',-1],['forward',1]])el(id).onclick=()=>{draw(step+n);el('stage').scrollIntoView()};
-el('play').onclick=()=>{playRequested=false;film.pause();if(timer)return stop();if(step===42)draw(0);el('play').textContent='Ⅱ Pauză';timer=setInterval(()=>draw(step+1,false),12500)};
+el('play').onclick=()=>{if(timer)return stop();if(step===42)draw(0);el('play').textContent='Ⅱ Pauză';timer=setInterval(()=>draw(step+1,false),12500)};
 el('zoom').onclick=()=>{stop();const d=el('big'),img=d.querySelector('img');img.src=el('photo').src;img.alt=el('photo').alt;d.classList.remove('big');d.showModal();d.scrollTo(0,0)};
 el('big').querySelector('img').onclick=()=>el('big').classList.toggle('big');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
@@ -161,12 +81,12 @@ section.append(host);
 let initialized=false;
 function sync(){
  const ro=document.documentElement.lang.split('-')[0]==='ro';
- if(!ro||section.hidden){playRequested=false;film.pause();
+ if(!ro||section.hidden){
    stop();
    if(el('big').open)el('big').close();
  }
  if(ro||section.hidden)stopEmb();
- if(ro&&!section.hidden&&!initialized){initMovie();draw(0);initialized=true}
+ if(ro&&!section.hidden&&!initialized){draw(0);initialized=true}
  section.classList.toggle('embRO',ro);
  host.hidden=!ro;
 }
