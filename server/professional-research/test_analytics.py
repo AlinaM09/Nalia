@@ -28,11 +28,15 @@ class Test(unittest.TestCase):
             c=a.app.test_client();base="https://test.example"
             self.assertEqual(c.get("/statistics.json",base_url=base).status_code,403)
             self.assertEqual(c.get("/",base_url=base).status_code,200)
+            self.assertEqual(c.get("/integrity-compliance",base_url=base).headers["Location"],"/login?next=integrity")
+            self.assertIn(b'name="next" value="integrity"',c.get("/login?next=integrity",base_url=base).data)
             with c.session_transaction(base_url=base) as s:csrf=s["csrf"]
             headers={"Origin":base}
             self.assertEqual(c.post("/login",base_url=base,headers=headers,data={"password":pw,"code":otp.now(),"csrf":"wrong"}).status_code,403)
             self.assertEqual(c.post("/login",base_url=base,headers=headers,data={"password":"wrong","code":otp.now(),"csrf":csrf}).status_code,403)
-            self.assertEqual(c.post("/login",base_url=base,headers=headers,data={"password":pw,"code":otp.now(),"csrf":csrf}).status_code,302)
+            response=c.post("/login",base_url=base,headers=headers,data={"password":pw,"code":otp.now(),"csrf":csrf,"next":"integrity"})
+            self.assertEqual(response.status_code,302)
+            self.assertEqual(response.headers["Location"],"/integrity-compliance")
             self.assertEqual(c.get("/statistics.json",base_url=base).status_code,200)
             self.assertFalse(a.accept_credentials(pw,otp.now()))
             with c.session_transaction(base_url=base) as s:csrf=s.get("csrf")
