@@ -56,6 +56,9 @@ if os.getenv("NALIA_READER_PASSWORD") and os.getenv("NALIA_DB_HOST"):
         with db_connection() as c:
             c.execute("SELECT count(*) FROM nalia_research.cohort_summary").fetchone()
         print("NALIA_ADMIN_READER_CONNECTED readonly=true",flush=True)
+        summary=analyze(db_rows(),keys)
+        counts={d:sum(g["n"] for g in summary if g["domain"]==d) for d in BANKS}
+        print("NALIA_ADMIN_ANALYTICS_VERIFIED counts="+json.dumps(counts,sort_keys=True)+" scored_domains="+str(len(keys)),flush=True)
     except Exception:
         print("NALIA_ADMIN_READER_CONNECTION_FAILED",flush=True)
         raise
