@@ -4,7 +4,7 @@ const origin = process.env.NALIA_URL || 'http://127.0.0.1:8765/';
 const engine = process.env.NALIA_ENGINE === 'webkit' ? webkit : chromium;
 const mobile = process.env.NALIA_ENGINE === 'webkit';
 const browser = await engine.launch({headless:true});
-const pages = ["crs-analysis.html","crs-expert-review.html","crs-governance.html","crs.html","gri-centralizer.html","gri-expert-review.html","gri-pilot-analysis.html","gri-pilot.html","gri-sample-size.html","molecular-lab.html","nalia-amf-demo.html","nalia-amg-demo.html","nalia-aml-demo.html","nalia-bfkt-demo.html","nalia-bio-data.html","nalia-medical-investigations.html","nalia-predictive-studio.html","nalia-predictive.html","nalia-prof-admin-demo.html","nalia-prof-expert-demo.html","nalia-research-data.html","nalia-research-studio.html","nalia-sus.html","research-readiness.html","research-stimuli.html"];
+const pages = ["crs-analysis.html","crs-expert-review.html","crs-governance.html","crs.html","gri-centralizer.html","gri-expert-review.html","gri-pilot-analysis.html","gri-pilot.html","gri-sample-size.html","molecular-lab.html","nalia-amf-demo.html","nalia-amg-demo.html","nalia-aml-demo.html","nalia-bfkt-demo.html","nalia-bio-data.html","nalia-medical-investigations.html","nalia-predictive-studio.html","nalia-predictive.html","nalia-prof-admin-demo.html","nalia-prof-expert-demo.html","nalia-research-data.html","nalia-research-studio.html","nalia-analysis-studio.html","nalia-sus.html","research-readiness.html","research-stimuli.html"];
 try {
  const page = await browser.newPage(mobile ? {viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3} : {viewport:{width:1280,height:900}});
  const visit = async path => { const r=await page.goto(new URL(path,origin).href,{waitUntil:'domcontentloaded',timeout:45000}); assert(r?.ok(),path); };
@@ -33,8 +33,9 @@ try {
   await page.locator('#nalia-dialog-close').click();
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/nalia-legal-transparency.html')),integrity.click()]);
   assert.equal((await page.locator('h1').innerText()).trim(),'Integritate și conformitate');
-  for(const id of ['registru-curent','versions','genetics-evidence','governance','privacy','research','ai-clinical','ip'])assert.equal(await page.locator('#'+id).count(),1);
-  assert.equal(await page.locator('#rights-table tbody tr').count(),229);
+  assert.equal(await page.locator('article.card').count(),1);
+  assert.equal(await page.locator('.request[href^="mailto:"]').count(),1);
+  assert.equal(await page.locator('details.public-details').count(),1);
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),page.locator('nav[aria-label="Navigare"] a').click()]);
   await page.locator('#nalia-home-cover').waitFor({state:'visible'});
   console.log('PASS dedicated integrity and compliance navigation');
@@ -54,12 +55,27 @@ try {
   // Actual canonical route, no network stub and no obsolete external pilot.
   const canonical = u=>u.pathname.endsWith('/nalia-family-pilot.html');
   assert.equal(await page.locator('[data-nalia-category="research"]').count(),0,'retired research category must not reappear');
+  // Public reference material and practical modules are distinct; analytical tools share canonical routes.
+  const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const labels=await page.locator('#nalia-dialog-options button').allTextContents();await page.locator('#nalia-dialog-close').click();return labels;};
+  const learning=await menuLabels('learn'), modules=await menuLabels('modules'), analysis=await menuLabels('analysis');
+  assert(learning.includes('Atlas genetic') && learning.includes('Bibliotecă științifică'));
+  assert(modules.includes('Embriologie animată') && modules.includes('Simulator de ereditate') && modules.includes('Analiză biostatistică'));
+  assert.equal(learning.filter(label=>modules.includes(label)).length,0);
+  assert(analysis.includes('Analiză biostatistică') && analysis.includes('Farmacologie predictivă') && analysis.includes('Vizualizare și raportare biomedicală'));
+  await page.locator('#nalia-research-studio-button').click();
+  await page.waitForURL(u=>u.pathname.endsWith('/nalia-research-studio.html'));
+  const questionnaireLinks=await page.locator('article a.entry').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+  assert.deepEqual(questionnaireLinks,['nalia-amg-demo.html','nalia-amf-demo.html','nalia-aml-demo.html','nalia-bfkt-demo.html','nalia-prof-expert-demo.html']);
+  await visit('nalia-analysis-studio.html');
+  assert.equal(await page.locator('article a.entry').count(),7);
+  assert.equal(await page.locator('article a.entry[href="nalia-research-data.html"]').count(),1);
+  await visit('index.html');
   for(const category of ['analysis','modules']){
    await page.locator('[data-nalia-category="'+category+'"]').click();
    const pilot=page.locator('#nalia-dialog-options').getByRole('button',{name:'Calculator integrativ FIV–Parkinson',exact:true});
    await pilot.waitFor({state:'visible'});
    assert.equal(await pilot.count(),1);
-   if(category==='analysis')assert.equal(await page.locator('#nalia-dialog-options button').count(),1);
+   if(category==='analysis')assert.equal(await page.locator('#nalia-dialog-options button').count(),8);
    await Promise.all([page.waitForURL(canonical),pilot.click()]);
    await page.locator('#next').waitFor({state:'visible'});
    assert.equal(await page.locator('iframe').count(),0);
