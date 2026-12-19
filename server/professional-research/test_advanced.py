@@ -26,6 +26,19 @@ class Advanced(unittest.TestCase):
         c=app.test_client()
         for u in ["/advanced.json","/tests.csv","/report"]:self.assertEqual(c.get(u).status_code,403)
 
+    def test_login_form_security(self):
+        try:import admin_app as admin
+        except ModuleNotFoundError:self.skipTest("local dependencies unavailable")
+        from unittest.mock import patch
+        from flask import session
+        site="https://nalia.example"
+        with patch.object(admin,"origin",site):
+            for source,token,expected in [(site,"valid",True),("https://other.example","valid",False),("null","valid",False),(site,"wrong",False)]:
+                with admin.app.test_request_context("/login",method="POST",data={"csrf":token},headers={"Origin":source}):
+                    session["csrf"]="valid"
+                    self.assertEqual(admin.form_valid(),expected)
+        self.assertEqual(admin.app.test_client().get("/healthz").headers["Referrer-Policy"],"same-origin")
+
     def test_efa_synthetic(self):
         try:import factor_analyzer
         except ModuleNotFoundError:self.skipTest("local factor dependency unavailable")
