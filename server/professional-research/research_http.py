@@ -49,7 +49,7 @@ def research_page(domain, consent, version, path):
     # AMG01 wording-only revision; frozen source, options and visuals unchanged.
     # Previous open pages retain the original instrument identifier and remain accepted.
     if domain == "AMG":
-        s=once(s,'În cadrul unui protocol FIV, gonadotropinele exogene susțin dezvoltarea unei cohorte de foliculi antrali. Într-un scenariu clinic, monitorizarea succesivă evidențiază creșterea mai multor foliculi în cursul stimulării.','Într-un protocol de fertilizare in vitro (FIV), tratamentul cu gonadotropine stimulează dezvoltarea mai multor foliculi antrali. La monitorizările succesive se observă că mai mulți foliculi cresc.')
+        s=once(s,'În cadrul unui protocol FIV, gonadotropinele exogene susțin dezvoltarea unei cohorte de foliculi antrali. Într-un scenariu clinic, monitorizarea succesivă evidențiază creșterea mai multor foliculi în cursul stimulării.','Într-un protocol de fertilizare in vitro (FIV), tratamentul cu gonadotropine stimulează dezvoltarea mai multor foliculi antrali (foliculi ovarieni cu o cavitate plină cu lichid, numită antru). La monitorizările succesive se observă că mai mulți foliculi cresc.')
         s=once(s,'Care este semnificația clinică a acestei evoluții?','Ce importanță are creșterea mai multor foliculi pentru procedura FIV?')
         s=once(s,"const version='AMG-0.1.1-demo',", "const version='"+AMG_WORDING_REVISION+"',")
     return s.encode("utf-8")
