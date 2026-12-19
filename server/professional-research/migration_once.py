@@ -98,12 +98,37 @@ def provision_recruitment(dsn,config):
     print("NALIA_RECRUITMENT_PROVISIONED domains="+",".join(sorted(groups))+" capacities="+json.dumps(capacities,sort_keys=True)+" expires_at="+expiry.isoformat()+" preserved_responses="+str(before),flush=True)
     print("NALIA_RECRUITMENT_BASELINE "+",".join(d+"="+str(n) for d,n in counts),flush=True)
 
+def provision_reader(dsn,password):
+    if not password or len(password)<48: raise RuntimeError("Missing generated reader credential")
+    name="nalia_research_inspect"
+    with psycopg.connect(dsn,connect_timeout=15) as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research": raise RuntimeError("Wrong database")
+        c.execute("SELECT pg_advisory_xact_lock(31841926)")
+        exists=c.execute("SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=%s)",(name,)).fetchone()[0]
+        if exists: raise RuntimeError("Reader login already exists; refusing credential rotation")
+        c.execute(sql.SQL("CREATE ROLE {} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD {}").format(sql.Identifier(name),sql.Literal(password)))
+        c.execute(sql.SQL("GRANT nalia_research_reader TO {}").format(sql.Identifier(name)))
+        c.execute(sql.SQL("GRANT CONNECT ON DATABASE nalia_research TO {}").format(sql.Identifier(name)))
+        c.execute(sql.SQL("ALTER ROLE {} SET default_transaction_read_only TO on").format(sql.Identifier(name)))
+        flags=c.execute("SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,pg_has_role(rolname,'nalia_research_writer','member'),pg_has_role(rolname,'nalia_research_reader','member') FROM pg_roles WHERE rolname=%s",(name,)).fetchone()
+        if flags!=(False,False,False,False,False,True): raise RuntimeError("Unexpected reader permissions")
+        for table in ("responses","invitations","cohorts"):
+            if any(c.execute("SELECT has_table_privilege(%s,%s,%s)",(name,"nalia_research."+table,p)).fetchone()[0] for p in ("SELECT","INSERT","UPDATE","DELETE","TRUNCATE")): raise RuntimeError("Unexpected direct data permission")
+        for view in ("cohort_summary","response_export"):
+            if not c.execute("SELECT has_table_privilege(%s,%s,'SELECT')",(name,"nalia_research."+view)).fetchone()[0]:raise RuntimeError("Read permission absent")
+            if any(c.execute("SELECT has_table_privilege(%s,%s,%s)",(name,"nalia_research."+view,p)).fetchone()[0] for p in ("INSERT","UPDATE","DELETE","TRUNCATE")):raise RuntimeError("Unexpected view write permission")
+    print("NALIA_PRIVATE_READER_PROVISIONED readonly=true direct_table_access=false",flush=True)
+
 def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
     try:
         recruitment=os.environ.pop("NALIA_RECRUITMENT_CONFIG",None)
-        if recruitment:
+        reader_password=os.environ.pop("NALIA_READER_PASSWORD",None)
+        if reader_password and recruitment: raise RuntimeError("Select exactly one task")
+        if reader_password:
+            provision_reader(dsn,reader_password)
+        elif recruitment:
             provision_recruitment(dsn,json.loads(recruitment))
         else:
             initialize_initial(dsn)
