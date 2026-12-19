@@ -215,6 +215,57 @@ def research_page(domain, consent, version, path):
     s=once(s,'records.findIndex(x=>x.response===null)','records.findIndex(x=>x.response===null||x.confidence_pct===null)')
     return s.encode("utf-8")
 
+# Presentation-only caption normalization, after versioned asset selection.
+# Keep the frozen instrument, stimulus identifiers, asset URLs, and licenses intact.
+def concise_visual_captions(page, domain):
+    s=page.decode("utf-8")
+    titles=json.loads("{\"AMG01\":[\"Cortex ovarian și foliculi ovarieni\",\"Structura foliculului antral\"],\"AMG02\":[\"Ecografie a foliculului ovarian matur\"],\"AMG03\":[\"Regiunea hipotalamo-hipofizară\"],\"AMG04\":[\"Microfotografie ICSI\"],\"AMG05\":[\"Dezvoltarea embrionară preimplantatorie – microscopie time-lapse\"],\"AMG06\":[\"Endometru în faza secretorie\"],\"AMG07\":[\"Căile dopaminergice cerebrale\"],\"AMG08\":[\"Circuitul motor cortico–ganglioni bazali–talamo–cortical\",\"Reglarea neuroendocrină a secreției GnRH\"],\"AMG09\":[\"Structura moleculară a levodopei\",\"Structura moleculară a cabergolinei\"],\"AMG10\":[\"Neuroni dopaminergici în organoizi mezencefalici umani\",\"Complexul cumulus–ovocit și maturarea ovocitară\"],\"AML01\":[\"Recipient pentru recoltare\",\"Materiale pentru examinarea microscopică a spermei\"],\"AML02\":[\"Morfologia spermatozoizilor\",\"Traiectorii simulate ale spermatozoizilor – CASA\",\"Analiza computerizată a motilității seminale\"],\"AML03\":[\"Ecografii ovariene și segmentarea foliculilor\",\"Microplacă ELISA\"],\"AML04\":[\"Dezvoltarea foliculară și reglarea hormonală\"],\"AML05\":[\"Analizor automatizat de laborator\",\"Virusuri incluse în screening\"],\"AML06\":[\"Manipularea materialului biologic sub microscop\",\"Vas de cultură cu micro-picături – embrioni de șoarece\",\"Manipularea probelor în laboratorul de embriologie\"],\"AML07\":[\"Schema moleculară a FSH\",\"Secțiune anatomică a ovarului\"],\"AML08\":[\"Microfotografie histologică a testiculului uman\",\"Celule Leydig – microfotografie histologică\"],\"AML09\":[\"Axa hipotalamo-hipofizo-gonadală\"],\"AML10\":[\"Reglarea neuroendocrină a prolactinei\"]}")
+    atlas_titles=json.loads("{\"posture\":[\"Postură parkinsoniană\"],\"pathways\":[\"Căile dopaminergice cerebrale\"],\"molecules\":[\"Complexul receptor D₂–proteină Gi (7JVR)\"],\"systems\":[\"Structura neuronului\",\"Structura ovocitului uman\"]}")
+    captions=json.loads("{\"brady\":\"Mișcări voluntare repetitive și amplitudine – date sintetice · Sursă: Nalia em\",\"gait\":\"Parametrii spațio-temporali ai mersului – date sintetice · Sursă: Nalia em\",\"grip\":\"Forța de prehensiune și amplitudinea mișcărilor – date sintetice · Sursă: Nalia em\",\"tremor\":\"Tremor în repaus și în mișcare (5 Hz) – model sintetic · Sursă: Nalia em\",\"posture\":\"\",\"load\":\"Încărcarea bilaterală în ortostatism – date sintetice · Sursă: Nalia em\",\"pathways\":\"\",\"phenotype\":\"Circuite de control motor și dezvoltare foliculară · Sursă: Nalia em\",\"molecules\":\"\",\"systems\":\"\"}")
+    def credit(value):
+        value=re.sub(r"; (?:redimensionare pentru afișare|imagine integrală la sursă|imagine din PDBe|fotografie de produs extrasă din catalog|sursă online identificată|imagine accesată la sursa editorială)\.?$", "", value, flags=re.I)
+        value=re.sub(r" · (?:copie locală redimensionată conform atlasului NALIA|copie JPEG locală)$", "", value, flags=re.I)
+        return re.sub(r"\. Imagine accesată la sursa editorială\.$", ".", value, flags=re.I)
+    if domain in ("AMG","AML"):
+        def bank(match):
+            rows=json.loads(match.group(2))
+            for item in rows:
+                for j,v in enumerate(item["visuals"]):
+                    original=v[1]
+                    v[1]=titles[item["id"]][j]
+                    if len(v)<3 or not v[2]:
+                        v[1]+=" · Sursă: ilustrație AI (Nalia em)" if re.search(r"\bAI\b",original,re.I) else " · Sursă: arhiva NALIA"
+                    if len(v)>3 and v[3]: v[3]=credit(v[3])
+                extra=item.get("extra",{})
+                if extra.get("svgcaption"):
+                    extra["svgcaption"]="Permeabilitatea vasculară și semnalizarea VEGF – schemă · Sursă: Nalia em"
+            return match.group(1)+json.dumps(rows,ensure_ascii=False,separators=(",",":")).replace("</","<\\/")+match.group(3)
+        s=re.sub(r'(<script type="application/json" id="bank">)(.*?)(</script>)',bank,s,count=1,flags=re.S)
+        s=s.replace("a.textContent=credit;","a.textContent='Sursă: '+credit;")
+    elif domain=="AMF":
+        s=s.replace('s.textContent="Structură moleculară 2D · PubChem CID "+mol[name]','s.textContent="Sursă: PubChem CID "+mol[name]')
+    elif domain=="BFKT":
+        def atlas(match):
+            data=json.loads(match.group(1))
+            for key,rows in data.items():
+                for j,v in enumerate(rows):
+                    v[1]=atlas_titles[key][j]
+                    v[3]=credit(v[3])
+            return "const atlasVisuals="+json.dumps(data,ensure_ascii=False,separators=(",",":"))+";"
+        s=re.sub(r"const atlasVisuals=(\{[^\n]*\});",atlas,s,count=1)
+        if '/research/media/shared/visual-20261219-bfkt' in s:
+            captions["phenotype"]="Secțiuni anatomice cerebrale și cortex ovarian · Sursă: ilustrație AI (Nalia em)"
+        # Detect the exact upgraded caption as well, regardless of route naming.
+        if "Ilustrație educațională NALIA EM generată cu AI" in s:
+            captions["phenotype"]="Secțiuni anatomice cerebrale și cortex ovarian · Sursă: ilustrație AI (Nalia em)"
+            s=s.replace("Secțiuni anatomice cerebrale și reprezentare histologică a cortexului ovarian. · Ilustrație educațională NALIA EM generată cu AI; nu reprezintă preparate biologice reale.","Secțiuni anatomice cerebrale și cortex ovarian · Sursă: ilustrație AI (Nalia em)")
+        s=re.sub(r"const captions=\{[^\n]*\};",lambda _: "const captions="+json.dumps(captions,ensure_ascii=False,separators=(",",":"))+";",s,count=1)
+        s=s.replace('a.textContent=credit;','a.textContent="Sursă: "+credit;')
+        s=s.replace('lic.textContent=" · Proveniență și condiții de utilizare"','lic.textContent=" · Licență"')
+        s=s.replace('p.textContent=name+" · PubChem CID "+cid','p.textContent=name+" · Sursă: PubChem CID "+cid')
+        s=s.replace('f.append(cap);host.append(f)','if(cap.textContent)f.append(cap);host.append(f)')
+    return s.encode("utf-8")
+
 def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None, visual_revisions=None, visual_upgrade_rows=None):
     m=validate_manifest(manifest)
     if hashlib.sha256(consent.encode("utf-8")).hexdigest()!=m["consent_sha256"]:
@@ -260,6 +311,7 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains
         d=m["visual_upgrade_domain"]
         if d not in pages or visual_upgrade_rows is None:raise ValueError("Missing visual upgrade bank")
         pages[d]=render_upgrade(pages[d],d,m,visual_upgrade_rows,shared_routes)
+    pages={d:concise_visual_captions(page,d) for d,page in pages.items()}
     r=receiver or Receiver(dsn,m)
     adapter=(HERE/"participant.js").read_bytes()
     lock=threading.Lock(); hits=[]
