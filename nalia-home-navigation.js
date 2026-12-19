@@ -251,7 +251,7 @@
     // Temporary neurulation video, independent of WebGL. Original renderer remains in Git history.
     const preview=document.createElement('section');
     preview.className='nalia-neuro-preview nalia-live-neuro nalia-video-neuro';
-    preview.innerHTML='<div class="nalia-neuro-video-heading"><span class="nalia-neuro-phase"></span><h2 class="nalia-neuro-title"></h2><p class="nalia-neuro-desc"></p></div><div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata" src="assets/embriologie-ro/neurulatie-20261219.mp4"></video></div>';
+    preview.innerHTML='<div class="nalia-neuro-video-heading"><span class="nalia-neuro-phase"></span><h2 class="nalia-neuro-title"></h2><p class="nalia-neuro-desc"></p></div><div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata" src="assets/embriologie-ro/neurulatie-20261219-final.mp4"></video></div>';
     workspace.append(preview);
     const video=preview.querySelector('video'), previewTitle=preview.querySelector('.nalia-neuro-title'), previewDesc=preview.querySelector('.nalia-neuro-desc'), phase=preview.querySelector('.nalia-neuro-phase');
     const motionPref=window.matchMedia('(prefers-reduced-motion: reduce)');
