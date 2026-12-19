@@ -36,9 +36,12 @@ def extras():
 APPS={"AMF":amf_app,**extras()}
 def application(env,start):
     path=env.get("PATH_INFO","")
-    if path.startswith("/expert/amf"):
-        from expert_review import handle
-        return handle(env,start,APPS["AMF"])
+    for expert_domain in ("AMF","BFKT"):
+        prefix="/expert/"+expert_domain.lower()
+        if path==prefix or path.startswith(prefix+"/"):
+            if expert_domain in APPS:
+                from expert_review import handle
+                return handle(env,start,APPS[expert_domain],expert_domain)
     domain=path[1:].upper() if path in ("/amf","/amg","/aml","/bfkt") else parse_qs(env.get("QUERY_STRING","")).get("domain",["AMF"])[0]
     if path.startswith("/research/media/shared/"):
         for d in ("AMG","AML","BFKT"):
