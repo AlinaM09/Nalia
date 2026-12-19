@@ -18,3 +18,25 @@ class Test(unittest.TestCase):
         c=app.test_client()
         for p in ['/export.csv','/statistics.json']:self.assertEqual(c.get(p).status_code,403)
         self.assertEqual(c.get('/healthz').status_code,200)
+
+    def test_password_totp(self):
+        import admin_app as a, pyotp
+        from unittest.mock import patch
+        from werkzeug.security import generate_password_hash
+        secret=pyotp.random_base32();otp=pyotp.TOTP(secret);pw="synthetic-test-password-1234567"
+        with patch.multiple(a,ready=True,origin="https://test.example",email="test@example",password_hash=generate_password_hash(pw),totp=otp,last_step=-1),patch.object(a,"db_rows",return_value=[self.row()]):
+            c=a.app.test_client();base="https://test.example"
+            self.assertEqual(c.get("/statistics.json",base_url=base).status_code,403)
+            self.assertEqual(c.get("/",base_url=base).status_code,200)
+            with c.session_transaction(base_url=base) as s:csrf=s["csrf"]
+            headers={"Origin":base}
+            self.assertEqual(c.post("/login",base_url=base,headers=headers,data={"password":pw,"code":otp.now(),"csrf":"wrong"}).status_code,403)
+            self.assertEqual(c.post("/login",base_url=base,headers=headers,data={"password":"wrong","code":otp.now(),"csrf":csrf}).status_code,403)
+            self.assertEqual(c.post("/login",base_url=base,headers=headers,data={"password":pw,"code":otp.now(),"csrf":csrf}).status_code,302)
+            self.assertEqual(c.get("/statistics.json",base_url=base).status_code,200)
+            self.assertFalse(a.accept_credentials(pw,otp.now()))
+            with c.session_transaction(base_url=base) as s:csrf=s.get("csrf")
+            c.get("/",base_url=base)
+            with c.session_transaction(base_url=base) as s:csrf=s["csrf"]
+            self.assertEqual(c.post("/logout",base_url=base,headers=headers,data={"csrf":csrf}).status_code,302)
+            self.assertEqual(c.get("/statistics.json",base_url=base).status_code,403)
