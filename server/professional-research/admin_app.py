@@ -167,7 +167,19 @@ def advanced_html(data):
         h+='<h3>'+esc(g["domain"])+' · '+esc(g["instrument"])+' · '+esc(g["stimulus_set"])+' · n='+str(g["n"])+'</h3><table><thead><tr><th>Metodă</th><th>Stare</th><th>Statistică</th><th>Efect</th><th>p brut</th><th>p Holm</th><th>Notă</th></tr></thead><tbody>'
         for t in g["tests"]:
             h+='<tr>'+''.join('<td>'+esc(f"{t[x]:.6g}" if x in ("p","p_holm") and t.get(x) is not None else fmt(t.get(x)))+'</td>' for x in ["method","status","statistic","effect","p","p_holm","reason"])+'</tr>'
-        h+='</tbody></table><details><summary>Rezultate detaliate, intervale de încredere, bootstrap și calibrare ROC</summary><pre style="white-space:pre-wrap">'+esc(json.dumps(g,ensure_ascii=False,indent=2,allow_nan=False))+'</pre></details>'
+        h+='</tbody></table>'
+        audit=g.get("version_audit",{})
+        h+='<p><strong>Audit barem:</strong> '+esc(audit.get("status","—"))+' — '+esc(audit.get("reason",""))+'</p>'
+        for note in g.get("psychometrics",{}).get("warnings",[]):h+='<p class="muted">'+esc(note)+'</p>'
+        cal=g.get("calibration")
+        if cal:
+            h+='<h4>Calibrarea încrederii</h4><p>ECE: '+esc(fmt(cal.get("ece_5_bins")))+' · MCE: '+esc(fmt(cal.get("mce_5_bins")))+' · AUC: '+esc(fmt(cal.get("auc_descriptive")))+' · IC 95% AUC: '+esc(str((cal.get("auc_bootstrap") or {}).get("ci95")) )+'</p><p>Albastru = încredere medie; auriu = acuratețe observată. Barele reprezintă proporții 0–100%.</p>'
+            for b in cal.get("bins",[]):
+                conf=float(b["mean_confidence"]);acc=float(b["observed_accuracy"])
+                h+='<p>n='+str(b["n"])+' · încredere '+f'{100*conf:.1f}%'+' · acuratețe '+f'{100*acc:.1f}%'+'</p>'
+                for val,color in ((conf,"#416b99"),(acc,"#856023")):
+                    h+='<div style="background:#eee;height:12px;margin:3px 0"><div style="height:12px;background:'+color+';width:'+str(100*max(0,min(1,val)))+'%"></div></div>'
+        h+='<details><summary>Rezultate detaliate, intervale de încredere, bootstrap și calibrare ROC</summary><pre style="white-space:pre-wrap">'+esc(json.dumps(g,ensure_ascii=False,indent=2,allow_nan=False))+'</pre></details>'
     h+='<p>Fără date: '+esc(", ".join(data["no_data"]) or "—")+'</p><ul>'+''.join('<li>'+esc(x)+'</li>' for x in data["limitations"])+'</ul></section>'
     return h
 @app.get("/advanced.json")
