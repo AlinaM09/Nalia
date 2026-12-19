@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
-from collector import BANKS, Receiver, validate_manifest
+from collector import BANKS, Receiver, validate_manifest, AMG_WORDING_REVISION
 from prelaunch import application as closed
 ROOT = Path(__file__).resolve().parents[2] if len(Path(__file__).resolve().parents)>2 else Path(__file__).resolve().parent
 HERE = Path(__file__).resolve().parent
@@ -46,6 +46,12 @@ def research_page(domain, consent, version, path):
         s=once(s,'mode:"research",session_id:session','mode:"research",stimulus_set:'+json.dumps(BANKS[domain][1])+',session_id:session')
     s=once(s,'<script src="nalia-prof-client-demo.js" defer></script>','<script src="/research/participant.js" defer></script>')
     s=once(s,'<script src="nalia-home-navigation.js" defer></script>','')
+    # AMG01 wording-only revision; frozen source, options and visuals unchanged.
+    # Previous open pages retain the original instrument identifier and remain accepted.
+    if domain == "AMG":
+        s=once(s,'În cadrul unui protocol FIV, gonadotropinele exogene susțin dezvoltarea unei cohorte de foliculi antrali. Într-un scenariu clinic, monitorizarea succesivă evidențiază creșterea mai multor foliculi în cursul stimulării.','Într-un protocol de fertilizare in vitro (FIV), tratamentul cu gonadotropine stimulează dezvoltarea mai multor foliculi antrali. La monitorizările succesive se observă că mai mulți foliculi cresc.')
+        s=once(s,'Care este semnificația clinică a acestei evoluții?','Ce importanță are creșterea mai multor foliculi pentru procedura FIV?')
+        s=once(s,"const version='AMG-0.1.1-demo',", "const version='"+AMG_WORDING_REVISION+"',")
     return s.encode("utf-8")
 
 def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None, visual_revisions=None):
