@@ -1,6 +1,6 @@
 import unittest
 from prelaunch import application
-from collector import validate_manifest, validate_payload, BANKS, item_ids, AMG_WORDING_REVISION, AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION
+from collector import validate_manifest, validate_payload, BANKS, item_ids, AMG_WORDING_REVISION, AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_FOURTH_WORDING_REVISION
 
 class Tests(unittest.TestCase):
     def request(self,path,method="GET"):
@@ -43,7 +43,7 @@ class Tests(unittest.TestCase):
             return json.loads(re.search(r'<script type="application/json" id="bank">(.*?)</script>',s,re.S)[1])
         old=bank(path.read_text()); rendered=research_page("AMG","test consent","TEST",path).decode(); new=bank(rendered)
         self.assertEqual(len(old),len(new))
-        # AMG r4 explicitly clarified title, choices and captions without changing positions or image sources.
+        # AMG r4 and r5 explicitly clarified title, choices and captions without changing positions or image sources.
         permitted = [
           [
             "Stimularea ovariană și recrutarea foliculară",
@@ -82,10 +82,12 @@ class Tests(unittest.TestCase):
             self.assertEqual(json.loads(encoded),{k:v for k,v in revised_item.items() if k not in {"context","question"}})
         self.assertNotEqual(old[0]["question"],new[0]["question"])
         self.assertIn("(structuri ovariene care conțin un ovocit și o cavitate plină cu lichid, numită antru)",new[0]["context"])
+        self.assertIn("FIV, se administrează gonadotropine externe (hormoni administrați din exterior, care acționează asupra ovarelor)",new[0]["context"])
+        self.assertNotIn("fertilizare in vitro, adică fecundarea ovocitului în laborator",new[0]["context"])
         self.assertIn("const version='"+AMG_WORDING_REVISION+"'",rendered)
         p={"instrument":BANKS["AMG"][0],"stimulus_set":BANKS["AMG"][1],"session_id":"0"*32,"mode":"research","consent_given":True,"consent_version":"TEST","records":[{"item_id":i,"response":"A","confidence_pct":None,"response_ms":100} for i in item_ids("AMG")]}
         self.assertEqual(validate_payload("AMG",p,"TEST"),p)
-        for revision in (AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_WORDING_REVISION):
+        for revision in (AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_FOURTH_WORDING_REVISION, AMG_WORDING_REVISION):
             revised={**p,"instrument":revision}
             self.assertEqual(validate_payload("AMG",revised,"TEST"),revised)
 if __name__=="__main__":unittest.main()
