@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Nalia em — Integritate și conformitate</title>
+<title>NALIA EM — Integritate și conformitate</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--accent:#79515e;--ink:#30272a;--border:#e9dfdf}
@@ -53,10 +53,10 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 </head>
 <body>
 <main>
-<nav aria-label="Navigare"><a href="index.html">← Nalia em — Acasă</a></nav>
+<nav aria-label="Navigare"><a href="index.html">← NALIA EM — Acasă</a></nav>
 <article class="card" aria-labelledby="page-title">
 <h1 id="page-title">Integritate și conformitate</h1>
-<p>Nalia em promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
+<p>NALIA EM promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
 <h2>Responsabilitate științifică și utilizare</h2>
 <p>Conținutul platformei, inclusiv modelele probabilistice, simulările și reprezentările biomedicale, este destinat formării academice și explorării științifice. Acesta nu înlocuiește evaluarea clinică individualizată, recomandarea terapeutică sau consilierea reproductivă de specialitate.</p>
 <h2>Etică și confidențialitate</h2>
@@ -106,7 +106,7 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
   const purpose=document.getElementById('request-purpose');
   const status=document.getElementById('request-status');
   const recipient='dumalina21@gmail.com';
-  const subject='Nalia em — Solicitare acces la documentația de integritate';
+  const subject='NALIA EM — Solicitare acces la documentația de integritate';
   function prepare() {
     email.setCustomValidity('');
     phone.setCustomValidity('');
@@ -115,7 +115,7 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
     if(phone.value.trim()&&!/^[+\d\s().-]{6,30}$/.test(phone.value.trim())) phone.setCustomValidity('Introduceți un număr de telefon valid.');
     if(!purpose.value.trim()) purpose.setCustomValidity('Precizați motivul solicitării.');
     if(!form.reportValidity()) return null;
-    return ['Bună ziua,','','Solicit acces la documentația de integritate și conformitate a platformei Nalia em.','','Motivul solicitării: '+purpose.value.trim(),'Adresă de e-mail: '+(email.value.trim()||'nespecificată'),'Telefon: '+(phone.value.trim()||'nespecificat'),'','Vă rog să îmi comunicați decizia după evaluarea solicitării.','','Vă mulțumesc.'].join('\n');
+    return ['Bună ziua,','','Solicit acces la documentația de integritate și conformitate a platformei NALIA EM.','','Motivul solicitării: '+purpose.value.trim(),'Adresă de e-mail: '+(email.value.trim()||'nespecificată'),'Telefon: '+(phone.value.trim()||'nespecificat'),'','Vă rog să îmi comunicați decizia după evaluarea solicitării.','','Vă mulțumesc.'].join('\n');
   }
   for(const field of [email,phone,purpose]) field.addEventListener('input',()=>{email.setCustomValidity('');phone.setCustomValidity('');purpose.setCustomValidity('');});
   form.addEventListener('submit',event=>{

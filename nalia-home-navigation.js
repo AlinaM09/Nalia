@@ -286,7 +286,7 @@
     let active = null, timer = null;
     buttons.forEach(b => {b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false')});
     function render() {
-      cards.setAttribute('aria-label',local('Categorii Nalia em','Nalia em categories'));
+      cards.setAttribute('aria-label',local('Categorii NALIA EM','NALIA EM categories'));
       close.setAttribute('aria-label',local('Închide panoul','Close panel'));
       updatePreview();
       if (!active) return;
