@@ -278,6 +278,54 @@ def release_unsubmitted_amf(dsn, config):
     print("NALIA_AMF_UNSUBMITTED_RELEASED "+json.dumps({"complete_preserved":29,"unsubmitted_removed":removed,"capacity":30,"remaining":1,"original_link_verified":True,"test_rolled_back":True}),flush=True)
 
 
+def release_unsubmitted_bfkt(dsn, config):
+    """Authorized BFKT reservation release, preserving every completed response."""
+    import hashlib,secrets
+    if config.get("domain")!="BFKT":
+        raise RuntimeError("Invalid BFKT cleanup target")
+    with psycopg.connect(dsn,connect_timeout=15,options="-c statement_timeout=15000 -c lock_timeout=5000") as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research":
+            raise RuntimeError("Wrong database")
+        c.execute("SELECT pg_advisory_xact_lock(31841926)")
+        rows=c.execute("""SELECT id,capacity,state,expires_at>now(),capability_digest
+          FROM nalia_research.cohorts WHERE domain='BFKT' ORDER BY id FOR UPDATE""").fetchall()
+        if len(rows)!=1 or rows[0][1]!=30:
+            raise RuntimeError("Unexpected BFKT cohort structure")
+        cid,capacity,state,valid,original=rows[0]
+        def counts():
+            return c.execute("""SELECT (SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s),
+                (SELECT count(*) FROM nalia_research.responses WHERE cohort_id=%s)""",(cid,cid)).fetchone()
+        issued,completed=counts()
+        if completed==30:
+            print("NALIA_BFKT_RELEASE_SKIPPED completed=30",flush=True)
+            return
+        if completed not in (28,29) or state!="open" or not valid or not completed<=issued<=capacity:
+            raise RuntimeError("Unexpected BFKT completion or state")
+        removed=0
+        if issued==capacity:
+            removed=c.execute("""DELETE FROM nalia_research.invitations i
+                WHERE i.cohort_id=%s AND NOT EXISTS
+                  (SELECT 1 FROM nalia_research.responses r WHERE r.invitation_id=i.id)""",(cid,)).rowcount
+            if removed!=issued-completed or removed>2:
+                raise RuntimeError("Unexpected BFKT deletion count")
+        after=counts()
+        if after!=(issued-removed,completed) or after[0]>=capacity:
+            raise RuntimeError("Response preservation check failed")
+        aliases=c.execute("""SELECT alias_digest FROM nalia_research.cohort_access_aliases
+              WHERE cohort_id=%s AND domain='BFKT'""",(cid,)).fetchall()
+        for code in dict.fromkeys([original]+[row[0] for row in aliases]):
+            c.execute("SAVEPOINT invitation_check")
+            test=hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+            if c.execute("SELECT nalia_research.issue_invitation(%s,%s,%s,%s)",("BFKT",code,test,"INTERNAL-ROLLBACK-CHECK")).fetchone()[0] is not True:
+                raise RuntimeError("BFKT invitation verification failed")
+            if c.execute("SELECT cohort_id FROM nalia_research.invitations WHERE token_digest=%s",(test,)).fetchone()!=(cid,):
+                raise RuntimeError("Wrong BFKT cohort")
+            c.execute("ROLLBACK TO SAVEPOINT invitation_check")
+            c.execute("RELEASE SAVEPOINT invitation_check")
+        if counts()!=after: raise RuntimeError("Test rollback failed")
+    print("NALIA_BFKT_UNSUBMITTED_RELEASED "+json.dumps({"complete_preserved":completed,"unsubmitted_removed":removed,"capacity":30,"remaining":capacity-after[0],"verified_links":1+len(aliases),"test_rolled_back":True}),flush=True)
+
+
 def issue_bfkt_distribution_alias(dsn, config):
     """Add a replacement distribution link to the existing BFKT cohort only."""
     import hashlib,secrets
@@ -361,6 +409,8 @@ def main():
                 issue_aml_distribution_alias(dsn,config)
             elif config.get("bfkt_distribution_alias") is True:
                 issue_bfkt_distribution_alias(dsn,config)
+            elif config.get("release_unsubmitted_bfkt") is True:
+                release_unsubmitted_bfkt(dsn,config)
             elif config.get("release_unsubmitted_amf") is True:
                 release_unsubmitted_amf(dsn,config)
             elif config.get("release_unsubmitted") is True:
