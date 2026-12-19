@@ -221,6 +221,63 @@ def release_unsubmitted_amg(dsn, config):
             raise RuntimeError("Test rollback failed")
     print("NALIA_AMG_UNSUBMITTED_RELEASED "+json.dumps({"complete_preserved":before,"unsubmitted_removed":removed,"capacity":capacity,"remaining":capacity-remaining,"original_link_verified":True,"test_rolled_back":True}),flush=True)
 
+def release_unsubmitted_amf(dsn, config):
+    """Release at most one unanswered AMF invitation after explicit authorization."""
+    import hashlib,secrets
+    domain=config.get("domain"); cap=config.get("digest")
+    if domain!="AMF" or not isinstance(cap,str) or not re.fullmatch(r"[a-f0-9]{64}",cap):
+        raise RuntimeError("Invalid AMF cleanup target")
+    with psycopg.connect(dsn,connect_timeout=15,options="-c statement_timeout=15000 -c lock_timeout=5000") as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research":
+            raise RuntimeError("Wrong database")
+        c.execute("SELECT pg_advisory_xact_lock(31841926)")
+        cohorts=c.execute("""SELECT id,capacity,state,expires_at>now() FROM nalia_research.cohorts
+          WHERE domain='AMF' ORDER BY id FOR UPDATE""").fetchall()
+        if len(cohorts)!=2 or sorted(row[1] for row in cohorts)!=[1,29]:
+            raise RuntimeError("Unexpected AMF cohort structure")
+        pilot=next(row for row in cohorts if row[1]==1)
+        group=next(row for row in cohorts if row[1]==29)
+        cid=group[0]
+        def counts():
+            return c.execute("""SELECT co.id,
+                (SELECT count(*) FROM nalia_research.invitations i WHERE i.cohort_id=co.id),
+                (SELECT count(*) FROM nalia_research.responses r WHERE r.cohort_id=co.id)
+                FROM nalia_research.cohorts co WHERE domain='AMF' ORDER BY id""").fetchall()
+        before=counts()
+        total=sum(row[2] for row in before)
+        if total==30:
+            print("NALIA_AMF_RELEASE_SKIPPED completed=30",flush=True)
+            return
+        if total!=29 or group[2]!="open" or not group[3]:
+            raise RuntimeError("Unexpected AMF completion or state")
+        if c.execute("""SELECT cohort_id FROM nalia_research.cohort_access_aliases
+              WHERE alias_digest=%s AND domain='AMF'""",(cap,)).fetchone()!=(cid,):
+            raise RuntimeError("Original link does not target AMF group")
+        p=next(r for r in before if r[0]==pilot[0])
+        g=next(r for r in before if r[0]==cid)
+        if p[1:]!=(1,1) or g[2]!=28 or g[1] not in (28,29):
+            raise RuntimeError("Unexpected AMF reservation counts")
+        removed=0
+        if g[1]==29:
+            removed=c.execute("""DELETE FROM nalia_research.invitations i
+                WHERE i.cohort_id=%s AND NOT EXISTS
+                  (SELECT 1 FROM nalia_research.responses r WHERE r.invitation_id=i.id)""",(cid,)).rowcount
+            if removed!=1: raise RuntimeError("Unexpected deletion count")
+        after=counts()
+        if sum(r[2] for r in after)!=29 or next(r for r in after if r[0]==cid)[1:]!=(28,28):
+            raise RuntimeError("Response preservation check failed")
+        c.execute("SAVEPOINT invitation_check")
+        test=hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+        if c.execute("SELECT nalia_research.issue_invitation(%s,%s,%s,%s)",("AMF",cap,test,"INTERNAL-ROLLBACK-CHECK")).fetchone()[0] is not True:
+            raise RuntimeError("Invitation verification failed")
+        if c.execute("SELECT cohort_id FROM nalia_research.invitations WHERE token_digest=%s",(test,)).fetchone()!=(cid,):
+            raise RuntimeError("Wrong cohort")
+        c.execute("ROLLBACK TO SAVEPOINT invitation_check")
+        c.execute("RELEASE SAVEPOINT invitation_check")
+        if counts()!=after: raise RuntimeError("Test rollback failed")
+    print("NALIA_AMF_UNSUBMITTED_RELEASED "+json.dumps({"complete_preserved":29,"unsubmitted_removed":removed,"capacity":30,"remaining":1,"original_link_verified":True,"test_rolled_back":True}),flush=True)
+
+
 def issue_bfkt_distribution_alias(dsn, config):
     """Add a replacement distribution link to the existing BFKT cohort only."""
     import hashlib,secrets
@@ -304,6 +361,8 @@ def main():
                 issue_aml_distribution_alias(dsn,config)
             elif config.get("bfkt_distribution_alias") is True:
                 issue_bfkt_distribution_alias(dsn,config)
+            elif config.get("release_unsubmitted_amf") is True:
+                release_unsubmitted_amf(dsn,config)
             elif config.get("release_unsubmitted") is True:
                 release_unsubmitted_amg(dsn,config)
             elif config.get("repair") is True:
