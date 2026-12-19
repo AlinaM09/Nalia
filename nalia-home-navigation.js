@@ -258,23 +258,27 @@
       [43,56,'Viața adultă · exemplu patologic','Adulthood · pathological example','Neurodegenerarea în boala Parkinson','Neurodegeneration in Parkinson disease','Pierderea progresivă a neuronilor dopaminergici afectează circuitul nigrostriatal; nu este o etapă inevitabilă a dezvoltării.','Progressive loss of dopaminergic neurons affects the nigrostriatal circuit; it is not an inevitable stage of development.',['Reducerea semnalizării','Pierdere neuronală'],['Reduced signaling','Neuronal loss']]
     ];
     moments.forEach(()=>{const d=document.createElement('span');d.className='nalia-neuro-dot';dots.append(d)});
-    let sceneIndex=0, elapsed=0, request=0, last=0, userPaused=false, renderer=null;
+    let sceneIndex=0, elapsed=0, request=0, last=0, lastPaint=0, userPaused=false, renderer=null;
     const motionPref=window.matchMedia('(prefers-reduced-motion: reduce)');
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false});
-    function makeRenderer(gl){
+    function makeRenderer(gl,software){
+      let program,buffer,uniforms;
+      if(gl){
       const vs='attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform vec3 right,up,forward,eye;uniform float aspect,zoom;varying vec3 vN,vP,vC;void main(){vec3 v=p-eye;float d=dot(v,forward);gl_Position=vec4(dot(v,right)*zoom/aspect,dot(v,up)*zoom,(d-4.0)*.10,1.0);vN=n;vP=p;vC=c;}';
       const fs='precision mediump float;varying vec3 vN,vP,vC;uniform vec3 eye;float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}void main(){vec3 N=normalize(vN),V=normalize(eye-vP);if(dot(N,V)<0.)N=-N;vec3 L=normalize(vec3(-3.,-4.,7.)),K=normalize(vec3(3.,4.,2.));float a=max(dot(N,L),0.),b=max(dot(N,K),0.);float spec=pow(max(dot(N,normalize(L+V)),0.),25.);float rim=pow(1.-max(dot(N,V),0.),2.);float tex=(noise(vP*18.)-.5)*.11+(noise(vP*65.)-.5)*.055;vec3 col=vC*(.34+.67*a+.22*b+tex)+vec3(.31,.18,.13)*rim+vec3(1.,.80,.65)*spec*.27;gl_FragColor=vec4(clamp(col,0.,1.),1.);}';
       function compile(k,s){const q=gl.createShader(k);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q}
-      const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vs));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-      gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vs));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       ['p','n','c'].forEach((a,i)=>{const l=gl.getAttribLocation(program,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,36,i*12)});
-      const uniforms={};['right','up','forward','eye','aspect','zoom'].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
+      uniforms={};['right','up','forward','eye','aspect','zoom'].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
       gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);
+      }
       const PI=Math.PI,TAU=PI*2, sin=Math.sin,cos=Math.cos,exp=Math.exp,pow=Math.pow;
       const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1)),mix=(a,b,t)=>a+(b-a)*t,clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
       const base=[.69,.28,.31], ecto=[.80,.40,.37], blue=[.72,.35,.48], warm=[.86,.50,.40], cream=[.95,.65,.48], dark=[.36,.18,.30], gold=[1,.72,.28];
       let data=[];
       function mesh(fn,nu,nv,col){
+        if(software){nu=Math.max(6,Math.round(nu*.58));nv=Math.max(5,Math.round(nv*.58))}
         const rows=[];
         for(let i=0;i<=nu;i++){let row=[];for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv, p=fn(u,v), a=sub(fn(u+.001,v),fn(u-.001,v)),b=sub(fn(u,v+.001),fn(u,v-.001)),n=unit(cross(a,b));row.push([p,n])}rows.push(row)}
         const push=v=>{data.push(...v[0],...v[1],...col)};
@@ -348,8 +352,8 @@
       }
       function draw(seconds,index){
         const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-        const rate=Math.min(window.devicePixelRatio||1,1.5);let w=Math.max(2,Math.round(rect.width*rate)),h=Math.max(2,Math.round(rect.height*rate));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-        gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+        const rate=Math.min(window.devicePixelRatio||1,software?1:1.5);let w=Math.max(2,Math.round(rect.width*rate)),h=Math.max(2,Math.round(rect.height*rate));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+        if(gl){gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program)}else software.clearRect(0,0,w,h);
         let t=seconds-moments[index][0], eye,center,zoom;
         if(index===0){neurulation(t);eye=[3.5-.22*sin(t*.4),-6.4,4.4];center=[0,0,.28];zoom=.48}
         if(index===1){vesicles(t);eye=[2.5,-7.2,3.8];center=[0,0,.43];zoom=.55}
@@ -359,13 +363,40 @@
         let forward=unit(sub(center,eye)), right=unit(cross(forward,[0,0,1])),up=unit(cross(right,forward));
         // The shader uses an orthographic perspective. Shift camera and focal point together.
         eye=add(eye,mul(up,.20));
-        ['right','up','forward','eye'].forEach((k,i)=>gl.uniform3fv(uniforms[k],[right,up,forward,eye][i]));
-        gl.uniform1f(uniforms.aspect,w/h);gl.uniform1f(uniforms.zoom,zoom*Math.min(1.36,Math.max(1,w/h/1.65)));
-        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/9);data=[];
+        zoom*=Math.min(1.36,Math.max(1,w/h/1.65));
+        if(gl){
+          ['right','up','forward','eye'].forEach((k,i)=>gl.uniform3fv(uniforms[k],[right,up,forward,eye][i]));
+          gl.uniform1f(uniforms.aspect,w/h);gl.uniform1f(uniforms.zoom,zoom);
+          gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/9);
+        }else{
+          // Canvas2D fallback: project the very same animated 3D surfaces, depth-sort,
+          // then shade them with ambient, directional and specular light.
+          const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+          const L=unit([-3,-4,7]),K=unit([3,4,2]),triangles=[];
+          const scale=zoom*h*.5;
+          for(let k=0;k<data.length;k+=27){
+            let ps=[],depth=0,center=[0,0,0],n=[0,0,0];
+            for(let j=0;j<3;j++){
+              const i=k+j*9,p=[data[i],data[i+1],data[i+2]],v=sub(p,eye);
+              ps.push([w*.5+dot(v,right)*scale,h*.5-dot(v,up)*scale]);depth+=dot(v,forward);center=add(center,p);n=add(n,[data[i+3],data[i+4],data[i+5]]);
+            }
+            const area=(ps[1][0]-ps[0][0])*(ps[2][1]-ps[0][1])-(ps[1][1]-ps[0][1])*(ps[2][0]-ps[0][0]);
+            if(Math.abs(area)<.12)continue;
+            center=mul(center,1/3);n=unit(n);const V=unit(sub(eye,center));if(dot(n,V)<0)n=mul(n,-1);
+            const a=Math.max(0,dot(n,L)),b=Math.max(0,dot(n,K)),spec=pow(Math.max(0,dot(n,unit(add(L,V)))),25),rim=pow(1-Math.max(0,dot(n,V)),2);
+            const texture=.92+.10*rnd(center[0]*13+center[1]*17+center[2]*35);
+            const rgb=[0,1,2].map(j=>Math.round(255*clamp(data[k+6+j]*(.35+.66*a+.20*b)*texture+[.26,.14,.12][j]*rim+[1,.8,.65][j]*spec*.22)));
+            triangles.push({ps,depth,fill:'rgb('+rgb.join(',')+')'});
+          }
+          triangles.sort((a,b)=>b.depth-a.depth);
+          software.lineWidth=.65;software.lineJoin='round';
+          for(const tri of triangles){software.beginPath();software.moveTo(...tri.ps[0]);software.lineTo(...tri.ps[1]);software.lineTo(...tri.ps[2]);software.closePath();software.fillStyle=tri.fill;software.strokeStyle=tri.fill;software.fill();software.stroke()}
+        }
+        data=[];
       }
       return {draw};
     }
-    try{if(gl)renderer=makeRenderer(gl)}catch(err){console.warn('NALIA neuro animation',err)}
+    try{renderer=gl?makeRenderer(gl,null):makeRenderer(null,canvas.getContext('2d'))}catch(err){console.warn('NALIA neuro animation',err)}
     function updatePreview(){
       const romanian=document.documentElement.lang==='ro',m=moments[sceneIndex];
       preview.setAttribute('aria-label',romanian?'Animație 3D: neurodezvoltare și neurodegenerare':'3D animation: neurodevelopment and neurodegeneration');
@@ -380,15 +411,15 @@
     }
     function frame(now){
       request=0;if(!renderer||preview.hidden||document.hidden||userPaused||motionPref.matches||!document.body.classList.contains('rn-home'))return;
-      if(last)elapsed=(elapsed+Math.min((now-last)/1000,.10))%56;last=now;
+      if(last)elapsed=(elapsed+Math.min((now-last)/1000,.30))%56;last=now;
       let next=moments.findIndex(m=>elapsed>=m[0]&&elapsed<m[1]);if(next<0)next=0;if(next!==sceneIndex){sceneIndex=next;updatePreview()}
-      renderer.draw(elapsed,sceneIndex);
+      if(!lastPaint||now-lastPaint>33){renderer.draw(elapsed,sceneIndex);lastPaint=now}
       const m=moments[sceneIndex], progress=elapsed-m[0], remaining=m[1]-elapsed;
       canvas.style.opacity=String(Math.max(.10,Math.min(1,progress/.55,remaining/.55)));
       request=requestAnimationFrame(frame);
     }
     function syncPreview(){
-      if(request)cancelAnimationFrame(request);request=0;last=0;updatePreview();
+      if(request)cancelAnimationFrame(request);request=0;last=0;lastPaint=0;updatePreview();
       if(!renderer||preview.hidden||document.hidden||!document.body.classList.contains('rn-home'))return;
       renderer.draw(elapsed,sceneIndex);canvas.style.opacity="1";
       if(!userPaused&&!motionPref.matches)request=requestAnimationFrame(frame);
