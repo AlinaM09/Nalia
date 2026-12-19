@@ -4,6 +4,7 @@ the service after verifying the migration. Never use as a participant runtime.
 """
 import os
 import re
+import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import psycopg
 from bootstrap_empty import initialize
@@ -62,10 +63,54 @@ def provision_first_amf(dsn,cap_digest):
         if count!=0: raise RuntimeError("Unexpected responses")
     print("NALIA_AMF_COHORT_PROVISIONED capacity=1 responses=0 expires_hours=48",flush=True)
 
+def provision_recruitment(dsn,config):
+    if not isinstance(config,dict) or set(config)!={"cohorts","days","capacity"}:
+        raise RuntimeError("Invalid recruitment config")
+    groups=config["cohorts"]; days=config["days"]; capacity=config["capacity"]
+    if not isinstance(groups,dict) or not set(groups)<=set(BANKS) or not groups:
+        raise RuntimeError("Unknown group")
+    if type(days) is not int or not 1<=days<=90 or type(capacity) is not int or not 1<=capacity<=500:
+        raise RuntimeError("Invalid recruitment limits")
+    if any(not isinstance(d,str) or not re.fullmatch(r"[a-f0-9]{64}",d) for d in groups.values()) or len(set(groups.values()))!=len(groups):
+        raise RuntimeError("Invalid cohort digests")
+    with psycopg.connect(dsn,connect_timeout=15) as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research":
+            raise RuntimeError("Wrong database")
+        c.execute("SELECT pg_advisory_xact_lock(31841926)")
+        rows=c.execute("SELECT domain,instrument,stimulus_set,source_blob,item_ids FROM nalia_research.instrument_registry ORDER BY domain").fetchall()
+        if rows!=[(d,*BANKS[d],item_ids(d)) for d in sorted(BANKS)]:
+            raise RuntimeError("Registry mismatch")
+        before=c.execute("SELECT count(*) FROM nalia_research.responses").fetchone()[0]
+        if before<1: raise RuntimeError("First research response not verified")
+        for domain,digest in groups.items():
+            row=c.execute("SELECT domain,capacity,state,expires_at>now() FROM nalia_research.cohorts WHERE capability_digest=%s",(digest,)).fetchone()
+            if row is None:
+                c.execute("INSERT INTO nalia_research.cohorts(domain,capability_digest,state,expires_at,capacity) VALUES (%s,%s,'open',now()+%s*interval '1 day',%s)",(domain,digest,days,capacity))
+            elif row!=(domain,capacity,"open",True):
+                raise RuntimeError("Pre-existing recruitment cohort mismatch")
+        after=c.execute("SELECT count(*) FROM nalia_research.responses").fetchone()[0]
+        if after!=before: raise RuntimeError("Concurrent submission; retry configuration")
+        counts=c.execute("SELECT c.domain,count(r.invitation_id) FROM nalia_research.cohorts c LEFT JOIN nalia_research.responses r ON c.id=r.cohort_id GROUP BY c.domain ORDER BY 1").fetchall()
+    print("NALIA_RECRUITMENT_PROVISIONED domains="+",".join(sorted(groups))+" capacity="+str(capacity)+" days="+str(days)+" preserved_responses="+str(before),flush=True)
+    print("NALIA_RECRUITMENT_BASELINE "+",".join(d+"="+str(n) for d,n in counts),flush=True)
+
 def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
     try:
+        recruitment=os.environ.pop("NALIA_RECRUITMENT_CONFIG",None)
+        if recruitment:
+            provision_recruitment(dsn,json.loads(recruitment))
+        else:
+            initialize_initial(dsn)
+    except Exception as e:
+        print("RESEARCH_SCHEMA_SETUP_FAILED "+type(e).__name__)
+        raise SystemExit(1)
+    finally:
+        del dsn
+    serve_health()
+
+def initialize_initial(dsn):
         try:
             initialize(dsn)
         except RuntimeError as e:
@@ -76,11 +121,8 @@ def main():
         if cap: provision_first_amf(dsn,cap)
         print("RESEARCH_WRITER_PROVISIONED restricted=true collection=closed")
         print(f"RESEARCH_SCHEMA_VERIFIED domains={n} items={m} cohorts={1 if cap else 0} invitations=0 responses=0")
-    except Exception as e:
-        print("RESEARCH_SCHEMA_SETUP_FAILED "+type(e).__name__)
-        raise SystemExit(1)
-    finally:
-        del dsn
+
+def serve_health():
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             self.send_response(200 if self.path=="/healthz" else 404)
