@@ -117,10 +117,10 @@
     const groups = {
       research: [
         ['nalia-research-studio.html','Laboratorul de cercetare','Research laboratory','Reunește instrumentele de cercetare și prezentarea evaluării independente.','Brings together research instruments and independent evaluation.'],
-        ['nalia-amg-demo.html','AMG – Raționament clinic și embriologic','AMG – Clinical and embryological reasoning','Parcurs demonstrativ pentru reproducerea asistată, monitorizarea endocrină și dezvoltarea embrionară.','Demonstration of assisted reproduction, endocrine monitoring and embryonic development.'],
-        ['nalia-amf-demo.html','AMF – Raționament farmacologic','AMF – Pharmacological reasoning','Explorează farmacoterapia antiparkinsoniană și conexiunile neuroendocrine cu FIV.','Explores Parkinson pharmacotherapy and neuroendocrine connections with IVF.'],
-        ['nalia-aml-demo.html','AML – Raționament biologic și analitic','AML – Biological and analytical reasoning','Explorează etapa preanalitică și investigațiile de laborator în medicina reproductivă.','Explores preanalytical procedures and reproductive laboratory investigations.'],
-        ['nalia-bfkt-demo.html','BFKT – Raționament clinico-funcțional','BFKT – Clinical and functional reasoning','Explorează manifestările neuromotorii și legăturile interdisciplinare Parkinson–FIV.','Explores neuromotor manifestations and interdisciplinary Parkinson–IVF connections.'],
+        ['nalia-amg-demo.html','Raționament clinic și embriologic','Clinical and embryological reasoning','Parcurs demonstrativ pentru reproducerea asistată, monitorizarea endocrină și dezvoltarea embrionară.','Demonstration of assisted reproduction, endocrine monitoring and embryonic development.'],
+        ['nalia-amf-demo.html','Raționament farmacologic','Pharmacological reasoning','Explorează farmacoterapia antiparkinsoniană și conexiunile neuroendocrine cu FIV.','Explores Parkinson pharmacotherapy and neuroendocrine connections with IVF.'],
+        ['nalia-aml-demo.html','Raționament biologic și analitic','Biological and analytical reasoning','Explorează etapa preanalitică și investigațiile de laborator în medicina reproductivă.','Explores preanalytical procedures and reproductive laboratory investigations.'],
+        ['nalia-bfkt-demo.html','Raționament clinico-funcțional','Clinical and functional reasoning','Explorează manifestările neuromotorii și legăturile interdisciplinare Parkinson–FIV.','Explores neuromotor manifestations and interdisciplinary Parkinson–IVF connections.'],
         ['nalia-research-studio.html#expertiza-title','Evaluare independentă de specialitate','Independent specialist evaluation','Prezintă cadrul metodologic pentru evaluarea instrumentelor de cercetare.','Introduces the methodological framework for independent review of research instruments.']
       ],
       learn: [
