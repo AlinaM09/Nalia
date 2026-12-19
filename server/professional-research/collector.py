@@ -75,9 +75,13 @@ def validate_payload(domain, p, consent_version, stimulus_override=None):
 
 class Receiver:
     """Atomic final submission via restricted SQL functions, never table-owner login."""
-    def __init__(self, dsn, manifest):
+    def __init__(self, dsn, manifest, prior_consent_hashes=None):
         self.m = validate_manifest(manifest)
         self.dsn = dsn
+        self.consent_hashes = dict(prior_consent_hashes or {})
+        if any(not isinstance(v,str) or not 1<=len(v)<=128 or not isinstance(h,str) or not re.fullmatch(r"[a-f0-9]{64}",h) for v,h in self.consent_hashes.items()):
+            raise ValueError("Invalid previous consent version")
+        self.consent_hashes[self.m["consent_version"]] = self.m["consent_sha256"]
     def connect(self):
         import psycopg
         c = psycopg.connect(self.dsn, connect_timeout=5)
@@ -87,7 +91,7 @@ class Receiver:
             raise RuntimeError("Dedicated restricted writer required")
         return c
     def join(self, domain, capability, consent_version):
-        if domain not in BANKS or consent_version != self.m["consent_version"] or not isinstance(capability,str) or not re.fullmatch(r"[A-Za-z0-9_-]{32,128}",capability):
+        if domain not in BANKS or not isinstance(consent_version,str) or consent_version not in self.consent_hashes or not isinstance(capability,str) or not re.fullmatch(r"[A-Za-z0-9_-]{32,128}",capability):
             raise ValueError("Invitation unavailable")
         token=secrets.token_urlsafe(32)
         with self.connect() as c:
@@ -97,10 +101,13 @@ class Receiver:
     def submit(self, domain, token, payload):
         if not isinstance(token,str) or not re.fullmatch(r"[A-Za-z0-9_-]{32,128}",token):
             raise ValueError("Invalid invitation")
-        p=validate_payload(domain,payload,self.m["consent_version"],self.m.get("stimulus_overrides",{}).get(domain))
+        version=payload.get("consent_version") if isinstance(payload,dict) else None
+        if not isinstance(version,str) or version not in self.consent_hashes:
+            raise ValueError("Unknown consent version")
+        p=validate_payload(domain,payload,version,self.m.get("stimulus_overrides",{}).get(domain))
         from psycopg.types.json import Jsonb
         checksum=digest(json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=False))
         with self.connect() as c:
-            result=c.execute("SELECT nalia_research.save_response(%s,%s,%s,%s,%s,%s,%s)",(domain,digest(token),p["session_id"],BANKS[domain][2],self.m["consent_sha256"],checksum,Jsonb(p))).fetchone()[0]
+            result=c.execute("SELECT nalia_research.save_response(%s,%s,%s,%s,%s,%s,%s)",(domain,digest(token),p["session_id"],BANKS[domain][2],self.consent_hashes[version],checksum,Jsonb(p))).fetchone()[0]
             if result not in ("accepted","duplicate"):raise ValueError("Submission rejected")
         return {"accepted":True,"duplicate":result=="duplicate"}
