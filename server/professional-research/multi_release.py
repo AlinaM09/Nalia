@@ -23,7 +23,12 @@ def extras():
     for domain,entry in cfg.items():
         if domain not in ("AMG","AML","BFKT"):raise RuntimeError("Unexpected additional domain")
         m=entry["manifest"];consent=entry["consent"]
-        apps[domain]=build(m,consent,dsn,os.environ["NALIA_AMF_ORIGIN"],bank_root=HERE,domains=(domain,),media=load_media(),shared_media=media,visual_revisions=revisions)
+        receiver=None
+        if domain=="AMG":
+            from consent_revision import revise_amg_consent
+            m,consent,prior=revise_amg_consent(m,consent)
+            receiver=Receiver(dsn,m,prior_consent_hashes=prior)
+        apps[domain]=build(m,consent,dsn,os.environ["NALIA_AMF_ORIGIN"],bank_root=HERE,receiver=receiver,domains=(domain,),media=load_media(),shared_media=media,visual_revisions=revisions)
     return apps
 
 APPS={"AMF":amf_app,**extras()}
