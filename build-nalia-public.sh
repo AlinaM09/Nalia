@@ -13,9 +13,11 @@ for file in molecular-lab.html nalia-*.html nalia-*.js gri-*.html gri-statistics
 done
 # Existing public interface assets; no new source material is imported.
 cp -R assets "$out/"
+# Local audiovisual rights evidence is insufficient: do not ship the unverified film or poster.
+rm -f "$out"/assets/embriologie-ro/film-v1-*.bin "$out/assets/embriologie-ro/film-coperta.jpg"
 for file in nalia-homepage-background.png nalia-research-background*.png parkinson-fiv.png; do [ ! -f "$file" ] || cp "$file" "$out/"; done
 cp nalia-research/integrated-genetics-protocol.md nalia-research/verify-integrated-genetics.R nalia-research/verify-integrated-genetics.m nalia-research/native-pilot-analysis.html nalia-research/verify-native-pilot.cjs nalia-research/verify-native-browser.py "$out/nalia-research/"
-cp docs/nalia-research-transparency.html "$out/docs/"
+cp docs/nalia-research-transparency.html docs/NALIA-software-and-data-notices.md "$out/docs/"
 cp docs/NALIA-multimedia-rights-register.csv docs/NALIA-legal-audit-2026-12-12.md "$out/docs/"
 # Include every downloadable legal register in the staged public package.
 for record in NALIA-rights-reconciliation-2026-12-13.csv NALIA-rights-evidence-169-2026-12-13.csv NALIA-rights-snapshot-2026-12-13.csv NALIA-traceability-2026-12-13.json NALIA-media-git-evidence-32-2026-12-13.csv NALIA-wikimedia-reconciled-2026-12-13.csv NALIA-spdx-missing-license-reconciliation-2026-12-14.csv NALIA-wikimedia-visual-review-2026-12-14.csv; do
@@ -27,6 +29,9 @@ test -s "$out/docs/NALIA-visual-release-2026-12-19.json"
 cp data/nalia-pharmacology-panel.json "$out/data/"
 # Verify the canonical browser entry and production calculator, not the retired standalone page.
 test -s "$out/index.html"
+node --check "$out/nalia-embriologie.js"
+test -s "$out/docs/NALIA-software-and-data-notices.md"
+for withheld in "$out"/assets/embriologie-ro/film-v1-*.bin "$out/assets/embriologie-ro/film-coperta.jpg"; do test ! -e "$withheld"; done
 test -s "$out/nalia-family-pilot.html"
 test -s "$out/nalia-current-pilot.html"
 test -s "$out/nalia-calculator-expert-review.html"
