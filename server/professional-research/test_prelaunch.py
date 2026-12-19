@@ -120,4 +120,30 @@ class Tests(unittest.TestCase):
             self.assertEqual(conn.execute.call_args.args[1][4],expected)
         p["consent_version"]="UNKNOWN"
         with self.assertRaises(ValueError):r.submit("AMG","A"*32,p)
+    def test_all_domain_consent_revisions(self):
+        from collector import digest
+        from consent_revision import revise_consent, WITHDRAWAL
+        from research_http import research_page
+        from pathlib import Path
+        common=" Refuzul sau întreruperea participării nu influențează notele sau situația școlară. Se poate abandona înainte de finalizare, fără consecințe."
+        pharmacy=" Refuzul sau întreruperea participării nu influențează notele, situația școlară sau relația cu instituția. Puteți abandona înainte de finalizare, fără consecințe."
+        for domain in BANKS:
+            with self.subTest(domain=domain):
+                original=("INFORMARE – "+domain+"\n\nScopul cercetării. Responsabil de cercetare: Persoană Test, contact: dumalina21@gmail.com.\n\n"
+                          "Participarea este liberă, voluntară și destinată participanților majori."+(pharmacy if domain=="AMF" else common)+"\n\n"
+                          "Datele rămân confidențiale.\n\nPăstrați codul aleatoriu afișat după confirmarea salvării. Pentru întrebări sau solicitări de retragere după transmitere, contactați Persoană Test la dumalina21@gmail.com și comunicați codul sesiunii. Nu transmiteți informații personale inutile.")
+                m={k:"test" for k in ("approval_reference","operator","retention_policy","withdrawal_policy","hosting_authorization")}
+                m.update(launch_authorized=True,consent_version=domain+"-TEST",consent_sha256=digest(original),bank_blobs={d:b[2] for d,b in BANKS.items()},shared_cohort_recruitment_authorized=True)
+                revised,text,prior=revise_consent(domain,m,original)
+                expected="INFORMARE – "+domain+"\n\nScopul cercetării.\n\nParticiparea este liberă, voluntară și destinată participanților majori.\n\nDatele rămân confidențiale.\n\n"+WITHDRAWAL
+                self.assertEqual(text,expected)
+                self.assertEqual(revised["consent_sha256"],digest(expected))
+                self.assertEqual(revised["consent_version"],domain+"-TEST-r2")
+                self.assertEqual(prior,{domain+"-TEST":digest(original)})
+                rendered=research_page(domain,text,revised["consent_version"],Path(__file__).with_name("nalia-"+domain.lower()+"-demo.html")).decode()
+                self.assertIn(WITHDRAWAL,rendered)
+                self.assertNotIn("Persoană Test",rendered)
+                self.assertNotIn("Responsabil de cercetare:",rendered)
+                self.assertNotIn("situația școlară",rendered)
+                self.assertIn('data-research-consent-version="'+domain+'-TEST-r2"',rendered)
 if __name__=="__main__":unittest.main()
