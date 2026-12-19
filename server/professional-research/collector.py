@@ -54,7 +54,7 @@ def validate_manifest(m):
     d=m.get("visual_upgrade_domain")
     if d is not None:
         from visual_upgrade import VERSIONS
-        if d not in VERSIONS or not m["consent_version"].endswith("-visual-20261219-r3"):
+        if d not in VERSIONS or not m["consent_version"].endswith(("-visual-20261219-r3","-visual-20261219-r2-r3")):
             raise ValueError("Invalid visual upgrade configuration")
     return m
 

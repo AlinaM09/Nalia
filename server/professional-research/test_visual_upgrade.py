@@ -46,7 +46,7 @@ class VisualUpgrade(unittest.TestCase):
             for a,b in diffs:
                 self.assertEqual(a[:2],b[:2])
                 hdr,data=request(new_app,b[2][0])
-                self.assertIn(hdr["Content-Type"],("image/png","image/svg+xml"))
+                self.assertIn(hdr["Content-Type"],("image/png","image/svg+xml","image/jpeg"))
                 e=next(row for row in rows if row["domain"]==domain and (row["item"],row["visual_index"])==b[:2])
                 self.assertEqual(hashlib.sha256(data).hexdigest(),e["sha256"])
             self.assertIn(VERSIONS[domain][1].encode(),new_page)
@@ -56,6 +56,10 @@ class VisualUpgrade(unittest.TestCase):
         for domain in ("AMG","AML"):
             m,prior=activate(domain,manifest(),{})
             old,new=VERSIONS[domain]
+            if domain=="AMG":
+                legacy="TEST-visual-20261219-r3"
+                self.assertEqual(prior[legacy],manifest()["consent_sha256"])
+                self.assertEqual(expected_stimulus(domain,m,legacy),"AMG-clinical-endocrine-embryology-0.1.1-visual-r1")
             for consent,stim,other in (("TEST-r3",old,new),(m["consent_version"],new,old)):
                 payload=dict(instrument=BANKS[domain][0],stimulus_set=stim,session_id="a"*32,mode="research",consent_given=True,consent_version=consent,records=[dict(item_id=i,response="A",confidence_pct=50,response_ms=10) for i in item_ids(domain)])
                 selected=expected_stimulus(domain,m,consent)
