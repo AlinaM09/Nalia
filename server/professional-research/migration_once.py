@@ -256,6 +256,41 @@ def issue_bfkt_distribution_alias(dsn, config):
     print("NALIA_BFKT_ALIAS_VERIFIED "+json.dumps({"capacity":capacity,"issued":issued,"completed":completed,"remaining":capacity-issued,"test_rolled_back":True,"original_link_preserved":True}),flush=True)
 
 
+def issue_aml_distribution_alias(dsn, config):
+    """Add a replacement distribution link to the existing AML cohort only."""
+    import hashlib,secrets
+    digest=config.get("digest")
+    if config.get("domain")!="AML" or not isinstance(digest,str) or not re.fullmatch(r"[a-f0-9]{64}",digest):
+        raise RuntimeError("Invalid AML alias target")
+    with psycopg.connect(dsn,connect_timeout=15,options="-c statement_timeout=15000 -c lock_timeout=5000") as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research":
+            raise RuntimeError("Wrong database")
+        c.execute("SELECT pg_advisory_xact_lock(31841926)")
+        rows=c.execute("""SELECT id,capacity,state,expires_at>now(),
+           (SELECT count(*) FROM nalia_research.invitations i WHERE i.cohort_id=co.id),
+           (SELECT count(*) FROM nalia_research.responses r WHERE r.cohort_id=co.id)
+           FROM nalia_research.cohorts co WHERE domain='AML' FOR UPDATE""").fetchall()
+        if len(rows)!=1 or rows[0][1]!=30 or rows[0][2]!="open" or not rows[0][3] or rows[0][4]>=30:
+            raise RuntimeError("AML cohort not uniquely open with remaining protocol capacity")
+        cid,capacity,state,valid,issued,completed=rows[0]
+        if c.execute("SELECT count(*) FROM nalia_research.cohorts WHERE capability_digest=%s",(digest,)).fetchone()[0]:
+            raise RuntimeError("Alias collides with existing cohort")
+        c.execute("INSERT INTO nalia_research.cohort_access_aliases(alias_digest,domain,cohort_id) VALUES (%s,'AML',%s) ON CONFLICT(alias_digest) DO NOTHING",(digest,cid))
+        if c.execute("SELECT domain,cohort_id FROM nalia_research.cohort_access_aliases WHERE alias_digest=%s",(digest,)).fetchone()!=("AML",cid):
+            raise RuntimeError("Alias mismatch")
+        c.execute("SAVEPOINT invitation_check")
+        test=hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+        if c.execute("SELECT nalia_research.issue_invitation(%s,%s,%s,%s)",("AML",digest,test,"INTERNAL-ROLLBACK-CHECK")).fetchone()[0] is not True:
+            raise RuntimeError("AML alias invitation check failed")
+        if c.execute("SELECT cohort_id FROM nalia_research.invitations WHERE token_digest=%s",(test,)).fetchone()!=(cid,):
+            raise RuntimeError("Wrong cohort")
+        c.execute("ROLLBACK TO SAVEPOINT invitation_check")
+        c.execute("RELEASE SAVEPOINT invitation_check")
+        after=c.execute("SELECT (SELECT count(*) FROM nalia_research.invitations WHERE cohort_id=%s),(SELECT count(*) FROM nalia_research.responses WHERE cohort_id=%s)",(cid,cid)).fetchone()
+        if after!=(issued,completed): raise RuntimeError("AML data preservation failed")
+    print("NALIA_AML_ALIAS_VERIFIED "+json.dumps({"capacity":capacity,"issued":issued,"completed":completed,"remaining":capacity-issued,"test_rolled_back":True,"original_link_preserved":True}),flush=True)
+
+
 def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
@@ -265,7 +300,9 @@ def main():
         diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
         if diagnostic:
             config=json.loads(diagnostic)
-            if config.get("bfkt_distribution_alias") is True:
+            if config.get("aml_distribution_alias") is True:
+                issue_aml_distribution_alias(dsn,config)
+            elif config.get("bfkt_distribution_alias") is True:
                 issue_bfkt_distribution_alias(dsn,config)
             elif config.get("release_unsubmitted") is True:
                 release_unsubmitted_amg(dsn,config)
