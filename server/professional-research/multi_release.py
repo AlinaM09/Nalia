@@ -36,6 +36,9 @@ def extras():
 APPS={"AMF":amf_app,**extras()}
 def application(env,start):
     path=env.get("PATH_INFO","")
+    if path.startswith("/expert-ai/"):
+        from ai_disclosure import handle
+        return handle(env,start,path.split("/")[2].upper())
     for expert_domain in ("AMF","BFKT","AMG","AML"):
         prefix="/expert/"+expert_domain.lower()
         if path==prefix or path.startswith(prefix+"/"):
