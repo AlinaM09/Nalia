@@ -1,0 +1,53 @@
+name: NALIA collector and centralizer software inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-amg-aml-collector-candidate]
+    paths:
+      - '.github/workflows/nalia-production-software-audit.yml'
+      - 'server/professional-research/Dockerfile.collector'
+      - 'server/professional-research/Dockerfile.admin'
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [collector, admin]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build candidate without production secrets or deployment
+        run: docker build --file server/professional-research/Dockerfile.${{ matrix.component }} --tag nalia-audit:${{ matrix.component }} .
+      - name: Record installed versions and license metadata
+        run: |
+          mkdir -p audit
+          printf '%s\n' "$GITHUB_SHA" > audit/source-commit.txt
+          image=nalia-audit:${{ matrix.component }}
+          docker image inspect "$image" --format '{{.Id}}' > audit/image-id.txt
+          docker run --rm --entrypoint python "$image" -m pip inspect > audit/pip-inspect.json
+          docker run --rm --entrypoint python "$image" -m pip list --format=json > audit/pip-list.json
+          docker run --rm --entrypoint dpkg-query "$image" -W > audit/debian-packages.txt
+          docker run --rm --entrypoint python "$image" -c 'import importlib.metadata as m,json; print(json.dumps([{"name": d.metadata.get("Name"),"version":d.version,"license":d.metadata.get("License"),"spdx":d.metadata.get("License-Expression"),"license_files":d.metadata.get_all("License-File") or []} for d in m.distributions()],ensure_ascii=False,indent=2))' > audit/python-license-metadata.json
+          docker run --rm --entrypoint sh "$image" -c 'tar -czf - /usr/share/doc/*/copyright' > audit/debian-copyright.tar.gz
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: nalia-audit:${{ matrix.component }}
+          format: spdx-json
+          output-file: audit/container.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Verify evidence and checksums
+        run: |
+          python3 -c 'import json; d=json.load(open("audit/container.spdx.json")); assert d["spdxVersion"].startswith("SPDX-") and d["packages"]; print("SPDX_PACKAGES",len(d["packages"]))'
+          cd audit
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nalia-software-audit-${{ matrix.component }}
+          path: audit/
+          if-no-files-found: warn
