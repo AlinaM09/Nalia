@@ -119,12 +119,31 @@ def provision_reader(dsn,password):
             if any(c.execute("SELECT has_table_privilege(%s,%s,%s)",(name,"nalia_research."+view,p)).fetchone()[0] for p in ("INSERT","UPDATE","DELETE","TRUNCATE")):raise RuntimeError("Unexpected view write permission")
     print("NALIA_PRIVATE_READER_PROVISIONED readonly=true direct_table_access=false",flush=True)
 
+def diagnose_access(dsn, config):
+    # Private read-only diagnostic: no invite or response creation; never emit access digests.
+    domain=config.get("domain"); cap=config.get("digest")
+    if domain not in BANKS or not isinstance(cap,str) or not re.fullmatch(r"[a-f0-9]{64}",cap):
+        raise RuntimeError("Invalid diagnostic target")
+    with psycopg.connect(dsn,connect_timeout=15,options="-c default_transaction_read_only=on -c statement_timeout=10000") as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research": raise RuntimeError("Wrong database")
+        rows=c.execute("""SELECT c.capability_digest=%s AS matches,c.state,c.expires_at>now() AS valid,c.capacity,
+           (SELECT count(*) FROM nalia_research.invitations i WHERE i.cohort_id=c.id) AS issued,
+           (SELECT count(*) FROM nalia_research.invitations i WHERE i.cohort_id=c.id AND i.expires_at>now() AND NOT EXISTS(SELECT 1 FROM nalia_research.responses r WHERE r.invitation_id=i.id)) AS active_unanswered,
+           (SELECT count(*) FROM nalia_research.responses r WHERE r.cohort_id=c.id) AS complete
+           FROM nalia_research.cohorts c WHERE c.domain=%s ORDER BY c.id""",(cap,domain)).fetchall()
+    print("NALIA_ACCESS_DIAGNOSTIC "+json.dumps({"domain":domain,"cohorts":[dict(zip(("matches","state","valid","capacity","issued","active_unanswered","complete"),row)) for row in rows]}),flush=True)
+
 def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
     try:
         recruitment=os.environ.pop("NALIA_RECRUITMENT_CONFIG",None)
         reader_password=os.environ.pop("NALIA_READER_PASSWORD",None)
+        diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
+        if diagnostic:
+            diagnose_access(dsn,json.loads(diagnostic))
+            serve_health()
+            return
         if reader_password and recruitment: raise RuntimeError("Select exactly one task")
         if reader_password:
             provision_reader(dsn,reader_password)
