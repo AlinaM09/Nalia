@@ -51,6 +51,11 @@ def validate_manifest(m):
     overrides=m.get("stimulus_overrides",{})
     if not isinstance(overrides,dict) or any(d not in ("AML","BFKT") or v!=BANKS[d][1]+"-r1" for d,v in overrides.items()):
         raise ValueError("Invalid visual release override")
+    d=m.get("visual_upgrade_domain")
+    if d is not None:
+        from visual_upgrade import VERSIONS
+        if d not in VERSIONS or not m["consent_version"].endswith("-visual-20261219-r3"):
+            raise ValueError("Invalid visual upgrade configuration")
     return m
 
 def validate_payload(domain, p, consent_version, stimulus_override=None):
@@ -108,7 +113,8 @@ class Receiver:
         version=payload.get("consent_version") if isinstance(payload,dict) else None
         if not isinstance(version,str) or version not in self.consent_hashes:
             raise ValueError("Unknown consent version")
-        p=validate_payload(domain,payload,version,self.m.get("stimulus_overrides",{}).get(domain))
+        from visual_upgrade import expected_stimulus
+        p=validate_payload(domain,payload,version,expected_stimulus(domain,self.m,version))
         from psycopg.types.json import Jsonb
         checksum=digest(json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=False))
         with self.connect() as c:

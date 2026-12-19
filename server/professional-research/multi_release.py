@@ -19,14 +19,18 @@ def extras():
         b=(HERE/"shared_media"/e["id"]).read_bytes()
         if hashlib.sha256(b).hexdigest()!=e["sha256"]:raise RuntimeError("Visual integrity failure")
         media[src]=(e["id"],b,e["mime"])
+    from visual_upgrade import activate,load_assets
+    upgrade_rows,upgrade_media=load_assets(HERE)
+    media.update(upgrade_media)
     apps={}
     for domain,entry in cfg.items():
         if domain not in ("AMG","AML","BFKT"):raise RuntimeError("Unexpected additional domain")
         m=entry["manifest"];consent=entry["consent"]
         from consent_revision import revise_consent
         m,consent,prior=revise_consent(domain,m,consent)
+        m,prior=activate(domain,m,prior)
         receiver=Receiver(dsn,m,prior_consent_hashes=prior)
-        apps[domain]=build(m,consent,dsn,os.environ["NALIA_AMF_ORIGIN"],bank_root=HERE,receiver=receiver,domains=(domain,),media=load_media(),shared_media=media,visual_revisions=revisions)
+        apps[domain]=build(m,consent,dsn,os.environ["NALIA_AMF_ORIGIN"],bank_root=HERE,receiver=receiver,domains=(domain,),media=load_media(),shared_media=media,visual_revisions=revisions,visual_upgrade_rows=upgrade_rows)
     return apps
 
 APPS={"AMF":amf_app,**extras()}

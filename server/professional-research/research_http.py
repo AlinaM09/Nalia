@@ -215,7 +215,7 @@ def research_page(domain, consent, version, path):
     s=once(s,'records.findIndex(x=>x.response===null)','records.findIndex(x=>x.response===null||x.confidence_pct===null)')
     return s.encode("utf-8")
 
-def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None, visual_revisions=None):
+def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None, visual_revisions=None, visual_upgrade_rows=None):
     m=validate_manifest(manifest)
     if hashlib.sha256(consent.encode("utf-8")).hexdigest()!=m["consent_sha256"]:
         raise ValueError("Consent document digest mismatch")
@@ -255,6 +255,11 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains
         if override!=BANKS[domain][1]+"-r1":raise ValueError("Missing visual release version")
         if pages[domain].count(BANKS[domain][1].encode())!=1:raise ValueError("Version mismatch")
         pages[domain]=pages[domain].replace(BANKS[domain][1].encode(),override.encode())
+    if m.get("visual_upgrade_domain"):
+        from visual_upgrade import render_upgrade
+        d=m["visual_upgrade_domain"]
+        if d not in pages or visual_upgrade_rows is None:raise ValueError("Missing visual upgrade bank")
+        pages[d]=render_upgrade(pages[d],d,m,visual_upgrade_rows,shared_routes)
     r=receiver or Receiver(dsn,m)
     adapter=(HERE/"participant.js").read_bytes()
     lock=threading.Lock(); hits=[]
