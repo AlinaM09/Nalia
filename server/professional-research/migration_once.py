@@ -444,6 +444,58 @@ def issue_aml_distribution_alias(dsn, config):
     print("NALIA_AML_ALIAS_VERIFIED "+json.dumps({"capacity":capacity,"issued":issued,"completed":completed,"remaining":capacity-issued,"test_rolled_back":True,"original_link_preserved":True}),flush=True)
 
 
+
+def install_expert_review(dsn):
+    """Separate retrospective review store; only approved role grants, no student mutation."""
+    with psycopg.connect(dsn,connect_timeout=15,options="-c statement_timeout=15000 -c lock_timeout=5000") as c:
+        if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research":raise RuntimeError("Wrong database")
+        before=c.execute("SELECT count(*) FROM nalia_research.responses").fetchone()[0]
+        c.execute("""
+            CREATE SCHEMA IF NOT EXISTS nalia_expert;
+            REVOKE ALL ON SCHEMA nalia_expert FROM PUBLIC;
+            CREATE TABLE IF NOT EXISTS nalia_expert.reviews (
+              domain text NOT NULL CHECK(domain IN ('AMF','AMG','AML','BFKT')),
+              code text NOT NULL CHECK(code ~ '^[A-Za-z0-9_-]{1,40}$'),
+              checksum text NOT NULL CHECK(checksum ~ '^[a-f0-9]{64}$'),
+              received_at timestamptz NOT NULL DEFAULT now(),
+              payload jsonb NOT NULL,
+              PRIMARY KEY(domain,code)
+            );
+            REVOKE ALL ON TABLE nalia_expert.reviews FROM PUBLIC,nalia_research_writer,nalia_research_reader;
+            GRANT USAGE ON SCHEMA nalia_expert TO nalia_research_writer,nalia_research_reader;
+            GRANT SELECT ON TABLE nalia_expert.reviews TO nalia_research_reader;
+            CREATE OR REPLACE FUNCTION nalia_expert.is_submitted(d text, cd text)
+            RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
+              SELECT EXISTS(SELECT 1 FROM nalia_expert.reviews WHERE domain=d AND code=cd)
+            $$;
+            CREATE OR REPLACE FUNCTION nalia_expert.save_review(d text, cd text, ck text, p jsonb)
+            RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+            DECLARE old text;
+            BEGIN
+              IF d NOT IN ('AMF','AMG','AML','BFKT') OR cd !~ '^[A-Za-z0-9_-]{1,40}$' OR ck !~ '^[a-f0-9]{64}$'
+                OR p IS NULL OR octet_length(p::text)>100000 OR p->>'mode' IS DISTINCT FROM 'retrospective_expert_review'
+                OR p->>'domain' IS DISTINCT FROM d OR p->>'code' IS DISTINCT FROM cd OR p->'consent' IS DISTINCT FROM 'true'::jsonb
+                OR jsonb_typeof(p->'rows') IS DISTINCT FROM 'array' OR jsonb_array_length(p->'rows')<>10
+              THEN RETURN 'rejected'; END IF;
+              INSERT INTO nalia_expert.reviews(domain,code,checksum,payload) VALUES(d,cd,ck,p)
+                ON CONFLICT(domain,code) DO NOTHING;
+              IF FOUND THEN RETURN 'accepted'; END IF;
+              SELECT checksum INTO old FROM nalia_expert.reviews WHERE domain=d AND code=cd;
+              IF old=ck THEN RETURN 'duplicate'; END IF;
+              RETURN 'rejected';
+            END $$;
+            REVOKE ALL ON FUNCTION nalia_expert.is_submitted(text,text),nalia_expert.save_review(text,text,text,jsonb) FROM PUBLIC,nalia_research_reader;
+            GRANT EXECUTE ON FUNCTION nalia_expert.is_submitted(text,text),nalia_expert.save_review(text,text,text,jsonb) TO nalia_research_writer;
+        """)
+        if c.execute("SELECT count(*) FROM nalia_research.responses").fetchone()[0]!=before:
+            raise RuntimeError("Student response count changed")
+        if c.execute("SELECT has_table_privilege('nalia_research_writer','nalia_expert.reviews','SELECT')").fetchone()[0]:
+            raise RuntimeError("Unexpected writer read privilege")
+        if not c.execute("SELECT has_table_privilege('nalia_research_reader','nalia_expert.reviews','SELECT')").fetchone()[0]:
+            raise RuntimeError("Reader access missing")
+        count=c.execute("SELECT count(*) FROM nalia_expert.reviews").fetchone()[0]
+    print("NALIA_EXPERT_STORAGE_READY student_responses_preserved="+str(before)+" expert_reviews="+str(count),flush=True)
+
 def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
@@ -453,7 +505,9 @@ def main():
         diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
         if diagnostic:
             config=json.loads(diagnostic)
-            if config.get("aml_distribution_alias") is True:
+            if config.get("install_expert_review") is True:
+                install_expert_review(dsn)
+            elif config.get("aml_distribution_alias") is True:
                 issue_aml_distribution_alias(dsn,config)
             elif config.get("bfkt_distribution_alias") is True:
                 issue_bfkt_distribution_alias(dsn,config)
