@@ -180,6 +180,8 @@
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-caption{padding:14px 20px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-title{font:400 clamp(18px,2vw,24px)/1.2 Georgia,serif;color:#552934;margin:0}
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-desc{font:400 13px/1.5 system-ui,sans-serif;color:#654953;margin:4px 0 0}
+      #nalia-home-cover .nalia-neuro-source{display:inline-block;margin-top:3px;color:#79505b;font:11px/1.3 system-ui,sans-serif;text-decoration:underline}
+      #nalia-home-cover .nalia-neuro-source[hidden]{display:none!important}
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-control{display:flex;align-items:center;gap:9px}
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-pause{display:grid;place-items:center;width:34px;height:34px;min-width:34px;margin:0;padding:0;border:1px solid #b59779;border-radius:50%;background:#fffaf6b0;color:#79505b;font:15px/1 system-ui,sans-serif;cursor:pointer}
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-pause[hidden]{display:none!important}
@@ -231,20 +233,23 @@
     // Existing, locally hosted academic plates from the neurodevelopment atlas.
     // These are independent illustrative views across the lifespan, not a causal model.
     const scenes = [
-      ['neural-induction.png','Inducția neurală embrionară','Embryonic neural induction','Placa neurală și organizarea primordială a sistemului nervos central.','Neural plate and the initial organization of the central nervous system.'],
-      ['neuron-maturation.png','Diferențiere și maturare neuronală','Neuronal differentiation and maturation','Organizarea corpului neuronal, a axonilor și a arborizațiilor dendritice.','Organization of neuronal bodies, axons and dendritic arbors.'],
-      ['synaptic-network.png','Organizarea circuitelor neuronale','Organization of neural circuits','Conexiuni sinaptice și integrarea progresivă a semnalelor neuronale.','Synaptic connections and progressive integration of neuronal signaling.'],
-      ['nigrostriatal-comparison.png','Neurodegenerarea nigrostriatală','Nigrostriatal neurodegeneration','Comparație ilustrativă între circuitele normale și modificările asociate bolii Parkinson; nu reprezintă o evoluție inevitabilă.','Illustrative comparison of normal circuits and Parkinson-associated changes; not an inevitable progression.']
+      ['neurodevelopment/neural-induction.png','Inducția neurală embrionară','Embryonic neural induction','Placa neurală și organizarea primordială a sistemului nervos central.','Neural plate and the initial organization of the central nervous system.'],
+      ['neuro-atlas-ro/atlas-2.jpg','Formarea veziculelor cerebrale','Formation of brain vesicles','Tubul neural se diferențiază în regiunile din care se formează encefalul.','The neural tube differentiates into the regions that form the brain.','OpenStax · Anatomy and Physiology · CC BY 4.0','https://commons.wikimedia.org/wiki/File:1302_Brain_Vesicle_DevN.jpg'],
+      ['neuro-atlas-ro/ref-09-irm-fetal.webp','Dezvoltarea cerebrală intrauterină','Intrauterine brain development','Imagini IRM fetale în plan axial, sagital și coronal.','Fetal MRI in axial, sagittal and coronal planes.','Wang et al. (2022) · CC BY 4.0','https://doi.org/10.3389/fnins.2022.1027084'],
+      ['neurodevelopment/neuron-maturation.png','Diferențiere și maturare neuronală','Neuronal differentiation and maturation','Organizarea corpului neuronal, a axonilor și a arborizațiilor dendritice.','Organization of neuronal bodies, axons and dendritic arbors.'],
+      ['neurodevelopment/synaptic-network.png','Organizarea circuitelor neuronale','Organization of neural circuits','Conexiuni sinaptice și integrarea progresivă a semnalelor neuronale.','Synaptic connections and progressive integration of neuronal signaling.'],
+      ['neuro-atlas-ro/ref-03.png','Maturizarea creierului uman','Human brain maturation','De la perioada neonatală până în copilărie, imaginile IRM evidențiază schimbările de organizare cerebrală.','MRI from the neonatal period through childhood illustrates changes in brain organization.','NIH · Pediatric MRI · Public domain','https://commons.wikimedia.org/wiki/File:Human_brain_development_1wk-3mo-1yr-2yr-10yr-T1W-MRI.PNG'],
+      ['neurodevelopment/nigrostriatal-comparison.png','Neurodegenerarea nigrostriatală','Nigrostriatal neurodegeneration','Comparație ilustrativă între circuitele normale și modificările asociate bolii Parkinson; nu reprezintă o evoluție inevitabilă.','Illustrative comparison of normal circuits and Parkinson-associated changes; not an inevitable progression.']
     ];
     const preview = document.createElement('section');
     preview.className='nalia-neuro-preview';
     preview.setAttribute('aria-label','Neurodezvoltare și neurodegenerare');
-    preview.innerHTML='<div class="nalia-neuro-stage"></div><div class="nalia-neuro-caption"><div><h2 class="nalia-neuro-title"></h2><p class="nalia-neuro-desc"></p></div><div class="nalia-neuro-control"><div class="nalia-neuro-dots" aria-hidden="true"></div><button type="button" class="nalia-neuro-pause" aria-label="Pauză">Ⅱ</button></div></div>';
+    preview.innerHTML='<div class="nalia-neuro-stage"></div><div class="nalia-neuro-caption"><div><h2 class="nalia-neuro-title"></h2><p class="nalia-neuro-desc"></p><a class="nalia-neuro-source" target="_blank" rel="noopener noreferrer"></a></div><div class="nalia-neuro-control"><div class="nalia-neuro-dots" aria-hidden="true"></div><button type="button" class="nalia-neuro-pause" aria-label="Pauză">Ⅱ</button></div></div>';
     workspace.append(preview);
-    const stage = preview.querySelector('.nalia-neuro-stage'), previewTitle=preview.querySelector('.nalia-neuro-title'), previewDesc=preview.querySelector('.nalia-neuro-desc'), pause=preview.querySelector('.nalia-neuro-pause'), dots=preview.querySelector('.nalia-neuro-dots');
+    const stage = preview.querySelector('.nalia-neuro-stage'), previewTitle=preview.querySelector('.nalia-neuro-title'), previewDesc=preview.querySelector('.nalia-neuro-desc'), credit=preview.querySelector('.nalia-neuro-source'), pause=preview.querySelector('.nalia-neuro-pause'), dots=preview.querySelector('.nalia-neuro-dots');
     const figures=scenes.map(([asset,r,e],i)=>{
       const figure=document.createElement('figure'), img=document.createElement('img'), dot=document.createElement('span');
-      img.src='assets/neurodevelopment/'+asset;img.alt=r;img.decoding='async';if(i>0)img.loading='lazy';
+      img.src='assets/'+asset;img.alt=r;img.decoding='async';if(i>0)img.loading='lazy';
       figure.append(img);stage.append(figure);dot.className='nalia-neuro-dot';dots.append(dot);
       return figure;
     });
@@ -255,6 +260,9 @@
       preview.setAttribute('aria-label',romanian?'Neurodezvoltare și neurodegenerare':'Neurodevelopment and neurodegeneration');
       previewTitle.textContent=scenes[sceneIndex][romanian?1:2];
       previewDesc.textContent=scenes[sceneIndex][romanian?3:4];
+      credit.textContent=scenes[sceneIndex][5]||'';
+      credit.hidden=!scenes[sceneIndex][6];
+      if(!credit.hidden)credit.href=scenes[sceneIndex][6];else credit.removeAttribute('href');
       figures.forEach((f,i)=>{
         f.classList.toggle('current',i===sceneIndex);
         f.setAttribute('aria-hidden',String(i!==sceneIndex));
