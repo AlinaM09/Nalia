@@ -233,6 +233,11 @@ def concise_visual_captions(page, domain):
                 for j,v in enumerate(item["visuals"]):
                     original=v[1]
                     v[1]=titles[item["id"]][j]
+                    if domain=="AML" and v[0].endswith("-r3"):
+                        if item["id"]=="AML05" and j==1:v[1]="HIV, HBV și HCV – modele conceptuale, fără scară comparativă"
+                        elif item["id"]=="AML07" and j==0:v[1]="FSH – model molecular conceptual, subunitățile α și β"
+                        elif item["id"]=="AML02" and j==0:v[1]="Morfologia spermatozoizilor – simulare ilustrativă"
+                        elif item["id"]=="AML02" and j==1:v[1]="Traiectorii ilustrative ale spermatozoizilor – CASA"
                     if len(v)<3 or not v[2]:
                         v[1]+=" · Sursă: ilustrație AI (Nalia em)" if re.search(r"\bAI\b",original,re.I) else " · Sursă: arhiva NALIA"
                     if len(v)>3 and v[3]: v[3]=credit(v[3])

@@ -7,10 +7,10 @@ from pathlib import Path
 
 VERSIONS={
     "AMG":("AMG-clinical-endocrine-embryology-0.1.1","AMG-clinical-endocrine-embryology-0.1.1-visual-r2"),
-    "AML":("AML-laboratory-convergence-0.2.2-visual-r1","AML-laboratory-convergence-0.2.2-visual-r2"),
+    "AML":("AML-laboratory-convergence-0.2.2-visual-r1","AML-laboratory-convergence-0.2.2-visual-r3"),
     "BFKT":("BFKT-clinical-common-0.4.1-r1","BFKT-clinical-common-0.4.1-r2"),
 }
-EXPECTED_COUNTS={"AMG":5,"AML":10,"BFKT":1}
+EXPECTED_COUNTS={"AMG":5,"AML":11,"BFKT":1}
 
 def activate(domain, manifest, prior):
     if domain not in VERSIONS:
@@ -20,12 +20,12 @@ def activate(domain, manifest, prior):
     if not old.endswith("-r3"):
         raise ValueError("Unexpected consent baseline")
     previous_visual=old[:-3]+"-visual-20261219-r3"
-    version=old[:-3]+("-visual-20261219-r2-r3" if domain in ("AMG","BFKT") else "-visual-20261219-r3")
+    version=old[:-3]+("-visual-20261219-aml-r3" if domain=="AML" else "-visual-20261219-r2-r3" if domain in ("AMG","BFKT") else "-visual-20261219-r3")
     if len(version)>128:
         raise ValueError("Visual release consent identifier too long")
     # Same exact consent text/digest; invitation version distinguishes visual assets.
     prior={**prior,old:manifest["consent_sha256"]}
-    if domain=="AMG":prior[previous_visual]=manifest["consent_sha256"]
+    if domain in ("AMG","AML"):prior[previous_visual]=manifest["consent_sha256"]
     return {**manifest,"consent_version":version,"visual_upgrade_domain":domain}, prior
 
 def expected_stimulus(domain, manifest, consent_version):
@@ -33,6 +33,8 @@ def expected_stimulus(domain, manifest, consent_version):
     if manifest.get("visual_upgrade_domain")==domain:
         if consent_version==manifest["consent_version"]:
             return VERSIONS[domain][1]
+        if domain=="AML" and consent_version.endswith("-visual-20261219-r3"):
+            return "AML-laboratory-convergence-0.2.2-visual-r2"
         if domain=="AMG" and consent_version.endswith("-visual-20261219-r3"):
             return "AMG-clinical-endocrine-embryology-0.1.1-visual-r1"
         return VERSIONS[domain][0]
@@ -59,7 +61,7 @@ def load_assets(root):
     if counts!=EXPECTED_COUNTS:
         raise ValueError("Incomplete replacement visual manifest")
     # Keep archived r1 routes available to already-open AMG sessions.
-    archived=json.loads((root/"visual_upgrade_amg_r1.json").read_text())
+    archived=json.loads((root/"visual_upgrade_amg_r1.json").read_text())+json.loads((root/"visual_upgrade_aml_r2.json").read_text())
     for e in archived:
         b=(root/"visual_release_media"/e["file"]).read_bytes()
         if len(b)!=e["bytes"] or hashlib.sha256(b).hexdigest()!=e["sha256"]:

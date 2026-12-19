@@ -88,6 +88,10 @@ class VisualUpgrade(unittest.TestCase):
                 legacy="TEST-visual-20261219-r3"
                 self.assertEqual(prior[legacy],manifest()["consent_sha256"])
                 self.assertEqual(expected_stimulus(domain,m,legacy),"AMG-clinical-endocrine-embryology-0.1.1-visual-r1")
+            if domain=="AML":
+                legacy="TEST-visual-20261219-r3"
+                self.assertEqual(prior[legacy],manifest()["consent_sha256"])
+                self.assertEqual(expected_stimulus(domain,m,legacy),"AML-laboratory-convergence-0.2.2-visual-r2")
             for consent,stim,other in (("TEST-r3",old,new),(m["consent_version"],new,old)):
                 payload=dict(instrument=BANKS[domain][0],stimulus_set=stim,session_id="a"*32,mode="research",consent_given=True,consent_version=consent,records=[dict(item_id=i,response="A",confidence_pct=50,response_ms=10) for i in item_ids(domain)])
                 selected=expected_stimulus(domain,m,consent)
