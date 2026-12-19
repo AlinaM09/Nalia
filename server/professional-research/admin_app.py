@@ -208,7 +208,7 @@ def expert_reviews():
     try:
         with db_connection() as c:
             rows=c.execute("SELECT domain,code,received_at,payload FROM nalia_expert.reviews ORDER BY domain,received_at").fetchall()
-        body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews.json">Export JSON</a></p><section><h2>Evaluări retrospective de conținut</h2><p>Rezultate descriptive, fără estimarea acordului inter-evaluator când există un singur specialist per instrument.</p>'
+        body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews.json">Export JSON</a> · <a href="/ai-disclosures">Audit intern — declarații AI</a></p><section><h2>Evaluări retrospective de conținut</h2><p>Rezultate descriptive, fără estimarea acordului inter-evaluator când există un singur specialist per instrument.</p>'
         body+='<p>Evaluări finalizate: '+str(len(rows))+'</p>'
         for domain,code,received,p in rows:
             body+='<h3>'+esc(domain)+' · '+esc(code)+'</h3><p>'+esc(received)+' · '+esc(p.get("instrument"))+'</p><table><tr><th>Item</th><th>Variantă propusă</th><th>Ratinguri</th><th>Justificare</th><th>Sursă</th><th>Observații</th></tr>'
@@ -225,4 +225,27 @@ def expert_reviews_json():
         with db_connection() as c:
             rows=c.execute("SELECT domain,code,received_at,payload FROM nalia_expert.reviews ORDER BY domain,received_at").fetchall()
         return Response(json.dumps([{"domain":d,"code":code,"received_at":str(t),"payload":p} for d,code,t,p in rows],ensure_ascii=False),mimetype="application/json")
+    except Exception:return Response("Unavailable",status=503)
+
+
+@app.get("/ai-disclosures")
+def ai_disclosures():
+    if not auth():return redirect("/login")
+    body='<p><a href="/expert-reviews">Evaluări specialiști</a> · <a href="/ai-disclosures.json">Export confidențial JSON</a></p><section><h2>Audit intern — declarații retrospective privind AI</h2><p>Evaluări exploratorii. Declarații separate, fără modificarea răspunsurilor inițiale; acces rezervat cercetătorului autorizat.</p>'
+    try:
+        with db_connection() as c:
+            rows=c.execute("SELECT domain,code,revision,received_at,payload FROM nalia_expert.ai_disclosures ORDER BY domain,revision").fetchall()
+    except Exception:return page(body+'<p>Registrul declarațiilor nu este încă activat sau disponibil.</p></section>'),503
+    body+='<p>Declarații înregistrate: '+str(len(rows))+'</p>'
+    for d,code,rev,when,p in rows:
+        body+='<details><summary>'+esc(d)+' · '+esc(code)+' · revizia '+esc(rev)+' · '+esc(when)+'</summary><pre style="white-space:pre-wrap">'+esc(json.dumps(p,ensure_ascii=False,indent=2))+'</pre></details>'
+    return page(body+'</section>')
+
+@app.get("/ai-disclosures.json")
+def ai_disclosures_json():
+    if not auth():return "Access denied",403
+    try:
+        with db_connection() as c:
+            rows=c.execute("SELECT domain,code,revision,received_at,payload FROM nalia_expert.ai_disclosures ORDER BY domain,revision").fetchall()
+        return Response(json.dumps([{"domain":d,"code":code,"revision":rev,"received_at":str(t),"payload":p} for d,code,rev,t,p in rows],ensure_ascii=False),mimetype="application/json",headers={"Content-Disposition":"attachment; filename=NALIA-AI-disclosures.json"})
     except Exception:return Response("Unavailable",status=503)
