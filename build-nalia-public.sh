@@ -22,6 +22,8 @@ for record in NALIA-rights-reconciliation-2026-12-13.csv NALIA-rights-evidence-1
   cp "docs/$record" "$out/docs/"
   test -s "$out/docs/$record"
 done
+cp docs/NALIA-visual-release-2026-12-19.md docs/NALIA-visual-release-2026-12-19.json "$out/docs/"
+test -s "$out/docs/NALIA-visual-release-2026-12-19.json"
 cp data/nalia-pharmacology-panel.json "$out/data/"
 # Verify the canonical browser entry and production calculator, not the retired standalone page.
 test -s "$out/index.html"
