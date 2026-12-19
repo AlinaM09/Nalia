@@ -1,4 +1,4 @@
-/* NALIA Statistical Advisor 1.0 — methodological guidance, not automatic inference. */
+/* NALIA EM Statistical Advisor 1.0 — methodological guidance, not automatic inference. */
 const NaliaAdvisor=(()=>{
 "use strict";
 const version="NALIA-ADVISOR-1.0.0";
@@ -83,7 +83,7 @@ function mount(getContext){
  const F=(s,v)=>globalThis.NaliaLocale?.format(s,v,locale())??s.replace(/\{(\w+)\}/g,(_,k)=>String(v[k]));
  root.setAttribute("data-nalia-no-translate","");
  const add=(tag,p,t)=>{const e=document.createElement(tag);if(t!==undefined){e.textContent=T(t.trim())+(t.endsWith(" ")?" ":"");labels.set(e,t);}p.append(e);return e;};
- const h=add("h3",root,"NALIA Statistical Advisor");h.id="advisor-heading";
+ const h=add("h3",root,"NALIA EM Statistical Advisor");h.id="advisor-heading";
  add("p",root,"Alegeți metoda în funcție de întrebarea de cercetare. Recomandarea este orientativă și independentă de semnificația rezultatelor.");
  const grid=add("div",root);grid.className="advisor-grid";const fields={},wrappers={};
  function field(key,label,opts){const wrap=add("div",grid);wrappers[key]=wrap;const l=add("label",wrap,label);l.htmlFor="advisor-"+key;const s=add("select",wrap);s.id=l.htmlFor;fields[key]=s;for(const [v,t] of opts){const o=add("option",s,t);o.value=v;}s.addEventListener("change",()=>refresh());}

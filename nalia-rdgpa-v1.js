@@ -1,4 +1,4 @@
-/* NALIA GRI v0.1.1 + independent educational calculator. Legacy RDGPA survey retired 2026-12-11. */
+/* NALIA EM GRI v0.1.1 + independent educational calculator. Legacy RDGPA survey retired 2026-12-11. */
 (() => {
 "use strict";
 const calc=document.getElementById("rnIVFControls"), study=document.getElementById("naliaRDGPA");
@@ -283,10 +283,10 @@ function griDiagram(parent,values,labels){
  values.forEach((v,i)=>{const el=E("div",labels[i]+": "+v+"%",row);el.style.cssText="flex:1;min-width:100px;border:1px solid #aebfb5;background:#f1f7f3;border-radius:10px;padding:12px;text-align:center"});
 }
 function drawStudy(){
- study.replaceChildren();heading(study,"NALIA — evaluarea raționamentului genetic aplicat (GRI)","NALIA — Genetic reasoning assessment (GRI)");
+ study.replaceChildren();heading(study,"NALIA EM — evaluarea raționamentului genetic aplicat (GRI)","NALIA EM — Genetic reasoning assessment (GRI)");
  para(study,"DEMONSTRAȚIE LOCALĂ • GRI-0.1.3-demo • instrument nevalidat; nu este deschis pentru recrutare. Cazuri fictive. Fără date personale sau genetice; fără transmitere automată. Nu folosiți rezultatele pentru decizii clinice.","LOCAL DEMONSTRATION • GRI-0.1.3-demo • unvalidated; not open for recruitment. Fictional cases. No personal or genetic data; no automatic transfer. Not for clinical decisions.");
  if(griPhase==="intro"){
- const crsLink=E("a",t("NALIA Pharma / NALIA Embryo — simulări profesionale DEMO","NALIA Pharma / NALIA Embryo — professional simulations DEMO"),E("p",null,study));crsLink.href="crs.html";
+ const crsLink=E("a",t("NALIA EM Pharma / NALIA EM Embryo — simulări profesionale DEMO","NALIA EM Pharma / NALIA EM Embryo — professional simulations DEMO"),E("p",null,study));crsLink.href="crs.html";
  para(study,"14 sarcini obiective: 7 înainte, 7 după. Două brațe cu același conținut: text și explorare interactivă. Formele A/B sunt contrabalansate. Încrederea în fiecare răspuns și timpul scurs sunt înregistrate local; nu se oferă feedback înainte de final. Parcurgeți sesiunea fără ajutor extern și fără a părăsi modulul.","14 objective tasks: 7 before, 7 after. Two arms with identical content: text and interactive exploration. A/B forms counterbalanced. Confidence and elapsed time recorded locally; no feedback before completion. Complete the session without external assistance or leaving the module.");
  const label=E("label",t("Cohortă demonstrativă: ","Demo cohort: "),study),sel=E("select",null,label);
  for(const [v,a,b] of [["","Selectați","Select"],["G1","Cadre medicale","Healthcare professionals"],["G2","Persoane în formare medicală","Medical trainees"],["G3","Fără formare medicală","No medical training"]]){const o=E("option",t(a,b),sel);o.value=v}
@@ -334,7 +334,7 @@ function drawStudy(){
 if(Object.values(griForms).some(f=>f.length!==7||f.some(q=>q[2].length!==4||q[3]<0||q[3]>3))||griForms.A.some((q,i)=>q[4]!==griForms.B[i][4]))throw Error("GRI item bank self-check failed");
 const base={report:"confirmed",donor:"no",pgt:"no"};
 const checks=[[{...base,gene:"LRRK2",model:"one"},50],[{...base,gene:"SNCA",model:"grand"},25],[{...base,gene:"PRKN",model:"both"},25],[{...base,gene:"PINK1",model:"carrier"},50],[{...base,gene:"GBA1",model:"one"},50],[{...base,gene:"GBA1",model:"grand"},undefined],[{...base,gene:"PRKN",model:"one"},undefined],[{...base,gene:"LRRK2",model:"one",report:"vus"},undefined],[{...base,gene:"LRRK2",model:"one",donor:"yes"},undefined],[{...base,gene:"LRRK2",model:"one",pgt:"done"},undefined],[{...base,gene:"unknown",model:"one"},undefined]];
-if(checks.some(([v,p])=>evaluate(v).p!==p))throw Error("NALIA calculator self-test failed");
+if(checks.some(([v,p])=>evaluate(v).p!==p))throw Error("NALIA EM calculator self-test failed");
 window.naliaRDGPAInfo={version:GRI_VERSION,logicChecks:checks.length,itemCount:14,forms:2,mode:"demo"};
 drawCalc();drawStudy();let last=document.documentElement.lang;new MutationObserver(()=>{if(last!==document.documentElement.lang){last=document.documentElement.lang;drawCalc();drawStudy()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();

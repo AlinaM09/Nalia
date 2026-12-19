@@ -1,4 +1,4 @@
-/* NALIA localization batch: original scientific wording preserved. */
+/* NALIA EM localization batch: original scientific wording preserved. */
 Object.assign(window.rnTranslationBatch,{
   "Epigenetics": {
     "fr": "Épigénétique",
@@ -513,14 +513,14 @@ Object.assign(window.rnTranslationBatch,{
     "ja": "モジュールを検索",
     "de": "Module suchen"
   },
-  "About NALIA": {
-    "fr": "À propos de NALIA",
-    "tr": "NALIA hakkında",
-    "es": "Acerca de NALIA",
-    "ru": "О NALIA",
-    "zh": "关于NALIA",
-    "ja": "NALIAについて",
-    "de": "Über NALIA"
+  "About NALIA EM": {
+    "fr": "À propos de NALIA EM",
+    "tr": "NALIA EM hakkında",
+    "es": "Acerca de NALIA EM",
+    "ru": "О NALIA EM",
+    "zh": "关于NALIA EM",
+    "ja": "NALIA EMについて",
+    "de": "Über NALIA EM"
   },
   "No matching modules.": {
     "fr": "Aucun module correspondant.",
@@ -1394,13 +1394,13 @@ Object.assign(window.rnTranslationBatch,{
     "ja": "β-hCGは生化学的情報を提供し、超音波で妊娠の部位と発育を評価する。",
     "de": "β-hCG liefert biochemische Informationen; der Ultraschall beurteilt Lage und Entwicklung der Schwangerschaft."
   },
-  "All NALIA modules": {
-    "fr": "Tous les modules NALIA",
-    "tr": "Tüm NALIA modülleri",
-    "es": "Todos los módulos de NALIA",
-    "ru": "Все модули NALIA",
-    "zh": "NALIA全部模块",
-    "ja": "NALIAの全モジュール",
+  "All NALIA EM modules": {
+    "fr": "Tous les modules NALIA EM",
+    "tr": "Tüm NALIA EM modülleri",
+    "es": "Todos los módulos de NALIA EM",
+    "ru": "Все модули NALIA EM",
+    "zh": "NALIA EM全部模块",
+    "ja": "NALIA EMの全モジュール",
     "de": "Alle NALIA-Module"
   },
   "IVF and genetic probability in offspring": {
@@ -2372,7 +2372,7 @@ Object.assign(window.rnTranslationBatch,{
   }
 });
 
-/* NALIA localization batch: remaining explicit static data-en keys, 2026-12-12. */
+/* NALIA EM localization batch: remaining explicit static data-en keys, 2026-12-12. */
 Object.assign(window.rnTranslationBatch,{
   "Integrative Research Platform for Neuroscience, Assisted Reproductive Technology, Cellular Lineage and Genetic Inheritance through Computational Analytics.": {
     "fr": "Plateforme de recherche intégrative en neurosciences, assistance médicale à la procréation, lignées cellulaires et transmission génétique par l’analyse computationnelle.",
@@ -2383,14 +2383,14 @@ Object.assign(window.rnTranslationBatch,{
     "zh": "通过计算分析开展神经科学、辅助生殖技术、细胞谱系及遗传传递的综合研究平台。",
     "ja": "計算解析による神経科学、生殖補助医療、細胞系譜、遺伝的継承の統合研究プラットフォーム。"
   },
-  "NALIA Research Studio": {
-    "fr": "NALIA – Atelier de recherche",
-    "de": "NALIA – Forschungsstudio",
-    "es": "NALIA – Estudio de investigación",
-    "tr": "NALIA Araştırma Stüdyosu",
-    "ru": "Исследовательская студия NALIA",
-    "zh": "NALIA 研究工作室",
-    "ja": "NALIA 研究スタジオ"
+  "NALIA EM Research Studio": {
+    "fr": "NALIA EM – Atelier de recherche",
+    "de": "NALIA EM – Forschungsstudio",
+    "es": "NALIA EM – Estudio de investigación",
+    "tr": "NALIA EM Araştırma Stüdyosu",
+    "ru": "Исследовательская студия NALIA EM",
+    "zh": "NALIA EM 研究工作室",
+    "ja": "NALIA EM 研究スタジオ"
   },
   "Open the clinical atlas in a separate window": {
     "fr": "Ouvrir l’atlas clinique dans une fenêtre séparée",
@@ -2419,14 +2419,14 @@ Object.assign(window.rnTranslationBatch,{
     "zh": "遗传学、生育力与帕金森病易感性",
     "ja": "遺伝学、妊孕性、パーキンソン病への感受性"
   },
-  "Nalia is an interactive biomedical platform designed to explore the relationships between inheritance, genetic susceptibility to Parkinson disease, and reproductive medicine. By integrating probabilistic models of genetic transmission, clinical and molecular characteristics of the disease, and the physiological mechanisms of human reproduction, the platform facilitates understanding of genetic information and its implications for offspring, supporting informed reproductive decision-making.": {
-    "fr": "Nalia est une plateforme biomédicale interactive destinée à explorer les relations entre hérédité, susceptibilité génétique à la maladie de Parkinson et médecine de la reproduction. En intégrant des modèles probabilistes de transmission génétique, les caractéristiques cliniques et moléculaires de la maladie et les mécanismes physiologiques de la reproduction humaine, elle facilite la compréhension des informations génétiques et de leurs implications pour la descendance, afin d’éclairer les décisions reproductives.",
-    "de": "Nalia ist eine interaktive biomedizinische Plattform zur Erforschung der Zusammenhänge zwischen Vererbung, genetischer Anfälligkeit für die Parkinson-Krankheit und Reproduktionsmedizin. Durch die Integration probabilistischer Modelle genetischer Übertragung, klinischer und molekularer Krankheitsmerkmale sowie physiologischer Mechanismen der menschlichen Fortpflanzung erleichtert sie das Verständnis genetischer Informationen und ihrer Bedeutung für Nachkommen und unterstützt fundierte reproduktive Entscheidungen.",
-    "es": "Nalia es una plataforma biomédica interactiva diseñada para explorar las relaciones entre la herencia, la susceptibilidad genética a la enfermedad de Parkinson y la medicina reproductiva. Al integrar modelos probabilísticos de transmisión genética, características clínicas y moleculares de la enfermedad y mecanismos fisiológicos de la reproducción humana, facilita la comprensión de la información genética y sus implicaciones para la descendencia, apoyando la toma de decisiones reproductivas informadas.",
-    "tr": "Nalia, kalıtım, Parkinson hastalığına genetik yatkınlık ve üreme tıbbı arasındaki ilişkileri incelemek için tasarlanmış etkileşimli bir biyomedikal platformdur. Genetik aktarımın olasılıksal modellerini, hastalığın klinik ve moleküler özelliklerini ve insan üremesinin fizyolojik mekanizmalarını bütünleştirerek genetik bilgilerin ve bunların çocuklar açısından anlamının anlaşılmasını kolaylaştırır; bilinçli üreme kararlarını destekler.",
-    "ru": "Nalia — интерактивная биомедицинская платформа для изучения связей между наследственностью, генетической предрасположенностью к болезни Паркинсона и репродуктивной медициной. Объединяя вероятностные модели генетической передачи, клинические и молекулярные характеристики болезни и физиологические механизмы репродукции человека, платформа облегчает понимание генетической информации и её значения для потомства, способствуя информированным репродуктивным решениям.",
-    "zh": "Nalia 是一个交互式生物医学平台，旨在探索遗传、帕金森病遗传易感性与生殖医学之间的关系。平台整合遗传传递的概率模型、疾病的临床与分子特征以及人类生殖的生理机制，促进对遗传信息及其对子代意义的理解，支持知情的生殖决策。",
-    "ja": "Naliaは、遺伝、パーキンソン病への遺伝的感受性、生殖医療の相互関係を探究するための対話型生物医学プラットフォームです。遺伝的伝達の確率モデル、疾患の臨床的・分子的特徴、ヒト生殖の生理学的機構を統合することで、遺伝情報とその子孫への意味の理解を促し、十分な情報に基づく生殖に関する意思決定を支援します。"
+  "NALIA EM is an interactive biomedical platform designed to explore the relationships between inheritance, genetic susceptibility to Parkinson disease, and reproductive medicine. By integrating probabilistic models of genetic transmission, clinical and molecular characteristics of the disease, and the physiological mechanisms of human reproduction, the platform facilitates understanding of genetic information and its implications for offspring, supporting informed reproductive decision-making.": {
+    "fr": "NALIA EM est une plateforme biomédicale interactive destinée à explorer les relations entre hérédité, susceptibilité génétique à la maladie de Parkinson et médecine de la reproduction. En intégrant des modèles probabilistes de transmission génétique, les caractéristiques cliniques et moléculaires de la maladie et les mécanismes physiologiques de la reproduction humaine, elle facilite la compréhension des informations génétiques et de leurs implications pour la descendance, afin d’éclairer les décisions reproductives.",
+    "de": "NALIA EM ist eine interaktive biomedizinische Plattform zur Erforschung der Zusammenhänge zwischen Vererbung, genetischer Anfälligkeit für die Parkinson-Krankheit und Reproduktionsmedizin. Durch die Integration probabilistischer Modelle genetischer Übertragung, klinischer und molekularer Krankheitsmerkmale sowie physiologischer Mechanismen der menschlichen Fortpflanzung erleichtert sie das Verständnis genetischer Informationen und ihrer Bedeutung für Nachkommen und unterstützt fundierte reproduktive Entscheidungen.",
+    "es": "NALIA EM es una plataforma biomédica interactiva diseñada para explorar las relaciones entre la herencia, la susceptibilidad genética a la enfermedad de Parkinson y la medicina reproductiva. Al integrar modelos probabilísticos de transmisión genética, características clínicas y moleculares de la enfermedad y mecanismos fisiológicos de la reproducción humana, facilita la comprensión de la información genética y sus implicaciones para la descendencia, apoyando la toma de decisiones reproductivas informadas.",
+    "tr": "NALIA EM, kalıtım, Parkinson hastalığına genetik yatkınlık ve üreme tıbbı arasındaki ilişkileri incelemek için tasarlanmış etkileşimli bir biyomedikal platformdur. Genetik aktarımın olasılıksal modellerini, hastalığın klinik ve moleküler özelliklerini ve insan üremesinin fizyolojik mekanizmalarını bütünleştirerek genetik bilgilerin ve bunların çocuklar açısından anlamının anlaşılmasını kolaylaştırır; bilinçli üreme kararlarını destekler.",
+    "ru": "NALIA EM — интерактивная биомедицинская платформа для изучения связей между наследственностью, генетической предрасположенностью к болезни Паркинсона и репродуктивной медициной. Объединяя вероятностные модели генетической передачи, клинические и молекулярные характеристики болезни и физиологические механизмы репродукции человека, платформа облегчает понимание генетической информации и её значения для потомства, способствуя информированным репродуктивным решениям.",
+    "zh": "NALIA EM 是一个交互式生物医学平台，旨在探索遗传、帕金森病遗传易感性与生殖医学之间的关系。平台整合遗传传递的概率模型、疾病的临床与分子特征以及人类生殖的生理机制，促进对遗传信息及其对子代意义的理解，支持知情的生殖决策。",
+    "ja": "NALIA EMは、遺伝、パーキンソン病への遺伝的感受性、生殖医療の相互関係を探究するための対話型生物医学プラットフォームです。遺伝的伝達の確率モデル、疾患の臨床的・分子的特徴、ヒト生殖の生理学的機構を統合することで、遺伝情報とその子孫への意味の理解を促し、十分な情報に基づく生殖に関する意思決定を支援します。"
   },
   "Educational sequence of an IVF pathway, with illustrative imagery. Preimplantation genetic testing, cryopreservation and transfer timing depend on indication and protocol.": {
     "fr": "Séquence pédagogique d’un parcours de FIV, accompagnée d’images illustratives. Le test génétique préimplantatoire, la cryoconservation et le moment du transfert dépendent de l’indication et du protocole.",
@@ -2709,7 +2709,7 @@ Object.assign(window.rnTranslationBatch,{
   }
 });
 
-Object.assign(window.rnTranslationBatch,{"NALIA Research Laboratory":{"fr":"Laboratoire de recherche NALIA","de":"NALIA-Forschungslabor","es":"Laboratorio de investigación NALIA","tr":"NALIA Araştırma Laboratuvarı","ru":"Исследовательская лаборатория NALIA","zh":"NALIA研究实验室","ja":"NALIA研究ラボ"}});
+Object.assign(window.rnTranslationBatch,{"NALIA EM Research Laboratory":{"fr":"Laboratoire de recherche NALIA EM","de":"NALIA-Forschungslabor","es":"Laboratorio de investigación NALIA EM","tr":"NALIA EM Araştırma Laboratuvarı","ru":"Исследовательская лаборатория NALIA EM","zh":"NALIA EM研究实验室","ja":"NALIA EM研究ラボ"}});
 
 // Localization additions for current navigation and scientific headings (language review pending).
 Object.assign(window.rnTranslationBatch,{

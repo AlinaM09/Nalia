@@ -1,4 +1,4 @@
-/* NALIA — shared, gold top-bar home navigation. */
+/* NALIA EM — shared, gold top-bar home navigation. */
 (() => {
   'use strict';
   const destination = new URL('index.html', document.currentScript.src).href;
@@ -53,7 +53,7 @@
     bar.id = 'nalia-home-topbar';
     const brand = document.createElement('span');
     brand.className = 'nalia-home-brand';
-    brand.textContent = 'NALIA';
+    brand.textContent = 'NALIA EM';
     const link = document.createElement('a');
     link.id = 'nalia-global-home';
     link.href = destination;
