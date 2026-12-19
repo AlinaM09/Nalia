@@ -160,7 +160,7 @@
       body.rn-home #nalia-home-cover .nalia-quick{display:none!important}
       body.rn-home #nalia-home-cover .nalia-home-composition{justify-content:flex-start;padding-top:clamp(22px,3.8vh,44px);padding-bottom:40px}
       body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(43vw,500px);margin-bottom:10px;mix-blend-mode:darken!important}
-      body.rn-home #nalia-home-cover .nalia-home-title{width:min(740px,94%);max-width:740px;font-size:clamp(16px,1.35vw,20px);line-height:1.45;text-wrap:pretty}
+      body.rn-home #nalia-home-cover .nalia-home-title{width:min(740px,94%);max-width:740px;font-size:clamp(15px,1.24vw,18px);line-height:1.48;text-wrap:pretty}
       #nalia-home-cover .nalia-workspace{display:grid;grid-template-columns:minmax(245px,300px) minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,42px);width:min(94%,1220px);margin:clamp(24px,4vh,42px) auto 0;text-align:left}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;max-width:none;margin:0;padding:0}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{display:grid;grid-template-columns:88px minmax(0,1fr) 22px;gap:12px;align-items:center;justify-items:start;min-height:84px;padding:10px 12px;border-radius:12px;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;text-align:left}
@@ -169,6 +169,28 @@
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-arrow{width:22px;height:22px;transition:transform .22s ease}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button[aria-expanded=true]{background:linear-gradient(145deg,#fff9f3,#efd5dc)!important;border-color:#a67a43;box-shadow:0 5px 16px #77515c20}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button[aria-expanded=true] .nalia-card-arrow{background:#e8cdd3;transform:rotate(90deg)}
+
+      #nalia-home-cover .nalia-neuro-preview{grid-column:2;grid-row:1;min-width:0;align-self:start;position:relative;overflow:hidden;border:1px solid #d5beb16b;border-radius:20px;background:linear-gradient(145deg,#fff9f3c9,#f2dce28c);box-shadow:0 12px 40px #6f404916;isolation:isolate;animation:nalia-neuro-enter .45s ease both}
+      #nalia-home-cover .nalia-neuro-preview[hidden]{display:none!important}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-stage{position:relative;height:clamp(225px,25vw,335px);overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#fff9f5d9,#eac4ce40 72%,transparent);border-bottom:1px solid #c9ab9d55}
+      #nalia-home-cover .nalia-neuro-preview figure{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px 16px;box-sizing:border-box;opacity:0;transition:opacity 1.15s ease;pointer-events:none}
+      #nalia-home-cover .nalia-neuro-preview figure.current{opacity:1;z-index:1}
+      #nalia-home-cover .nalia-neuro-preview figure img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;max-width:none;max-height:none;mix-blend-mode:multiply;border-radius:10px;transform:scale(1.015);transition:transform 6s ease-out}
+      #nalia-home-cover .nalia-neuro-preview figure.current img{transform:scale(1)}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-caption{padding:14px 20px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-title{font:400 clamp(18px,2vw,24px)/1.2 Georgia,serif;color:#552934;margin:0}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-desc{font:400 13px/1.5 system-ui,sans-serif;color:#654953;margin:4px 0 0}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-control{display:flex;align-items:center;gap:9px}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-pause{display:grid;place-items:center;width:34px;height:34px;min-width:34px;margin:0;padding:0;border:1px solid #b59779;border-radius:50%;background:#fffaf6b0;color:#79505b;font:15px/1 system-ui,sans-serif;cursor:pointer}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-pause[hidden]{display:none!important}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-pause:focus-visible{outline:2px solid #9a6b55;outline-offset:3px}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-dots{display:flex;gap:5px;align-items:center}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-dot{width:7px;height:7px;border-radius:8px;background:#d6b8bf;transition:background .3s ease,width .3s ease}
+      #nalia-home-cover .nalia-neuro-preview .nalia-neuro-dot.current{width:19px;background:#9c7353}
+      #nalia-category-panel{grid-column:2;grid-row:1}
+      @keyframes nalia-neuro-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+      @media(max-width:600px){#nalia-home-cover .nalia-neuro-preview,#nalia-category-panel{grid-column:1;grid-row:2}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-stage{height:clamp(190px,53vw,285px)}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-caption{padding:12px 14px;gap:6px 12px}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-control{gap:7px}}
+      @media(prefers-reduced-motion:reduce){#nalia-home-cover .nalia-neuro-preview,#nalia-home-cover .nalia-neuro-preview figure,#nalia-home-cover .nalia-neuro-preview figure img{animation:none!important;transition:none!important;transform:none!important}}
       #nalia-category-panel{min-width:0;background:#fffaf6f7;border:1px solid #d5beb1;border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 14px 44px #482a3426;opacity:0;transform:translateY(7px);transition:opacity .22s ease,transform .22s ease}
       #nalia-category-panel[hidden]{display:none!important}
       #nalia-category-panel.is-open{opacity:1;transform:translateY(0)}
@@ -205,6 +227,59 @@
     panel.setAttribute('role','region');
     panel.setAttribute('aria-labelledby','nalia-panel-title');
     panel.innerHTML = '<div class="nalia-panel-top"><h2 id="nalia-panel-title" tabindex="-1"></h2><button class="nalia-panel-close" type="button" aria-label="Închide">×</button></div><div class="nalia-panel-pages"></div>';
+
+    // Existing, locally hosted academic plates from the neurodevelopment atlas.
+    // These are independent illustrative views across the lifespan, not a causal model.
+    const scenes = [
+      ['neural-induction.png','Inducția neurală embrionară','Embryonic neural induction','Placa neurală și organizarea primordială a sistemului nervos central.','Neural plate and the initial organization of the central nervous system.'],
+      ['neuron-maturation.png','Diferențiere și maturare neuronală','Neuronal differentiation and maturation','Organizarea corpului neuronal, a axonilor și a arborizațiilor dendritice.','Organization of neuronal bodies, axons and dendritic arbors.'],
+      ['synaptic-network.png','Organizarea circuitelor neuronale','Organization of neural circuits','Conexiuni sinaptice și integrarea progresivă a semnalelor neuronale.','Synaptic connections and progressive integration of neuronal signaling.'],
+      ['nigrostriatal-comparison.png','Neurodegenerarea nigrostriatală','Nigrostriatal neurodegeneration','Comparație ilustrativă între circuitele normale și modificările asociate bolii Parkinson; nu reprezintă o evoluție inevitabilă.','Illustrative comparison of normal circuits and Parkinson-associated changes; not an inevitable progression.']
+    ];
+    const preview = document.createElement('section');
+    preview.className='nalia-neuro-preview';
+    preview.setAttribute('aria-label','Neurodezvoltare și neurodegenerare');
+    preview.innerHTML='<div class="nalia-neuro-stage"></div><div class="nalia-neuro-caption"><div><h2 class="nalia-neuro-title"></h2><p class="nalia-neuro-desc"></p></div><div class="nalia-neuro-control"><div class="nalia-neuro-dots" aria-hidden="true"></div><button type="button" class="nalia-neuro-pause" aria-label="Pauză">Ⅱ</button></div></div>';
+    workspace.append(preview);
+    const stage = preview.querySelector('.nalia-neuro-stage'), previewTitle=preview.querySelector('.nalia-neuro-title'), previewDesc=preview.querySelector('.nalia-neuro-desc'), pause=preview.querySelector('.nalia-neuro-pause'), dots=preview.querySelector('.nalia-neuro-dots');
+    const figures=scenes.map(([asset,r,e],i)=>{
+      const figure=document.createElement('figure'), img=document.createElement('img'), dot=document.createElement('span');
+      img.src='assets/neurodevelopment/'+asset;img.alt=r;img.decoding='async';if(i>0)img.loading='lazy';
+      figure.append(img);stage.append(figure);dot.className='nalia-neuro-dot';dots.append(dot);
+      return figure;
+    });
+    let sceneIndex=0,sceneTimer=null,userPaused=false;
+    const motionPref=window.matchMedia('(prefers-reduced-motion: reduce)');
+    function updatePreview(){
+      const romanian=document.documentElement.lang==='ro';
+      preview.setAttribute('aria-label',romanian?'Neurodezvoltare și neurodegenerare':'Neurodevelopment and neurodegeneration');
+      previewTitle.textContent=scenes[sceneIndex][romanian?1:2];
+      previewDesc.textContent=scenes[sceneIndex][romanian?3:4];
+      figures.forEach((f,i)=>{
+        f.classList.toggle('current',i===sceneIndex);
+        f.setAttribute('aria-hidden',String(i!==sceneIndex));
+        f.querySelector('img').alt=scenes[i][romanian?1:2];
+        dots.children[i].classList.toggle('current',i===sceneIndex);
+      });
+      const stopped=userPaused||motionPref.matches;
+      pause.textContent=stopped?'▶':'Ⅱ';
+      pause.setAttribute('aria-label',romanian?(stopped?'Redă animația':'Pune animația pe pauză'):(stopped?'Play animation':'Pause animation'));
+      pause.setAttribute('aria-pressed',String(stopped));
+      pause.hidden=motionPref.matches;
+    }
+    function syncPreview(){
+      clearInterval(sceneTimer);sceneTimer=null;
+      updatePreview();
+      if(!preview.hidden && !userPaused && !motionPref.matches && !document.hidden && document.body.classList.contains('rn-home')){
+        sceneTimer=setInterval(()=>{sceneIndex=(sceneIndex+1)%scenes.length;updatePreview()},6200);
+      }
+    }
+    pause.addEventListener('click',()=>{userPaused=!userPaused;syncPreview()});
+    motionPref.addEventListener?.('change',syncPreview);
+    document.addEventListener('visibilitychange',syncPreview);
+    function showPreview(){preview.hidden=false;syncPreview()}
+    function hidePreview(){preview.hidden=true;syncPreview()}
+    updatePreview();
     workspace.append(panel);
     const heading = panel.querySelector('h2'), pages = panel.querySelector('.nalia-panel-pages'), close = panel.querySelector('button');
     const buttons = Array.from(cards.querySelectorAll('button'));
@@ -217,6 +292,7 @@
     function render() {
       cards.setAttribute('aria-label',local('Categorii Nalia em','Nalia em categories'));
       close.setAttribute('aria-label',local('Închide panoul','Close panel'));
+      updatePreview();
       if (!active) return;
       heading.textContent = active.querySelector('.nalia-card-label')?.textContent || '';
       pages.replaceChildren();
@@ -240,14 +316,15 @@
       panel.classList.remove('is-open');
       panel.inert = true;
       clearTimeout(timer);
-      if (reduced()) panel.hidden = true;
-      else timer = setTimeout(()=>{if(!active) panel.hidden=true},230);
+      if (reduced()) {panel.hidden = true;showPreview()}
+      else timer = setTimeout(()=>{if(!active){panel.hidden=true;showPreview()}},230);
       if (restore) previous?.focus({preventScroll:true});
     }
     function open(b) {
       if (active===b) {hide();return}
       clearTimeout(timer);
       active=b;
+      hidePreview();
       buttons.forEach(x=>x.setAttribute('aria-expanded',String(x===b)));
       render();
       panel.hidden=false;panel.inert=false;
@@ -265,9 +342,9 @@
     close.addEventListener('click',()=>hide());
     document.addEventListener('keydown',e=>{if(e.key==='Escape' && active && document.getElementById('nalia-cover-dialog')?.hidden!==false)hide()});
     root.querySelectorAll('[data-nalia-action="top"]').forEach(b=>b.addEventListener('click',()=>hide(false)));
-    new MutationObserver(()=>{if(!document.body.classList.contains('rn-home'))hide(false)}).observe(document.body,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(()=>{if(!document.body.classList.contains('rn-home'))hide(false);syncPreview()}).observe(document.body,{attributes:true,attributeFilter:['class']});
     new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-    render();
+    render();syncPreview();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
