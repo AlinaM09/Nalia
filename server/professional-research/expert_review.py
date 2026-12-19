@@ -1,4 +1,4 @@
-"""Retrospective AMF and BFKT expert reviews; no student records are read or written."""
+"""Retrospective AMF, BFKT and AMG expert reviews; no student records are read or written."""
 import hashlib, hmac, json, os, re, threading, time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -23,6 +23,14 @@ def live_page(app,domain):
     return b
 def bank(app,domain="AMF"):
     b=live_page(app,domain)
+    if domain=="AMG":
+        m=re.search(r'<script type="application/json" id="bank">(.*?)</script>',b,re.S)
+        v=re.search(r"const version='([^']+)'",b)
+        if not m or not v:raise RuntimeError("AMG bank missing")
+        rows=json.loads(m[1])
+        if [row["id"] for row in rows]!=["AMG%02d"%i for i in range(1,11)]:raise RuntimeError("AMG bank mismatch")
+        items=[dict(id=row["id"],title=row["title"],context=row["context"],question=row["question"],options=row["options"],visuals=row["visuals"],extra=row["extra"],images=[]) for row in rows]
+        return {"instrument":v[1],"bank_hash":digest(json.dumps({"items":items,"visual_sha256":digest(amg_visual(b))},ensure_ascii=False,sort_keys=True,separators=(",",":"))),"items":items}
     if domain=="BFKT":
         m=re.search(r'const version="([^"]+)",items=(\[\[.*?\]\]);',b,re.S)
         if not m:raise RuntimeError("BFKT bank missing")
@@ -45,8 +53,20 @@ def bfkt_visual(page):
     old='function drawVisual(id){const host=$("signals");'
     if visual.count(old)!=1:raise RuntimeError("BFKT visual renderer mismatch")
     return visual.replace(old,"function drawVisual(id,host){",1)
+def amg_visual(page):
+    first=page.index("function caption(")
+    last=page.index("function render(",first)
+    visual=page[first:last]
+    old="function visuals(item){const host=$('visuals');"
+    if visual.count(old)!=1:raise RuntimeError("AMG visual renderer mismatch")
+    return visual.replace(old,"function visuals(item,host){",1)
 def expert_html(app,domain):
     body=Path(__file__).with_name("expert_amf.html").read_text()
+    if domain=="AMG":
+        body=body.replace("AMF","AMG").replace("Farmacie ·","Obstetrică-ginecologie ·").replace("Farmacist","Medic specialist obstetrică-ginecologie").replace("raționament farmacologic","raționament clinic, endocrinologic și reproductiv").replace("/expert/amf/","/expert/amg/")
+        body=body.replace('imgs.className="images";','imgs.className="amg-visual";visuals(item,imgs);')
+        body=body.replace("</style>",".amg-visual figure{margin:12px 0}.amg-visual svg,.amg-visual img{max-width:100%;height:auto}.amg-visual table{border-collapse:collapse;width:100%}.amg-visual td,.amg-visual th{border:1px solid #ccc;padding:6px}.amg-visual .figgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.amg-visual img{display:block;width:100%;object-fit:contain}</style>")
+        body=body.replace('"use strict";','"use strict";\n'+amg_visual(live_page(app,domain)),1)
     if domain=="BFKT":
         body=body.replace("AMF","BFKT").replace("Farmacie ·","Kinetoterapie ·").replace("Farmacist","Kinetoterapeut").replace("raționament farmacologic","raționament clinico-funcțional integrativ").replace("/expert/amf/","/expert/bfkt/")
         body=body.replace("imgs.className=\"images\";","imgs.className=\"bfkt-visual\";drawVisual(item.visual,imgs);")
@@ -62,7 +82,7 @@ def handle(env,start,amf_app,domain="AMF"):
     if not HOST or env.get("HTTP_HOST")!=HOST:return out("403 Forbidden",{"error":"Access unavailable"})
     path=env.get("PATH_INFO")
     prefix="/expert/"+domain.lower()
-    if domain not in ("AMF","BFKT"):return out("404 Not Found",{"error":"Not found"})
+    if domain not in ("AMF","BFKT","AMG"):return out("404 Not Found",{"error":"Not found"})
     if path==prefix and env.get("REQUEST_METHOD")=="GET":
         return out("200 OK",expert_html(amf_app,domain),"text/html; charset=utf-8")
     if path not in (prefix+"/access",prefix+"/submit") or env.get("REQUEST_METHOD")!="POST":return out("404 Not Found",{"error":"Not found"})
