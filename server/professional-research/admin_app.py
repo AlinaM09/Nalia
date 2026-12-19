@@ -79,7 +79,7 @@ def headers(r):
 def esc(x):return html.escape(str(x),quote=True)
 def fmt(x):return "—" if x is None else f"{x:.2f}" if isinstance(x,float) else str(x)
 def page(body,refresh=False):
-    return '<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+('<meta http-equiv="refresh" content="30">' if refresh else '')+'<title>NALIA — Centralizator privat</title><style>body{font:16px/1.5 "Times New Roman",serif;color:#332c29;background:#fcfaf6;max-width:1180px;margin:36px auto;padding:20px}h1,h2,h3{font-family:Georgia,serif;color:#856023}section{background:white;border:1px solid #e4d8c6;margin:20px 0;padding:18px;border-radius:12px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px;border-bottom:1px solid #e8dfd1;white-space:nowrap}a{color:#76551e}a.button{display:inline-block;background:#856023;color:white;padding:10px 18px;border-radius:6px;text-decoration:none}.muted{color:#6e6458}.grid{display:flex;flex-wrap:wrap;gap:12px}.metric{border:1px solid #e4d8c6;padding:14px;min-width:120px;border-radius:9px}.metric strong{display:block;font-size:26px}details{margin:12px 0}summary{cursor:pointer}form{display:inline}button,input{font:inherit;padding:9px;border-radius:6px;border:1px solid #d6c6b0}button{background:#856023;color:white;cursor:pointer}input{width:min(340px,90%)}</style></head><body><h1>NALIA — Centralizator privat</h1>'+body+'</body></html>'
+    return '<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+('<meta http-equiv="refresh" content="30">' if refresh else '')+'<title>NALIA EM — Centralizator privat</title><style>body{font:16px/1.5 "Times New Roman",serif;color:#332c29;background:#fcfaf6;max-width:1180px;margin:36px auto;padding:20px}h1,h2,h3{font-family:Georgia,serif;color:#856023}section{background:white;border:1px solid #e4d8c6;margin:20px 0;padding:18px;border-radius:12px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px;border-bottom:1px solid #e8dfd1;white-space:nowrap}a{color:#76551e}a.button{display:inline-block;background:#856023;color:white;padding:10px 18px;border-radius:6px;text-decoration:none}.muted{color:#6e6458}.grid{display:flex;flex-wrap:wrap;gap:12px}.metric{border:1px solid #e4d8c6;padding:14px;min-width:120px;border-radius:9px}.metric strong{display:block;font-size:26px}details{margin:12px 0}summary{cursor:pointer}form{display:inline}button,input{font:inherit;padding:9px;border-radius:6px;border:1px solid #d6c6b0}button{background:#856023;color:white;cursor:pointer}input{width:min(340px,90%)}</style></head><body><h1>NALIA EM — Centralizator privat</h1>'+body+'</body></html>'
 @app.get("/healthz")
 def health():
     return "ok"
@@ -124,7 +124,7 @@ def index():
     try: rows=db_rows(); data=analyze(rows,keys)
     except Exception:return page("<p>Citirea datelor este temporar indisponibilă.</p>"),503
     counts={d:sum(g["n"] for g in data if g["domain"]==d) for d in BANKS}
-    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a href="/expert-reviews">Evaluări independente specialiști</a> · <a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a> · <a href="/advanced.json">Analize avansate JSON</a> · <a href="/tests.csv">Tabelul tuturor testelor CSV</a> · <a href="/report">Raport științific complet</a></p>'
+    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a href="/expert-reviews">Evaluări independente specialiști</a> · <a href="/integrity-compliance">Integritate și conformitate</a> · <a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a> · <a href="/advanced.json">Analize avansate JSON</a> · <a href="/tests.csv">Tabelul tuturor testelor CSV</a> · <a href="/report">Raport științific complet</a></p>'
     if not keys:body+='<section><strong>Barem de scorare neactivat.</strong> Frecvențele, procentele, încrederea și timpii sunt calculați; corectitudinea și psihometria necesită barem aprobat.</section>'
     for g in data:
         body+=f'<section><h2>{esc(g["domain"])} · {g["n"]} sesiuni</h2><p class="muted">{esc(g["instrument"])} / {esc(g["stimulus_set"])}</p><p>Durata totală mediană: {fmt(g["duration_s"]["median"])} s · Încredere mediană: {fmt(g["confidence"]["median"])}%</p>'
@@ -208,7 +208,7 @@ def expert_reviews():
     try:
         with db_connection() as c:
             rows=c.execute("SELECT domain,code,received_at,payload FROM nalia_expert.reviews ORDER BY domain,received_at").fetchall()
-        body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews.json">Export JSON</a> · <a href="/ai-disclosures">Audit intern — declarații AI</a></p><section><h2>Evaluări retrospective de conținut</h2><p>Rezultate descriptive, fără estimarea acordului inter-evaluator când există un singur specialist per instrument.</p>'
+        body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews.json">Export JSON</a> · <a href="/integrity-compliance">Integritate și conformitate</a></p><section><h2>Evaluări retrospective de conținut</h2><p>Rezultate descriptive, fără estimarea acordului inter-evaluator când există un singur specialist per instrument.</p>'
         body+='<p>Evaluări finalizate: '+str(len(rows))+'</p>'
         for domain,code,received,p in rows:
             body+='<h3>'+esc(domain)+' · '+esc(code)+'</h3><p>'+esc(received)+' · '+esc(p.get("instrument"))+'</p><table><tr><th>Item</th><th>Variantă propusă</th><th>Ratinguri</th><th>Justificare</th><th>Sursă</th><th>Observații</th></tr>'
@@ -228,19 +228,22 @@ def expert_reviews_json():
     except Exception:return Response("Unavailable",status=503)
 
 
+@app.get("/integrity-compliance")
 @app.get("/ai-disclosures")
 def ai_disclosures():
     if not auth():return redirect("/login")
-    body='<p><a href="/expert-reviews">Evaluări specialiști</a> · <a href="/ai-disclosures.json">Export confidențial JSON</a></p><section><h2>Audit intern — declarații retrospective privind AI</h2><p>Evaluări exploratorii. Declarații separate, fără modificarea răspunsurilor inițiale; acces rezervat cercetătorului autorizat.</p>'
+    body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews">Evaluări specialiști</a> · <a href="/integrity-compliance/disclosures.json">Export confidențial JSON</a></p><section><h2>Integritate și conformitate</h2><p>Registru privat, accesibil exclusiv titularului autorizat NALIA EM prin autentificare cu parolă și cod temporar. Evaluări exploratorii; declarațiile retrospective privind utilizarea AI se păstrează separat, cu data înregistrării și revizia, fără modificarea evaluărilor inițiale.</p><h3>Declarații individuale privind utilizarea AI</h3>'
     try:
         with db_connection() as c:
             rows=c.execute("SELECT domain,code,revision,received_at,payload FROM nalia_expert.ai_disclosures ORDER BY domain,revision").fetchall()
     except Exception:return page(body+'<p>Registrul declarațiilor nu este încă activat sau disponibil.</p></section>'),503
-    body+='<p>Declarații înregistrate: '+str(len(rows))+'</p>'
+    body+='<p>Declarații înregistrate (inclusiv revizii): '+str(len(rows))+' · Evaluatori cu cel puțin o declarație: '+str(len({(d,code) for d,code,_,_,_ in rows}))+'</p>'
+    if not rows:body+='<p>Nicio declarație înregistrată. Nu se presupune utilizarea sau neutilizarea AI în absența unei declarații.</p>'
     for d,code,rev,when,p in rows:
         body+='<details><summary>'+esc(d)+' · '+esc(code)+' · revizia '+esc(rev)+' · '+esc(when)+'</summary><pre style="white-space:pre-wrap">'+esc(json.dumps(p,ensure_ascii=False,indent=2))+'</pre></details>'
     return page(body+'</section>')
 
+@app.get("/integrity-compliance/disclosures.json")
 @app.get("/ai-disclosures.json")
 def ai_disclosures_json():
     if not auth():return "Access denied",403
