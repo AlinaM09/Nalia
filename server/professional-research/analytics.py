@@ -30,6 +30,22 @@ def approved_keys(config):
         if d not in BANKS or entry["source_blob"]!=BANKS[d][2] or set(entry["answers"])!=set(item_ids(d)) or any(x not in "ABCD" or len(x)!=1 for x in entry["answers"].values()):raise ValueError("Key does not match frozen bank")
         result[d]=entry["answers"]
     return result
+def version_scoring(d, instrument, stimulus, key):
+    """Known version registry; exact version-specific approval not inferred."""
+    base= BANKS.get(d)
+    if not base or not key or set(key)!=set(item_ids(d)):
+        return {"scoring_allowed":False,"status":"neaprobat","reason":"Barem neaprobat sau itemi incompatibili."}
+    instruments={base[0]}
+    if d=="AMG":instruments.update(base[0]+"-wording-r"+str(i) for i in range(1,8))
+    if d=="AMF":instruments.update(base[0]+"-wording-r"+str(i) for i in range(1,3))
+    stimuli={base[1]}
+    if d=="AMG":stimuli.update(base[1]+"-visual-r"+str(i) for i in (1,2))
+    if d in ("AML","BFKT"):stimuli.update(base[1]+"-r"+str(i) for i in ((1,2,3) if d=="AML" else (1,2)))
+    if instrument not in instruments or stimulus not in stimuli:
+        return {"scoring_allowed":False,"status":"versiune necunoscută","reason":"Versiune/stimul necunoscut: scorarea blocată până la verificarea baremului."}
+    original=instrument==base[0] and stimulus==base[1]
+    return {"scoring_allowed":True,"status":"barem de bază aprobat" if original else "scorare provizorie pe versiune istorică","source_blob_base":base[2],"reason":"Identificatori verificați în registrul tehnic; baremul de bază se aplică separat pe versiune. Echivalența semantică și informațională a reviziilor nu este certificată; necesită confirmare documentată." if not original else "Barem asociat băncii de bază aprobate."}
+
 def analyze(rows,keys=None):
     keys=keys or {}; groups=defaultdict(list)
     for d,when,p in rows:
@@ -39,7 +55,7 @@ def analyze(rows,keys=None):
         groups[(d,p["instrument"],p["stimulus_set"])].append((when,[by_id[i] for i in ids]))
     result=[]
     for (d,v,stim),group in sorted(groups.items()):
-        n=len(group); ids=item_ids(d); matrix=[r for _,r in group]; key=keys.get(d); scores=[[int(r["response"]==key[r["item_id"]]) for r in row] for row in matrix] if key else None
+        n=len(group); ids=item_ids(d); matrix=[r for _,r in group]; key=keys.get(d); audit=version_scoring(d,v,stim,key); key=key if audit["scoring_allowed"] else None; scores=[[int(r["response"]==key[r["item_id"]]) for r in row] for row in matrix] if key else None
         total=[sum(r) for r in scores] if scores is not None else []
         items=[]
         for j,i in enumerate(ids):
@@ -53,7 +69,7 @@ def analyze(rows,keys=None):
         for k,(when,row) in enumerate(group):
             confidence=[r["confidence_pct"] for r in row if r["confidence_pct"] is not None]
             sessions.append({"index":k+1,"received_at":when.isoformat(),"responses":[r["response"] for r in row],"confidence":describe(confidence),"duration_s":sum(r["response_ms"] for r in row)/1000,"score":total[k] if key else None})
-        g=dict(domain=d,instrument=v,stimulus_set=stim,n=n,items=items,sessions=sessions,confidence=describe([r["confidence_pct"] for row in matrix for r in row if r["confidence_pct"] is not None]),duration_s=describe([s["duration_s"] for s in sessions]),scoring_enabled=key is not None)
+        g=dict(domain=d,instrument=v,stimulus_set=stim,n=n,items=items,sessions=sessions,confidence=describe([r["confidence_pct"] for row in matrix for r in row if r["confidence_pct"] is not None]),duration_s=describe([s["duration_s"] for s in sessions]),scoring_enabled=key is not None,version_audit=audit)
         if key:
             calibrated=[((r["confidence_pct"]/100)-scores[k][j])**2 for k,row in enumerate(matrix) for j,r in enumerate(row) if r["confidence_pct"] is not None]
             g.update(score=describe(total),score_distribution={str(j):total.count(j) for j in range(len(ids)+1)},kr20=kr20(scores),brier=st.mean(calibrated) if calibrated else None,brier_n=len(calibrated))
