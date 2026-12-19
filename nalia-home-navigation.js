@@ -278,13 +278,13 @@
       const base=[.69,.28,.31], ecto=[.80,.40,.37], blue=[.72,.35,.48], warm=[.86,.50,.40], cream=[.95,.65,.48], dark=[.36,.18,.30], gold=[1,.72,.28];
       let data=[];
       function mesh(fn,nu,nv,col){
-        if(software){nu=Math.max(6,Math.round(nu*.58));nv=Math.max(5,Math.round(nv*.58))}
+        if(software){nu=Math.max(8,Math.round(nu*.91));nv=Math.max(8,Math.round(nv*.91))}
         const rows=[];
         for(let i=0;i<=nu;i++){let row=[];for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv, p=fn(u,v), a=sub(fn(u+.001,v),fn(u-.001,v)),b=sub(fn(u,v+.001),fn(u,v-.001)),n=unit(cross(a,b));row.push([p,n])}rows.push(row)}
         const push=v=>{data.push(...v[0],...v[1],...col)};
         for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=rows[i][j],b=rows[i+1][j],c=rows[i+1][j+1],d=rows[i][j+1];push(a);push(b);push(c);push(a);push(c);push(d)}
       }
-      function ell(center,r,col,grooves=0,seed=0,nu=34,nv=24){mesh((u,v)=>{const t=TAU*u,h=PI*(v-.5),ch=cos(h);const ridges=sin(t*12+sin(h*9+seed)*2.1+sin(t*3+h*8))*sin(h*18+cos(t*6)*2.2);const factor=1+grooves*(.28*sin(t*5+h*8)+.35*sin(t*10+sin(h*9)*2)+.55*ridges)*ch;return [center[0]+r[0]*ch*cos(t)*factor,center[1]+r[1]*ch*sin(t)*factor,center[2]+r[2]*sin(h)*factor]},nu,nv,col)}
+      function ell(center,r,col,grooves=0,seed=0,nu=34,nv=24){mesh((u,v)=>{const t=TAU*u,h=PI*(v-.5),ch=cos(h);const g1=pow(.5+.5*sin(t*12+sin(h*8+seed)*2.2+sin(t*3+h*7)),5),g2=pow(.5+.5*sin(h*15+cos(t*6)*1.6),6);const factor=1+grooves*(.30*sin(t*4+h*7)+.42-.78*g1-.36*g2)*ch;return [center[0]+r[0]*ch*cos(t)*factor,center[1]+r[1]*ch*sin(t)*factor,center[2]+r[2]*sin(h)*factor]},nu,nv,col)}
       function tube(points,r0,r1,col,segments=12,rings=12){const f=u=>{const a=clamp(u)*(points.length-1),k=Math.min(points.length-2,Math.floor(a)),t=a-k;return points[k].map((x,i)=>mix(x,points[k+1][i],t))};mesh((u,v)=>{const p=f(u),d=unit(sub(f(u+.003),f(u-.003))),b=unit(cross(d,Math.abs(d[2])>.94?[0,1,0]:[0,0,1])),a=unit(cross(b,d)),theta=TAU*v,r=mix(r0,r1,clamp(u));return add(p,add(mul(a,r*cos(theta)),mul(b,r*sin(theta))))},segments,rings,col)}
       function neurulation(t){
         const f=smooth(t/9.3), len=2.15, width=.83;
@@ -311,9 +311,9 @@
         if(g>.06){const k=smooth((g-.06)/.94);for(let side of [-1,1])ell([1.66,side*.32*k,.55+.23*k],[.24+.32*k,.20+.20*k,.22+.29*k],warm,.018,side,34,22)}
       }
       function brain(t){
-        const g=smooth(t/11.2), fold=.025+.20*smooth((g-.18)/.82), scale=.63+.42*g;
+        const g=smooth(t/11.2), fold=.015+.15*smooth((g-.18)/.82), scale=.63+.42*g;
         const xc=.18, z=.28;
-        for(let side of [-1,1])ell([xc,side*(.35+.19*g),z+.22*g],[1.50*scale,.57*scale,.88*scale], [ .82,.42,.37 ],fold,side*1.6,68,46);
+        for(let side of [-1,1])ell([xc,side*(.35+.19*g),z+.22*g],[1.50*scale,.57*scale,.88*scale], [ .82,.42,.37 ],fold,side*1.6,110,76);
         // Brainstem and cerebellum, distinct posterior structures.
         tube([[.1,0,.14],[-.04,0,-.20],[-.15,0,-.59],[-.34,0,-.88],[-.45,0,-1.03]],.20*scale,.11*scale,warm,18,18);
         for(let side of [-1,1])ell([-.93*scale,side*.24,-.31*scale],[.55*scale,.38*scale,.31*scale],[.68,.30,.32],.115*g,side,52,32);
@@ -352,12 +352,12 @@
       }
       function draw(seconds,index){
         const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-        const rate=Math.min(window.devicePixelRatio||1,software?1:1.5);let w=Math.max(2,Math.round(rect.width*rate)),h=Math.max(2,Math.round(rect.height*rate));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+        const rate=software?Math.min(.85,680/rect.width):Math.min(window.devicePixelRatio||1,1.5);let w=Math.max(2,Math.round(rect.width*rate)),h=Math.max(2,Math.round(rect.height*rate));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
         if(gl){gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program)}else software.clearRect(0,0,w,h);
         let t=seconds-moments[index][0], eye,center,zoom;
         if(index===0){neurulation(t);eye=[3.5-.22*sin(t*.4),-6.4,4.4];center=[0,0,.28];zoom=.48}
         if(index===1){vesicles(t);eye=[2.5,-7.2,3.8];center=[0,0,.43];zoom=.55}
-        if(index===2){brain(t);eye=[2.0+.45*sin(t*.21),-6.7,3.6];center=[.1,0,.08];zoom=.70}
+        if(index===2){brain(t);eye=[2.0+.45*sin(t*.21),-6.7,3.6];center=[.1,0,.08];zoom=.60}
         if(index>=3){network(t,index===4);eye=[.8,-6.8,4.5];center=[0,0,0];zoom=.72}
         // Camera-centred view, with a lowered composition to leave room for the visible title.
         let forward=unit(sub(center,eye)), right=unit(cross(forward,[0,0,1])),up=unit(cross(right,forward));
@@ -369,28 +369,34 @@
           gl.uniform1f(uniforms.aspect,w/h);gl.uniform1f(uniforms.zoom,zoom);
           gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/9);
         }else{
-          // Canvas2D fallback: project the very same animated 3D surfaces, depth-sort,
-          // then shade them with ambient, directional and specular light.
+          // Software rasterizer: smoothly interpolated vertex illumination and a
+          // pixel depth buffer preserve curved surfaces without low-poly facets.
           const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-          const L=unit([-3,-4,7]),K=unit([3,4,2]),triangles=[];
-          const scale=zoom*h*.5;
-          for(let k=0;k<data.length;k+=27){
-            let ps=[],depth=0,center=[0,0,0],n=[0,0,0];
-            for(let j=0;j<3;j++){
-              const i=k+j*9,p=[data[i],data[i+1],data[i+2]],v=sub(p,eye);
-              ps.push([w*.5+dot(v,right)*scale,h*.5-dot(v,up)*scale]);depth+=dot(v,forward);center=add(center,p);n=add(n,[data[i+3],data[i+4],data[i+5]]);
-            }
-            const area=(ps[1][0]-ps[0][0])*(ps[2][1]-ps[0][1])-(ps[1][1]-ps[0][1])*(ps[2][0]-ps[0][0]);
-            if(Math.abs(area)<.12)continue;
-            center=mul(center,1/3);n=unit(n);const V=unit(sub(eye,center));if(dot(n,V)<0)n=mul(n,-1);
-            const a=Math.max(0,dot(n,L)),b=Math.max(0,dot(n,K)),spec=pow(Math.max(0,dot(n,unit(add(L,V)))),25),rim=pow(1-Math.max(0,dot(n,V)),2);
-            const texture=.92+.10*rnd(center[0]*13+center[1]*17+center[2]*35);
-            const rgb=[0,1,2].map(j=>Math.round(255*clamp(data[k+6+j]*(.35+.66*a+.20*b)*texture+[.26,.14,.12][j]*rim+[1,.8,.65][j]*spec*.22)));
-            triangles.push({ps,depth,fill:'rgb('+rgb.join(',')+')'});
+          const L=unit([-3,-4,7]),K=unit([3,4,2]),scale=zoom*h*.5;
+          const frame=software.createImageData(w,h),pixels=frame.data,zbuf=new Float32Array(w*h);zbuf.fill(Infinity);
+          function project(i){
+            const px=data[i],py=data[i+1],pz=data[i+2],x=px-eye[0],y=py-eye[1],z=pz-eye[2];
+            const V=unit([-x,-y,-z]);let N=[data[i+3],data[i+4],data[i+5]];if(dot(N,V)<0)N=mul(N,-1);
+            const a=Math.max(0,dot(N,L)),b=Math.max(0,dot(N,K)),spec=pow(Math.max(0,dot(N,unit(add(L,V)))),27),rim=pow(1-Math.max(0,dot(N,V)),2);
+            const lit=.30+.69*a+.22*b;const tex=1+.025*sin(px*35+sin(py*24))*sin(pz*32+py*15);
+            return [w*.5+(x*right[0]+y*right[1]+z*right[2])*scale,h*.5-(x*up[0]+y*up[1]+z*up[2])*scale,x*forward[0]+y*forward[1]+z*forward[2],
+              255*clamp(data[i+6]*lit*tex+.28*rim+.25*spec),255*clamp(data[i+7]*lit*tex+.15*rim+.20*spec),255*clamp(data[i+8]*lit*tex+.14*rim+.16*spec)];
           }
-          triangles.sort((a,b)=>b.depth-a.depth);
-          software.lineWidth=.65;software.lineJoin='round';
-          for(const tri of triangles){software.beginPath();software.moveTo(...tri.ps[0]);software.lineTo(...tri.ps[1]);software.lineTo(...tri.ps[2]);software.closePath();software.fillStyle=tri.fill;software.strokeStyle=tri.fill;software.fill();software.stroke()}
+          for(let k=0;k<data.length;k+=27){
+            const a=project(k),b=project(k+9),c=project(k+18);
+            const denom=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(denom)<.03)continue;
+            const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),x1=Math.min(w-1,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),y1=Math.min(h-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+            const du=(b[1]-c[1])/denom,dv=(c[1]-a[1])/denom;
+            for(let yy=y0;yy<=y1;yy++){
+              const yp=yy+.5;let u=((b[1]-c[1])*(x0+.5-c[0])+(c[0]-b[0])*(yp-c[1]))/denom,v=((c[1]-a[1])*(x0+.5-c[0])+(a[0]-c[0])*(yp-c[1]))/denom;
+              for(let xx=x0;xx<=x1;xx++,u+=du,v+=dv){
+                const q=1-u-v;if(u<-.001||v<-.001||q<-.001)continue;
+                const z=u*a[2]+v*b[2]+q*c[2],pi=yy*w+xx;if(z>=zbuf[pi])continue;zbuf[pi]=z;const it=pi*4;
+                pixels[it]=u*a[3]+v*b[3]+q*c[3];pixels[it+1]=u*a[4]+v*b[4]+q*c[4];pixels[it+2]=u*a[5]+v*b[5]+q*c[5];pixels[it+3]=255;
+              }
+            }
+          }
+          software.putImageData(frame,0,0);
         }
         data=[];
       }
