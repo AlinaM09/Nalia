@@ -97,23 +97,26 @@ if os.getenv("NALIA_READER_PASSWORD") and os.getenv("NALIA_DB_HOST"):
 
 def login_page(error=False):
     if not ready:return page("<p>Acces închis până la configurarea autentificării.</p>"),503
+    destination='/integrity-compliance' if request.values.get('next')=='integrity' else '/'
+    next_field='<input type="hidden" name="next" value="integrity">' if destination=='/integrity-compliance' else ''
     msg='<p role="alert">Date de autentificare invalide sau prea multe încercări. Așteaptă un cod nou și încearcă din nou.</p>' if error else ''
-    return page('<section><h2>Autentificare privată</h2><p>Acces rezervat cercetătorului autorizat. Introdu parola NALIA și codul de 6 cifre din aplicația Authenticator.</p>'+msg+'<form method="post" action="/login"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><p><label>Parolă NALIA<br><input name="password" type="password" autocomplete="current-password" maxlength="256" required></label></p><p><label>Cod de securitate<br><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label></p><button>Conectare</button></form></section>')
+    return page('<section><h2>Autentificare privată</h2><p>Acces rezervat cercetătorului autorizat. Introdu parola NALIA și codul de 6 cifre din aplicația Authenticator.</p>'+msg+'<form method="post" action="/login">'+next_field+'<input type="hidden" name="csrf" value="'+esc(csrf())+'"><p><label>Parolă NALIA<br><input name="password" type="password" autocomplete="current-password" maxlength="256" required></label></p><p><label>Cod de securitate<br><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label></p><button>Conectare</button></form></section>')
 @app.get("/login")
 def login_get():
-    if auth():return redirect("/")
+    if auth():return redirect("/integrity-compliance" if request.args.get("next")=="integrity" else "/")
     return login_page()
 @app.post("/login")
 def login_post():
     if not ready:return "Unavailable",503
     if not form_valid():
         print("NALIA_LOGIN_FORM_REJECTED origin_match="+str(request.headers.get("Origin")==origin)+" csrf_present="+str(bool(session.get("csrf"))),flush=True)
-        return page('<section><h2>Sesiune expirată sau formular invalid</h2><p>Deschide din nou formularul de autentificare pentru a crea o sesiune validă. Parola și cheia Authenticator nu au fost modificate.</p><a class="button" href="/login">Reîncearcă autentificarea</a></section>'),403
+        return page('<section><h2>Sesiune expirată sau formular invalid</h2><p>Deschide din nou formularul de autentificare pentru a crea o sesiune validă. Parola și cheia Authenticator nu au fost modificate.</p><a class="button" href="/login'+('?next=integrity' if request.form.get("next")=="integrity" else '')+'">Reîncearcă autentificarea</a></section>'),403
     if not accept_credentials(request.form.get("password",""),request.form.get("code","")):
         return login_page(True),403
+    destination="/integrity-compliance" if request.form.get("next")=="integrity" else "/"
     session.clear()
     session.permanent=True;session.update(authenticated=True,email=email,sub="local-totp")
-    return redirect("/")
+    return redirect(destination)
 @app.post("/logout")
 def logout():
     if auth() and not form_valid():return "Access denied",403
@@ -231,7 +234,7 @@ def expert_reviews_json():
 @app.get("/integrity-compliance")
 @app.get("/ai-disclosures")
 def ai_disclosures():
-    if not auth():return redirect("/login")
+    if not auth():return redirect("/login?next=integrity")
     body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews">Evaluări specialiști</a> · <a href="/integrity-compliance/disclosures.json">Export confidențial JSON</a></p><section><h2>Integritate și conformitate</h2><p>Registru privat, accesibil exclusiv titularului autorizat NALIA EM prin autentificare cu parolă și cod temporar. Evaluări exploratorii; declarațiile retrospective privind utilizarea AI se păstrează separat, cu data înregistrării și revizia, fără modificarea evaluărilor inițiale.</p><h3>Declarații individuale privind utilizarea AI</h3>'
     try:
         with db_connection() as c:
