@@ -21,10 +21,18 @@ def revise_consent(domain, manifest, consent):
     revised=revised.replace(old,"",1)
     revised,n=re.subn(r"Păstrați codul aleatoriu afișat după confirmarea salvării\. Pentru întrebări sau solicitări de retragere după transmitere, contactați [^\r\n]+? la dumalina21@gmail\.com și comunicați codul sesiunii\. Nu transmiteți informații personale inutile\.", WITHDRAWAL, revised, count=1)
     if n!=1: raise ValueError("Original withdrawal paragraph not found")
-    version=original["consent_version"]+"-r2"
+    previous_version=original["consent_version"]+"-r2"
+    previous_digest=digest(revised)
+    # The new completion requirement is disclosed before consent. Keep the
+    # exact earlier digest for invitations issued to pages already open.
+    if revised.count("gradul de încredere opțional")==1:
+        revised=revised.replace("gradul de încredere opțional","gradul de încredere în răspuns (obligatoriu pentru finalizarea chestionarului)",1)
+    else:
+        revised+="\n\nPentru finalizarea chestionarului, selectarea gradului de încredere la fiecare răspuns este obligatorie."
+    version=original["consent_version"]+"-r3"
     if len(version)>128: raise ValueError("Consent version too long")
     updated={**original,"consent_version":version,"consent_sha256":digest(revised)}
-    return validate_manifest(updated),revised,{original["consent_version"]:original["consent_sha256"]}
+    return validate_manifest(updated),revised,{original["consent_version"]:original["consent_sha256"],previous_version:previous_digest}
 
 
 def revise_amg_consent(manifest, consent):

@@ -70,6 +70,8 @@ def validate_payload(domain, p, consent_version, stimulus_override=None):
         i,c,t = r["item_id"],r["confidence_pct"],r["response_ms"]
         if not isinstance(i,str) or i not in ids or i in rows or r["response"] not in ("A","B","C","D") or (c is not None and (type(c) is not int or not 0 <= c <= 100)) or type(t) is not int or not 0 <= t <= 86400000:
             raise ValueError("Invalid item values")
+        if consent_version.endswith("-r3") and c not in (0,25,50,75,100):
+            raise ValueError("Confidence required for the current release")
         rows[i] = r
     return {**p,"records":[rows[i] for i in ids]}
 

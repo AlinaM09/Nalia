@@ -34,6 +34,13 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):validate_payload(domain,{**p,"mode":"demo"},"TEST")
             with self.assertRaises(ValueError):validate_payload(domain,{**p,"records":p["records"][:-1]},"TEST")
             with self.assertRaises(ValueError):validate_payload(domain,{**p,"consent_given":False},"TEST")
+            prior={**p,"consent_version":"TEST-r2"}
+            self.assertEqual(validate_payload(domain,prior,"TEST-r2"),prior)
+            current={**p,"consent_version":"TEST-r3"}
+            with self.assertRaises(ValueError):validate_payload(domain,current,"TEST-r3")
+            current["records"]=[{**r,"confidence_pct":0} for r in p["records"]]
+            self.assertEqual(validate_payload(domain,current,"TEST-r3"),current)
+
     def test_amg_wording_revision(self):
         import json, re
         from pathlib import Path
@@ -96,26 +103,30 @@ class Tests(unittest.TestCase):
         from unittest.mock import MagicMock
         original=("Introducere. Responsabil de cercetare: Persoană Test, contact: dumalina21@gmail.com.\n\n"
                   "Participarea este liberă, voluntară și destinată participanților majori. Refuzul sau întreruperea participării nu influențează notele sau situația școlară. Se poate abandona înainte de finalizare, fără consecințe.\n\n"
-                  "Text privind datele.\n\nPăstrați codul aleatoriu afișat după confirmarea salvării. Pentru întrebări sau solicitări de retragere după transmitere, contactați Persoană Test la dumalina21@gmail.com și comunicați codul sesiunii. Nu transmiteți informații personale inutile.")
+                  "Text privind datele: gradul de încredere opțional.\n\nPăstrați codul aleatoriu afișat după confirmarea salvării. Pentru întrebări sau solicitări de retragere după transmitere, contactați Persoană Test la dumalina21@gmail.com și comunicați codul sesiunii. Nu transmiteți informații personale inutile.")
         m={k:"test" for k in ("approval_reference","operator","retention_policy","withdrawal_policy","hosting_authorization")}
         m.update(launch_authorized=True,consent_version="TEST",consent_sha256=digest(original),bank_blobs={d:b[2] for d,b in BANKS.items()},shared_cohort_recruitment_authorized=True)
         revised,text,prior=revise_amg_consent(m,original)
-        self.assertEqual(text,"Introducere.\n\nParticiparea este liberă, voluntară și destinată participanților majori.\n\nText privind datele.\n\n"+WITHDRAWAL)
-        self.assertEqual(revised["consent_version"],"TEST-r2")
+        previous="Introducere.\n\nParticiparea este liberă, voluntară și destinată participanților majori.\n\nText privind datele: gradul de încredere opțional.\n\n"+WITHDRAWAL
+        self.assertEqual(text,previous.replace("gradul de încredere opțional","gradul de încredere în răspuns (obligatoriu pentru finalizarea chestionarului)"))
+        self.assertEqual(revised["consent_version"],"TEST-r3")
         self.assertEqual(revised["consent_sha256"],digest(text))
-        self.assertEqual(prior,{"TEST":digest(original)})
+        self.assertEqual(prior,{"TEST":digest(original),"TEST-r2":digest(previous)})
         self.assertNotEqual(revised["consent_sha256"],m["consent_sha256"])
         with self.assertRaises(ValueError):revise_amg_consent(m,original+"altered")
         rendered=research_page("AMG",text,revised["consent_version"],Path(__file__).with_name("nalia-amg-demo.html")).decode()
         self.assertIn(WITHDRAWAL,rendered)
         self.assertNotIn("Persoană Test",rendered)
-        self.assertIn('data-research-consent-version="TEST-r2"',rendered)
+        self.assertIn('data-research-consent-version="TEST-r3"',rendered)
         r=Receiver("unused",revised,prior_consent_hashes=prior)
         r.connect=MagicMock()
         conn=r.connect.return_value.__enter__.return_value
         conn.execute.return_value.fetchone.return_value=["accepted"]
-        for version,expected in (("TEST",digest(original)),("TEST-r2",digest(text))):
+        for version,expected in (("TEST",digest(original)),("TEST-r2",digest(previous)),("TEST-r3",digest(text))):
             p={"instrument":AMG_WORDING_REVISION,"stimulus_set":BANKS["AMG"][1],"session_id":"0"*32,"mode":"research","consent_given":True,"consent_version":version,"records":[{"item_id":i,"response":"A","confidence_pct":None,"response_ms":100} for i in item_ids("AMG")]}
+            if version=="TEST-r3":
+                with self.assertRaises(ValueError):r.submit("AMG","A"*32,p)
+                for record in p["records"]:record["confidence_pct"]=0
             self.assertTrue(r.submit("AMG","A"*32,p)["accepted"])
             self.assertEqual(conn.execute.call_args.args[1][4],expected)
         p["consent_version"]="UNKNOWN"
@@ -131,19 +142,36 @@ class Tests(unittest.TestCase):
             with self.subTest(domain=domain):
                 original=("INFORMARE – "+domain+"\n\nScopul cercetării. Responsabil de cercetare: Persoană Test, contact: dumalina21@gmail.com.\n\n"
                           "Participarea este liberă, voluntară și destinată participanților majori."+(pharmacy if domain=="AMF" else common)+"\n\n"
-                          "Datele rămân confidențiale.\n\nPăstrați codul aleatoriu afișat după confirmarea salvării. Pentru întrebări sau solicitări de retragere după transmitere, contactați Persoană Test la dumalina21@gmail.com și comunicați codul sesiunii. Nu transmiteți informații personale inutile.")
+                          "Datele rămân confidențiale; gradul de încredere opțional.\n\nPăstrați codul aleatoriu afișat după confirmarea salvării. Pentru întrebări sau solicitări de retragere după transmitere, contactați Persoană Test la dumalina21@gmail.com și comunicați codul sesiunii. Nu transmiteți informații personale inutile.")
                 m={k:"test" for k in ("approval_reference","operator","retention_policy","withdrawal_policy","hosting_authorization")}
                 m.update(launch_authorized=True,consent_version=domain+"-TEST",consent_sha256=digest(original),bank_blobs={d:b[2] for d,b in BANKS.items()},shared_cohort_recruitment_authorized=True)
                 revised,text,prior=revise_consent(domain,m,original)
-                expected="INFORMARE – "+domain+"\n\nScopul cercetării.\n\nParticiparea este liberă, voluntară și destinată participanților majori.\n\nDatele rămân confidențiale.\n\n"+WITHDRAWAL
+                previous="INFORMARE – "+domain+"\n\nScopul cercetării.\n\nParticiparea este liberă, voluntară și destinată participanților majori.\n\nDatele rămân confidențiale; gradul de încredere opțional.\n\n"+WITHDRAWAL
+                expected=previous.replace("gradul de încredere opțional","gradul de încredere în răspuns (obligatoriu pentru finalizarea chestionarului)")
                 self.assertEqual(text,expected)
                 self.assertEqual(revised["consent_sha256"],digest(expected))
-                self.assertEqual(revised["consent_version"],domain+"-TEST-r2")
-                self.assertEqual(prior,{domain+"-TEST":digest(original)})
+                self.assertEqual(revised["consent_version"],domain+"-TEST-r3")
+                self.assertEqual(prior,{domain+"-TEST":digest(original),domain+"-TEST-r2":digest(previous)})
                 rendered=research_page(domain,text,revised["consent_version"],Path(__file__).with_name("nalia-"+domain.lower()+"-demo.html")).decode()
                 self.assertIn(WITHDRAWAL,rendered)
                 self.assertNotIn("Persoană Test",rendered)
                 self.assertNotIn("Responsabil de cercetare:",rendered)
                 self.assertNotIn("situația școlară",rendered)
-                self.assertIn('data-research-consent-version="'+domain+'-TEST-r2"',rendered)
+                self.assertIn('data-research-consent-version="'+domain+'-TEST-r3"',rendered)
+    def test_confidence_required_on_all_research_forms(self):
+        from pathlib import Path
+        from research_http import research_page
+        for domain in BANKS:
+            with self.subTest(domain=domain):
+                page=research_page(domain,"test consent","TEST",Path(__file__).with_name("nalia-"+domain.lower()+"-demo.html")).decode()
+                self.assertIn('Gradul de încredere în răspuns (obligatoriu)',page)
+                self.assertIn('<select id="confidence" required',page)
+                self.assertIn('<option value="">Selectați gradul de încredere</option>',page)
+                self.assertNotIn('Gradul de încredere în răspuns (opțional)',page)
+                self.assertNotIn('opțional, indicați gradul de încredere',page)
+                for confidence in (0,25,50,75,100):
+                    self.assertIn(f'<option value="{confidence}">',page)
+                self.assertIn('if(records[pos].confidence_pct===null)',page)
+                self.assertIn('records.findIndex(x=>x.response===null||x.confidence_pct===null)',page)
+                self.assertLess(page.index('if(records[pos].confidence_pct===null)'),page.index('if(pos<items.length-1){pos++;render();return}'))
 if __name__=="__main__":unittest.main()

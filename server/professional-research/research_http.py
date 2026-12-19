@@ -191,6 +191,21 @@ def research_page(domain, consent, version, path):
             raise ValueError("AMF option layout mismatch")
         s = once(s, match.group(1), json.dumps(updated, ensure_ascii=False, separators=(",",":")))
         s = once(s, 'const version="AMF-0.1-demo",', 'const version="'+AMF_WORDING_REVISION+'",')
+    # Required confidence in research forms only; preserve the frozen banks and
+    # compatibility with participants who opened the previous release.
+    s=once(s,'Gradul de încredere în răspuns (opțional)','Gradul de încredere în răspuns (obligatoriu)')
+    s=once(s,'<select id="confidence"><option value="">Nespecificat</option>',
+           '<select id="confidence" required oninvalid="document.getElementById(\'message\').textContent=\'Selectați gradul de încredere în răspuns.\'" oninput="document.getElementById(\'message\').textContent=\'\'"><option value="">Selectați gradul de încredere</option>')
+    if domain in ("AMG","AML"):
+        s=once(s,'și, opțional, indicați gradul de încredere în răspuns.','și indicați obligatoriu gradul de încredere în răspuns.')
+    else:
+        s=once(s,'<p class="note">Participare voluntară',
+               '<p>La fiecare întrebare, selectați răspunsul și gradul de încredere în răspuns pentru a putea continua.</p><p class="note">Participare voluntară')
+    # Explicit checks complement native required validation and cover revisited items.
+    q=quote
+    guard=f'if(records[pos].confidence_pct===null){{$( {q}message{q} ).textContent={q}Selectați gradul de încredere în răspuns.{q};$( {q}confidence{q} ).focus();return}}'
+    s=once(s,'if(pos<items.length-1){pos++;render();return}',guard+'if(pos<items.length-1){pos++;render();return}')
+    s=once(s,'records.findIndex(x=>x.response===null)','records.findIndex(x=>x.response===null||x.confidence_pct===null)')
     return s.encode("utf-8")
 
 def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None, visual_revisions=None):
