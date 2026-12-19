@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>NALIA EM — Integritate și conformitate</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nalia em — Integritate și conformitate</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--accent:#79515e;--ink:#30272a;--border:#e9dfdf}
@@ -24,6 +24,23 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 .access h2{color:var(--accent);font-size:1.38rem;margin:0 0 12px}
 .request{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:20px;padding:13px 15px;border-radius:9px;background:var(--accent);color:#fff;font:600 1rem/1.4 Georgia,serif;text-align:center;text-decoration:none}
 .request:hover{background:#65424e}
+.request{border:0;cursor:pointer}
+.request summary{list-style:none}
+.request summary::-webkit-details-marker{display:none}
+.request-panel{margin-top:20px;border:1px solid var(--border);border-radius:11px;overflow:hidden}.request-panel form{padding:0 20px 20px}
+.request-panel summary{cursor:pointer;color:#fff;background:#65424e;font-weight:600;list-style:none;padding:14px 18px;text-align:center}.request-panel summary::-webkit-details-marker{display:none}.request-panel summary:hover{background:#79515e}
+.request-panel[open] summary{margin-bottom:18px}
+.request-panel label{display:block;font-weight:600;margin:13px 0 5px}
+.request-panel input,.request-panel textarea{width:100%;padding:11px 12px;border:1px solid #d5c4c8;border-radius:7px;background:white;color:var(--ink);font:inherit}
+.request-panel textarea{resize:vertical;min-height:110px}
+.request-panel input:focus,.request-panel textarea:focus,.request:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.form-note{font-size:.87rem;color:#685960;margin-top:12px}
+.form-actions{display:grid;gap:8px;margin-top:16px}
+.form-actions .request{margin-top:0}
+.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.secondary:hover{background:#f6edef;color:var(--accent)}
+#request-status{font-size:.92rem;margin:14px 0 0;color:var(--accent)}
+
 .envelope{font-size:1.2em;line-height:1}
 .public-details{margin:17px 5px 0;color:#685960;font-size:.89rem}
 .public-details summary{cursor:pointer;color:var(--accent);font-weight:600;padding:5px 0}
@@ -36,10 +53,10 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 </head>
 <body>
 <main>
-<nav aria-label="Navigare"><a href="index.html">← NALIA EM — Acasă</a></nav>
+<nav aria-label="Navigare"><a href="index.html">← Nalia em — Acasă</a></nav>
 <article class="card" aria-labelledby="page-title">
 <h1 id="page-title">Integritate și conformitate</h1>
-<p>NALIA EM promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
+<p>Nalia em promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
 <h2>Responsabilitate științifică și utilizare</h2>
 <p>Conținutul platformei, inclusiv modelele probabilistice, simulările și reprezentările biomedicale, este destinat formării academice și explorării științifice. Acesta nu înlocuiește evaluarea clinică individualizată, recomandarea terapeutică sau consilierea reproductivă de specialitate.</p>
 <h2>Etică și confidențialitate</h2>
@@ -50,7 +67,23 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 <section class="access" aria-labelledby="access-title">
 <h2 id="access-title">Acces la documentația de integritate</h2>
 <p>Documentația justificativă și evidențele interne de audit pot fi consultate la cerere, în urma evaluării individuale a solicitării și aprobării accesului.</p>
-<a class="request" href="mailto:dumalina21@gmail.com?subject=NALIA%20EM%20%E2%80%94%20Solicitare%20acces%20la%20documenta%C8%9Bia%20de%20integritate%20%C8%99i%20conformitate&amp;body=Bun%C4%83%20ziua%2C%0D%0A%0D%0ADoresc%20s%C4%83%20solicit%20accesul%20la%20documenta%C8%9Bia%20de%20integritate%20%C8%99i%20conformitate%20a%20platformei%2C%20%C3%AEn%20urm%C4%83torul%20scop%3A%0D%0A%0D%0A%0D%0AV%C4%83%20mul%C8%9Bumesc%20pentru%20disponibilitate.%0D%0ACu%20considera%C8%9Bie%2C%0D%0A"><span class="envelope" aria-hidden="true">✉</span> Solicită acces la documentație</a>
+<details class="request-panel" id="request-panel">
+<summary>✉ Solicită acces la documentație</summary>
+<form id="integrity-request">
+<label for="request-email">Adresa de e-mail</label>
+<input id="request-email" type="email" autocomplete="email" maxlength="254" placeholder="nume@exemplu.ro">
+<label for="request-phone">Număr de telefon (alternativ sau opțional)</label>
+<input id="request-phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+40 ...">
+<label for="request-purpose">Motivul solicitării</label>
+<textarea id="request-purpose" required maxlength="1500" placeholder="Precizați documentația solicitată și scopul consultării."></textarea>
+<p class="form-note">Completați cel puțin o modalitate de contact. Datele sunt utilizate pentru evaluarea solicitării și comunicarea deciziei. Nu includeți date medicale sau alte informații sensibile.</p>
+<div class="form-actions">
+<button type="submit" class="request">✉ Pregătește solicitarea în Gmail</button>
+<button type="button" class="request secondary" id="email-client">Deschide în aplicația de e-mail</button>
+</div>
+<p id="request-status" role="status" aria-live="polite"></p>
+</form>
+</details>
 </section>
 </article>
 <details class="public-details">
@@ -65,5 +98,39 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 </ul>
 </details>
 </main>
+<script>
+(() => {
+  const form=document.getElementById('integrity-request');
+  const email=document.getElementById('request-email');
+  const phone=document.getElementById('request-phone');
+  const purpose=document.getElementById('request-purpose');
+  const status=document.getElementById('request-status');
+  const recipient='dumalina21@gmail.com';
+  const subject='Nalia em — Solicitare acces la documentația de integritate';
+  function prepare() {
+    email.setCustomValidity('');
+    phone.setCustomValidity('');
+    purpose.setCustomValidity('');
+    if(!email.value.trim()&&!phone.value.trim()) email.setCustomValidity('Introduceți o adresă de e-mail sau un număr de telefon.');
+    if(phone.value.trim()&&!/^[+\d\s().-]{6,30}$/.test(phone.value.trim())) phone.setCustomValidity('Introduceți un număr de telefon valid.');
+    if(!purpose.value.trim()) purpose.setCustomValidity('Precizați motivul solicitării.');
+    if(!form.reportValidity()) return null;
+    return ['Bună ziua,','','Solicit acces la documentația de integritate și conformitate a platformei Nalia em.','','Motivul solicitării: '+purpose.value.trim(),'Adresă de e-mail: '+(email.value.trim()||'nespecificată'),'Telefon: '+(phone.value.trim()||'nespecificat'),'','Vă rog să îmi comunicați decizia după evaluarea solicitării.','','Vă mulțumesc.'].join('\n');
+  }
+  for(const field of [email,phone,purpose]) field.addEventListener('input',()=>{email.setCustomValidity('');phone.setCustomValidity('');purpose.setCustomValidity('');});
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const body=prepare(); if(body===null)return;
+    const url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    window.open(url,'_blank','noopener,noreferrer');
+    status.textContent='Mesajul a fost pregătit. Verificați și apăsați Trimite în Gmail; accesul nu este acordat automat.';
+  });
+  document.getElementById('email-client').addEventListener('click',()=>{
+    const body=prepare();if(body===null)return;
+    location.href='mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    status.textContent='Mesajul a fost pregătit. Trimiteți-l din aplicația de e-mail; accesul nu este acordat automat.';
+  });
+})();
+</script>
 </body>
 </html>
