@@ -59,8 +59,10 @@ try {
   const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const labels=await page.locator('#nalia-dialog-options button').allTextContents();await page.locator('#nalia-dialog-close').click();return labels;};
   const learning=await menuLabels('learn'), modules=await menuLabels('modules'), analysis=await menuLabels('analysis');
   assert(learning.includes('Atlas genetic') && learning.includes('Bibliotecă științifică'));
-  assert(modules.includes('Embriologie animată') && modules.includes('Simulator de ereditate') && modules.includes('Analiză biostatistică'));
+  assert(modules.includes('Embriologie animată') && modules.includes('Simulator de ereditate'));
   assert.equal(learning.filter(label=>modules.includes(label)).length,0);
+  assert(!modules.includes('Analiză biostatistică') && !modules.includes('Toate instrumentele de analiză'));
+  assert(analysis.includes('Toate instrumentele de analiză'));
   assert(analysis.includes('Analiză biostatistică') && analysis.includes('Farmacologie predictivă') && analysis.includes('Vizualizare și raportare biomedicală'));
   await page.locator('#nalia-research-studio-button').click();
   await page.waitForURL(u=>u.pathname.endsWith('/nalia-research-studio.html'));
