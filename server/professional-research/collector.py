@@ -13,6 +13,7 @@ BANKS = {
     "AMG": ("AMG-0.1.1-demo", "AMG-clinical-endocrine-embryology-0.1.1", "f91ae538a270d28b0d2f9aa155aef131f42b5b10"),
     "AML": ("AML-0.2.1-demo", "AML-laboratory-convergence-0.2.2-visual", "225ca9dfe041e70fb843356f5a5be030cd7cf9b8"),
 }
+AMF_WORDING_REVISION = "AMF-0.1-demo-wording-r1"
 AMG_WORDING_REVISION = "AMG-0.1.1-demo-wording-r4"
 AMG_THIRD_WORDING_REVISION = "AMG-0.1.1-demo-wording-r3"
 AMG_SECOND_WORDING_REVISION = "AMG-0.1.1-demo-wording-r2"
@@ -53,7 +54,7 @@ def validate_payload(domain, p, consent_version, stimulus_override=None):
     expected = {"instrument","stimulus_set","session_id","records","consent_given","consent_version","mode"}
     if not bank or not isinstance(p, dict) or set(p) != expected:
         raise ValueError("Invalid payload")
-    if p["mode"] != "research" or p["consent_given"] is not True or p["consent_version"] != consent_version or p["instrument"] not in ({bank[0], AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_WORDING_REVISION} if domain == "AMG" else {bank[0]}) or p["stimulus_set"] != (stimulus_override or bank[1]):
+    if p["mode"] != "research" or p["consent_given"] is not True or p["consent_version"] != consent_version or p["instrument"] not in ({bank[0], AMG_PRIOR_WORDING_REVISION, AMG_SECOND_WORDING_REVISION, AMG_THIRD_WORDING_REVISION, AMG_WORDING_REVISION} if domain == "AMG" else {bank[0], AMF_WORDING_REVISION} if domain == "AMF" else {bank[0]}) or p["stimulus_set"] != (stimulus_override or bank[1]):
         raise ValueError("Invalid consent or instrument")
     if not isinstance(p["session_id"], str) or not re.fullmatch(r"[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",p["session_id"]):
         raise ValueError("Invalid session")

@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
-from collector import BANKS, Receiver, validate_manifest, AMG_WORDING_REVISION
+from collector import BANKS, Receiver, validate_manifest, AMG_WORDING_REVISION, AMF_WORDING_REVISION
 from prelaunch import application as closed
 ROOT = Path(__file__).resolve().parents[2] if len(Path(__file__).resolve().parents)>2 else Path(__file__).resolve().parent
 HERE = Path(__file__).resolve().parent
@@ -77,6 +77,121 @@ def research_page(domain, consent, version, path):
         s=once(s,'În cercetarea NALIA, informațiile farmacologice, biomarkerii de laborator, manifestările clinico-funcționale și etapele reproducerii asistate sunt analizate complementar. Existența unor sisteme de semnalizare înrudite justifică explorarea relațiilor dintre domenii, iar testarea relațiilor cauzale necesită un design adecvat.','În cercetarea NALIA, informațiile farmacologice, biomarkerii de laborator (indicatori biologici măsurabili), manifestările clinico-funcționale și etapele reproducerii asistate sunt analizate împreună. Existența unor sisteme de semnalizare înrudite justifică explorarea relațiilor dintre domenii, iar testarea relațiilor cauzale (de cauză și efect) necesită un design adecvat (un plan de cercetare potrivit).')
         s=once(s,'Care este concluzia științifică susținută de această abordare?','Ce concluzie științifică susține această abordare?')
         s=once(s,"const version='AMG-0.1.1-demo',", "const version='"+AMG_WORDING_REVISION+"',")
+    # AMF language-only release: preserve frozen bank, IDs, image references and option positions.
+    if domain == "AMF":
+        revisions = {
+          "AMF01": [
+            "După începerea tratamentului cu levodopa, un pacient prezintă reducerea bradikineziei (încetinirea mișcărilor) și a rigidității musculare (înțepenirea mușchilor).",
+            "Ce semnificație are această ameliorare pentru înțelegerea efectului medicamentului?",
+            [
+              "Încetinirea procesului neurodegenerativ (deteriorarea progresivă a neuronilor), dedusă din răspunsul motor (modificarea capacității de mișcare).",
+              "Compensarea funcțională a deficitului dopaminergic (nivel sau activitate insuficientă a dopaminei), cu ameliorarea simptomelor motorii (legate de mișcare).",
+              "Restabilirea capacității neuronilor afectați de a sintetiza dopamină (de a produce acest mesager chimic).",
+              "Stabilizarea evoluției bolii, demonstrată prin ameliorarea mobilității (capacității de mișcare)."
+            ]
+          ],
+          "AMF02": [
+            "Levodopa este frecvent administrată împreună cu carbidopa. Cele două substanțe au roluri farmacologice (legate de acțiunea medicamentelor) complementare.",
+            "Care este motivul principal pentru asocierea acestor două substanțe?",
+            [
+              "Creșterea stimulării directe a receptorilor dopaminergici (structuri celulare care răspund la dopamină) prin ambele substanțe.",
+              "Reducerea degradării dopaminei la nivel cerebral prin inhibarea MAO-B (enzima monoaminoxidază B).",
+              "Reducerea conversiei periferice a levodopei (transformarea sa în afara sistemului nervos central), favorizând disponibilitatea acesteia pentru sistemul nervos central (creier și măduva spinării).",
+              "Prelungirea acțiunii levodopei prin inhibarea predominantă a COMT (enzima catecol-O-metiltransferază)."
+            ]
+          ],
+          "AMF03": [
+            "Rasagilina și pramipexolul sunt utilizate în tratamentul manifestărilor motorii (tulburărilor de mișcare) ale bolii Parkinson.",
+            "Care variantă arată corect diferența dintre mecanismele lor de acțiune (modul în care acționează)?",
+            [
+              "Rasagilina inhibă MAO-B (enzima monoaminoxidază B), iar pramipexolul stimulează receptorii dopaminergici (structuri celulare care răspund la dopamină).",
+              "Rasagilina stimulează receptorii dopaminergici (structuri celulare care răspund la dopamină), iar pramipexolul inhibă MAO-B (enzima monoaminoxidază B).",
+              "Rasagilina inhibă decarboxilarea periferică (reacție de îndepărtare a unei grupări carboxil, în afara sistemului nervos central), iar pramipexolul furnizează precursorul dopaminei (substanță din care se formează dopamina).",
+              "Rasagilina furnizează precursorul dopaminei (substanță din care se formează dopamina), iar pramipexolul inhibă COMT (enzima catecol-O-metiltransferază)."
+            ]
+          ],
+          "AMF04": [
+            "Un pacient tratat pentru boala Parkinson spune că își desfășoară activitățile mai ușor în anumite perioade ale zilei, dar dificultățile de mișcare reapar înaintea dozei următoare.",
+            "Ce poate indica această observație despre efectul tratamentului?",
+            [
+              "O modificare a progresiei bolii (evoluției ei în timp), măsurabilă prin durata autonomiei zilnice (capacității de a desfășura activități fără ajutor).",
+              "O dovadă a pierderii definitive a răspunsului la farmacoterapie (tratamentul medicamentos).",
+              "O ameliorare independentă de variația temporală (schimbarea în timp) a efectului medicamentos.",
+              "O posibilă fluctuație (variație) a efectului simptomatic (asupra simptomelor), relevantă pentru evaluarea clinică a tratamentului."
+            ]
+          ],
+          "AMF05": [
+            "O pacientă prezintă hiperprolactinemie (nivel crescut de prolactină în sânge) și tulburări ovulatorii (probleme privind eliberarea ovocitului din ovar). După tratamentul dopaminergic prescris (tratament care acționează asupra sistemului dopaminei), nivelul prolactinei scade.",
+            "Ce semnificație poate avea scăderea prolactinei pentru fertilitate?",
+            [
+              "Demonstrează creșterea rezervei ovariene (numărul de ovocite rămase în ovar) prin stimulare gonadotropă (stimulare prin hormoni care acționează asupra gonadelor).",
+              "Confirmă ameliorarea calității ovocitelor (celule reproductive feminine) printr-un efect direct asupra ovarului.",
+              "Poate favoriza recuperarea funcției ovulatorii (eliberarea ovocitului) prin reducerea perturbării endocrine (hormonale) asociate hiperprolactinemiei.",
+              "Permite estimarea probabilității de implantare (fixarea embrionului în mucoasa uterină), independent de alte date privind reproducerea."
+            ]
+          ],
+          "AMF06": [
+            "Pramipexolul este utilizat în neurologie (domeniul bolilor sistemului nervos), iar cabergolina are indicații endocrine (legate de sistemul hormonal) și utilizări specifice în medicina reproductivă.",
+            "Ce explică cel mai bine importanța comparării acestor două medicamente?",
+            [
+              "Agonismul dopaminergic (activarea receptorilor dopaminei) poate fi utilizat în contexte biologice diferite, pentru obiective terapeutice (scopuri ale tratamentului) distincte.",
+              "Ambele substanțe acționează prin creșterea sintezei endogene a dopaminei (producerea dopaminei de către organism).",
+              "Apartenența la aceeași clasă permite extrapolarea directă (aplicarea directă) a răspunsului terapeutic dintr-un domeniu în celălalt.",
+              "Efectele endocrine (hormonale) ale cabergolinei explică predominant efectul motor (asupra mișcării) al pramipexolului."
+            ]
+          ],
+          "AMF07": [
+            "Într-un protocol de reproducere asistată (plan de tratament care ajută la obținerea unei sarcini), echipa medicală identifică un risc crescut de OHSS (sindrom de hiperstimulare ovariană, complicație a stimulării excesive a ovarelor) și include cabergolină pentru prevenție.",
+            "Ce obiectiv urmărește echipa medicală prin administrarea cabergolinei în această situație?",
+            [
+              "Optimizarea maturării finale a ovocitelor (celule reproductive feminine) prin activarea receptorilor LH (hormon luteinizant).",
+              "Reducerea riscului unei complicații asociate stimulării ovariene, prin modularea permeabilității vasculare (modificarea trecerii lichidelor prin pereții vaselor de sânge) implicate în OHSS.",
+              "Susținerea receptivității endometriale (capacitatea mucoasei uterine de a primi embrionul) prin activarea receptorilor progesteronici (receptori ai progesteronului).",
+              "Creșterea numărului de foliculi recrutați (foliculi ovarieni care încep să se dezvolte) prin stimularea receptorilor FSH (hormon foliculostimulant)."
+            ]
+          ],
+          "AMF08": [
+            "Cabergolina și progesteronul pot avea roluri diferite în tratamentul pentru reproducere asistată, în funcție de indicație (motivul medical al administrării) și protocol (planul de tratament).",
+            "Care variantă diferențiază corect scopurile celor două tratamente?",
+            [
+              "Ambele urmăresc susținerea fazei luteale (etapa ciclului ovarian de după ovulație) prin mecanisme hormonale diferite.",
+              "Ambele urmăresc prevenirea OHSS (sindrom de hiperstimulare ovariană) prin reducerea secreției de prolactină (eliberarea acestui hormon).",
+              "Cabergolina susține faza luteală (etapa ciclului ovarian de după ovulație), iar progesteronul reduce riscul OHSS prin agonism dopaminergic (activarea receptorilor dopaminei).",
+              "Cabergolina poate contribui la prevenirea OHSS (sindrom de hiperstimulare ovariană) în anumite situații, iar progesteronul susține faza luteală (etapa ciclului ovarian de după ovulație)."
+            ]
+          ],
+          "AMF09": [
+            "O pacientă cu boala Parkinson, aflată sub tratament neurologic, se pregătește pentru o procedură FIV (fertilizare in vitro, în laborator) / ICSI (injectarea unui spermatozoid direct în ovocit). Sunt disponibile prescripțiile și informațiile oficiale ale medicamentelor.",
+            "Ce analiză oferă cea mai completă înțelegere a tratamentelor, în limitele competenței asistentului medical de farmacie?",
+            [
+              "Evaluarea eficacității (capacității de a produce efectul dorit) neurologice și reproductive a fiecărui medicament în mod separat.",
+              "Corelarea necesității terapeutice (nevoii de tratament), a interacțiunilor posibile (influenței reciproce dintre medicamente) și a datelor de siguranță reproductivă (siguranța privind reproducerea), cu implicarea farmacistului și a echipei medicale.",
+              "Compararea reacțiilor adverse (efectelor nedorite) comune, ca principal criteriu de evaluare a compatibilității.",
+              "Compararea mecanismelor de acțiune (modului de acțiune), considerând diferențele dintre ținte (structurile asupra cărora acționează medicamentele) drept indicator suficient al compatibilității."
+            ]
+          ],
+          "AMF10": [
+            "Literatura științifică descrie tratamente care acționează asupra semnalizării dopaminergice (transmiterea semnalelor prin dopamină) în neurologie și endocrinologie, precum și tratamente hormonale specifice reproducerii asistate.",
+            "Ce concluzie putem formula prin compararea acestor tratamente?",
+            [
+              "Răspunsul la terapia dopaminergică în hiperprolactinemie (nivel crescut de prolactină în sânge) poate servi drept indicator al susceptibilității individuale (predispoziției) la Parkinson.",
+              "Utilizarea țintelor farmacologice conexe (structuri înrudite asupra cărora acționează medicamentele) susține extrapolarea (extinderea) efectelor neuroprotectoare (de protecție a neuronilor) la medicația reproductivă.",
+              "Există mecanisme farmacologice comune și obiective terapeutice distincte, relevante pentru investigarea interdisciplinară (cercetare care combină mai multe domenii), fără demonstrarea unei relații cauzale (de cauză și efect) între afecțiuni.",
+              "Convergența farmacologică (existența unor mecanisme de acțiune înrudite) susține o etiologie dopaminergică comună (o cauză comună legată de sistemul dopaminei) pentru infertilitate și boala Parkinson."
+            ]
+          ]
+        }
+        match = re.search(r'items=(\[\[.*?\]\]),mol=', s, flags=re.S)
+        if not match:
+            raise ValueError("AMF item array missing")
+        items = json.loads(match.group(1))
+        if [x[0] for x in items] != list(revisions) or any(len(x) != 6 or len(x[5]) != 4 for x in items):
+            raise ValueError("AMF frozen item layout mismatch")
+        updated = [x[:3] + revisions[x[0]] for x in items]
+        if any(len(x[5]) != 4 for x in updated):
+            raise ValueError("AMF option layout mismatch")
+        s = once(s, match.group(1), json.dumps(updated, ensure_ascii=False, separators=(",",":")))
+        s = once(s, 'const version="AMF-0.1-demo",', 'const version="'+AMF_WORDING_REVISION+'",')
     return s.encode("utf-8")
 
 def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None, visual_revisions=None):

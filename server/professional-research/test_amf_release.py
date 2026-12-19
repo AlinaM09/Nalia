@@ -1,6 +1,6 @@
-import os, io, json, hashlib, unittest
+import os, io, json, hashlib, unittest, re
 from pathlib import Path
-from collector import BANKS
+from collector import BANKS, AMF_WORDING_REVISION, validate_payload
 from research_http import build
 from amf_release import load_media
 
@@ -29,6 +29,23 @@ class Tests(unittest.TestCase):
             status,body=self.request("/research/media/amf/"+cid+"/PNG")
             self.assertTrue(status.startswith("200"))
             self.assertTrue(body.startswith(b'\x89PNG'))
+    def test_amf_wording_release(self):
+        _,body=self.request("/amf")
+        page=body.decode()
+        original=(Path(__file__).parent/"nalia-amf-demo.html")
+        if not original.exists(): original=Path(__file__).resolve().parents[2]/"nalia-amf-demo.html"
+        def items(text): return json.loads(re.search(r'items=(\[\[.*?\]\]),mol=',text,re.S).group(1))
+        a,b=items(original.read_text()),items(page)
+        self.assertEqual(len(b),10)
+        self.assertEqual([x[:3] for x in a],[x[:3] for x in b])
+        self.assertTrue(all(len(x[5])==4 for x in b))
+        self.assertTrue(all(x[4]!=y[4] for x,y in zip(a,b)))
+        self.assertIn("bradikineziei (încetinirea mișcărilor)",page)
+        self.assertIn('const version="'+AMF_WORDING_REVISION+'"',page)
+        self.assertIn('radio.value="ABCD"[i]',page)
+        for version in (BANKS["AMF"][0], AMF_WORDING_REVISION):
+            p=dict(instrument=version,stimulus_set=BANKS["AMF"][1],session_id="a"*32,records=[dict(item_id=x[0],response="A",confidence_pct=None,response_ms=10) for x in b],consent_given=True,consent_version="TEST",mode="research")
+            self.assertEqual(validate_payload("AMF",p,"TEST")["instrument"],version)
     def test_isolation(self):
         for d in ("amg","aml","bfkt"):self.assertTrue(self.request("/"+d)[0].startswith("404"))
         self.assertTrue(self.request("/research/api/join",{"domain":"AMG"})[0].startswith("400"))
