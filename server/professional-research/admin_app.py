@@ -122,7 +122,7 @@ def index():
     try: rows=db_rows(); data=analyze(rows,keys)
     except Exception:return page("<p>Citirea datelor este temporar indisponibilă.</p>"),503
     counts={d:sum(g["n"] for g in data if g["domain"]==d) for d in BANKS}
-    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a> · <a href="/advanced.json">Analize avansate JSON</a> · <a href="/tests.csv">Tabelul tuturor testelor CSV</a> · <a href="/report">Raport științific complet</a></p>'
+    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a href="/expert-reviews">Evaluări independente specialiști</a> · <a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a> · <a href="/advanced.json">Analize avansate JSON</a> · <a href="/tests.csv">Tabelul tuturor testelor CSV</a> · <a href="/report">Raport științific complet</a></p>'
     if not keys:body+='<section><strong>Barem de scorare neactivat.</strong> Frecvențele, procentele, încrederea și timpii sunt calculați; corectitudinea și psihometria necesită barem aprobat.</section>'
     for g in data:
         body+=f'<section><h2>{esc(g["domain"])} · {g["n"]} sesiuni</h2><p class="muted">{esc(g["instrument"])} / {esc(g["stimulus_set"])}</p><p>Durata totală mediană: {fmt(g["duration_s"]["median"])} s · Încredere mediană: {fmt(g["confidence"]["median"])}%</p>'
@@ -198,3 +198,29 @@ def report():
             h+='</table><details><summary>Statistici descriptive integrale (fără răspunsuri individuale)</summary><pre style="white-space:pre-wrap">'+esc(json.dumps({k:v for k,v in g.items() if k!="sessions"},ensure_ascii=False,indent=2))+'</pre></details>'
         return page(h+'</section>'+advanced_html(data))
     except Exception:return "Data unavailable",503
+
+
+@app.get("/expert-reviews")
+def expert_reviews():
+    if not auth():return redirect("/login")
+    try:
+        with db_connection() as c:
+            rows=c.execute("SELECT domain,code,received_at,payload FROM nalia_expert.reviews ORDER BY domain,received_at").fetchall()
+        body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews.json">Export JSON</a></p><section><h2>Evaluări retrospective de conținut</h2><p>Rezultate descriptive, fără estimarea acordului inter-evaluator când există un singur specialist per instrument.</p>'
+        body+='<p>Evaluări finalizate: '+str(len(rows))+'</p>'
+        for domain,code,received,p in rows:
+            body+='<h3>'+esc(domain)+' · '+esc(code)+'</h3><p>'+esc(received)+' · '+esc(p.get("instrument"))+'</p><table><tr><th>Item</th><th>Variantă propusă</th><th>Ratinguri</th><th>Justificare</th><th>Sursă</th><th>Observații</th></tr>'
+            for r in p["rows"]:
+                body+='<tr>'+''.join('<td style="white-space:normal">'+esc(x)+'</td>' for x in (r["id"],r["answer"],r["ratings"],r["why"],r["source"],r["note"]))+'</tr>'
+            body+='</table>'
+        return page(body+'</section>')
+    except Exception:return page('<p>Evaluările specialiștilor nu sunt disponibile.</p>'),503
+
+@app.get("/expert-reviews.json")
+def expert_reviews_json():
+    if not auth():return redirect("/login")
+    try:
+        with db_connection() as c:
+            rows=c.execute("SELECT domain,code,received_at,payload FROM nalia_expert.reviews ORDER BY domain,received_at").fetchall()
+        return Response(json.dumps([{"domain":d,"code":code,"received_at":str(t),"payload":p} for d,code,t,p in rows],ensure_ascii=False),mimetype="application/json")
+    except Exception:return Response("Unavailable",status=503)
