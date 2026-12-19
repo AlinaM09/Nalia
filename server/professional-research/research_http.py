@@ -48,7 +48,7 @@ def research_page(domain, consent, version, path):
     s=once(s,'<script src="nalia-home-navigation.js" defer></script>','')
     return s.encode("utf-8")
 
-def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None):
+def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains=None, media=None, shared_media=None):
     m=validate_manifest(manifest)
     if hashlib.sha256(consent.encode("utf-8")).hexdigest()!=m["consent_sha256"]:
         raise ValueError("Consent document digest mismatch")
@@ -69,6 +69,14 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains
             raise ValueError("AMF media incomplete")
         pages["AMF"]=pages["AMF"].replace(old,b"/research/media/amf/")
 
+    shared_media = shared_media or {}
+    shared_routes={}
+    for src, entry in shared_media.items():
+        key,data,mime=entry
+        route="/research/media/shared/"+key
+        shared_routes[route]=(data,mime)
+        for domain in pages:
+            pages[domain]=pages[domain].replace(src.encode(),route.encode())
     r=receiver or Receiver(dsn,m)
     adapter=(HERE/"participant.js").read_bytes()
     lock=threading.Lock(); hits=[]
@@ -90,6 +98,8 @@ def build(manifest, consent, dsn, origin, bank_root=ROOT, receiver=None, domains
         if method=="GET":
             if path=="/healthz":return respond("200 OK",{"status":"ready"})
             if path=="/research/api/status":return respond("200 OK",{"real_collection":True,"consent_version":m["consent_version"],"domains":list(domains)})
+            if path in shared_routes:
+                data,mime=shared_routes[path];return respond("200 OK",data,mime)
             if path.startswith("/research/media/amf/") and path.endswith("/PNG"):
                 cid=path.split("/")[-2]
                 if cid in media:return respond("200 OK",media[cid],"image/png")

@@ -14,7 +14,7 @@ introStatus.setAttribute("role","status");start.after(introStatus);status.setAtt
 async function request(path,data,t){
  const headers={"Content-Type":"application/json"};
  if(t)headers.Authorization="Bearer "+t;
- const r=await fetch(path,{method:"POST",headers,body:JSON.stringify(data),cache:"no-store",credentials:"same-origin",redirect:"error"});
+ const r=await fetch(path+"?domain="+encodeURIComponent(domain),{method:"POST",headers,body:JSON.stringify(data),cache:"no-store",credentials:"same-origin",redirect:"error"});
  const v=await r.json();if(!r.ok)throw Error("Serverul nu a confirmat operațiunea.");return v;
 }
 async function submit(){
@@ -43,7 +43,7 @@ start.addEventListener("click",async ev=>{
 },true);
 window.NaliaProfessionalDemo={complete(p){if(!token)return;pending={...p,mode:"research",consent_given:true,consent_version:version};submit()},reset(){token=null;pending=null;retry.hidden=true;status.textContent=""}};
 start.disabled=true;introStatus.textContent="Colectarea pentru cercetare nu este disponibilă.";
-fetch("/research/api/status",{cache:"no-store",credentials:"same-origin",redirect:"error"}).then(r=>r.ok?r.json():null).then(v=>{
+fetch("/research/api/status?domain="+encodeURIComponent(domain),{cache:"no-store",credentials:"same-origin",redirect:"error"}).then(r=>r.ok?r.json():null).then(v=>{
  ready=!!(v&&v.real_collection===true&&v.consent_version===version&&cap);
  introStatus.textContent=ready?"Răspunsurile vor fi transmise automat după finalizare.":"Colectarea pentru cercetare nu este disponibilă.";
  start.disabled=!ready||!consent.checked;

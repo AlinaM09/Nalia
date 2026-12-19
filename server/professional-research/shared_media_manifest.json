@@ -1,0 +1,86 @@
+{
+  "https://s3.us-east-2.amazonaws.com/yalehistology/female_reproductive_system/ovary.jpg": {
+    "id": "6d9dde926fb0b4650047",
+    "mime": "image/jpeg",
+    "sha256": "10253aadb811207c294d405c6d917103b993743f8ba0f2cc61b3701b64d5b0cc",
+    "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php"
+  },
+  "https://yalehistology.s3.us-east-2.amazonaws.com/female_reproductive_system/secondary_follicle.jpg": {
+    "id": "050b30457c081b0d88ca",
+    "mime": "image/jpeg",
+    "sha256": "c0997691291f92b69bc794dd1bbd42dca1114102deb2cfcafa8ed85b12c89a13",
+    "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/7/7c/Mature_ovarian_follicle.png": {
+    "id": "89480718da61fea7d024",
+    "mime": "image/png",
+    "sha256": "9405b5a3f76e37bcbbf7ab64af5994e54d8312a00b8bc162fffaa1b6c3942a82",
+    "source": "https://commons.wikimedia.org/wiki/File:Mature_ovarian_follicle.png"
+  },
+  "https://yalehistology.s3.us-east-2.amazonaws.com/female_reproductive_system/hypothalamus_anterior_pituitary.jpg": {
+    "id": "449f573c9cde11cc3e50",
+    "mime": "image/jpeg",
+    "sha256": "331c69de76b21319e6c94d2cad54e825d0f5512b4c995daaa83bfee9dccc56cf",
+    "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/0/09/ICSI.jpg": {
+    "id": "8828a932568f343f2af0",
+    "mime": "image/jpeg",
+    "sha256": "e303c5d6150f9db47fc77cf40423243848c128f6f4021dd5539bca7d8cd17b55",
+    "source": "https://commons.wikimedia.org/wiki/File:ICSI.jpg"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/7/73/Where_a_Human_Life_Begins.png": {
+    "id": "4a2165a2e84b95f3800b",
+    "mime": "image/png",
+    "sha256": "53f5c64bfa45bf4e4fd447b369d13fdae8b9fce20713ca8c8b24c48cc408fb01",
+    "source": "https://commons.wikimedia.org/wiki/File:Where_a_Human_Life_Begins.png"
+  },
+  "https://s3.us-east-2.amazonaws.com/yalehistology/female_reproductive_system/secretory.jpg": {
+    "id": "5d4a2302835dacffff0d",
+    "mime": "image/jpeg",
+    "sha256": "3ba25c4b08fc688e687e6d85d6c9e42df6b9bab37557d5daf179f28a278414e5",
+    "source": "https://medcell.org/tbl/female_and_male_reproductive_systems/reading.php"
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/d/d8/Dopaminergic_pathways.svg": {
+    "id": "80610bdc022b7b726555",
+    "mime": "image/svg+xml",
+    "sha256": "750ab1b6e9957fd98156959a5860f8aec42d379ca26878b42b0999a50ecaff4a",
+    "source": "https://commons.wikimedia.org/wiki/File:Dopaminergic_pathways.svg"
+  },
+  "https://www.frontiersin.org/files/Articles/1383714/xml-images/fnhum-18-1383714-g001.webp": {
+    "id": "e5f0975f5ed601a751e7",
+    "mime": "image/webp",
+    "sha256": "97564f61f1d86455f2ae7da3c84427fd81e34fe75a8ab55a256cd65ac9eef20b",
+    "source": "https://doi.org/10.3389/fnhum.2024.1383714"
+  },
+  "https://www.frontiersin.org/files/Articles/1002320/xml-images/fendo-13-1002320-g002.webp": {
+    "id": "719346dcf83eaf0a424c",
+    "mime": "image/webp",
+    "sha256": "8a12388e3e1be6a4bc80e4f3ca0d4e78eb53c01a228593472ede7b8c014164b6",
+    "source": "https://doi.org/10.3389/fendo.2022.1002320"
+  },
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/6047/PNG": {
+    "id": "8b8090dec47cc24ee9ca",
+    "mime": "image/png",
+    "sha256": "4eec7f9245d5d91e27705b63e2eabeb08836ff52eb4c4611f16759591019febf",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6047"
+  },
+  "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/54746/PNG": {
+    "id": "68c39dc0cadba5280340",
+    "mime": "image/png",
+    "sha256": "dde7c5771d092aa33d249affde8ed3dac92b62f5328f03a07cd6b7ef91437eed",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/54746"
+  },
+  "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41531-019-0078-4/MediaObjects/41531_2019_78_Fig1_HTML.png": {
+    "id": "ed9f1920877121b4aefc",
+    "mime": "image/png",
+    "sha256": "3551b032d45ca42cced04ccd67e05986ee0156ec7df84084e93aaa0a0a09da97",
+    "source": "https://doi.org/10.1038/s41531-019-0078-4"
+  },
+  "https://www.jove.com/files/ftp_upload/61647/61647fig2v2.jpg": {
+    "id": "ad483af77b70b2562ec5",
+    "mime": "image/jpeg",
+    "sha256": "eb9072ebbbb692498832dce628ee384245c2614e2600b897a0773513d668fa7b",
+    "source": "https://www.jove.com/t/61647/op-ivm-combining-vitro-maturation-after-oocyte-retrieval-with"
+  }
+}
