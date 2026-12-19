@@ -26,6 +26,9 @@ def research_page(domain, consent, version, path):
     if git_blob(raw)!=BANKS[domain][2]:
         raise ValueError("Frozen instrument changed")
     s=raw.decode("utf-8")
+    # Correct only the browser/share title after verifying the frozen instrument.
+    if domain == "AMG":
+        s=once(s,"<title>NALIA — AML | Raționament biologic și analitic integrativ</title>","<title>NALIA — AMG | Raționament biologic și analitic integrativ</title>")
     s=once(s,"<body>",'<body data-research-domain="'+domain+'" data-research-consent-version="'+html.escape(version,quote=True)+'">')
     s,n=re.subn(r'<p class="note">.*?</p>', '<p class="note">Participare voluntară la cercetarea NALIA. Rezultatele se transmit automat numai după acordul informat și finalizarea evaluării.</p>',s,count=1,flags=re.S)
     if n!=1: raise ValueError("Missing version note")
