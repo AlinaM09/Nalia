@@ -25,7 +25,9 @@ def create_application():
     consent=os.environ["NALIA_AMF_CONSENT"]
     m=json.loads(os.environ["NALIA_AMF_MANIFEST"])
     dsn=make_conninfo(host=os.environ["NALIA_DB_HOST"],port=os.environ["NALIA_DB_PORT"],dbname="nalia_research",user="nalia_research_ingest",password=os.environ["NALIA_WRITER_PASSWORD"],sslmode="require",connect_timeout=5)
-    receiver=Receiver(dsn,m)
+    from consent_revision import revise_consent
+    m,consent,prior=revise_consent("AMF",m,consent)
+    receiver=Receiver(dsn,m,prior_consent_hashes=prior)
     with receiver.connect() as c:
         if c.execute("SELECT has_function_privilege(current_user,'nalia_research.save_response(text,text,text,text,text,text,jsonb)','EXECUTE')").fetchone()[0] is not True:
             raise RuntimeError("Writer permission missing")
