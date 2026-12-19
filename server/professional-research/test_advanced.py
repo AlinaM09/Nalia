@@ -14,7 +14,7 @@ class Advanced(unittest.TestCase):
     def test_small(self):
         a=advanced(*self.data(1));self.assertEqual(a["tests_in_family"],0);self.assertIsNone(a["groups"][0]["bootstrap"]);json.dumps(a,allow_nan=False)
     def test_full(self):
-        a=advanced(*self.data(30));g=a["groups"][0];self.assertEqual(g["bootstrap"]["replicates"],2000);self.assertGreater(a["tests_in_family"],0);self.assertTrue(all(t["p_holm"]>=t["p"] for t in g["tests"] if t.get("p") is not None));self.assertTrue(any("EFA" in t["method"] and t["status"]=="în așteptare" for t in g["tests"]));json.dumps(a,allow_nan=False)
+        a=advanced(*self.data(30));g=a["groups"][0];self.assertEqual(g["bootstrap"]["replicates"],10000);self.assertIn("cronbach_alpha_binary",g["psychometrics"]);self.assertIn("score_median_ci95",g["bootstrap"]);self.assertGreater(a["tests_in_family"],0);self.assertTrue(all(t["p_holm"]>=t["p"] for t in g["tests"] if t.get("p") is not None));self.assertTrue(any("EFA" in t["method"] and t["status"]=="în așteptare" for t in g["tests"]));json.dumps(a,allow_nan=False)
     def test_auc(self):
         self.assertEqual(auc([0,0,1,1],[.1,.2,.3,.4]),1)
         self.assertEqual(auc([0,1],[.5,.5]),.5)
