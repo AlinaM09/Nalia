@@ -497,17 +497,60 @@ def install_expert_review(dsn):
     print("NALIA_EXPERT_STORAGE_READY student_responses_preserved="+str(before)+" expert_reviews="+str(count),flush=True)
 
 def install_ai_disclosure(dsn):
-    """Add separate append-only declaration store; never update previous evaluations."""
+    """Append-only declaration store; existing responses and reviews are unchanged."""
     with psycopg.connect(dsn,connect_timeout=15,options="-c statement_timeout=15000 -c lock_timeout=5000") as c:
         if c.execute("SELECT current_database()").fetchone()[0]!="nalia_research":raise RuntimeError("Wrong database")
         c.execute("SELECT pg_advisory_xact_lock(31841926)")
         before=c.execute("SELECT (SELECT count(*) FROM nalia_research.responses),(SELECT count(*) FROM nalia_expert.reviews)").fetchone()
         c.execute("""
             CREATE TABLE IF NOT EXISTS nalia_expert.ai_disclosures (
-              domain text NOT NULL,
-              code text NOT NULL,
+              domain text NOT NULL CHECK(domain IN ('AMF','AMG','AML','BFKT')),
+              code text NOT NULL CHECK(code ~ '^[A-Za-z0-9_-]{1,40}$'),
               revision integer NOT NULL DEFAULT 1 CHECK(revision>=1),
-              checksum text NOT NULL CHECK(checksum ~ '^[a-f0-9]{64}
+              checksum text NOT NULL CHECK(checksum ~ '^[a-f0-9]{64}$'),
+              received_at timestamptz NOT NULL DEFAULT now(),
+              payload jsonb NOT NULL,
+              PRIMARY KEY(domain,code,revision),
+              FOREIGN KEY(domain,code) REFERENCES nalia_expert.reviews(domain,code)
+            );
+            REVOKE ALL ON TABLE nalia_expert.ai_disclosures FROM PUBLIC,nalia_research_writer,nalia_research_reader;
+            GRANT SELECT ON TABLE nalia_expert.ai_disclosures TO nalia_research_reader;
+            CREATE OR REPLACE FUNCTION nalia_expert.ai_is_submitted(d text, cd text)
+            RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
+              SELECT EXISTS(SELECT 1 FROM nalia_expert.ai_disclosures WHERE domain=d AND code=cd)
+            $$;
+            CREATE OR REPLACE FUNCTION nalia_expert.save_ai_disclosure(d text, cd text, ck text, p jsonb)
+            RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+            DECLARE old text;
+            BEGIN
+              IF d NOT IN ('AMF','AMG','AML','BFKT') OR cd !~ '^[A-Za-z0-9_-]{1,40}$' OR ck !~ '^[a-f0-9]{64}$'
+                OR p IS NULL OR octet_length(p::text)>100000
+                OR p->>'mode' IS DISTINCT FROM 'retrospective_ai_disclosure'
+                OR p->>'domain' IS DISTINCT FROM d OR p->>'code' IS DISTINCT FROM cd
+                OR p->>'version' IS DISTINCT FROM 'NALIA-AI-RETRO-1.0'
+                OR p->'attest' IS DISTINCT FROM '[true,true,true,true,true]'::jsonb
+                OR NOT EXISTS(SELECT 1 FROM nalia_expert.reviews WHERE domain=d AND code=cd)
+              THEN RETURN 'rejected'; END IF;
+              INSERT INTO nalia_expert.ai_disclosures(domain,code,revision,checksum,payload) VALUES(d,cd,1,ck,p)
+                ON CONFLICT(domain,code,revision) DO NOTHING;
+              IF FOUND THEN RETURN 'accepted'; END IF;
+              SELECT checksum INTO old FROM nalia_expert.ai_disclosures WHERE domain=d AND code=cd AND revision=1;
+              IF old=ck THEN RETURN 'duplicate'; END IF;
+              RETURN 'rejected';
+            END $$;
+            REVOKE ALL ON FUNCTION nalia_expert.ai_is_submitted(text,text),nalia_expert.save_ai_disclosure(text,text,text,jsonb) FROM PUBLIC,nalia_research_reader;
+            GRANT EXECUTE ON FUNCTION nalia_expert.ai_is_submitted(text,text),nalia_expert.save_ai_disclosure(text,text,text,jsonb) TO nalia_research_writer;
+        """)
+        if c.execute("SELECT (SELECT count(*) FROM nalia_research.responses),(SELECT count(*) FROM nalia_expert.reviews)").fetchone()!=before:
+            raise RuntimeError("Existing research counts changed")
+        if c.execute("SELECT has_table_privilege('nalia_research_writer','nalia_expert.ai_disclosures','SELECT')").fetchone()[0]:
+            raise RuntimeError("Writer must not read declaration store")
+        if not c.execute("SELECT has_table_privilege('nalia_research_inspect','nalia_expert.ai_disclosures','SELECT')").fetchone()[0]:
+            raise RuntimeError("Owner reader access missing")
+        count=c.execute("SELECT count(*) FROM nalia_expert.ai_disclosures").fetchone()[0]
+    print("NALIA_AI_DISCLOSURE_STORAGE_READY student_responses_preserved="+str(before[0])+" expert_reviews_preserved="+str(before[1])+" disclosures="+str(count),flush=True)
+
+def main():
     dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
     if not dsn: raise SystemExit("Private database reference missing")
     try:
@@ -519,244 +562,6 @@ def install_ai_disclosure(dsn):
             if config.get("install_ai_disclosure") is True:
                 install_ai_disclosure(dsn)
             elif config.get("install_expert_review") is True:
-                install_expert_review(dsn)
-            elif config.get("aml_distribution_alias") is True:
-                issue_aml_distribution_alias(dsn,config)
-            elif config.get("bfkt_distribution_alias") is True:
-                issue_bfkt_distribution_alias(dsn,config)
-            elif config.get("release_unsubmitted_aml") is True:
-                release_unsubmitted_aml(dsn,config)
-            elif config.get("release_unsubmitted_bfkt") is True:
-                release_unsubmitted_bfkt(dsn,config)
-            elif config.get("release_unsubmitted_amf") is True:
-                release_unsubmitted_amf(dsn,config)
-            elif config.get("release_unsubmitted") is True:
-                release_unsubmitted_amg(dsn,config)
-            elif config.get("repair") is True:
-                repair_amf_access_alias(dsn,config)
-            else:
-                diagnose_access(dsn,config)
-            serve_health()
-            return
-        if reader_password and recruitment: raise RuntimeError("Select exactly one task")
-        if reader_password:
-            provision_reader(dsn,reader_password)
-        elif recruitment:
-            provision_recruitment(dsn,json.loads(recruitment))
-        else:
-            initialize_initial(dsn)
-    except Exception as e:
-        print("RESEARCH_SCHEMA_SETUP_FAILED "+type(e).__name__)
-        raise SystemExit(1)
-    finally:
-        del dsn
-    serve_health()
-
-def initialize_initial(dsn):
-        try:
-            initialize(dsn)
-        except RuntimeError as e:
-            if "already exists" not in str(e): raise
-        cap=os.environ.pop("NALIA_AMF_COHORT_DIGEST",None)
-        n,m=verify(dsn,cap)
-        provision_writer(dsn,os.environ.pop("NALIA_WRITER_PASSWORD",None))
-        if cap: provision_first_amf(dsn,cap)
-        print("RESEARCH_WRITER_PROVISIONED restricted=true collection=closed")
-        print(f"RESEARCH_SCHEMA_VERIFIED domains={n} items={m} cohorts={1 if cap else 0} invitations=0 responses=0")
-
-def serve_health():
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200 if self.path=="/healthz" else 404)
-            self.send_header("Content-Type","text/plain")
-            self.send_header("Cache-Control","no-store")
-            self.end_headers()
-            self.wfile.write(b"ok" if self.path=="/healthz" else b"Not found")
-        def log_message(self,*args): pass
-    HTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
-if __name__=="__main__":main()
-),
-              received_at timestamptz NOT NULL DEFAULT now(),
-              payload jsonb NOT NULL,
-              PRIMARY KEY(domain,code,revision),
-              FOREIGN KEY(domain,code) REFERENCES nalia_expert.reviews(domain,code)
-            );
-            REVOKE ALL ON TABLE nalia_expert.ai_disclosures FROM PUBLIC,nalia_research_writer,nalia_research_reader;
-            GRANT SELECT ON TABLE nalia_expert.ai_disclosures TO nalia_research_reader;
-            CREATE OR REPLACE FUNCTION nalia_expert.ai_is_submitted(d text, cd text)
-            RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $
-              SELECT EXISTS(SELECT 1 FROM nalia_expert.ai_disclosures WHERE domain=d AND code=cd)
-            $;
-            CREATE OR REPLACE FUNCTION nalia_expert.save_ai_disclosure(d text, cd text, ck text, p jsonb)
-            RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $
-            DECLARE old text;
-            BEGIN
-              IF d NOT IN ('AMF','AMG','AML','BFKT') OR cd !~ '^[A-Za-z0-9_-]{1,40}
-    dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
-    if not dsn: raise SystemExit("Private database reference missing")
-    try:
-        recruitment=os.environ.pop("NALIA_RECRUITMENT_CONFIG",None)
-        reader_password=os.environ.pop("NALIA_READER_PASSWORD",None)
-        diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
-        if diagnostic:
-            config=json.loads(diagnostic)
-            if config.get("install_expert_review") is True:
-                install_expert_review(dsn)
-            elif config.get("aml_distribution_alias") is True:
-                issue_aml_distribution_alias(dsn,config)
-            elif config.get("bfkt_distribution_alias") is True:
-                issue_bfkt_distribution_alias(dsn,config)
-            elif config.get("release_unsubmitted_aml") is True:
-                release_unsubmitted_aml(dsn,config)
-            elif config.get("release_unsubmitted_bfkt") is True:
-                release_unsubmitted_bfkt(dsn,config)
-            elif config.get("release_unsubmitted_amf") is True:
-                release_unsubmitted_amf(dsn,config)
-            elif config.get("release_unsubmitted") is True:
-                release_unsubmitted_amg(dsn,config)
-            elif config.get("repair") is True:
-                repair_amf_access_alias(dsn,config)
-            else:
-                diagnose_access(dsn,config)
-            serve_health()
-            return
-        if reader_password and recruitment: raise RuntimeError("Select exactly one task")
-        if reader_password:
-            provision_reader(dsn,reader_password)
-        elif recruitment:
-            provision_recruitment(dsn,json.loads(recruitment))
-        else:
-            initialize_initial(dsn)
-    except Exception as e:
-        print("RESEARCH_SCHEMA_SETUP_FAILED "+type(e).__name__)
-        raise SystemExit(1)
-    finally:
-        del dsn
-    serve_health()
-
-def initialize_initial(dsn):
-        try:
-            initialize(dsn)
-        except RuntimeError as e:
-            if "already exists" not in str(e): raise
-        cap=os.environ.pop("NALIA_AMF_COHORT_DIGEST",None)
-        n,m=verify(dsn,cap)
-        provision_writer(dsn,os.environ.pop("NALIA_WRITER_PASSWORD",None))
-        if cap: provision_first_amf(dsn,cap)
-        print("RESEARCH_WRITER_PROVISIONED restricted=true collection=closed")
-        print(f"RESEARCH_SCHEMA_VERIFIED domains={n} items={m} cohorts={1 if cap else 0} invitations=0 responses=0")
-
-def serve_health():
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200 if self.path=="/healthz" else 404)
-            self.send_header("Content-Type","text/plain")
-            self.send_header("Cache-Control","no-store")
-            self.end_headers()
-            self.wfile.write(b"ok" if self.path=="/healthz" else b"Not found")
-        def log_message(self,*args): pass
-    HTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
-if __name__=="__main__":main()
- OR ck !~ '^[a-f0-9]{64}
-    dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
-    if not dsn: raise SystemExit("Private database reference missing")
-    try:
-        recruitment=os.environ.pop("NALIA_RECRUITMENT_CONFIG",None)
-        reader_password=os.environ.pop("NALIA_READER_PASSWORD",None)
-        diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
-        if diagnostic:
-            config=json.loads(diagnostic)
-            if config.get("install_expert_review") is True:
-                install_expert_review(dsn)
-            elif config.get("aml_distribution_alias") is True:
-                issue_aml_distribution_alias(dsn,config)
-            elif config.get("bfkt_distribution_alias") is True:
-                issue_bfkt_distribution_alias(dsn,config)
-            elif config.get("release_unsubmitted_aml") is True:
-                release_unsubmitted_aml(dsn,config)
-            elif config.get("release_unsubmitted_bfkt") is True:
-                release_unsubmitted_bfkt(dsn,config)
-            elif config.get("release_unsubmitted_amf") is True:
-                release_unsubmitted_amf(dsn,config)
-            elif config.get("release_unsubmitted") is True:
-                release_unsubmitted_amg(dsn,config)
-            elif config.get("repair") is True:
-                repair_amf_access_alias(dsn,config)
-            else:
-                diagnose_access(dsn,config)
-            serve_health()
-            return
-        if reader_password and recruitment: raise RuntimeError("Select exactly one task")
-        if reader_password:
-            provision_reader(dsn,reader_password)
-        elif recruitment:
-            provision_recruitment(dsn,json.loads(recruitment))
-        else:
-            initialize_initial(dsn)
-    except Exception as e:
-        print("RESEARCH_SCHEMA_SETUP_FAILED "+type(e).__name__)
-        raise SystemExit(1)
-    finally:
-        del dsn
-    serve_health()
-
-def initialize_initial(dsn):
-        try:
-            initialize(dsn)
-        except RuntimeError as e:
-            if "already exists" not in str(e): raise
-        cap=os.environ.pop("NALIA_AMF_COHORT_DIGEST",None)
-        n,m=verify(dsn,cap)
-        provision_writer(dsn,os.environ.pop("NALIA_WRITER_PASSWORD",None))
-        if cap: provision_first_amf(dsn,cap)
-        print("RESEARCH_WRITER_PROVISIONED restricted=true collection=closed")
-        print(f"RESEARCH_SCHEMA_VERIFIED domains={n} items={m} cohorts={1 if cap else 0} invitations=0 responses=0")
-
-def serve_health():
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200 if self.path=="/healthz" else 404)
-            self.send_header("Content-Type","text/plain")
-            self.send_header("Cache-Control","no-store")
-            self.end_headers()
-            self.wfile.write(b"ok" if self.path=="/healthz" else b"Not found")
-        def log_message(self,*args): pass
-    HTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
-if __name__=="__main__":main()
-
-                OR p IS NULL OR octet_length(p::text)>35000 OR p->>'mode' IS DISTINCT FROM 'retrospective_ai_disclosure'
-                OR p->>'domain' IS DISTINCT FROM d OR p->>'code' IS DISTINCT FROM cd
-                OR p->>'version' IS DISTINCT FROM 'NALIA-AI-RETRO-1.0'
-                OR p->'attest' IS DISTINCT FROM '[true,true,true,true,true]'::jsonb
-                OR p->>'used' NOT IN ('Nu','Da','Nu pot preciza cu certitudine')
-                OR NOT EXISTS(SELECT 1 FROM nalia_expert.reviews WHERE domain=d AND code=cd)
-              THEN RETURN 'rejected'; END IF;
-              INSERT INTO nalia_expert.ai_disclosures(domain,code,checksum,payload) VALUES(d,cd,ck,p)
-                ON CONFLICT(domain,code,revision) DO NOTHING;
-              IF FOUND THEN RETURN 'accepted'; END IF;
-              SELECT checksum INTO old FROM nalia_expert.ai_disclosures WHERE domain=d AND code=cd AND revision=1;
-              IF old=ck THEN RETURN 'duplicate'; END IF;
-              RETURN 'rejected';
-            END $;
-            REVOKE ALL ON FUNCTION nalia_expert.ai_is_submitted(text,text),nalia_expert.save_ai_disclosure(text,text,text,jsonb) FROM PUBLIC,nalia_research_reader;
-            GRANT EXECUTE ON FUNCTION nalia_expert.ai_is_submitted(text,text),nalia_expert.save_ai_disclosure(text,text,text,jsonb) TO nalia_research_writer;
-        """)
-        if c.execute("SELECT (SELECT count(*) FROM nalia_research.responses),(SELECT count(*) FROM nalia_expert.reviews)").fetchone()!=before:raise RuntimeError("Existing data changed")
-        if any(c.execute("SELECT has_table_privilege('nalia_research_writer','nalia_expert.ai_disclosures',%s)",(p,)).fetchone()[0] for p in ("SELECT","INSERT","UPDATE","DELETE","TRUNCATE")):raise RuntimeError("Writer privilege unexpected")
-        if not c.execute("SELECT has_table_privilege('nalia_research_reader','nalia_expert.ai_disclosures','SELECT')").fetchone()[0]:raise RuntimeError("Reader access missing")
-    print("NALIA_AI_DISCLOSURE_STORAGE_READY existing_responses_and_reviews_preserved=true",flush=True)
-
-
-def main():
-    dsn=os.environ.pop("NALIA_MIGRATION_DSN",None)
-    if not dsn: raise SystemExit("Private database reference missing")
-    try:
-        recruitment=os.environ.pop("NALIA_RECRUITMENT_CONFIG",None)
-        reader_password=os.environ.pop("NALIA_READER_PASSWORD",None)
-        diagnostic=os.environ.pop("NALIA_ACCESS_DIAGNOSTIC",None)
-        if diagnostic:
-            config=json.loads(diagnostic)
-            if config.get("install_expert_review") is True:
                 install_expert_review(dsn)
             elif config.get("aml_distribution_alias") is True:
                 issue_aml_distribution_alias(dsn,config)
