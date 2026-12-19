@@ -105,3 +105,162 @@
 
 /* Shared language runtime, same-origin and compatible with self-only script CSP. */
 (()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js',current.src).href;document.head.append(s)})();
+
+/* Homepage workspace: four persistent categories and a contextual page directory.
+   Deliberately guarded so standalone modules and research collection are untouched. */
+(() => {
+  'use strict';
+  function init() {
+    const root = document.getElementById('nalia-home-cover');
+    const cards = root?.querySelector('.nalia-category-cards');
+    if (!cards || root.querySelector('#nalia-category-panel')) return;
+    const groups = {
+      research: [
+        ['nalia-research-studio.html','Laboratorul de cercetare','Research laboratory','Reunește instrumentele de cercetare și prezentarea evaluării independente.','Brings together research instruments and independent evaluation.'],
+        ['nalia-amg-demo.html','AMG – Raționament clinic și embriologic','AMG – Clinical and embryological reasoning','Parcurs demonstrativ pentru reproducerea asistată, monitorizarea endocrină și dezvoltarea embrionară.','Demonstration of assisted reproduction, endocrine monitoring and embryonic development.'],
+        ['nalia-amf-demo.html','AMF – Raționament farmacologic','AMF – Pharmacological reasoning','Explorează farmacoterapia antiparkinsoniană și conexiunile neuroendocrine cu FIV.','Explores Parkinson pharmacotherapy and neuroendocrine connections with IVF.'],
+        ['nalia-aml-demo.html','AML – Raționament biologic și analitic','AML – Biological and analytical reasoning','Explorează etapa preanalitică și investigațiile de laborator în medicina reproductivă.','Explores preanalytical procedures and reproductive laboratory investigations.'],
+        ['nalia-bfkt-demo.html','BFKT – Raționament clinico-funcțional','BFKT – Clinical and functional reasoning','Explorează manifestările neuromotorii și legăturile interdisciplinare Parkinson–FIV.','Explores neuromotor manifestations and interdisciplinary Parkinson–IVF connections.'],
+        ['nalia-research-studio.html#expertiza-title','Evaluare independentă de specialitate','Independent specialist evaluation','Prezintă cadrul metodologic pentru evaluarea instrumentelor de cercetare.','Introduces the methodological framework for independent review of research instruments.']
+      ],
+      learn: [
+        ['ivf','FIV și PGT','IVF and PGT','Prezintă etapele fertilizării in vitro, ICSI și testarea genetică preimplantațională.','Explains IVF stages, ICSI and preimplantation genetic testing.'],
+        ['fertage','Fertilitate și vârstă','Fertility and age','Explică relația dintre vârstă, rezerva ovariană și fertilitate.','Explains age, ovarian reserve and fertility.'],
+        ['neurodev','Neurodezvoltare și neurodegenerare','Neurodevelopment and neurodegeneration','Explorează dezvoltarea sistemului nervos și mecanismele degenerării neuronale.','Explores nervous system development and neuronal degeneration.'],
+        ['tests','Investigații medicale','Medical investigations','Prezintă investigații biologice, genetice și clinice relevante.','Introduces relevant biological, genetic and clinical investigations.'],
+        ['clinical','Atlas clinic','Clinical atlas','Ilustrează manifestări clinice și neurologice asociate bolii Parkinson.','Illustrates clinical and neurological features of Parkinson disease.'],
+        ['genes','Atlas genetic','Gene atlas','Descrie genele asociate bolii Parkinson, variantele și tiparele de transmitere.','Describes Parkinson-associated genes, variants and inheritance patterns.'],
+        ['atlas','Atlas molecular','Molecular atlas','Explorează structuri și interacțiuni moleculare relevante biomedical.','Explores relevant biomedical molecular structures and interactions.'],
+        ['sources','Bibliotecă științifică','Scientific library','Reunește referințe bibliografice și resurse de documentare.','Collects scientific references and learning resources.']
+      ],
+      modules: [
+        ['motion','Embriologie animată','Animated embryology','Vizualizează dinamic etapele dezvoltării embrionare.','Visualizes stages of embryonic development dynamically.'],
+        ['endo','Endocrinologie interactivă','Interactive endocrinology','Explorează reglarea hormonală feminină și masculină prin grafice și modele interactive.','Explores female and male hormonal regulation through interactive charts and models.'],
+        ['epi','Simulare epigenetică','Epigenetics simulation','Explorează mecanismele epigenetice și efectele modelate asupra expresiei genice.','Explores epigenetic mechanisms and modeled effects on gene expression.'],
+        ['inherit','Simulator de ereditate','Inheritance simulator','Simulează încrucișări mendeliene și distribuția probabilistică a genotipurilor.','Simulates Mendelian crosses and genotype probability distributions.'],
+        ['molab','Laborator molecular','Molecular laboratory','Permite explorarea conceptelor și reprezentărilor moleculare.','Enables exploration of molecular concepts and representations.'],
+        ['guide','Navigator științific','Scientific navigator','Orientează utilizatorul către module și resurse în funcție de tema explorată.','Guides users to modules and resources by topic.'],
+        ['nalia-family-pilot.html?v=20261213-v14','Calculator integrativ FIV–Parkinson','Integrated IVF–Parkinson calculator','Simulează scenarii de transmitere genetică și probabilități în scop educațional.','Simulates genetic inheritance and probabilities for educational purposes.']
+      ],
+      analysis: [
+        ['nalia-family-pilot.html?v=20261213-v14','Calculator integrativ FIV–Parkinson','Integrated IVF–Parkinson calculator','Modelează scenarii genetice, genealogice și probabilistice în contextul FIV.','Models genetic, pedigree and probability scenarios in the IVF context.'],
+        ['nalia-research-data.html','Analiză biostatistică','Biostatistical analysis','Importă date tabelare; efectuează statistici descriptive, teste inferențiale, corelații și regresii compatibile.','Imports tabular data and runs compatible descriptive statistics, inferential tests, correlations and regressions.'],
+        ['nalia-predictive-studio.html','Farmacologie predictivă','Predictive pharmacology','Explorează structuri SMILES, descriptori moleculari și predicții ale modelelor NMPI disponibile.','Explores SMILES structures, molecular descriptors and available NMPI model predictions.'],
+        ['nalia-predictive.html','Modele și metodologie predictivă','Predictive models and methodology','Prezintă metodologia și performanțele modelelor farmacologice.','Presents pharmacological model methodology and performance.'],
+        ['nalia-bio-data.html','Analiză genomică și farmacoinformatică','Genomic and pharmacoinformatics analysis','Analizează expresia genică, testarea multiplă, pIC50 și selectivitatea.','Analyzes gene expression, multiple testing, pIC50 and selectivity.'],
+        ['nalia-research-data.html#exporthtml','Raportare biostatistică','Biostatistical reporting','Permite exportul rezultatelor și generarea de rapoarte după analiză.','Exports results and generates reports after analysis.'],
+        ['nalia-bio-data.html#figure','Vizualizare și raportare biomedicală','Biomedical visualization and reporting','Generează grafice și exporturi pentru analiza genomică și farmacologică.','Generates charts and exports for genomic and pharmacological analysis.'],
+        ['nalia-analysis-studio.html#management-title','Centralizarea studiilor – prezentare','Study monitoring – overview','Prezintă mediul demonstrativ de centralizare; accesul la datele reale rămâne separat și autorizat.','Introduces the demonstration monitoring environment; real data access remains separate and authorized.'],
+        ['nalia-analysis-studio.html','Toate instrumentele de analiză','All analysis tools','Reunește laboratoarele de calcul, analiză și raportare științifică.','Brings together computational, analytical and scientific reporting laboratories.']
+      ]
+    };
+    const style = document.createElement('style');
+    style.id = 'nalia-contextual-workspace-style';
+    style.textContent = `
+      body.rn-home #nalia-home-cover .nalia-quick{display:none!important}
+      body.rn-home #nalia-home-cover .nalia-home-composition{justify-content:flex-start;padding-top:clamp(22px,3.8vh,44px);padding-bottom:40px}
+      body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(43vw,500px);margin-bottom:10px}
+      #nalia-home-cover .nalia-workspace{display:grid;grid-template-columns:minmax(245px,300px) minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,42px);width:min(94%,1220px);margin:clamp(24px,4vh,42px) auto 0;text-align:left}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;max-width:none;margin:0;padding:0}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{display:grid;grid-template-columns:88px minmax(0,1fr) 22px;gap:12px;align-items:center;justify-items:start;min-height:84px;padding:10px 12px;border-radius:12px;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;text-align:left}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:88px;aspect-ratio:245/145;mask-image:none;border-radius:6px}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-label{font:400 18px/1.23 Georgia,serif;margin:0;overflow-wrap:anywhere}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-arrow{width:22px;height:22px;transition:transform .22s ease}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button[aria-expanded=true]{background:linear-gradient(145deg,#fff9f3,#efd5dc)!important;border-color:#a67a43;box-shadow:0 5px 16px #77515c20}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button[aria-expanded=true] .nalia-card-arrow{background:#e8cdd3;transform:rotate(90deg)}
+      #nalia-category-panel{min-width:0;background:#fffaf6f7;border:1px solid #d5beb1;border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 14px 44px #482a3426;opacity:0;transform:translateY(7px);transition:opacity .22s ease,transform .22s ease}
+      #nalia-category-panel[hidden]{display:none!important}
+      #nalia-category-panel.is-open{opacity:1;transform:translateY(0)}
+      #nalia-category-panel .nalia-panel-top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #dfcdc1;padding-bottom:13px;margin-bottom:16px}
+      #nalia-category-panel h2{font:400 clamp(24px,2.7vw,34px)/1.2 Georgia,serif;color:#552934;margin:0;letter-spacing:-.02em}
+      #nalia-category-panel .nalia-panel-close{background:transparent!important;border:0;border-radius:8px;display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;font:400 28px/1 Georgia,serif;color:#79505b}
+      #nalia-category-panel .nalia-panel-close:hover{background:#f1e2e4!important}
+      #nalia-category-panel .nalia-panel-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      #nalia-category-panel .nalia-page-entry{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;text-align:left;width:100%;min-height:100px;padding:13px 30px 13px 14px;background:#fffdf9!important;border:1px solid #e2d0c4;border-radius:10px;color:#593640;font:inherit;text-decoration:none;transition:background .2s ease,border-color .2s ease;box-sizing:border-box}
+      #nalia-category-panel .nalia-page-entry:hover,#nalia-category-panel .nalia-page-entry:focus-visible{background:#f9edeb!important;border-color:#b59261}
+      #nalia-category-panel .nalia-page-entry::after{content:"›";position:absolute;right:12px;top:14px;color:#9b773f;font:24px/1 Georgia,serif}
+      #nalia-category-panel .nalia-page-title{font:400 17px/1.25 Georgia,serif;color:#552934}
+      #nalia-category-panel .nalia-page-description{font:400 13px/1.52 system-ui,sans-serif;color:#654953}
+      @media(max-width:850px){#nalia-home-cover .nalia-workspace{grid-template-columns:minmax(205px,245px) minmax(0,1fr);gap:16px;width:96%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:62px minmax(0,1fr) 20px;gap:9px;padding:10px;min-height:76px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:62px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-label{font-size:16px}#nalia-category-panel .nalia-panel-pages{grid-template-columns:1fr}}
+      @media(max-width:600px){body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(85vw,375px)}#nalia-home-cover .nalia-workspace{grid-template-columns:1fr;gap:18px;width:100%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:85px minmax(0,1fr) 24px;min-height:70px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:85px}#nalia-category-panel{padding:18px}#nalia-category-panel .nalia-page-entry{min-height:0}}
+      @media(prefers-reduced-motion:reduce){#nalia-category-panel,#nalia-category-panel .nalia-page-entry,body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button,body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-arrow{transition:none!important}}
+    `;
+    document.head.append(style);
+    root.querySelector('.nalia-quick')?.remove();
+    const workspace = document.createElement('div');
+    workspace.className = 'nalia-workspace';
+    cards.before(workspace);
+    workspace.append(cards);
+    cards.setAttribute('role','group');
+    const panel = document.createElement('div');
+    panel.id = 'nalia-category-panel';
+    panel.hidden = true;
+    panel.setAttribute('role','region');
+    panel.setAttribute('aria-labelledby','nalia-panel-title');
+    panel.innerHTML = '<div class="nalia-panel-top"><h2 id="nalia-panel-title" tabindex="-1"></h2><button class="nalia-panel-close" type="button" aria-label="Închide">×</button></div><div class="nalia-panel-pages"></div>';
+    workspace.append(panel);
+    const heading = panel.querySelector('h2'), pages = panel.querySelector('.nalia-panel-pages'), close = panel.querySelector('button');
+    const buttons = Array.from(cards.querySelectorAll('button'));
+    const keyOf = b => b.dataset.naliaCategory || (b.dataset.naliaAction === 'research-studio' ? 'research' : '');
+    const ro = () => document.documentElement.lang === 'ro';
+    const local = (r,e) => ro() ? r : e;
+    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = null, timer = null;
+    buttons.forEach(b => {b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false')});
+    function render() {
+      cards.setAttribute('aria-label',local('Categorii Nalia em','Nalia em categories'));
+      close.setAttribute('aria-label',local('Închide panoul','Close panel'));
+      if (!active) return;
+      heading.textContent = active.querySelector('.nalia-card-label')?.textContent || '';
+      pages.replaceChildren();
+      groups[keyOf(active)].forEach(([target,r,e,rd,ed]) => {
+        const internal = !target.includes('.html');
+        if (internal && !document.getElementById('tab-'+target)) return;
+        const entry = document.createElement(internal ? 'button' : 'a');
+        entry.className = 'nalia-page-entry';
+        if (internal) {entry.type='button'; entry.addEventListener('click',()=>{hide(false);document.getElementById('tab-'+target)?.click()});}
+        else entry.href = target;
+        const title = document.createElement('span');title.className='nalia-page-title';title.textContent=local(r,e);
+        const description = document.createElement('span');description.className='nalia-page-description';description.textContent=local(rd,ed);
+        entry.append(title,description);pages.append(entry);
+      });
+    }
+    function hide(restore=true) {
+      if (!active && panel.hidden) return;
+      const previous = active;
+      active = null;
+      buttons.forEach(b=>b.setAttribute('aria-expanded','false'));
+      panel.classList.remove('is-open');
+      panel.inert = true;
+      clearTimeout(timer);
+      if (reduced()) panel.hidden = true;
+      else timer = setTimeout(()=>{if(!active) panel.hidden=true},230);
+      if (restore) previous?.focus({preventScroll:true});
+    }
+    function open(b) {
+      if (active===b) {hide();return}
+      clearTimeout(timer);
+      active=b;
+      buttons.forEach(x=>x.setAttribute('aria-expanded',String(x===b)));
+      render();
+      panel.hidden=false;panel.inert=false;
+      panel.getBoundingClientRect();
+      panel.classList.add('is-open');
+      if(!reduced() && typeof pages.animate==='function') pages.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:230,easing:'ease-out'});
+      heading.focus({preventScroll:true});
+      if(window.matchMedia('(max-width:600px)').matches) panel.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});
+    }
+    cards.addEventListener('click',event=>{
+      const b=event.target.closest('button');
+      if(!b || !groups[keyOf(b)])return;
+      event.preventDefault();event.stopPropagation();open(b);
+    });
+    close.addEventListener('click',()=>hide());
+    document.addEventListener('keydown',e=>{if(e.key==='Escape' && active && document.getElementById('nalia-cover-dialog')?.hidden!==false)hide()});
+    root.querySelectorAll('[data-nalia-action="top"]').forEach(b=>b.addEventListener('click',()=>hide(false)));
+    new MutationObserver(()=>{if(!document.body.classList.contains('rn-home'))hide(false)}).observe(document.body,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    render();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
