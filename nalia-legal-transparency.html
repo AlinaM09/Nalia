@@ -8,35 +8,62 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NALIA EM — Integritate și conformitate</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff9f8;color:#443238;font:17px/1.65 Georgia,serif}main{max-width:760px;margin:auto;padding:36px 22px 64px}nav{margin-bottom:28px}h1{color:#684451;line-height:1.2;font-size:clamp(2rem,4vw,2.8rem);margin:.5em 0}a{color:#775523;overflow-wrap:anywhere}a:focus-visible{outline:3px solid #8e4756;outline-offset:3px}.card{background:#fff;border:1px solid #e8d6d7;border-radius:12px;padding:24px;margin-top:22px}.card h2{color:#684451;font-size:1.35rem;line-height:1.3;margin:0 0 12px}.request{display:inline-block;background:#e8c1cd;border:1px solid #c69eac;border-radius:7px;padding:10px 18px;font:inherit;color:#55343e;text-decoration:none}.request:hover{background:#ddb2c0}.muted{color:#62565b;font-size:.95rem;margin-bottom:0}@media(max-width:550px){main{padding:24px 16px}.card{padding:18px}}
-.intro{font-size:1.13rem;color:#62565b;margin:14px 0 30px}.card h3{color:#684451;font-size:1.13rem;line-height:1.35;margin:26px 0 9px}.card p{margin:0 0 15px}.card p:last-child{margin-bottom:0}.references{font-size:.92rem}.resources{margin:10px 0 0;padding-left:22px}.resources li{margin:6px 0}.access{border-color:#d6b7b0}.request{background:#79515e;border-color:#79515e;color:#fff;padding:12px 20px;font-weight:600}.request:hover{background:#67434f}.access .muted{margin:12px 0 0;font-size:.88rem}</style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--accent:#79515e;--ink:#30272a;--border:#e9dfdf}
+body{margin:0;background:#fff9f8;color:var(--ink);font:17px/1.65 Georgia,serif}
+main{width:min(100%,760px);margin:auto;padding:32px 22px 56px}
+nav{margin:0 0 16px;font-size:.94rem}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,summary:focus-visible{outline:3px solid #79515e;outline-offset:4px;border-radius:4px}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:0 3px 20px rgba(100,58,74,.035)}
+h1{font-size:clamp(1.9rem,4vw,2.4rem);line-height:1.2;color:var(--accent);margin:0 0 20px;font-weight:600}
+h2{font-size:1.08rem;line-height:1.4;margin:25px 0 8px;color:var(--ink)}
+p{margin:0 0 14px}
+p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
+.access h2{color:var(--accent);font-size:1.38rem;margin:0 0 12px}
+.request{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:20px;padding:13px 15px;border-radius:9px;background:var(--accent);color:#fff;font:600 1rem/1.4 Georgia,serif;text-align:center;text-decoration:none}
+.request:hover{background:#65424e}
+.envelope{font-size:1.2em;line-height:1}
+.public-details{margin:17px 5px 0;color:#685960;font-size:.89rem}
+.public-details summary{cursor:pointer;color:var(--accent);font-weight:600;padding:5px 0}
+.public-details[open] summary{margin-bottom:10px}
+.public-details p{margin:0 0 10px}
+.public-details ul{margin:0;padding-left:22px}
+.public-details li{margin:4px 0}
+@media(max-width:550px){main{padding:24px 14px 40px}.card{padding:22px 19px}body{font-size:16px}}
+</style>
 </head>
 <body>
 <main>
 <nav aria-label="Navigare"><a href="index.html">← NALIA EM — Acasă</a></nav>
-<h1>Integritate și conformitate</h1>
-<p class="intro">NALIA EM promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
-<section class="card" aria-labelledby="public-title">
-<h2 id="public-title">Responsabilitate științifică și utilizare</h2>
+<article class="card" aria-labelledby="page-title">
+<h1 id="page-title">Integritate și conformitate</h1>
+<p>NALIA EM promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
+<h2>Responsabilitate științifică și utilizare</h2>
 <p>Conținutul platformei, inclusiv modelele probabilistice, simulările și reprezentările biomedicale, este destinat formării academice și explorării științifice. Acesta nu înlocuiește evaluarea clinică individualizată, recomandarea terapeutică sau consilierea reproductivă de specialitate.</p>
-<h3>Etică și confidențialitate</h3>
-<p>Respectarea autonomiei participanților, a confidențialității și a principiilor cercetării responsabile constituie repere fundamentale ale platformei. Participarea la studii se realizează pe baza informării și a consimțământului specifice fiecărui protocol. Modulele demonstrative sunt destinate exclusiv utilizării fără date medicale, genetice sau alte informații care identifică persoane reale.</p>
-<p>Pentru informații privind protecția datelor, exercitarea drepturilor, retragerea din cercetare sau alte aspecte de integritate, este disponibilă adresa de corespondență <a href="mailto:dumalina21@gmail.com">dumalina21@gmail.com</a>. Datele comunicate prin corespondență sunt utilizate pentru soluționarea solicitărilor; vă rugăm să nu includeți informații personale sau medicale care nu sunt necesare.</p>
-<p class="references"><a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX%3A32016R0679" target="_blank" rel="noopener noreferrer">Cadrul european privind protecția datelor (GDPR)</a><span aria-hidden="true"> · </span><a href="https://www.dataprotection.ro/" target="_blank" rel="noopener noreferrer">Autoritatea națională de supraveghere (ANSPDCP)</a></p>
-<h3>Transparența surselor și proprietate intelectuală</h3>
-<p>Proveniența resurselor științifice, a materialelor vizuale și a componentelor software este documentată prin referințe și atribuiri. Condițiile de reutilizare sunt cele stabilite pentru fiecare resursă în parte.</p>
-<ul class="resources">
+<h2>Etică și confidențialitate</h2>
+<p>Respectarea autonomiei participanților, a confidențialității și a principiilor cercetării responsabile constituie repere fundamentale ale platformei. Participarea la studii se realizează pe baza informării și a consimțământului specifice fiecărui protocol.</p>
+<h2>Transparența surselor și proprietate intelectuală</h2>
+<p>Proveniența resurselor științifice, a materialelor vizuale și a componentelor software este documentată prin referințe și atribuiri.</p>
+<hr>
+<section class="access" aria-labelledby="access-title">
+<h2 id="access-title">Acces la documentația de integritate</h2>
+<p>Documentația justificativă și evidențele interne de audit pot fi consultate la cerere, în urma evaluării individuale a solicitării și aprobării accesului.</p>
+<a class="request" href="mailto:dumalina21@gmail.com?subject=NALIA%20EM%20%E2%80%94%20Solicitare%20acces%20la%20documenta%C8%9Bia%20de%20integritate%20%C8%99i%20conformitate&amp;body=Bun%C4%83%20ziua%2C%0D%0A%0D%0ADoresc%20s%C4%83%20solicit%20accesul%20la%20documenta%C8%9Bia%20de%20integritate%20%C8%99i%20conformitate%20a%20platformei%2C%20%C3%AEn%20urm%C4%83torul%20scop%3A%0D%0A%0D%0A%0D%0AV%C4%83%20mul%C8%9Bumesc%20pentru%20disponibilitate.%0D%0ACu%20considera%C8%9Bie%2C%0D%0A"><span class="envelope" aria-hidden="true">✉</span> Solicită acces la documentație</a>
+</section>
+</article>
+<details class="public-details">
+<summary>Informații publice suplimentare și referințe</summary>
+<p>Modulele demonstrative nu sunt destinate introducerii de date medicale, genetice sau de identificare ale persoanelor reale. Pentru întrebări privind prelucrarea datelor, exercitarea drepturilor, retragerea din cercetare sau proveniența resurselor: <a href="mailto:dumalina21@gmail.com">dumalina21@gmail.com</a>. Datele comunicate prin corespondență sunt utilizate pentru soluționarea solicitărilor; vă rugăm să nu includeți informații personale sau medicale inutile.</p>
+<p><a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX%3A32016R0679" target="_blank" rel="noopener noreferrer">GDPR</a> · <a href="https://www.dataprotection.ro/" target="_blank" rel="noopener noreferrer">ANSPDCP</a></p>
+<p>Condițiile de reutilizare sunt cele stabilite pentru fiecare resursă în parte.</p>
+<ul>
 <li><a href="docs/NALIA-rights-reconciliation-2026-12-13.csv">Registrul de proveniență și atribuiri</a></li>
 <li><a href="docs/NALIA-visual-release-2026-12-19.md">Documentația resurselor vizuale</a></li>
 <li><a href="docs/NALIA-software-and-data-notices.md">Componente software și surse de date</a></li>
 </ul>
-</section>
-<section class="card access" aria-labelledby="access-title">
-<h2 id="access-title">Acces la documentația de integritate</h2>
-<p>Documentația justificativă și evidențele interne de audit pot fi consultate la cerere, în urma evaluării individuale a solicitării și aprobării accesului.</p>
-<a class="request" href="mailto:dumalina21@gmail.com?subject=NALIA%20EM%20%E2%80%94%20Solicitare%20acces%20la%20documenta%C8%9Bia%20de%20integritate%20%C8%99i%20conformitate&amp;body=Bun%C4%83%20ziua%2C%0D%0A%0D%0ADoresc%20s%C4%83%20solicit%20accesul%20la%20documenta%C8%9Bia%20de%20integritate%20%C8%99i%20conformitate%20a%20platformei%2C%20%C3%AEn%20urm%C4%83torul%20scop%3A%0D%0A%0D%0A%0D%0AV%C4%83%20mul%C8%9Bumesc%20pentru%20disponibilitate.%0D%0ACu%20considera%C8%9Bie%2C%0D%0A">Solicită acces la documentație</a>
-<p class="muted">Solicitarea se transmite prin e-mail, iar accesul este acordat în urma aprobării individuale.</p>
-</section>
+</details>
 </main>
 </body>
 </html>
