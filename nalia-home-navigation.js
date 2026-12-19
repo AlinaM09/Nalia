@@ -160,7 +160,7 @@
       body.rn-home #nalia-home-cover .nalia-quick{display:none!important}
       body.rn-home #nalia-home-cover .nalia-home-composition{justify-content:flex-start;padding-top:clamp(22px,3.8vh,44px);padding-bottom:40px}
       body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(43vw,500px);margin-bottom:10px;mix-blend-mode:darken!important}
-      body.rn-home #nalia-home-cover .nalia-home-title{width:min(880px,94%);max-width:880px;font-size:clamp(16px,1.42vw,21px);line-height:1.45;text-wrap:pretty}
+      body.rn-home #nalia-home-cover .nalia-home-title{width:min(740px,94%);max-width:740px;font-size:clamp(16px,1.35vw,20px);line-height:1.45;text-wrap:pretty}
       #nalia-home-cover .nalia-workspace{display:grid;grid-template-columns:minmax(245px,300px) minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,42px);width:min(94%,1220px);margin:clamp(24px,4vh,42px) auto 0;text-align:left}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;max-width:none;margin:0;padding:0}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{display:grid;grid-template-columns:88px minmax(0,1fr) 22px;gap:12px;align-items:center;justify-items:start;min-height:84px;padding:10px 12px;border-radius:12px;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;text-align:left}
@@ -190,8 +190,8 @@
     root.querySelector('.nalia-quick')?.remove();
     const introduction = root.querySelector('.nalia-home-title');
     if (introduction) {
-      introduction.dataset.ro = 'Platformă biomedicală integrativă pentru cercetare și formare academică în neuroștiințe, medicină reproductivă și genetică. Reunește resurse științifice, simulări interactive, instrumente de evaluare și modelare probabilistică, laboratoare de biostatistică, genomică, farmacologie predictivă și raportare științifică.';
-      introduction.dataset.en = 'An integrative biomedical platform for research and academic education in neuroscience, reproductive medicine and genetics. It brings together scientific resources, interactive simulations, assessment tools, probabilistic modeling, biostatistics, genomics, predictive pharmacology and scientific reporting laboratories.';
+      introduction.dataset.ro = 'Platformă biomedicală integrativă dedicată cercetării și formării academice în neuroștiințe, medicină reproductivă și genetică. Reunește resurse științifice, module interactive, chestionare de cercetare, modelare probabilistică, analize biostatistice și genomice, farmacologie predictivă și raportare științifică.';
+      introduction.dataset.en = 'An integrative biomedical platform dedicated to research and academic education in neuroscience, reproductive medicine and genetics. It brings together scientific resources, interactive modules, research questionnaires, probabilistic modeling, biostatistical and genomic analyses, predictive pharmacology and scientific reporting.';
       introduction.textContent = document.documentElement.lang === 'ro' ? introduction.dataset.ro : introduction.dataset.en;
     }
     const workspace = document.createElement('div');
