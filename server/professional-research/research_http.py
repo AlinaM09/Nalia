@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from collector import BANKS, Receiver, validate_manifest
 from prelaunch import application as closed
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[2] if len(Path(__file__).resolve().parents)>2 else Path(__file__).resolve().parent
 HERE = Path(__file__).resolve().parent
 
 def git_blob(data):
