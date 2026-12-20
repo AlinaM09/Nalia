@@ -11,6 +11,14 @@ const tp=(t,df)=>ibeta(df/(df+t*t),df/2,.5);
 function critical(df){let l=0,h=20;while(tp(h,df)>.05)h*=2;for(let i=0;i<80;i++){let m=(l+h)/2;if(tp(m,df)>.05)l=m;else h=m}return(l+h)/2}
 function tresult(diff,se,df){if(!(se>0&&df>0&&Number.isFinite(se)&&Number.isFinite(df)))throw Error("Varianță sau grade de libertate insuficiente.");const t=diff/se,k=critical(df);if(!Number.isFinite(t))throw Error("Statistică neestimabilă.");return {estimate:diff,standard_error:se,t,df,p_two_sided:tp(t,df),ci95_lower:diff-k*se,ci95_upper:diff+k*se}}
 function analyze(d,method,a,b,decimal="."){
+ if(method==="categorical"){
+ const i=d.header.indexOf(a),j=d.header.indexOf(b);if(i<0||j<0||i===j)throw Error("Selectați două variabile categoriale distincte.");
+ const rows=new Map(),cols=new Map(),counts=new Map();let n=0,excluded=0;
+ for(const r of d.rows){if(missing(r[i])||missing(r[j])){excluded++;continue}const x=String(r[i]).trim(),y=String(r[j]).trim();rows.set(x,(rows.get(x)||0)+1);cols.set(y,(cols.get(y)||0)+1);if(!counts.has(x))counts.set(x,new Map());const z=counts.get(x);z.set(y,(z.get(y)||0)+1);n++;}
+ if(rows.size<2||cols.size<2||rows.size>50||cols.size>50)throw Error("Sunt necesare 2–50 categorii pentru fiecare variabilă.");
+ let chi=0,small=0,minExpected=Infinity;const cells=[];for(const [x,rx] of rows)for(const [y,cy] of cols){const observed=counts.get(x).get(y)||0,expected=rx*cy/n;chi+=(observed-expected)**2/expected;if(expected<5)small++;minExpected=Math.min(minExpected,expected);cells.push({row:x,column:y,observed,expected,row_percent:100*observed/rx,column_percent:100*observed/cy});}
+ const df=(rows.size-1)*(cols.size-1);return {engine:version,method,columns:[a,b],total:d.rows.length,eligible:n,excluded_missing:excluded,decimal,metrics:{chi_square:chi,df,cramer_v:Math.sqrt(chi/(n*Math.min(rows.size-1,cols.size-1))),minimum_expected:minExpected,percent_expected_below_5:100*small/cells.length,cells},assumptions:"Observații independente și categorii mutual exclusive. Statistica Pearson și V Cramér sunt raportate; valoarea p nu este încă implementată. Verificați frecvențele așteptate."};
+ }
  const i=d.header.indexOf(a),j=d.header.indexOf(b);if(i<0||j<0||i===j)throw Error("Selectați variabile distincte.");
  const group=["welch","anova","variance_ratio"].includes(method),x=[],y=[],g=new Map();let excluded=0;
  for(const r of d.rows){if(missing(r[i])||missing(r[j])){excluded++;continue}let u=number(r[i],decimal),v=group?String(r[j]).trim():number(r[j],decimal);x.push(u);y.push(v);if(group){if(!g.has(v))g.set(v,[]);g.get(v).push(u)}}
