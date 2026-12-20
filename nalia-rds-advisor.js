@@ -3,6 +3,8 @@ const NaliaAdvisor=(()=>{
 "use strict";
 const version="NALIA-ADVISOR-1.0.0";
 const methods={
+variance_ratio:{title:"Test F pentru raportul varianțelor",purpose:"Compară dispersia a două populații.",columns:"A: rezultat numeric; B: două grupuri.",check:"Grupuri independente, distribuții normale, varianțe pozitive.",read:"Raport F, grade de libertate și p bilaterală.",limit:"Sensibil la non-normalitate; nu demonstrează egalitatea varianțelor.",example:"Compararea variabilității a două metode de măsurare."},
+paired_effect:{title:"Cohen dz",purpose:"Măsoară magnitudinea standardizată a schimbării în perechi.",columns:"A: înainte; B: după.",check:"Perechi aliniate și independente; deviația standard a diferențelor pozitivă.",read:"Diferența medie, deviația standard a diferențelor și dz.",limit:"Estimare descriptivă fără interval de încredere; nu demonstrează cauzalitate.",example:"Schimbarea scorului după instruire."},
 describe:{title:"Statistică descriptivă",purpose:"Descrie distribuția unei variabile cantitative.",columns:"A: variabila numerică de interes; B: nu este necesară.",check:"Verificați unitățile, valorile lipsă, erorile și extremele. Distribuția asimetrică se descrie util prin mediană și Q1–Q3.",read:"n, medie, DS, mediană, Q1–Q3, minim și maxim.",limit:"Nu testează ipoteze și nu oferă frecvențe pentru variabile nominale.",example:"Distribuția vârstei într-un eșantion."},
 paired:{title:"Diferențe perechi — descriptiv",purpose:"Descrie modificarea individuală între două măsurători.",columns:"A: înainte; B: după, aceeași unitate pe fiecare rând.",check:"Aceeași scară și aceleași persoane; perechi aliniate, fără duplicarea participanților.",read:"Media și mediana diferențelor după − înainte, numărul diferențelor pozitive, negative și nule.",limit:"Nu oferă un test de semnificație.",example:"Modificarea scorului după un curs."},
 correlation:{title:"Corelații Pearson și Spearman",purpose:"Cuantifică asocierea dintre două variabile numerice sau ranguri ordonate codate numeric.",columns:"A și B: măsurători corespunzătoare aceleiași unități.",check:"Pentru Pearson: relație liniară și valori extreme. Pentru Spearman: relație monotonă și codificare ordinală corectă. Examinați graficul de dispersie; observațiile între rânduri trebuie să fie independente.",read:"Pearson r pentru asocierea liniară; Spearman ρ pentru asocierea monotonă; semnul și magnitudinea, în context.",limit:"Nu calculează p sau IC; corelația nu implică o cauză și nu măsoară acordul.",example:"Asocierea dintre vârstă și un scor numeric."},
@@ -55,19 +57,19 @@ function inspect(d,method,a,b,decimal=".",locale="ro"){
  const T=s=>globalThis.NaliaLocale?.lookup(s,locale)??s;
  const F=(s,v)=>globalThis.NaliaLocale?.format(s,v,locale)??s.replace(/\{(\w+)\}/g,(_,k)=>String(v[k]));
  if(!d)return {status:"unknown",message:T("Importați baza de date pentru verificarea structurii.")};
- const i=d.header.indexOf(a),j=d.header.indexOf(b),two=method!=="describe",group=["welch","anova"].includes(method);
+ const i=d.header.indexOf(a),j=d.header.indexOf(b),two=method!=="describe",group=["welch","anova","variance_ratio"].includes(method);
  if(i<0||two&&(j<0||i===j))return {status:"error",message:T("Selectați coloane valide și distincte.")};
  let eligible=0,excluded=0,invalid=0,badBinary=0,classes=new Set(),counts=new Map(),xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
- const limit=["welch","anova","paired_t","ols"].includes(method)?1e50:1e100;
+ const limit=["welch","anova","paired_t","ols","variance_ratio","paired_effect"].includes(method)?1e50:1e100;
  for(const r of d.rows){if(missing(r[i])||two&&missing(r[j])){excluded++;continue}const x=numeric(r[i],decimal),y=two&&!group?numeric(r[j],decimal):0;if(x===null||Math.abs(x)>limit||y===null||Math.abs(y)>limit){invalid++;continue}
   eligible++;xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
   if(group){const k=String(r[j]).trim();counts.set(k,(counts.get(k)||0)+1)}
   if(method==="binary"){if(![0,1].includes(x)||y<0||y>1)badBinary++;classes.add(x)}
  }
- let issues=[],warnings=[];const min=method==="ols"?3:["welch","paired_t","anova","correlation"].includes(method)?2:1;
+ let issues=[],warnings=[];const min=method==="ols"?3:["welch","paired_t","anova","correlation","variance_ratio","paired_effect"].includes(method)?2:1;
  if(invalid)issues.push(F("{invalid} rânduri cu valori numerice invalide.",{invalid}));
  if(eligible<min)issues.push(T("Observații eligibile insuficiente."));
- if(group&&(counts.size<2||counts.size>(method==="welch"?2:20)||[...counts.values()].some(n=>n<2)))issues.push(T("Număr incompatibil de grupuri sau sub două observații într-un grup."));
+ if(group&&(counts.size<2||counts.size>(method==="anova"?20:2)||[...counts.values()].some(n=>n<2)))issues.push(T("Număr incompatibil de grupuri sau sub două observații într-un grup."));
  if(method==="binary"&&badBinary)issues.push(T("Rezultatul trebuie să fie 0/1 și predicția între 0 și 1."));
  if(method==="binary"&&classes.size<2)warnings.push(T("O singură clasă: AUC nu poate fi estimată."));
  if(["correlation","ols"].includes(method)&&(xmin===xmax||ymin===ymax))warnings.push(T("Variabilitate nulă într-o coloană: unul sau mai mulți indicatori pot fi neestimabili."));
