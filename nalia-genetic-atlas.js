@@ -35,26 +35,107 @@ const extra={
  PINK1:['https://pubmed.ncbi.nlm.nih.gov/23256036/','Activarea parkinei']
 };
 buttons.innerHTML=keys.map(k=>`<button type="button" aria-controls="geneContent" data-gene="${k}">${k}</button>`).join('');
-function render(k){
+const englishProfiles={
+  "LRRK2": [
+    "LRRK2 kinase",
+    "Vesicular trafficking",
+    "Autosomal dominant inheritance, with variable penetrance",
+    "How does the cell regulate transport between compartments?",
+    "LRRK2 protein combines two enzymatic activities. Its GTPase domain regulates protein activity, while its kinase domain transfers phosphate groups to other proteins. Targets include Rab8A and Rab10, which coordinate the movement and destinations of intracellular vesicles.",
+    "Phosphorylation changes the interactions of Rab proteins with their molecular partners. Through this mechanism, LRRK2 participates in membrane trafficking and the cellular response to lysosomal stress. In neurons, efficient transport of cellular components is essential to maintain synaptic terminals distant from the cell body.",
+    "LRRK2 protein structure and variant locations",
+    "Panel A shows the three-dimensional protein structure. Panel B depicts the same protein from its N-terminus to its C-terminus. Note G2019S in the kinase domain (KIN) and R1441 in the GTPase domain (ROC). The clinical significance of each variant is assessed separately.",
+    "The pathogenic p.Gly2019Ser (G2019S) variant increases LRRK2 kinase activity. In experimental models, excessive activity of this pathway disrupts vesicular trafficking and lysosomal function. The relationship between these changes and selective dopaminergic-neuron vulnerability remains an area of research.",
+    "LRRK2-associated disease often begins in adulthood, with slowness of movement, rigidity and sometimes resting tremor. Its clinical presentation may closely resemble Parkinson disease without an identified genetic cause.",
+    "If a parent has a dominant pathogenic variant on one of the two gene copies, the probability of transmitting that variant is 50% in each pregnancy. The probability that the person who inherits it develops disease depends on the variant, age and other factors. This difference illustrates incomplete penetrance."
+  ],
+  "SNCA": [
+    "Alpha-synuclein",
+    "Synaptic function",
+    "Autosomal dominant inheritance for certain variants and multiplications",
+    "What happens at the presynaptic terminal?",
+    "Alpha-synuclein is abundant in nerve terminals. Its N-terminal region can reversibly associate with curved membranes of synaptic vesicles, the small compartments in which neurons store neurotransmitters.",
+    "Experiments suggest a role in vesicle clustering and assembly of SNARE complexes, which bring the vesicle membrane close to the presynaptic membrane before fusion. Effects on neurotransmitter release vary with protein concentration and conformation.",
+    "From synaptic organization to loss of connections",
+    "In A, nerve terminals are shown together with presynaptic alpha-synuclein. In B and C, red structures illustrate accumulation of aggregated forms. The sequence represents a model of synaptic dysfunction proposed by the authors.",
+    "Certain variants, such as p.Ala53Thr, alter protein properties. Another mechanism involves increased gene copy number through duplication or triplication. The cell may then produce more alpha-synuclein even though the protein sequence remains unchanged.",
+    "Aggregated alpha-synuclein is a major constituent of Lewy bodies, intracellular inclusions characteristic of many cases of Parkinson disease. In some families with SNCA multiplications, higher copy number has been associated with earlier onset and more pronounced cognitive or autonomic manifestations.",
+    "In a family with gene multiplication, genetic analysis examines both copy number and its distribution between chromosomes. The effect of a rare dominantly inherited variant differs from the contribution of common susceptibility variants in the same genomic region."
+  ],
+  "PRKN": [
+    "Parkin",
+    "Mitochondrial quality control",
+    "Autosomal recessive inheritance",
+    "How is a damaged mitochondrion marked?",
+    "Parkin is an enzyme in the E3 ligase family. It facilitates attachment of ubiquitin, a small protein acting as a molecular signal, to selected target proteins. Their fate depends on how ubiquitin chains are constructed and recognized.",
+    "In the classical mitophagy model, PINK1 kinase initiates the response to mitochondrial damage. Activated parkin attaches ubiquitin to outer mitochondrial membrane proteins. Autophagy receptors recognize these marks and promote sequestration of the mitochondrion within a structure that will fuse with a lysosome.",
+    "Parkin and mitochondrial surveillance",
+    "Follow panel A, from the mitochondrial membrane towards the autophagosome and lysosome. The remaining panels depict experimentally investigated functions, including protein transport, formation of mitochondria-derived vesicles and mitochondrial biogenesis.",
+    "Loss of parkin function may reduce the cell's ability to handle damaged mitochondria. Dopaminergic neurons in the substantia nigra have extensive axonal arborizations; maintaining these projections requires sustained local energy supply.",
+    "PRKN-associated forms often have early onset and slow progression. In some people, the first manifestation is lower-limb dystonia, an involuntary contraction that may alter foot position during gait. Motor response to levodopa is frequently good.",
+    "Molecular diagnosis of the recessive form requires both gene copies to be affected. Analysis of exon deletions or duplications is also important. When two different pathogenic variants are identified, it is important to establish whether they occur on different gene copies, in trans."
+  ],
+  "PINK1": [
+    "PINK1 kinase",
+    "Mitochondrial stress signalling",
+    "Autosomal recessive inheritance",
+    "How does the cell detect loss of mitochondrial function?",
+    "The inner mitochondrial membrane maintains an electrical potential difference required, among other processes, for import of certain proteins. In polarized mitochondria, PINK1 is imported and processed by proteases including PARL. Rapid degradation of the resulting product keeps PINK1 levels low at the mitochondrial surface.",
+    "When inner-membrane potential falls markedly, PINK1 import is disrupted. The protein accumulates on the outer membrane, becomes activated and phosphorylates ubiquitin at serine 65. This signal promotes recruitment of parkin, which PINK1 also phosphorylates.",
+    "Activation of the PINK1–parkin pathway",
+    "Panel A compares PINK1 processing in a polarized mitochondrion with its accumulation after depolarization. In B, the signal is amplified through parkin activation. In C and D, autophagy receptors contribute to mitochondrial sequestration and degradation in the lysosomal compartment.",
+    "Pathogenic variants affecting both PINK1 copies may reduce kinase activity or protein stability. In cellular models, this weakens the signal initiating mitophagy. The relative importance of this pathway in different neuronal types remains under investigation.",
+    "PINK1-associated Parkinson disease often manifests in young adulthood. Bradykinesia and rigidity may occur with tremor or dystonia. PINK1- and PRKN-associated forms share numerous clinical features. At the molecular level, PINK1 initiates the damage signal and parkin amplifies it.",
+    "If both parents are heterozygous carriers of a pathogenic PINK1 variant, each pregnancy has a 25% chance of the offspring inheriting both variants, a 50% chance of inheriting one and a 25% chance of receiving two copies without the respective familial variants."
+  ],
+  "GBA1": [
+    "Glucocerebrosidase",
+    "Lipid metabolism in lysosomes",
+    "Susceptibility to Parkinson disease",
+    "What is the role of glucocerebrosidase in the lysosome?",
+    "GBA1 encodes acid glucocerebrosidase (GCase). This enzyme acts in lysosomes, compartments in which cells break down and recycle numerous molecules. GCase cleaves the membrane lipid glucosylceramide into glucose and ceramide.",
+    "After synthesis in the endoplasmic reticulum, the enzyme must acquire a functional conformation and reach the lysosome. LIMP-2 participates in its transport. Some GBA1 variants affect protein folding, while others reduce the efficiency of the enzymatic reaction.",
+    "Glucocerebrosidase and alpha-synuclein",
+    "In A, the authors illustrate lipid accumulation in the lysosome. In B, a portion of the altered enzyme remains in the endoplasmic reticulum. Panel C depicts the hypothesis of a reciprocal relationship between reduced GCase activity and alpha-synuclein accumulation.",
+    "In experimental models, altered lipid composition may favour alpha-synuclein accumulation, while this accumulation may disrupt GCase transport and function. These observations offer one possible explanation for the relationship between lysosomal metabolism and neuronal pathology.",
+    "Certain GBA1 variants increase susceptibility to Parkinson disease even when present on only one gene copy. Risk magnitude depends on the variant, age and genetic context. Most people heterozygous for such variants remain without Parkinson manifestations throughout life.",
+    "Gaucher disease is a distinct autosomal recessive disorder caused by pathogenic variants in both GBA1 copies. Family counselling separately clarifies whether a variant is implicated in Gaucher disease and what evidence exists for its association with Parkinson disease."
+  ],
+  "VPS35": [
+    "VPS35 protein",
+    "Endosomal sorting",
+    "Autosomal dominant inheritance for pathogenic variants",
+    "How are proteins returned to the locations where they are needed?",
+    "After part of the cell membrane is internalized, its proteins enter endosomes. There, the cell sorts molecules destined for recycling from those to be degraded. VPS35, VPS26 and VPS29 form the core of a protein complex called the retromer.",
+    "VPS35 provides an assembly surface for other complex components. Working with adaptor proteins, retromer helps retrieve selected receptors and transporters from endosomes. Depending on the molecule, they may return to the plasma membrane or be directed to the trans-Golgi network.",
+    "Retromer on the endosomal membrane",
+    "At the centre of the image, VPS35 binds VPS26 and VPS29. Follow the transported protein labelled “Cargo” from the endosome to the plasma membrane or trans-Golgi network (TGN). The WASH complex contributes to actin filament organization in sorting regions.",
+    "The p.Asp620Asn (D620N) variant is the best-documented cause of VPS35-associated Parkinson disease. In cellular experiments, this substitution weakens the interaction between retromer and FAM21, a WASH-complex component. Recruitment of proteins organizing endosomal sorting is consequently altered.",
+    "The VPS35-associated form is rare. Onset is often asymmetric, with bradykinesia, rigidity or resting tremor. Manifestations may overlap with those seen in Parkinson disease without an identified molecular cause.",
+    "A single gene copy carrying a dominant pathogenic variant may be sufficient for disease occurrence. The small number of studied families limits precision of penetrance estimates. Interpretation of another VPS35 variant requires evidence specific to that alteration."
+  ]
+};
+function render(k,locale){
+ const english=locale==='en',L=(ro,en)=>english?en:ro;
  const {info,loc,tx,doi,credit,ref}=atlas[k];
- const [protein,pathway,inherit,question,first,second,figtitle,legend,third,fourth,fifth]=info;
+ const [protein,pathway,inherit,question,first,second,figtitle,legend,third,fourth,fifth]=english?englishProfiles[k]:info;
  for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.dataset.gene===k));
  const img='assets/genetic/'+k+'.webp';
- const links=[link(ref,k==='GBA1'?'GeneReviews · Boala Gaucher':'GeneReviews · Parkinson'),link(doi,'Studiul mecanismelor moleculare')];
- if(k!=='SNCA')links.push(link('https://www.ncbi.nlm.nih.gov/books/NBK1223/','GeneReviews · Forme monogenice'));
- if(extra[k])links.push(link(...extra[k]));
+ const links=[link(ref,k==='GBA1'?L('GeneReviews · Boala Gaucher','GeneReviews · Gaucher disease'):'GeneReviews · Parkinson'),link(doi,L('Studiul mecanismelor moleculare','Study of molecular mechanisms'))];
+ if(k!=='SNCA')links.push(link('https://www.ncbi.nlm.nih.gov/books/NBK1223/',L('GeneReviews · Forme monogenice','GeneReviews · Monogenic forms')));
+ if(extra[k])links.push(link(extra[k][0],english?({SNCA:'SNCA multiplications',GBA1:'Genetic counselling in GBA1',VPS35:'VPS35 and the WASH complex',PINK1:'Parkin activation'})[k]:extra[k][1]));
  content.innerHTML=`
  <div class="gaHeading" aria-live="polite"><div class="tag">${pathway}</div>
  <h2><i>${k}</i> · ${protein}</h2><div class="meta">Locus ${loc[7]} &nbsp; · &nbsp; ${inherit.startsWith("Autozomal")?"Transmitere "+inherit.toLowerCase():inherit}</div></div>
  <div class="mechanism"><section><h3>${question}</h3><p>${first}</p><p>${second}</p></section>
- <figure><button class="zoom" type="button" aria-label="Mărește imaginea · ${figtitle}"><img src="${img}" alt="${figtitle}"><span>Mărește imaginea ⤢</span></button>
- <figcaption><b>${figtitle}</b>${legend}<small>${link(doi,credit)} · ${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}</small></figcaption></figure></div>
- <section><h3>Relevanța în boala Parkinson</h3><p>${third}</p><p>${fourth}</p></section>
- <section class="gaFamily"><h3>Interpretarea în context familial</h3><p>${fifth}</p></section>
- <section><h3>Localizarea genei <i>${k}</i> și organizarea exonilor</h3></section>`;
- post.innerHTML=`<p class="mapnote">Bara superioară indică poziția genei pe cromozomul ${loc[0]}. Săgeata arată sensul transcrierii. Linia inferioară indică pozițiile exonilor din transcriptul canonic Ensembl ${tx.id} (${tx.exons.length} ${tx.exons.length>19?"de ":""}exoni). Intervalul genei este cel adnotat de NCBI pe genomul de referință GRCh38.p14.</p>
- <h3>Repere bibliografice</h3><div class="links">${links.join('')}</div>
- <p style="margin-top:18px">Pentru interpretarea unui rezultat individual sunt relevante varianta exactă, clasificarea ei clinică și istoricul familial. O variantă cu semnificație incertă necesită dovezi suplimentare pentru stabilirea rolului său în boală.</p>`;
+ <figure><button class="zoom" type="button" aria-label="${L('Mărește imaginea','Enlarge image')} · ${figtitle}"><img src="${img}" alt="${figtitle}"><span>${L('Mărește imaginea','Enlarge image')} ⤢</span></button>
+ <figcaption><b>${figtitle}</b>${legend}<small>${link(doi,english?credit.replace(/ și colab\./g," et al."):credit)} · ${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}</small></figcaption></figure></div>
+ <section><h3>${L('Relevanța în boala Parkinson','Relevance to Parkinson disease')}</h3><p>${third}</p><p>${fourth}</p></section>
+ <section class="gaFamily"><h3>${L('Interpretarea în context familial','Interpretation in the family context')}</h3><p>${fifth}</p></section>
+ <section><h3>${L('Localizarea genei','Genomic location of')} <i>${k}</i> ${L('și organizarea exonilor','and exon organization')}</h3></section>`;
+ post.innerHTML=`<p class="mapnote">${english?`The upper bar indicates the gene location on chromosome ${loc[0]}. The arrow shows the direction of transcription. The lower line shows exon positions in the canonical Ensembl transcript ${tx.id} (${tx.exons.length} exons). The gene interval is annotated by NCBI on the GRCh38.p14 reference genome.`:`Bara superioară indică poziția genei pe cromozomul ${loc[0]}. Săgeata arată sensul transcrierii. Linia inferioară indică pozițiile exonilor din transcriptul canonic Ensembl ${tx.id} (${tx.exons.length} ${tx.exons.length>19?"de ":""}exoni). Intervalul genei este cel adnotat de NCBI pe genomul de referință GRCh38.p14.`}</p>
+ <h3>${L('Repere bibliografice','References')}</h3><div class="links">${links.join('')}</div>
+ <p style="margin-top:18px">${L('Pentru interpretarea unui rezultat individual sunt relevante varianta exactă, clasificarea ei clinică și istoricul familial. O variantă cu semnificație incertă necesită dovezi suplimentare pentru stabilirea rolului său în boală.','Interpretation of an individual result requires the exact variant, its clinical classification and family history. A variant of uncertain significance requires additional evidence to establish its role in disease.')}</p>`;
 }
 
 buttons.onclick=e=>{const b=e.target.closest('button');if(b){picker.value=b.dataset.gene;picker.dispatchEvent(new Event('change',{bubbles:true}))}};
@@ -66,11 +147,14 @@ const start=document.createComment('gene selection');label.before(start);
 picker.addEventListener('change',()=>{if(root.classList.contains('gaRO')&&picker.matches(':focus')){buttons.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});buttons.scrollIntoView({block:'center'})}});
 let current='';
 window.naliaGeneticProfile=(k,language)=>{
- const show=language==='ro'&&!!atlas[k];
+ const locale=document.documentElement.lang.split('-')[0],show=(locale==='ro'||locale==='en')&&!!atlas[k];
  root.classList.toggle('gaRO',show);
  if(!show){if(large.open)large.close();if(picker.previousElementSibling===label&&picker===root.lastElementChild)start.after(label,picker);return}
  if(picker!==root.lastElementChild)root.append(label,picker);
- if(current!==k){render(k);current=k}
+ const english=locale==='en';
+ const intro=root.querySelector('p.gaBlock');if(intro)intro.textContent=english?'Explore the role of each protein in neurons and how specific genetic variants may influence the occurrence of Parkinson disease.':'Explorați rolul fiecărei proteine în celula nervoasă și modul în care anumite variante genetice pot influența apariția bolii Parkinson.';
+ buttons.setAttribute('aria-label',english?'Select gene':'Selectează gena');large.setAttribute('aria-label',english?'Enlarged image':'Imagine mărită');large.querySelector('button').textContent=english?'Close ×':'Închide ×';
+ const key=k+'|'+locale;if(current!==key){render(k,locale);current=key}
 };
 window.naliaSavedTranscript=k=>atlas[k]?.tx;
 if(!root.hidden)gene();
