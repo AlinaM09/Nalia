@@ -59,6 +59,20 @@ for(const [source,english] of Object.entries({
   "Protocolul de verificare și adjudecare": "Verification and adjudication protocol",
   "Stadiul pregătirii": "Preparation status"
 }))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
+for(const [source,english] of Object.entries({
+  "← NALIA EM – Laboratorul de cercetare": "← NALIA EM – Research Laboratory",
+  "NALIA EM — Documentație de transparență științifică": "NALIA EM — Scientific transparency documentation",
+  "Versiune provizorie · 12.12.2026 · Extras din pagina laboratorului de cercetare. Documentația juridică, metodologică și registrul complet al licențelor vor fi consolidate după audit. Acest extras nu certifică drepturile de utilizare ale tuturor materialelor.": "Provisional version · 12 December 2026 · Extract from the research laboratory page. Legal and methodological documentation and the complete licence register will be consolidated after audit. This extract does not certify the usage rights of all materials.",
+  "Procesarea datelor și statutul modelelor predictive": "Data processing and predictive model status",
+  "Procesarea datelor anonimizate în laboratoarele de date se realizează local în browser. Modelele predictive NMPI sunt în regim de cercetare, cu evaluare internă și validare externă în desfășurare.": "Anonymised data are processed locally in the browser in the data laboratories. NMPI predictive models are research-stage models, with internal evaluation and external validation ongoing.",
+  "Proveniența ilustrațiilor și limitele reprezentărilor vizuale": "Illustration provenance and limitations of visual representations",
+  "Credite vizuale: ilustrațiile 01, 03 și 04 sunt generate pentru NALIA EM (OpenAI ImageGen, 12.12.2026); 01 provine din macheta aprobată, iar 03 și 04 sunt versiuni individuale cu rezoluție optimizată. Ilustrația 02 este o reconstrucție vectorială schematică. Rețeaua genetică, electroferograma, matricea termică și graficele au caracter ilustrativ; nu constituie rezultate experimentale sau relații moleculare validate.": "Visual credits: illustrations 01, 03 and 04 were generated for NALIA EM (OpenAI ImageGen, 12 December 2026); 01 comes from the approved design, and 03 and 04 are individual optimised-resolution versions. Illustration 02 is a schematic vector reconstruction. The genetic network, electropherogram, heatmap and charts are illustrative; they do not represent experimental results or validated molecular relationships.",
+  "Registrul de proveniență a materialelor grafice": "Visual material provenance register",
+  "Documentație juridică și transparență legală": "Legal documentation and transparency",
+  "Sesiunea externă a expirat. Datele locale au fost eliminate din interfață.": "The external session has expired. Local data have been removed from the interface.",
+  "Selectați un fișier de maximum 10 MB.": "Select a file of up to 10 MB.",
+  "Selectați fișier de maximum 10 MB.": "Select a file of up to 10 MB."
+}))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
 const lookup=(source,l=pref)=>catalog[String(source).trim()]?.[l]??source;
 const format=(source,values={},l=pref)=>String(lookup(source,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
 const labels=['Limbă','Language','Langue','Sprache','Idioma','Dil','Язык','语言','言語'];
