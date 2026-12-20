@@ -53,7 +53,7 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 </head>
 <body>
 <main>
-<nav aria-label="Navigare"><a href="index.html">← NALIA EM — Acasă</a></nav>
+<nav aria-label="Navigare"><a href="index.html">← NALIA EM — Acasă</a> <label style="float:right"> <select id="integrity-language" aria-label="Language / Limbă"><option value="ro">Română</option><option value="en">English</option></select></label></nav>
 <article class="card" aria-labelledby="page-title">
 <h1 id="page-title">Integritate și conformitate</h1>
 <p>NALIA EM promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
@@ -103,6 +103,77 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 </main>
 <script>
 (() => {
+
+  const dictionary={
+  "NALIA EM — Integritate și conformitate": "NALIA EM — Integrity and compliance",
+  "Integritate și conformitate": "Integrity and compliance",
+  "NALIA EM promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.": "NALIA EM promotes academic integrity, scientific responsibility and transparency in the development of educational and research resources.",
+  "Responsabilitate științifică și utilizare": "Scientific responsibility and use",
+  "Conținutul platformei, inclusiv modelele probabilistice, simulările și reprezentările biomedicale, este destinat formării academice și explorării științifice. Acesta nu înlocuiește evaluarea clinică individualizată, recomandarea terapeutică sau consilierea reproductivă de specialitate.": "Platform content, including probabilistic models, simulations and biomedical representations, is intended for academic education and scientific exploration. It does not replace individualized clinical evaluation, treatment recommendations or specialist reproductive counselling.",
+  "Etică și confidențialitate": "Ethics and confidentiality",
+  "Respectarea autonomiei participanților, a confidențialității și a principiilor cercetării responsabile constituie repere fundamentale ale platformei. Participarea la studii se realizează pe baza informării și a consimțământului specifice fiecărui protocol.": "Respect for participant autonomy, confidentiality and responsible research principles is fundamental to the platform. Participation in studies is based on information and consent specific to each protocol.",
+  "Transparența surselor și proprietate intelectuală": "Source transparency and intellectual property",
+  "Proveniența resurselor științifice, a materialelor vizuale și a componentelor software este documentată prin referințe și atribuiri.": "The provenance of scientific resources, visual materials and software components is documented through references and attributions.",
+  "Acces la documentația de integritate": "Access to integrity documentation",
+  "Documentația justificativă și evidențele interne de audit pot fi consultate la cerere, în urma evaluării individuale a solicitării și aprobării accesului de către titularul platformei NALIA EM.": "Supporting documents and internal audit records may be consulted on request, following individual assessment and access approval by the owner of the NALIA EM platform.",
+  "Declarații individuale privind utilizarea inteligenței artificiale": "Individual declarations regarding the use of artificial intelligence",
+  "Registrul confidențial al declarațiilor retrospective ale specialiștilor este rezervat titularului autentificat. Orice consultare de către terți necesită aprobarea individuală a titularului.": "The confidential registry of retrospective specialist declarations is reserved for the authenticated owner. Any third-party consultation requires the owner's individual approval.",
+  "Acces titular — Registrul declarațiilor AI": "Owner access — AI declaration registry",
+  "✉ Solicită acces la documentație": "✉ Request access to documentation",
+  "Număr de telefon (alternativ sau opțional)": "Telephone number (alternative or optional)",
+  "Motivul solicitării": "Reason for the request",
+  "Completați cel puțin o modalitate de contact. Datele sunt utilizate pentru evaluarea solicitării și comunicarea deciziei. Nu includeți date medicale sau alte informații sensibile.": "Provide at least one contact method. Data are used to assess the request and communicate the decision. Do not include medical or other sensitive information.",
+  "✉ Pregătește solicitarea în Gmail": "✉ Prepare request in Gmail",
+  "Deschide în aplicația de e-mail": "Open in email application",
+  "Informații publice suplimentare și referințe": "Additional public information and references",
+  "Modulele demonstrative nu sunt destinate introducerii de date medicale, genetice sau de identificare ale persoanelor reale. Pentru întrebări privind prelucrarea datelor, exercitarea drepturilor, retragerea din cercetare sau proveniența resurselor:": "Demonstration modules are not intended for entry of medical, genetic or identifying data of real individuals. For questions about data processing, exercising rights, withdrawal from research or resource provenance:",
+  ". Datele comunicate prin corespondență sunt utilizate pentru soluționarea solicitărilor; vă rugăm să nu includeți informații personale sau medicale inutile.": ". Information communicated in correspondence is used to address requests; please do not include unnecessary personal or medical information.",
+  "Condițiile de reutilizare sunt cele stabilite pentru fiecare resursă în parte.": "Reuse conditions are those specified for each individual resource.",
+  "Registrul de proveniență și atribuiri": "Provenance and attribution register",
+  "Documentația resurselor vizuale": "Visual resource documentation",
+  "Componente software și surse de date": "Software components and data sources",
+  "Navigare": "Navigation",
+  "← NALIA EM — Acasă": "← NALIA EM — Home",
+  "Adresa de e-mail": "Email address",
+  "nume@exemplu.ro": "name@example.com",
+  "Precizați documentația solicitată și scopul consultării.": "Specify the requested documentation and purpose of consultation.",
+  "Introduceți o adresă de e-mail sau un număr de telefon.": "Enter an email address or telephone number.",
+  "Introduceți un număr de telefon valid.": "Enter a valid telephone number.",
+  "Precizați motivul solicitării.": "Specify the reason for the request.",
+  "Mesajul a fost pregătit. Verificați și apăsați Trimite în Gmail; accesul nu este acordat automat.": "The message has been prepared. Review it and select Send in Gmail; access is not granted automatically.",
+  "Mesajul a fost pregătit. Trimiteți-l din aplicația de e-mail; accesul nu este acordat automat.": "The message has been prepared. Send it from your email application; access is not granted automatically.",
+  "NALIA EM — Solicitare acces la documentația de integritate": "NALIA EM — Request for access to integrity documentation"
+};
+  const original=new WeakMap(), attributes=new WeakMap(), select=document.getElementById('integrity-language');
+  let isEnglish=false;
+  function T(text){return isEnglish?(dictionary[text]||text):text;}
+  function showLanguage(value){
+    isEnglish=value==='en';document.documentElement.lang=isEnglish?'en':'ro';select.value=isEnglish?'en':'ro';
+    try{localStorage.setItem('nalia.locale.v1',value)}catch{}
+    const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+      const n=walker.currentNode;if(n.parentElement?.closest('style,script,#integrity-language,textarea'))continue;
+      if(!original.has(n))original.set(n,n.nodeValue);
+      const raw=original.get(n),key=raw.trim(),next=raw.replace(key,()=>T(key));
+      if(n.nodeValue!==next)n.nodeValue=next;
+    }
+    for(const element of document.querySelectorAll('[placeholder],[aria-label]')){
+      if(element===select)continue;
+      if(!attributes.has(element))attributes.set(element,{});
+      const saved=attributes.get(element);
+      for(const name of ['placeholder','aria-label']){
+        if(!element.hasAttribute(name))continue;
+        if(!Object.prototype.hasOwnProperty.call(saved,name))saved[name]=element.getAttribute(name);
+        element.setAttribute(name,T(saved[name]));
+      }
+    }
+    document.getElementById('request-status').textContent='';
+    for(const field of document.querySelectorAll('#integrity-request input,#integrity-request textarea'))field.setCustomValidity('');
+  }
+  let preference='ro';try{preference=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nalia.locale.v1')||'ro'}catch{}
+  showLanguage(preference);
+  select.addEventListener('change',()=>showLanguage(select.value));
+
   const form=document.getElementById('integrity-request');
   const email=document.getElementById('request-email');
   const phone=document.getElementById('request-phone');
@@ -114,24 +185,25 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
     email.setCustomValidity('');
     phone.setCustomValidity('');
     purpose.setCustomValidity('');
-    if(!email.value.trim()&&!phone.value.trim()) email.setCustomValidity('Introduceți o adresă de e-mail sau un număr de telefon.');
-    if(phone.value.trim()&&!/^[+\d\s().-]{6,30}$/.test(phone.value.trim())) phone.setCustomValidity('Introduceți un număr de telefon valid.');
-    if(!purpose.value.trim()) purpose.setCustomValidity('Precizați motivul solicitării.');
+    if(!email.value.trim()&&!phone.value.trim()) email.setCustomValidity(T('Introduceți o adresă de e-mail sau un număr de telefon.'));
+    if(phone.value.trim()&&!/^[+\d\s().-]{6,30}$/.test(phone.value.trim())) phone.setCustomValidity(T('Introduceți un număr de telefon valid.'));
+    if(!purpose.value.trim()) purpose.setCustomValidity(T('Precizați motivul solicitării.'));
     if(!form.reportValidity()) return null;
+    if(isEnglish)return ['Hello,','','I request access to the integrity and compliance documentation of NALIA EM.','','Reason for the request: '+purpose.value.trim(),'Email address: '+(email.value.trim()||'not specified'),'Telephone: '+(phone.value.trim()||'not specified'),'','Please communicate your decision after reviewing my request.','','Thank you.'].join('\n');
     return ['Bună ziua,','','Solicit acces la documentația de integritate și conformitate a platformei NALIA EM.','','Motivul solicitării: '+purpose.value.trim(),'Adresă de e-mail: '+(email.value.trim()||'nespecificată'),'Telefon: '+(phone.value.trim()||'nespecificat'),'','Vă rog să îmi comunicați decizia după evaluarea solicitării.','','Vă mulțumesc.'].join('\n');
   }
   for(const field of [email,phone,purpose]) field.addEventListener('input',()=>{email.setCustomValidity('');phone.setCustomValidity('');purpose.setCustomValidity('');});
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const body=prepare(); if(body===null)return;
-    const url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    const url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+encodeURIComponent(T(subject))+'&body='+encodeURIComponent(body);
     window.open(url,'_blank','noopener,noreferrer');
-    status.textContent='Mesajul a fost pregătit. Verificați și apăsați Trimite în Gmail; accesul nu este acordat automat.';
+    status.textContent=T('Mesajul a fost pregătit. Verificați și apăsați Trimite în Gmail; accesul nu este acordat automat.');
   });
   document.getElementById('email-client').addEventListener('click',()=>{
     const body=prepare();if(body===null)return;
-    location.href='mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    status.textContent='Mesajul a fost pregătit. Trimiteți-l din aplicația de e-mail; accesul nu este acordat automat.';
+    location.href='mailto:'+recipient+'?subject='+encodeURIComponent(T(subject))+'&body='+encodeURIComponent(body);
+    status.textContent=T('Mesajul a fost pregătit. Trimiteți-l din aplicația de e-mail; accesul nu este acordat automat.');
   });
 })();
 </script>
