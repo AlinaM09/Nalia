@@ -338,3 +338,209 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+
+/* NALIA EM: English localization, educational atlas batch 1. 
+   Source wording, figures, references and research instruments remain unchanged. */
+(() => {
+  'use strict';
+  if (!document.getElementById('rnLanguages')) return;
+  const reviewed = {
+  "Spermatogeneza și maturarea epididimară": "Spermatogenesis and epididymal maturation",
+  "Formarea spermatozoizilor în testicul durează aproximativ 74 de zile. Procesul este continuu, iar mai multe generații de celule se dezvoltă simultan. Primele patru etape urmăresc transformările din testicul. A cincea prezintă maturarea ulterioară în epididim.": "Sperm formation in the testis takes approximately 74 days. The process is continuous, with several generations of cells developing simultaneously. The first four stages follow the changes occurring within the testis. The fifth illustrates subsequent maturation in the epididymis.",
+  "Redă etapele": "Play stages",
+  "Spermatogeneza începe la periferia tubilor seminiferi. Unele spermatogonii se divid pentru a menține populația de celule stem, iar altele se diferențiază și dau naștere spermatocitelor primare.": "Spermatogenesis begins at the periphery of the seminiferous tubules. Some spermatogonia divide to maintain the stem-cell population, while others differentiate and give rise to primary spermatocytes.",
+  "Localizați spermatogoniile lângă membrana bazală. Celulele Sertoli se întind spre lumen și susțin dezvoltarea celulelor germinale. FSH acționează asupra celulelor Sertoli, iar LH stimulează celulele Leydig să producă testosteron.": "Locate the spermatogonia near the basement membrane. Sertoli cells extend towards the lumen and support germ-cell development. FSH acts on Sertoli cells, while LH stimulates Leydig cells to produce testosterone.",
+  "În panourile C și D se observă secțiuni de testicul uman. Panoul E folosește marcaje fluorescente pentru a localiza proteina TCF3 în raport cu markerii celulelor germinale, inclusiv GFRA1 și KIT, asociați unor stadii diferite de diferențiere.": "Panels C and D show sections of human testis. Panel E uses fluorescent labelling to locate TCF3 protein in relation to germ-cell markers, including GFRA1 and KIT, associated with different stages of differentiation.",
+  "Zhou și colab. · Fig. 1 · CC BY 4.0 ↗": "Zhou et al. · Fig. 1 · CC BY 4.0 ↗",
+  "După replicarea ADN-ului, spermatocitul primar parcurge două diviziuni. Prima separă cromozomii omologi, iar a doua separă cromatidele surori. Dintr-un spermatocit primar rezultă, în mod obișnuit, patru spermatide haploide, fiecare cu 23 de cromozomi.": "After DNA replication, a primary spermatocyte undergoes two divisions. The first separates homologous chromosomes and the second separates sister chromatids. One primary spermatocyte typically yields four haploid spermatids, each containing 23 chromosomes.",
+  "Generațiile de celule germinale": "Generations of germ cells",
+  "Urmăriți panoul B, dedicat spermatogenezei umane. În același tub coexistă celule aflate în stadii diferite. Cele șase coloane descriu asocieri celulare ale epiteliului seminifer. Panoul A prezintă separat modelul murin.": "Examine panel B, which depicts human spermatogenesis. Cells at different stages coexist in the same tubule. The six columns describe cellular associations in the seminiferous epithelium. Panel A separately depicts the mouse model.",
+  "Ruthig și Lamb · Fig. 2 · CC BY 4.0 ↗": "Ruthig and Lamb · Fig. 2 · CC BY 4.0 ↗",
+  "Cromozomii în profaza I": "Chromosomes in prophase I",
+  "În rândul C, proteina SYCP3, marcată în verde, evidențiază axele cromozomiale ale spermatocitelor umane din proba de control. În această fază, cromozomii omologi se împerechează și pot face schimb de segmente de ADN. Rândul D prezintă un caz de blocaj meiotic.": "In row C, SYCP3 protein, labelled in green, highlights chromosome axes in human spermatocytes from the control sample. During this phase, homologous chromosomes pair and may exchange DNA segments. Row D depicts a case of meiotic arrest.",
+  "Zheng și colab. · Fig. 3 · CC BY 4.0 ↗": "Zheng et al. · Fig. 3 · CC BY 4.0 ↗",
+  "Spermatida rotundă se transformă într-o celulă alungită, fără o nouă diviziune. Cromatina se compactează, nucleul își schimbă forma, iar la unul dintre poli se formează acrozomul, o structură implicată ulterior în fecundație.": "The round spermatid develops into an elongated cell without further division. Chromatin becomes compacted, the nucleus changes shape, and the acrosome, a structure subsequently involved in fertilization, forms at one pole.",
+  "Veziculele provenite din aparatul Golgi contribuie la formarea acrozomului. În panoul C, marcajul roșu identifică proteina Golgin97, asociată aparatului Golgi, iar albastrul evidențiază nucleul.": "Vesicles derived from the Golgi apparatus contribute to acrosome formation. In panel C, red labelling identifies Golgin97, a Golgi-associated protein, while blue highlights the nucleus.",
+  "Campolo și colab. · Fig. 3 · CC BY 4.0 ↗": "Campolo et al. · Fig. 3 · CC BY 4.0 ↗",
+  "Acrozomul în dezvoltare": "The developing acrosome",
+  "În panoul B, semnalul roșu al proacrozinei delimitează treptat regiunea acrozomală deasupra nucleului albastru. Panoul D sintetizează schimbările de formă observate în spermatide.": "In panel B, the red proacrosin signal gradually delineates the acrosomal region above the blue nucleus. Panel D summarizes the morphological changes observed in spermatids.",
+  "Campolo și colab. · Fig. 2 · CC BY 4.0 ↗": "Campolo et al. · Fig. 2 · CC BY 4.0 ↗",
+  "Pe măsură ce spermatida se alungește, flagelul se organizează, iar mitocondriile se dispun în jurul segmentului său proximal. Celulele Sertoli îndepărtează excesul de citoplasmă. Eliberarea spermatozoizilor în lumenul tubului se numește spermiere.": "As the spermatid elongates, the flagellum becomes organized and mitochondria accumulate around its proximal segment. Sertoli cells remove excess cytoplasm. The release of spermatozoa into the tubule lumen is termed spermiation.",
+  "În piesa intermediară, teaca mitocondrială înconjoară structurile axiale ale flagelului. Secțiunile transversale arată cum se modifică învelișurile de-a lungul cozii. Axonema asigură mecanismul de îndoire a flagelului.": "In the midpiece, the mitochondrial sheath surrounds the axial structures of the flagellum. Cross-sections show how the surrounding structures change along the tail. The axoneme provides the mechanism for flagellar bending.",
+  "Dcunha și colab. · CC BY-SA 4.0 ↗": "Dcunha et al. · CC BY-SA 4.0 ↗",
+  "Micrografia electronică de baleiaj arată conturul capului și flagelul lung al spermatozoizilor umani. Imaginea ilustrează forma rezultată în urma diferențierii. Mobilitatea se evaluează separat, pe celule vii.": "The scanning electron micrograph shows the outline of the head and the long flagellum of human spermatozoa. The image illustrates the morphology resulting from differentiation. Motility is assessed separately in living cells.",
+  "După spermiere, spermatozoizii trec prin rețeaua testiculară și ductulele eferente spre epididim. În timpul tranzitului epididimar, membrana lor se remodelează și ei dobândesc capacitatea de mișcare progresivă. Capacitarea are loc ulterior, în tractul genital feminin sau în condiții adecvate de laborator.": "Following spermiation, spermatozoa pass through the rete testis and efferent ductules into the epididymis. During epididymal transit, their membranes are remodelled and they acquire the capacity for progressive motility. Capacitation occurs later, in the female reproductive tract or under suitable laboratory conditions.",
+  "Secțiunile multiple aparțin unui canal foarte încolăcit. Epiteliul modifică lichidul din lumen prin absorbție și secreție. Contracțiile musculaturii netede din perete contribuie la transportul spermatozoizilor.": "The multiple sections belong to a highly coiled duct. The epithelium modifies luminal fluid through absorption and secretion. Contractions of the smooth muscle in the duct wall contribute to sperm transport.",
+  "Epiteliul și lumenul · 400×": "Epithelium and lumen · 400×",
+  "La această mărire, reperul 1 indică stereocilii, prelungiri apicale care măresc suprafața de schimb. Reperul 5 indică spermatozoizii din lumen. În coada epididimului, spermatozoizii sunt depozitați până la ejaculare.": "At this magnification, label 1 indicates stereocilia, apical extensions that increase the exchange surface. Label 5 indicates spermatozoa in the lumen. Spermatozoa are stored in the tail of the epididymis until ejaculation.",
+  "Prima etapă compară selecția fiziologică a foliculului dominant cu răspunsul ovarian la FSH administrat în cadrul FIV. Selectați imaginile pentru a le examina la rezoluție mare. Etapele 2–4 prezintă foliculogeneza, maturarea ovocitului și diferența dintre ovulație și recoltare. Etapa 5 corelează morfologia corpului galben cu variațiile hormonale observate în FIV.": "The first stage compares physiological selection of the dominant follicle with the ovarian response to FSH administered during IVF. Select the images to examine them at high resolution. Stages 2–4 illustrate folliculogenesis, oocyte maturation, and the difference between ovulation and retrieval. Stage 5 relates corpus luteum morphology to hormonal changes observed in IVF.",
+  "Xu și colab. (2026) · Fig. 1": "Xu et al. (2026) · Fig. 1",
+  "Abbara și colab. (2019) · Fig. 1": "Abbara et al. (2019) · Fig. 1",
+  "Endometrul în faza secretorie": "Endometrium in the secretory phase",
+  "Progesteronul și estradiolul în faza luteală": "Progesterone and estradiol in the luteal phase",
+  "Thomsen și colab. (2018) · Frontiers in Endocrinology · Fig. 5": "Thomsen et al. (2018) · Frontiers in Endocrinology · Fig. 5",
+  "Corpul galben în sarcina timpurie": "Corpus luteum in early pregnancy",
+  "Axa hipotalamo-hipofizo-gonadală": "Hypothalamic–pituitary–gonadal axis",
+  "Hipotalamusul eliberează pulsatil hormonul de eliberare a gonadotropinelor (GnRH). Fiecare puls stimulează celulele gonadotrope ale hipofizei anterioare, care secretă hormonul foliculostimulant (FSH) și hormonul luteinizant (LH). Ovarele și testiculele răspund prin producția de hormoni steroizi și inhibine. Aceștia modulează, la rândul lor, activitatea hipofizei și a hipotalamusului prin mecanisme de feedback.": "The hypothalamus releases gonadotropin-releasing hormone (GnRH) in pulses. Each pulse stimulates gonadotroph cells in the anterior pituitary, which secrete follicle-stimulating hormone (FSH) and luteinizing hormone (LH). The ovaries and testes respond by producing steroid hormones and inhibins. These in turn modulate pituitary and hypothalamic activity through feedback mechanisms.",
+  "Reglarea hormonală a ciclului ovarian": "Hormonal regulation of the ovarian cycle",
+  "Tranziția dintre cicluri și menstruația": "Transition between cycles and menstruation",
+  "În absența unei sarcini, regresia corpului galben reduce secreția de progesteron, estradiol și inhibină A. Scăderea progesteronului determină desprinderea stratului funcțional al endometrului. În paralel, diminuarea feedbackului negativ permite creșterea FSH încă de la sfârșitul ciclului precedent. FSH susține astfel dezvoltarea unui grup de foliculi antrali deja existenți.": "In the absence of pregnancy, regression of the corpus luteum reduces secretion of progesterone, estradiol and inhibin A. The decline in progesterone leads to shedding of the functional layer of the endometrium. At the same time, reduced negative feedback allows FSH to rise towards the end of the preceding cycle. FSH thus supports the development of an existing cohort of antral follicles.",
+  "Faza foliculară și sinteza estradiolului": "Follicular phase and estradiol synthesis",
+  "LH stimulează celulele tecii interne să sintetizeze androgeni, în special androstendion. Acești precursori ajung în celulele granuloasei, unde FSH stimulează expresia aromatazei. Enzima permite conversia androgenilor în estrogeni. Cooperarea celor două tipuri celulare explică de ce producția foliculară de estradiol depinde atât de LH, cât și de FSH.": "LH stimulates theca interna cells to synthesize androgens, particularly androstenedione. These precursors reach granulosa cells, where FSH stimulates aromatase expression. This enzyme converts androgens to estrogens. Cooperation between the two cell types explains why follicular estradiol production depends on both LH and FSH.",
+  "Selecția foliculului dominant": "Selection of the dominant follicle",
+  "Estradiolul și inhibina B secretate de foliculii în creștere reduc secreția hipofizară de FSH. Foliculul cu sensibilitate crescută la FSH continuă de regulă să se dezvolte, în timp ce majoritatea celorlalți foliculi din cohortă intră în atrezie. Estradiolul stimulează proliferarea endometrului și crește hidratarea mucusului cervical, facilitând trecerea spermatozoizilor.": "Estradiol and inhibin B secreted by growing follicles reduce pituitary FSH secretion. The follicle with increased sensitivity to FSH generally continues to develop, while most other follicles in the cohort undergo atresia. Estradiol stimulates endometrial proliferation and increases cervical mucus hydration, facilitating sperm passage.",
+  "Feedbackul pozitiv și ovulația": "Positive feedback and ovulation",
+  "Concentrația crescută și susținută a estradiolului modifică răspunsul axei hipotalamo-hipofizare. Feedbackul devine pozitiv și apare o creștere amplă a LH, însoțită de o creștere mai mică a FSH. Vârful preovulator de LH induce reluarea meiozei ovocitului, expansiunea celulelor cumulusului și procesele care duc la ruptura foliculului. Ovocitul secundar rămâne de regulă blocat în metafaza II până la fecundație.": "Sustained high estradiol concentrations alter the response of the hypothalamic–pituitary axis. Feedback becomes positive, producing a large LH surge accompanied by a smaller FSH rise. The preovulatory LH surge induces resumption of oocyte meiosis, cumulus-cell expansion and processes leading to follicular rupture. The secondary oocyte generally remains arrested at metaphase II until fertilization.",
+  "Faza luteală și receptivitatea endometrială": "Luteal phase and endometrial receptivity",
+  "După ovulație, sub influența LH, celulele foliculului rupt se luteinizează și formează corpul galben. Progesteronul produs de acesta transformă endometrul proliferativ într-un endometru secretor. Glandele uterine își intensifică secreția, iar stroma se pregătește pentru implantare. Progesteronul încetinește frecvența pulsurilor de GnRH, iar inhibina A limitează secreția de FSH.": "After ovulation, under the influence of LH, cells of the ruptured follicle undergo luteinization and form the corpus luteum. Its progesterone transforms the proliferative endometrium into a secretory endometrium. Uterine glands increase their secretion and the stroma prepares for implantation. Progesterone slows GnRH pulse frequency, while inhibin A limits FSH secretion.",
+  "Implantarea și tranziția către secreția placentară": "Implantation and the transition to placental secretion",
+  "Odată cu implantarea, sincitiotrofoblastul produce gonadotropină corionică umană (hCG). Prin activarea receptorului comun LH/hCG, acest hormon menține funcția corpului galben și secreția de progesteron. Pe parcursul primului trimestru, placenta preia treptat producția de progesteron. Curba de 28 de zile prezentată aici ilustrează evoluția unui ciclu fără sarcină.": "Following implantation, the syncytiotrophoblast produces human chorionic gonadotropin (hCG). By activating the shared LH/hCG receptor, this hormone maintains corpus luteum function and progesterone secretion. During the first trimester, the placenta gradually takes over progesterone production. The 28-day curve shown here illustrates a cycle without pregnancy.",
+  "Hormonul anti-Müllerian și rezerva ovariană": "Anti-Müllerian hormone and ovarian reserve",
+  "Hormonul anti-Müllerian (AMH) este secretat de celulele granuloasei din foliculii în creștere, în special din cei preantrali și antrali mici. AMH și numărul foliculilor antrali vizibili ecografic (AFC) contribuie la estimarea răspunsului ovarian la stimulare. Calitatea ovocitelor și probabilitatea unei nașteri necesită o evaluare distinctă.": "Anti-Müllerian hormone (AMH) is secreted by granulosa cells in growing follicles, particularly small preantral and antral follicles. AMH and the ultrasound-derived antral follicle count (AFC) help estimate ovarian response to stimulation. Oocyte quality and the probability of a live birth require separate assessment.",
+  "Triller și colab. (2025) · Fig. 1 · CC BY 4.0 ↗": "Triller et al. (2025) · Fig. 1 · CC BY 4.0 ↗",
+  "Ritmul diurn al testosteronului și rolul somnului": "Diurnal testosterone rhythm and the role of sleep",
+  "Concentrația testosteronului circulant variază pe parcursul celor 24 de ore. Profilul observat rezultă din interacțiunea dintre ritmul circadian endogen, alternanța somn–veghe și secreția pulsatilă de LH. La persoanele cu somn nocturn regulat, testosteronul crește de obicei după adormire, se menține la valori relativ ridicate în a doua parte a nopții și scade progresiv după trezire. Momentul adormirii și continuitatea somnului pot modifica acest profil.": "Circulating testosterone concentration varies over 24 hours. The observed profile reflects the interplay between endogenous circadian rhythm, the sleep–wake cycle and pulsatile LH secretion. In individuals with regular nighttime sleep, testosterone usually rises after sleep onset, remains relatively high in the latter part of the night and gradually declines after waking. Sleep onset and continuity may alter this profile.",
+  "Ce se întâmplă între două ore succesive?": "What happens between successive hours?",
+  "Hipotalamusul eliberează GnRH în impulsuri. Hipofiza răspunde prin episoade de secreție a LH, urmate de creșteri tranzitorii ale producției de testosteron în celulele Leydig. Aceste oscilații se suprapun variației zilnice. Curba netedă sintetizează tendința pe 24 de ore, iar o determinare sanguină surprinde o singură valoare din acest proces dinamic.": "The hypothalamus releases GnRH in pulses. The pituitary responds with episodes of LH secretion, followed by transient increases in Leydig-cell testosterone production. These oscillations are superimposed on daily variation. The smooth curve summarizes the 24-hour trend, while a blood measurement captures a single value from this dynamic process.",
+  "Testosteron total, testosteron liber și SHBG": "Total testosterone, free testosterone and SHBG",
+  "În sânge, cea mai mare parte a testosteronului circulă legată de globulina de legare a hormonilor sexuali (SHBG) și de albumină. O fracțiune mică se găsește în formă liberă. Testosteronul total însumează fracțiunile liberă și legată. O variație a concentrației SHBG poate modifica testosteronul total fără o schimbare proporțională a fracțiunii libere.": "In blood, most testosterone circulates bound to sex hormone-binding globulin (SHBG) and albumin. A small fraction is unbound. Total testosterone comprises the free and bound fractions. A change in SHBG concentration may alter total testosterone without a proportional change in the free fraction.",
+  "Cum se interpretează variația individuală?": "How is individual variation interpreted?",
+  "Amplitudinea diferenței dintre dimineață și seară tinde să se reducă odată cu vârsta. Somnul fragmentat și munca în schimburi pot modifica relația dintre ora de pe ceas și momentul maximului hormonal. În evaluarea clinică, două determinări matinale în zile diferite, în condiții comparabile, ajută la confirmarea unei valori scăzute. Interpretarea integrează simptomele și contextul clinic.": "The magnitude of the morning-to-evening difference tends to decrease with age. Fragmented sleep and shift work may alter the relationship between clock time and the timing of the hormonal peak. In clinical assessment, two morning measurements on different days under comparable conditions help confirm a low value. Interpretation incorporates symptoms and clinical context.",
+  "Reglarea endocrină a funcției testiculare": "Endocrine regulation of testicular function",
+  "Nephron · Hematoxilină–eozină · CC BY-SA 3.0 ↗": "Nephron · Haematoxylin and eosin · CC BY-SA 3.0 ↗",
+  "Organizarea funcțională a testiculului": "Functional organization of the testis",
+  "Celulele Leydig sunt situate în interstițiul dintre tubii seminiferi și sintetizează testosteron. În interiorul tubilor, celulele Sertoli susțin diferențierea celulelor germinale. Aceste două compartimente funcționează coordonat. LH acționează în principal asupra celulelor Leydig, iar FSH asupra celulelor Sertoli.": "Leydig cells are located in the interstitium between seminiferous tubules and synthesize testosterone. Within the tubules, Sertoli cells support germ-cell differentiation. These two compartments function in coordination. LH acts primarily on Leydig cells, and FSH on Sertoli cells.",
+  "LH și producția intratesticulară de testosteron": "LH and intratesticular testosterone production",
+  "Legarea LH de receptorul său stimulează transportul colesterolului în mitocondriile celulelor Leydig, etapă esențială pentru sinteza hormonilor steroizi. Testosteronul ajunge în circulație și acționează local. În testicul, concentrația sa este mult mai mare decât în sânge. Prin receptorii androgenici ai celulelor Sertoli, testosteronul susține progresia meiozei și maturarea celulelor germinale.": "Binding of LH to its receptor stimulates cholesterol transport into Leydig-cell mitochondria, an essential step in steroid hormone synthesis. Testosterone enters the circulation and acts locally. Its concentration within the testis is much higher than in blood. Through androgen receptors in Sertoli cells, testosterone supports meiotic progression and germ-cell maturation.",
+  "FSH, celulele Sertoli și inhibina B": "FSH, Sertoli cells and inhibin B",
+  "FSH stimulează în celulele Sertoli procesele metabolice și secreția de factori necesari dezvoltării celulelor germinale. Joncțiunile dintre celulele Sertoli formează bariera hematotesticulară, care delimitează un mediu specializat pentru desfășurarea meiozei. Inhibina B produsă de celulele Sertoli exercită feedback negativ selectiv asupra secreției hipofizare de FSH.": "FSH stimulates metabolic processes and secretion of factors essential for germ-cell development in Sertoli cells. Junctions between Sertoli cells form the blood–testis barrier, defining a specialized environment for meiosis. Inhibin B produced by Sertoli cells exerts selective negative feedback on pituitary FSH secretion.",
+  "Spermatogoniile se multiplică prin mitoză. Spermatocitele primare parcurg cele două diviziuni meiotice, din care rezultă spermatide haploide. În cursul spermiogenezei, nucleul se condensează, se formează acrozomul și flagelul, iar excesul de citoplasmă este eliminat. După eliberarea în lumenul tubilor seminiferi, spermatozoizii dobândesc progresiv motilitate și competență funcțională în epididim.": "Spermatogonia multiply through mitosis. Primary spermatocytes undergo two meiotic divisions, yielding haploid spermatids. During spermiogenesis, the nucleus condenses, the acrosome and flagellum form, and excess cytoplasm is removed. After release into the seminiferous tubule lumen, spermatozoa gradually acquire motility and functional competence in the epididymis.",
+  "Metaboliții testosteronului și feedbackul endocrin": "Testosterone metabolites and endocrine feedback",
+  "În anumite țesuturi, 5α-reductaza transformă testosteronul în dihidrotestosteron (DHT), androgen cu acțiune importantă la nivelul prostatei și al organelor genitale externe. Aromataza transformă o parte din testosteron în estradiol. Testosteronul și estradiolul contribuie la feedbackul negativ asupra axei hipotalamo-hipofizare și la reglarea secreției de LH.": "In certain tissues, 5α-reductase converts testosterone to dihydrotestosterone (DHT), an androgen with important effects on the prostate and external genitalia. Aromatase converts some testosterone to estradiol. Testosterone and estradiol contribute to negative feedback on the hypothalamic–pituitary axis and regulation of LH secretion.",
+  "Ritmul zilnic și fertilitatea masculină": "Daily rhythm and male fertility",
+  "În condițiile unui program obișnuit de somn nocturn, testosteronul circulant crește în timpul somnului și atinge frecvent valori mai mari în apropierea trezirii. Secreția pulsatilă se suprapune ritmului zilnic. Spermatogeneza se desfășoară continuu, în cohorte celulare aflate în stadii diferite, pe parcursul mai multor săptămâni. Din ora maximului hormonal nu se poate deduce un interval de fertilitate masculină.": "With a regular nighttime sleep schedule, circulating testosterone rises during sleep and often reaches higher levels around waking. Pulsatile secretion is superimposed on the daily rhythm. Spermatogenesis occurs continuously in cohorts of cells at different stages over several weeks. The timing of the hormone peak cannot establish a male fertility window.",
+  "De ce diferă testosteronul seric de funcția reproductivă?": "Why does serum testosterone differ from reproductive function?",
+  "Testosteronul administrat din exterior poate crește concentrația serică și, prin feedback negativ, poate reduce secreția de LH și FSH. În consecință, concentrația intratesticulară de testosteron poate scădea, cu diminuarea producției de spermatozoizi. Evaluarea funcției reproductive corelează istoricul clinic, profilul hormonal și analiza spermei.": "Exogenous testosterone can increase serum concentration and, through negative feedback, reduce LH and FSH secretion. Consequently, intratesticular testosterone may decrease, reducing sperm production. Reproductive assessment integrates clinical history, the hormonal profile and semen analysis.",
+  "Prolactina, tiroida și funcția reproductivă": "Prolactin, the thyroid and reproductive function",
+  "Prolactina și funcția tiroidiană": "Prolactin and thyroid function",
+  "Prolactina susține lactația. O creștere persistentă a prolactinei poate reduce stimularea pulsatilă prin GnRH, cu perturbarea ovulației sau reducerea secreției testiculare de testosteron. Disfuncțiile tiroidiene pot modifica ciclul menstrual, concentrațiile proteinelor care transportă hormonii sexuali și funcția reproductivă. Aceste influențe se interpretează în context clinic.": "Prolactin supports lactation. Persistently elevated prolactin may reduce pulsatile GnRH stimulation, disrupting ovulation or reducing testicular testosterone secretion. Thyroid dysfunction may alter the menstrual cycle, concentrations of sex hormone transport proteins and reproductive function. These effects are interpreted in clinical context.",
+  "Controlul hormonal în protocoalele de FIV": "Hormonal control in IVF protocols",
+  "Susținerea dezvoltării multifoliculare": "Supporting multifollicular development",
+  "FSH administrat în cadrul stimulării menține pentru mai mult timp stimulul necesar creșterii mai multor foliculi din cohorta disponibilă. În funcție de protocol, preparatele pot furniza și activitate de tip LH. Ecografia permite evaluarea numărului și dimensiunilor foliculilor, iar dozările hormonale pot completa monitorizarea.": "FSH administered during stimulation sustains the stimulus needed for growth of multiple follicles in the available cohort. Depending on the protocol, preparations may also provide LH-like activity. Ultrasound allows assessment of follicle number and size, and hormone measurements may complement monitoring.",
+  "Controlul vârfului prematur de LH": "Control of a premature LH surge",
+  "Antagoniștii GnRH blochează rapid receptorii hipofizari pentru GnRH. În protocoalele cu agonist GnRH administrat continuu, o stimulare inițială este urmată de desensibilizarea hipofizei. Ambele strategii pot preveni apariția unui vârf prematur de LH înaintea recoltării ovocitelor.": "GnRH antagonists rapidly block pituitary GnRH receptors. In protocols using continuous GnRH agonist administration, initial stimulation is followed by pituitary desensitization. Both strategies can prevent a premature LH surge before oocyte retrieval.",
+  "PDBe · PDB 7BR3 · Yan și colab., Nature Communications (2020)": "PDBe · PDB 7BR3 · Yan et al., Nature Communications (2020)",
+  "Maturarea finală și susținerea fazei luteale": "Final maturation and luteal-phase support",
+  "hCG activează direct receptorul LH/hCG. În protocoalele adecvate cu antagonist, o administrare punctuală de agonist GnRH poate induce eliberarea de LH și FSH din hipofiză. Aceste mecanisme diferite permit declanșarea maturării finale a ovocitelor. În ciclurile cu transfer proaspăt, progesteronul susține transformarea secretorie a endometrului și sincronizarea cu dezvoltarea embrionului.": "hCG directly activates the LH/hCG receptor. In suitable antagonist protocols, a single GnRH agonist administration may induce pituitary release of LH and FSH. These distinct mechanisms allow final oocyte maturation to be triggered. In fresh-transfer cycles, progesterone supports secretory transformation of the endometrium and synchronization with embryonic development.",
+  "Somnul și secreția de testosteron": "Sleep and testosterone secretion",
+  "Spermatogoniile și diviziunea mitotică": "Spermatogonia and mitotic division",
+  "Meioza și reducerea numărului de cromozomi": "Meiosis and chromosome-number reduction",
+  "Spermiogeneza și formarea acrozomului": "Spermiogenesis and acrosome formation",
+  "Formarea flagelului și spermierea": "Flagellar formation and spermiation",
+  "Maturarea în epididim": "Epididymal maturation",
+  "Selecția foliculară și răspunsul la FSH": "Follicular selection and response to FSH",
+  "Transfer embrionar — ilustrație de context": "Embryo transfer — contextual illustration",
+  "Monitorizarea sarcinii — ilustrație de context": "Pregnancy monitoring — contextual illustration",
+  "Calculator endocrin: profilurile hormonale, dezvoltarea foliculară și modificările endometrului pe parcursul ciclului ovarian": "Endocrine calculator: hormone profiles, follicular development and endometrial changes during the ovarian cycle",
+  "Selectați ora de pe curba testosteronului": "Select a time on the testosterone curve",
+  "Ilustrație anatomică a dezvoltării foliculare în ciclul natural": "Anatomical illustration of follicular development in the natural cycle",
+  "Ilustrație anatomică a evaluării foliculilor antrali înainte de stimulare": "Anatomical illustration of antral follicle assessment before stimulation",
+  "Ovocitul și celulele cumulusului oofor": "Oocyte and cumulus oophorus cells",
+  "Variația testosteronului în 24 de ore în două grupe de vârstă": "24-hour testosterone variation in two age groups",
+  "Celule Leydig în interstițiul testicular": "Leydig cells in the testicular interstitium",
+  "Testicul uman, tubi seminiferi și interstițiu": "Human testis, seminiferous tubules and interstitium",
+  "Mărește imaginea": "Enlarge image",
+  "Cum se identifică foliculii la ecografie": "How are follicles identified on ultrasound?",
+  "Mărește imaginea — Zigot": "Enlarge image — Zygote",
+  "Mărește imaginea — Segmentare": "Enlarge image — Cleavage",
+  "Mărește imaginea — Morulă": "Enlarge image — Morula",
+  "Mărește imaginea — Blastocist": "Enlarge image — Blastocyst",
+  "Zigot · În interiorul zigotului se disting doi pronuclei.": "Zygote · Two pronuclei can be distinguished within the zygote.",
+  "Segmentare · În fiecare embrion se disting celulele numite blastomere.": "Cleavage · Individual cells called blastomeres can be distinguished within each embryo.",
+  "Morulă · Prin compactare, limitele dintre celule devin mai greu de distins.": "Morula · During compaction, the boundaries between cells become more difficult to distinguish.",
+  "Blastocist · Se observă o cavitate și un strat celular periferic, trofectodermul.": "Blastocyst · A cavity and a peripheral cell layer, the trophectoderm, can be seen.",
+  "Ce se vede în rezultatul genetic?": "What does the genetic result show?",
+  "Cum se compară probele de la șase embrioni?": "How are samples from six embryos compared?",
+  "Cum este păstrat blastocistul?": "How is the blastocyst preserved?",
+  "Ovocit uman matur în metafaza II": "Mature human oocyte at metaphase II",
+  "ICSI: injecție intracitoplasmatică a spermatozoidului": "ICSI: intracytoplasmic sperm injection",
+  "Dezvoltarea embrionară preimplantațională": "Preimplantation embryonic development",
+  "În interiorul zigotului se disting doi pronuclei.": "Two pronuclei can be distinguished within the zygote.",
+  "În fiecare embrion se disting celulele numite blastomere.": "Individual cells called blastomeres can be distinguished within each embryo.",
+  "Morulă": "Morula",
+  "Se observă o cavitate și un strat celular periferic, trofectodermul.": "A cavity and a peripheral cell layer, the trophectoderm, can be seen.",
+  "Micrografiile provin din observații diferite și ilustrează stadii succesive ale dezvoltării umane. Imaginile sunt prezentate la scări diferite.": "The micrographs come from different observations and illustrate successive stages of human development. The images are shown at different scales.",
+  "Închide ×": "Close ×",
+  "Caută module": "Search modules",
+  "Navigare principală": "Main navigation",
+  "NALIA EM – Acasă": "NALIA EM – Home",
+  "Caută module / Search modules": "Search modules",
+  "Limbă / Language": "Language",
+  "Question / Întrebare": "Question",
+  "Referințe / References:": "References:",
+  "Foliculogeneză, AMH și inhibină B": "Folliculogenesis, AMH and inhibin B",
+  "Relația dintre FSH și creșterea foliculară după stimulare": "Relationship between FSH and follicular growth after stimulation",
+  "Diagrama urmărește dezvoltarea foliculară și perioadele în care celulele granuloasei secretă AMH și inhibină B. Succesiunea completă se desfășoară pe parcursul mai multor luni. Într-un ciclu ovulator natural, de regulă un singur folicul ajunge la ovulație.": "The diagram traces follicular development and the periods during which granulosa cells secrete AMH and inhibin B. The complete sequence takes place over several months. In a natural ovulatory cycle, typically only one follicle reaches ovulation.",
+  "În panoul A, grupurile cu niveluri serice mai mari de FSH au avut, în medie, foliculi mai mari după cinci zile de stimulare. Panourile B și C arată variabilitatea răspunsului la FSH recombinant. Punctele reprezintă observații din studiu, iar distribuțiile se suprapun.": "In panel A, groups with higher serum FSH levels had, on average, larger follicles after five days of stimulation. Panels B and C illustrate variability in the response to recombinant FSH. The points represent study observations, and the distributions overlap."
+};
+  const originalText = new WeakMap(), originalAttributes = new WeakMap();
+  const skip = 'script,style,noscript,textarea,input,[contenteditable],[data-nalia-no-translate],[data-ro],[data-en],#rnLanguages,#study,#family,#risk,#intergen';
+  const locale = () => document.documentElement.lang === 'en';
+  function translate(source) {
+    const key = source.trim();
+    const match = key.match(/^(\d+\s*\/\s*\d+\s*—\s*)(.+)$/);
+    if (match) {
+      const term = reviewed[match[2]] || window.NaliaLocale?.lookup(match[2], 'en');
+      if (term && term !== match[2]) return source.replace(key, () => match[1] + term);
+    }
+    const value = reviewed[key] || window.NaliaLocale?.lookup(key,'en');
+    return value && value !== key ? source.replace(key, () => value) : source;
+  }
+  function apply() {
+    const english = locale();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()) {
+      const node = walker.currentNode, parent = node.parentElement;
+      if (!parent || parent.closest(skip)) continue;
+      const current = node.nodeValue;
+      if (!current.trim()) continue;
+      let state = originalText.get(node);
+      if (state && current !== state.last) state = null;
+      if (!english && !state) continue;
+      const source = state?.source ?? current;
+      const next = english ? translate(source) : source;
+      if (next !== current) node.nodeValue = next;
+      if (english && next !== source) originalText.set(node, {source,last:next});
+      else originalText.delete(node);
+    }
+    for (const element of document.querySelectorAll('[alt],[aria-label],[title],[placeholder],[aria-valuetext]')) {
+      if(element.closest(skip)) continue;
+      const entries = originalAttributes.get(element) || {};
+      for (const name of ['alt','aria-label','title','placeholder','aria-valuetext']) {
+        if (!element.hasAttribute(name) || (name==='alt' && element.hasAttribute('data-alt-ro'))) continue;
+        const current = element.getAttribute(name);
+        let state = entries[name];
+        if(state && current !== state.last) state = null;
+        if(!english && !state) continue;
+        const source = state?.source ?? current;
+        const next = english ? translate(source) : source;
+        if(next !== current) element.setAttribute(name,next);
+        if(english && next !== source) entries[name] = {source,last:next};
+        else delete entries[name];
+      }
+      if(Object.keys(entries).length) originalAttributes.set(element,entries);
+      else originalAttributes.delete(element);
+    }
+  }
+  let pending = false;
+  function schedule() {
+    if(pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending=false; apply(); });
+  }
+  const observer = new MutationObserver(schedule);
+  observer.observe(document.documentElement, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['lang','alt','aria-label','title','placeholder','aria-valuetext']});
+  window.addEventListener('nalia:localechange',schedule);
+  schedule();
+})();
