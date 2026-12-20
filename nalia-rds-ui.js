@@ -20,9 +20,9 @@ $("run").onclick=()=>{resetResult();try{const m=$("method").value;report=(advanc
 $("export").onclick=()=>{if(!report)return;const payload={...report,exported_utc:new Date().toISOString(),scope:"research_exploratory",missing_policy:"complete cases",external_validation_status:"not established"};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="nalia-research-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 configure();
 $("exportcsv").onclick=()=>{if(report)NaliaReport.save("nalia-research-results.csv",NaliaReport.csv(NaliaReport.flatten(report.metrics).map(r=>({...r,indicator_ro:NaliaReport.label(r.indicator,report.method)}))),"text/csv")};
-$("exporthtml").onclick=()=>{if(report)NaliaReport.save("nalia-research-report.html",NaliaReport.html(report,NaliaReport.flatten(report.metrics)),"text/html")};
+$("exporthtml").onclick=()=>{if(report)NaliaReport.save("nalia-research-report.html",NaliaReport.html(report,NaliaReport.flatten(report.metrics),null,window.NaliaLocale?.getPreference()==='en'?'en':'ro'),"text/html")};
 
-$("exportsvg").onclick=()=>{if(report){const figure=NaliaReport.svg(report);if(figure)NaliaReport.save("nalia-research-figure.svg",figure,"image/svg+xml")}};
+$("exportsvg").onclick=()=>{if(report){const figure=NaliaReport.svg(report,window.NaliaLocale?.getPreference()==='en'?'en':'ro');if(figure)NaliaReport.save("nalia-research-figure.svg",figure,"image/svg+xml")}};
 
 NaliaAdvisor.mount(()=>({data,decimal:data?.worksheet?".":$("decimal").value}));
 
