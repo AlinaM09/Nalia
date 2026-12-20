@@ -203,11 +203,8 @@
       #nalia-home-cover .nalia-neuro-fail{position:absolute;inset:120px 24px 50px;color:#ffe8df;text-align:center;padding:35px;font:14px/1.5 system-ui,sans-serif}
       #nalia-home-cover .nalia-neuro-fail[hidden]{display:none}
       @media(max-width:600px){#nalia-home-cover .nalia-live-neuro .nalia-neuro-stage{height:365px}#nalia-home-cover .nalia-neuro-overlay{padding:14px 14px 8px}#nalia-home-cover .nalia-neuro-tags{bottom:12px;left:6px;right:6px;gap:4px}#nalia-home-cover .nalia-neuro-tags span{font-size:10px;padding:4px 7px}}
-      #nalia-home-cover .nalia-video-neuro .nalia-neuro-video-heading{background:#2b1d29;color:#fff3ec;padding:19px 24px 16px}
-      #nalia-home-cover .nalia-video-neuro .nalia-neuro-desc{margin:4px 0 0}
-      #nalia-home-cover .nalia-neuro-video-stage{width:100%;background:#241820}
-      #nalia-home-cover .nalia-neuro-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
-      @media(max-width:600px){#nalia-home-cover .nalia-video-neuro .nalia-neuro-video-heading{padding:14px}}
+      #nalia-home-cover .nalia-neuro-video-stage{width:100%;background:transparent}
+      #nalia-home-cover .nalia-neuro-video{display:block;width:100%;height:auto;aspect-ratio:1280/574;object-fit:contain}
       @keyframes nalia-neuro-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
       @media(max-width:600px){#nalia-home-cover .nalia-neuro-preview,#nalia-category-panel{grid-column:1;grid-row:2}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-stage{height:clamp(190px,53vw,285px)}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-caption{padding:12px 14px;gap:6px 12px}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-control{gap:7px}}
       @media(prefers-reduced-motion:reduce){#nalia-home-cover .nalia-neuro-preview,#nalia-home-cover .nalia-neuro-preview figure,#nalia-home-cover .nalia-neuro-preview figure img{animation:none!important;transition:none!important;transform:none!important}}
@@ -251,19 +248,16 @@
     // Temporary neurulation video, independent of WebGL. Original renderer remains in Git history.
     const preview=document.createElement('section');
     preview.className='nalia-neuro-preview nalia-live-neuro nalia-video-neuro';
-    preview.innerHTML='<div class="nalia-neuro-video-heading"><span class="nalia-neuro-phase"></span><h2 class="nalia-neuro-title"></h2><p class="nalia-neuro-desc"></p></div><div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata" src="assets/embriologie-ro/neurulatie-20261219-final.mp4?v=music-1"></video></div>';
+    preview.innerHTML=' <div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata" src="assets/embriologie-ro/neurulatie-20261220-clean.mp4"></video></div>';
     workspace.append(preview);
-    const video=preview.querySelector('video'), previewTitle=preview.querySelector('.nalia-neuro-title'), previewDesc=preview.querySelector('.nalia-neuro-desc'), phase=preview.querySelector('.nalia-neuro-phase');
+    const video=preview.querySelector('video');
     const motionPref=window.matchMedia('(prefers-reduced-motion: reduce)');
     let userPaused=false, automaticPause=false;
     const activePreview=()=>!preview.hidden&&!document.hidden&&document.body.classList.contains('rn-home');
     function updatePreview(){
       const romanian=document.documentElement.lang==='ro';
       preview.setAttribute('aria-label',romanian?'Animație educațională: Neurulația':'Educational animation: Neurulation');
-      previewTitle.textContent=romanian?'Neurulația':'Neurulation';
-      phase.textContent=romanian?'Săptămânile 3–4 postfecundație':'Weeks 3–4 after fertilization';
-      previewDesc.textContent=romanian?'Marginile plăcii neurale se apropie și fuzionează, formând tubul neural.':'The neural folds converge and fuse, forming the neural tube.';
-      video.setAttribute('aria-label',previewTitle.textContent);
+      video.setAttribute('aria-label',romanian?'Neurulația':'Neurulation');
     }
     function syncPreview(){
       updatePreview();
