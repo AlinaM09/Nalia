@@ -84,8 +84,164 @@ const style=document.createElement('style');
 style.textContent='#clinical.clinicRO > :not(#nalia-clinic){display:none!important}';
 document.head.append(style);
 panel.append(host);
+
+/* English counterpart of the detailed Romanian clinical atlas. Original figures and citation URLs are retained. */
+const englishAtlas = {
+  "Cum se schimbă un gest repetat, scrisul sau mersul? Fenotipul clinic reunește semnele observate la examinare, simptomele relatate de persoană și felul în care acestea evoluează în timp.": "How do repeated movements, handwriting or gait change? The clinical phenotype encompasses signs observed during examination, symptoms reported by the individual and how these evolve over time.",
+  "Închide imaginea ×": "Close image ×",
+  "La o persoană așezată, cu antebrațul sprijinit și mâna relaxată, degetele pot oscila ritmic. Uneori, policele alunecă repetat pe lângă index, ca și cum persoana ar rula între degete un obiect mic. Tremorul parkinsonian debutează frecvent pe o singură parte și se poate atenua când începe o mișcare voluntară.": "In a seated person with the forearm supported and the hand relaxed, the fingers may oscillate rhythmically. Sometimes the thumb repeatedly moves against the index finger, as if rolling a small object between them. Parkinsonian tremor often begins on one side and may diminish when a voluntary movement begins.",
+  "La menținerea brațelor întinse, tremorul poate reapărea după câteva secunde. Neurologul urmărește momentul apariției, distribuția și modificarea lui în timpul unei acțiuni, de exemplu la ridicarea unei căni.": "When the arms are held outstretched, tremor may reappear after several seconds. The neurologist examines its onset, distribution and changes during an action, such as lifting a cup.",
+  "Ce percepe examinatorul la mobilizarea pasivă?": "What does the examiner perceive during passive movement?",
+  "Rigiditatea se manifestă printr-o rezistență crescută la mișcarea pasivă a unei articulații, relativ independentă de viteza mobilizării. La nivelul pumnului sau cotului, rezistența poate fi uniformă ori întreruptă de mici sacade, fenomen descris drept „roată dințată”. Senzația de înțepenire relatată de pacient și rigiditatea constatată la examinare oferă informații complementare.": "Rigidity manifests as increased resistance to passive joint movement, relatively independent of the speed of movement. At the wrist or elbow, resistance may be smooth or interrupted by small jerks, a phenomenon described as cogwheel rigidity. The stiffness reported by the patient and rigidity observed during examination provide complementary information.",
+  "Bradikinezia asociază lentoarea mișcării cu reducerea progresivă a amplitudinii sau a vitezei ori cu apariția unor ezitări și opriri pe parcursul unei serii de gesturi. La examinare, persoana apropie și depărtează repetat policele și indexul, cât mai amplu și mai rapid, separat pentru fiecare mână.": "Bradykinesia combines slowness of movement with progressive reduction in amplitude or speed, or with hesitations and arrests during a sequence of movements. During examination, the person repeatedly brings the thumb and index finger together and apart as widely and rapidly as possible, separately for each hand.",
+  "O serie poate începe cu mișcări largi, bine ritmate. Spre final, degetele se deschid tot mai puțin, intervalele dintre atingeri devin inegale sau apar pauze. Compararea celor două mâini poate evidenția o asimetrie discretă.": "A sequence may begin with large, well-paced movements. Towards the end, finger opening becomes smaller, intervals between taps become irregular or pauses occur. Comparing the two hands may reveal subtle asymmetry.",
+  "Mișcările spontane și expresia facială": "Spontaneous movements and facial expression",
+  "Diminuarea mișcărilor spontane poate deveni vizibilă prin clipit mai rar, gesticulație redusă și expresivitate facială diminuată, denumită": "Reduced spontaneous movement may be evident in less frequent blinking, reduced gesturing and diminished facial expression, termed",
+  ". Persoana poate resimți o emoție intensă, deși expresia feței se modifică foarte puțin. În conversație, această discrepanță poate fi interpretată eronat drept dezinteres.": ". The person may experience intense emotion even though facial expression changes very little. In conversation, this discrepancy may be misinterpreted as disinterest.",
+  "Micrografia desemnează reducerea dimensiunii scrisului. În forma persistentă, literele sunt mici încă de la începutul rândului. În forma progresivă, dimensiunea lor scade pe măsură ce persoana continuă să scrie. Compararea cu un text mai vechi ajută la identificarea unei schimbări față de stilul obișnuit.": "Micrographia refers to reduced handwriting size. In the persistent form, letters are small from the beginning of a line. In the progressive form, their size decreases as writing continues. Comparison with older handwriting helps identify a change from the person's usual style.",
+  "Scrierea unei propoziții și desenarea unei spirale oferă informații complementare. În scris, se urmăresc dimensiunea literelor și spațierea lor de-a lungul aceluiași rând. În spirală, se examinează continuitatea liniei și distanța dintre spire. O spirală neregulată poate avea mai multe cauze, iar micrografia se apreciază pe baza scrisului.": "Writing a sentence and drawing a spiral provide complementary information. Handwriting assessment examines letter size and spacing along the same line. Spiral assessment examines line continuity and spacing between turns. An irregular spiral may have several causes; micrographia is assessed from handwriting.",
+  "Hipofonia înseamnă reducerea intensității vocii. În disartria hipokinetică, vocea poate deveni monotonă, articularea consoanelor mai puțin precisă, iar unele silabe se succed rapid. Interlocutorii pot remarca aceste schimbări înainte ca persoana să le perceapă.": "Hypophonia means reduced vocal loudness. In hypokinetic dysarthria, the voice may become monotonous, consonants less precisely articulated and some syllables rapidly sequenced. Conversation partners may notice these changes before the person does.",
+  "Deglutiția implică o altă secvență motorie complexă. Mestecarea prelungită, tusea în timpul mesei sau vocea umedă după înghițire justifică evaluarea deglutiției. Acumularea salivei în cavitatea bucală se poate explica prin reducerea frecvenței înghițirilor spontane.": "Swallowing involves another complex motor sequence. Prolonged chewing, coughing during meals or a wet voice after swallowing warrant swallowing assessment. Saliva accumulation in the mouth may be explained by reduced frequency of spontaneous swallowing.",
+  "Un ciclu de mers începe la contactul unui picior cu solul și se încheie la următorul contact al aceluiași picior. În faza de sprijin, piciorul susține greutatea corpului. În faza de balans, avansează pentru pasul următor. Există și două intervale scurte în care ambele picioare ating solul.": "A gait cycle starts at contact of one foot with the ground and ends at the next contact of the same foot. During stance, the foot supports body weight. During swing, it advances for the next step. There are also two brief intervals during which both feet contact the ground.",
+  "În boala Parkinson, un semn precoce poate fi reducerea balansului unui singur braț. Pașii se pot scurta, iar piciorul se desprinde mai puțin de sol. La întoarcere, capul, trunchiul și bazinul tind uneori să se rotească împreună, prin mai mulți pași mici.": "In Parkinson disease, reduced swing of one arm may be an early sign. Steps may shorten and foot clearance may decrease. When turning, the head, trunk and pelvis sometimes rotate together through several small steps.",
+  "De ce uneori pașii se accelerează, iar alteori se opresc?": "Why do steps sometimes accelerate and at other times stop?",
+  "În": "In",
+  "festinație": "festination",
+  ", pașii devin progresiv mai scurți și mai rapizi. În": ", steps become progressively shorter and quicker. In",
+  "(freezing), înaintarea se reduce brusc sau se întrerupe pentru scurt timp, deși intenția de a merge persistă. Blocajul poate apărea la pornire, la întoarcere sau la trecerea printr-o ușă îngustă.": "(freezing), forward progression suddenly decreases or briefly ceases despite a continuing intention to walk. Freezing may occur during gait initiation, turning or passage through a narrow doorway.",
+  "Instabilitatea posturală privește capacitatea de a restabili echilibrul după o perturbare. Când răspunsul corector este insuficient, persoana poate avea nevoie de mai mulți pași pentru a se redresa. Căderile repetate apărute devreme în evoluție impun reconsiderarea cauzei parkinsonismului.": "Postural instability concerns the capacity to restore balance following a disturbance. When the corrective response is insufficient, several steps may be needed to recover balance. Recurrent falls early in the course warrant reconsideration of the cause of parkinsonism.",
+  "Unele persoane descriu reducerea mirosului, constipație sau modificări ale somnului cu ani înaintea semnelor motorii. Aceste manifestări au numeroase cauze posibile. Semnificația lor clinică depinde de asocierea cu alte simptome și de evoluția în timp.": "Some people report reduced smell, constipation or sleep changes years before motor signs. These manifestations have numerous possible causes. Their clinical significance depends on their association with other symptoms and their evolution over time.",
+  "În tulburarea de comportament în somnul REM, reducerea fiziologică a tonusului muscular devine incompletă. Pot apărea vocalizări și gesturi legate de conținutul viselor. Relatarea partenerului de somn ajută la caracterizarea episoadelor, iar polisomnografia documentează activitatea musculară din somnul REM.": "In REM sleep behaviour disorder, the physiological reduction in muscle tone during REM sleep is incomplete. Vocalizations and movements related to dream content may occur. The sleep partner's account helps characterize episodes, while polysomnography documents muscle activity during REM sleep.",
+  "Reglarea tensiunii arteriale și funcțiile viscerale": "Blood pressure regulation and visceral functions",
+  "La ridicarea în picioare, reflexele cardiovasculare ajustează tonusul vascular pentru a menține perfuzia cerebrală. Un răspuns insuficient poate determina hipotensiune ortostatică, cu amețeală, vedere încețoșată sau senzație de leșin. Hidratarea, medicația și afecțiunile asociate influențează răspunsul. Disfuncția autonomă se poate manifesta și prin tranzit intestinal lent, urgență micțională sau tulburări ale funcției sexuale.": "On standing, cardiovascular reflexes adjust vascular tone to maintain cerebral perfusion. An inadequate response may cause orthostatic hypotension, with dizziness, blurred vision or a sensation of faintness. Hydration, medication and coexisting conditions influence the response. Autonomic dysfunction may also manifest as slowed intestinal transit, urinary urgency or sexual dysfunction.",
+  "Inițiativa, dispoziția și atenția": "Initiative, mood and attention",
+  "Apatia se exprimă prin diminuarea inițiativei și a activităților orientate spre un scop. Depresia poate include tristețe persistentă și pierderea plăcerii. Cele două se pot asocia. Dificultățile cognitive pot afecta planificarea, menținerea atenției sau aprecierea relațiilor spațiale, cu intensitate variabilă de la o persoană la alta.": "Apathy manifests as reduced initiative and goal-directed activities. Depression may include persistent sadness and loss of pleasure. The two may coexist. Cognitive difficulties may affect planning, sustained attention or spatial judgement, with severity varying between individuals.",
+  "La unele persoane predomină tremorul, la altele lentoarea și rigiditatea sau dificultățile de mers și de echilibru. Aceste profiluri descriu manifestările predominante la momentul examinării. Pe parcursul anilor, aceeași persoană poate trece de la un profil la altul.": "Tremor predominates in some people, while slowness and rigidity or gait and balance difficulties predominate in others. These profiles describe the predominant manifestations at the time of examination. Over the years, an individual may shift from one profile to another.",
+  "Controlul mersului implică rețele care coordonează planificarea, automatizarea gesturilor, integrarea informației senzoriale și adaptarea posturii. Într-un mediu aglomerat, solicitarea simultană a atenției poate accentua o dificultate de mers discretă în condiții obișnuite.": "Gait control involves networks coordinating planning, movement automation, sensory integration and postural adaptation. In a crowded environment, simultaneous demands on attention may make otherwise subtle gait difficulty more apparent.",
+  "Cum se diferențiază fluctuațiile de evoluția bolii?": "How can fluctuations be distinguished from disease progression?",
+  "Reapariția previzibilă a simptomelor înaintea dozei următoare poartă denumirea de": "Predictable recurrence of symptoms before the next dose is called",
+  "epuizare a efectului de doză": "end-of-dose deterioration",
+  "(wearing-off). Dischineziile sunt mișcări involuntare care pot apărea, de exemplu, la intensitatea maximă a efectului levodopei. Distonia presupune contracții musculare susținute sau intermitente, cu posturi anormale, uneori dureroase, precum flexia degetelor piciorului dimineața. Cronologia acestor manifestări ajută la interpretarea lor.": "(wearing-off). Dyskinesias are involuntary movements that may occur, for example, at the peak effect of levodopa. Dystonia involves sustained or intermittent muscle contractions leading to abnormal, sometimes painful postures, such as toe flexion in the morning. The timing of these manifestations helps interpret them.",
+  "Ce adaugă istoricul familial?": "What does family history add?",
+  "În descrierea fenotipului se consemnează vârsta primelor manifestări motorii, separat de vârsta diagnosticului. Într-o convenție folosită frecvent, debutul juvenil apare înainte de 21 de ani, iar debutul precoce la adult între 21 și 50 de ani. Limitele variază între studii. La vârste foarte tinere, diagnosticul diferențial include și alte cauze genetice sau metabolice de parkinsonism.": "Phenotype description records age at first motor manifestations separately from age at diagnosis. In a frequently used convention, juvenile onset occurs before age 21 and early adult onset between ages 21 and 50. Definitions vary between studies. At very young ages, the differential diagnosis also includes other genetic or metabolic causes of parkinsonism.",
+  "Genă": "Gene",
+  "Variantele patogene bialelice se asociază frecvent cu debut precoce, uneori cu distonie la nivelul unui membru inferior și progresie motorie lentă.": "Biallelic pathogenic variants are frequently associated with early onset, sometimes with lower-limb dystonia and slow motor progression.",
+  "Formele recesive pot avea debut precoce, răspuns bun la levodopa și manifestări psihiatrice variabile. Tabloul motor se suprapune adesea cu cel asociat genei": "Recessive forms may have early onset, good response to levodopa and variable psychiatric manifestations. The motor presentation often overlaps with that associated with the gene",
+  "Unele variante patogene dominante se asociază cu un tablou asemănător bolii Parkinson cu debut tardiv. Penetranța depinde de variantă și de vârstă.": "Some dominant pathogenic variants are associated with a presentation resembling late-onset Parkinson disease. Penetrance depends on the variant and age.",
+  "Anumite variante cresc susceptibilitatea la boala Parkinson. În unele cohorte se observă un debut mediu mai timpuriu și un risc crescut de afectare cognitivă, cu variații importante între purtători.": "Certain variants increase susceptibility to Parkinson disease. Some cohorts show earlier mean onset and increased risk of cognitive impairment, with substantial variability between carriers.",
+  "Mărește imaginea ↗": "Enlarge image ↗",
+  "Referință clinică MDS": "MDS clinical reference",
+  "Modificări ale posturii": "Postural changes",
+  "O ușoară aplecare înainte și camptocormia diferă prin amploarea flexiei și prin comportamentul ei la schimbarea poziției. În camptocormie, trunchiul se flectează pronunțat în timpul statului în picioare sau al mersului, iar flexia se reduce de obicei în poziție culcată. O deviație predominant laterală se apreciază privind persoana din față sau din spate.": "Mild forward stooping and camptocormia differ in the extent of flexion and how it changes with body position. In camptocormia, the trunk is markedly flexed during standing or walking, and flexion usually decreases when lying down. Predominantly lateral deviation is assessed from the front or back.",
+  "Referințe clinice": "Clinical references",
+  "Postuma și colab. · Criteriile MDS": "Postuma et al. · MDS criteria",
+  "Manifestări non-motorii": "Non-motor manifestations",
+  "NICE · Evaluare clinică": "NICE · Clinical assessment",
+  "Tremorul de repaus și rigiditatea": "Resting tremor and rigidity",
+  "Pozițiile mâinilor în timpul înregistrării tremorului": "Hand positions during tremor recording",
+  "În B, mâinile se sprijină pe coapse. În C–E, participantul menține diferite posturi împotriva gravitației. Senzorii înregistrează accelerația și activitatea musculară. Fotografiile documentează condițiile de examinare.": "In B, the hands rest on the thighs. In C–E, the participant maintains different postures against gravity. Sensors measure acceleration and muscle activity. The photographs document the examination conditions.",
+  "Xing și colab. · 2022": "Xing et al. · 2022",
+  "Conform criteriilor Movement Disorder Society, parkinsonismul motor presupune bradikinezie asociată cu rigiditate, tremor de repaus sau ambele. Identificarea cauzei implică evaluarea istoricului, a semnelor de susținere și a explicațiilor alternative.": "According to Movement Disorder Society criteria, motor parkinsonism requires bradykinesia associated with rigidity, resting tremor or both. Identifying its cause involves assessment of history, supportive features and alternative explanations.",
+  "Bradikinezia și amplitudinea gestului": "Bradykinesia and movement amplitude",
+  "Atingerea și depărtarea repetată a policelui și indexului": "Repeated thumb–index finger tapping and opening",
+  "Urmăriți distanța dintre punctele colorate de la vârful degetelor, de la contact până la deschidere. Cele trei cadre arată un singur gest; figura provine dintr-un studiu privind ataxia și ilustrează tehnica de examinare, nu un fenotip Parkinson demonstrat. Pentru a observa reducerea progresivă a amplitudinii, examinatorul compară deschiderile maxime de la începutul și de la sfârșitul seriei.": "Follow the distance between the coloured points at the fingertips from contact to opening. The three frames show a single movement; the figure comes from an ataxia study and illustrates examination technique, not an established Parkinson phenotype. To observe progressive amplitude reduction, the examiner compares maximum opening at the beginning and end of the sequence.",
+  "Nunes și colab. · 2022": "Nunes et al. · 2022",
+  "Încheierea nasturilor durează mai mult, iar spre final persoana face pauze. Pentru a înțelege dificultatea, clinicianul evaluează separat ritmul gesturilor, forța, mobilitatea articulațiilor și eventuala durere.": "Fastening buttons takes longer, and pauses occur towards the end. To understand the difficulty, the clinician separately assesses movement rhythm, strength, joint mobility and possible pain.",
+  "Scris și voce": "Handwriting and voice",
+  "Micrografia, vocea și deglutiția": "Micrographia, voice and swallowing",
+  "Spirale și mostre de scris înregistrate pe tabletă": "Spirals and handwriting samples recorded on a tablet",
+  "În A, spirele desenate de o persoană cu Parkinson se intersectează. În B, la un participant din grupul de control, spațierea este mai regulată. În C și D apar mostre de scris ale unor persoane cu Parkinson, iar în E, o probă de control. Albastrul indică traseul pe suprafață, roșul indică deplasarea în aer. Probele provin din seturi diferite, cu scări grafice diferite.": "In A, the spiral turns drawn by a person with Parkinson disease intersect. In B, spacing is more regular in a control participant. C and D show handwriting samples from people with Parkinson disease, and E shows a control sample. Blue indicates the trajectory on the surface, red indicates movement in the air. The samples come from different datasets with different graphical scales.",
+  "Galaz și colab. · 2022": "Galaz et al. · 2022",
+  "Perioadele ON și OFF": "ON and OFF periods",
+  "În perioada ON, medicația controlează mai bine simptomele motorii. În perioada OFF, efectul se reduce, iar simptomele pot reveni. Aceste denumiri descriu variații ale răspunsului la tratament în cursul zilei.": "During the ON period, medication controls motor symptoms more effectively. During the OFF period, its effect diminishes and symptoms may return. These terms describe variation in treatment response throughout the day.",
+  "Mers și echilibru": "Gait and balance",
+  "Lungimea pasului și controlul echilibrului": "Step length and balance control",
+  "Fazele ciclului de mers și modificări posturale posibile în boala Parkinson": "Gait-cycle phases and possible postural changes in Parkinson disease",
+  "În A, benzile colorate indică sprijinul și balansul fiecărui membru inferior. În B sunt reunite mai multe manifestări posibile, printre care flexia trunchiului, reducerea balansului brațelor și scurtarea pasului.": "In A, coloured bands indicate stance and swing for each lower limb. B combines several possible manifestations, including trunk flexion, reduced arm swing and shorter steps.",
+  "Guo și colab. · 2022": "Guo et al. · 2022",
+  "Cum se măsoară mersul": "How gait is measured",
+  "Senzorii plantari înregistrează forța verticală de reacțiune a solului (VGRF). Din momentele de contact și desprindere se pot estima durata sprijinului, durata balansului, variabilitatea de la un ciclu la altul și asimetria stânga–dreapta. Interpretarea ține cont de viteza de mers și de condițiile înregistrării.": "Plantar sensors record vertical ground reaction force (VGRF). Contact and toe-off times can be used to estimate stance duration, swing duration, cycle-to-cycle variability and left–right asymmetry. Interpretation takes gait speed and recording conditions into account.",
+  "Somnul, funcțiile autonome și cogniția": "Sleep, autonomic functions and cognition",
+  "Înregistrarea tensiunii arteriale și a vitezei fluxului sanguin cerebral la ridicarea în picioare": "Recording blood pressure and cerebral blood flow velocity upon standing",
+  "În A, la participantul de control, tensiunea arterială își revine rapid. În B, la participantul cu hipotensiune ortostatică simptomatică, scăderea este mai accentuată, iar recuperarea mai lentă. Traseele Doppler indică viteza fluxului sanguin cerebral.": "In A, the control participant's blood pressure recovers rapidly. In B, the participant with symptomatic orthostatic hypotension has a greater reduction and slower recovery. Doppler traces indicate cerebral blood flow velocity.",
+  "O persoană care se oprește după ridicarea de pe scaun poate descrie întunecarea vederii sau, dimpotrivă, dificultatea de a iniția primul pas. Detaliul relatat orientează examinarea către reglarea tensiunii arteriale ori către inițierea mersului.": "A person who stops after rising from a chair may describe darkening of vision or, alternatively, difficulty initiating the first step. This distinction directs assessment towards blood pressure regulation or gait initiation.",
+  "Profiluri și ereditate": "Profiles and heredity",
+  "Variabilitatea fenotipului și vârsta la debut": "Phenotypic variability and age at onset",
+  "Regiuni corticale și subcorticale implicate în mersul biped": "Cortical and subcortical regions involved in bipedal gait",
+  "Sunt evidențiate aria motorie suplimentară (SMA), cortexul motor primar (M1), ganglionii bazali (BG) și cerebelul. Figura sintetizează anatomia funcțională a mersului.": "The supplementary motor area (SMA), primary motor cortex (M1), basal ganglia (BG) and cerebellum are highlighted. The figure summarizes the functional anatomy of gait.",
+  "Legătura cu Atlasul genetic": "Connection with the genetic atlas",
+  "Două persoane cu manifestări asemănătoare pot avea cauze genetice diferite. În consilierea familială se analizează separat probabilitatea transmiterii unei variante, probabilitatea manifestării bolii la purtători și diversitatea manifestărilor clinice.": "Two people with similar manifestations may have different genetic causes. Family counselling separately considers the probability of variant transmission, the probability of disease manifestation in carriers, and the diversity of clinical manifestations.",
+  "Mâna striatală": "Striatal hand",
+  "Priviți desenul D. Degetele se îndoaie la articulațiile de la baza lor, în timp ce articulațiile dintre falange pot rămâne în extensie. Această postură, întâlnită la unele persoane cu parkinsonism, se poate menține și în repaus. Celelalte desene ilustrează alte afecțiuni neurologice și servesc drept comparație.": "Examine drawing D. The fingers flex at their basal joints while the interphalangeal joints may remain extended. This posture, observed in some people with parkinsonism, may persist at rest. The other drawings illustrate different neurological conditions for comparison.",
+  "Bertini și colab. · 2024": "Bertini et al. · 2024",
+  "În stânga, trunchiul este drept. În dreapta, trunchiul se apleacă pronunțat înainte, iar umerii și capul se proiectează în fața bazinului. Urmăriți înclinarea întregului trunchi, de la bazin până la umeri.": "On the left, the trunk is upright. On the right, the trunk bends markedly forward, with the shoulders and head projecting in front of the pelvis. Follow the inclination of the whole trunk from the pelvis to the shoulders.",
+  "În stânga, umerii se află aproximativ la același nivel. În dreapta, trunchiul se înclină lateral spre dreapta persoanei ilustrate. Umărul drept coboară, iar mâna dreaptă ajunge mai jos pe coapsă decât cea stângă.": "On the left, the shoulders are approximately level. On the right, the trunk bends laterally towards the illustrated person's right side. The right shoulder drops and the right hand reaches lower on the thigh than the left hand.",
+  "Cum se măsoară deviația trunchiului": "How trunk deviation is measured",
+  "În A și B, reperele anatomice permit măsurarea din profil a flexiei întregului trunchi și a flexiei predominante în regiunea toracică superioară. În C, axa trunchiului se compară cu verticala în plan frontal. Unghiurile descriu direcția și amploarea deviației.": "In A and B, anatomical landmarks allow measurement from the side of whole-trunk flexion and flexion predominantly in the upper thoracic region. In C, the trunk axis is compared with the vertical in the frontal plane. The angles describe the direction and extent of deviation.",
+  "Schlenstedt și colab. · 2019": "Schlenstedt et al. · 2019",
+  "NALIA EM   /   Atlas clinic": "NALIA EM   /   Clinical atlas",
+  "Fenotipul bolii Parkinson": "Parkinson disease phenotype",
+  "Capitole": "Chapters",
+  "Alege capitolul": "Choose a chapter",
+  "Imagine mărită": "Enlarged image",
+  "Tremor": "Tremor",
+  "Bradikinezie": "Bradykinesia",
+  "Criteriul clinic": "Clinical criterion",
+  "Exemplu clinic": "Clinical example",
+  "hipomimie": "hypomimia",
+  "De la intensitatea vocii la claritatea vorbirii": "From vocal loudness to speech clarity",
+  "blocajul mersului": "freezing of gait",
+  "Simptome non-motorii": "Non-motor symptoms",
+  "Asocieri clinice descrise": "Reported clinical associations",
+  "Camptocormia · Vedere din profil": "Camptocormia · Side view",
+  "Sindromul Pisa · Vedere din spate": "Pisa syndrome · Rear view",
+  "Ilustrație educațională NALIA EM, generată cu IA ·": "NALIA EM AI-generated educational illustration ·",
+  "↑ Înapoi la începutul atlasului": "↑ Back to the beginning of the atlas",
+  "Parkinson’s Foundation · Semne motorii": "Parkinson’s Foundation · Motor signs",
+  "Variabilitatea profilurilor motorii": "Variability of motor profiles",
+  "GeneReviews · Genetica bolii Parkinson": "GeneReviews · Parkinson disease genetics",
+  "Atlas clinic": "Clinical atlas"
+};
+const originalNodes=new WeakMap(), originalAttrs=new WeakMap();
+function englishLabel(raw){
+ const key=raw.trim().replace(/\s+/g,' ');
+ const norm=Object.prototype.hasOwnProperty.call(englishAtlas,key)?englishAtlas[key]:englishAtlas[raw.trim()];
+ if(norm)return raw.replace(raw.trim(),()=>norm);
+ if(key==='NALIA EM / Atlas clinic')return raw.replace(raw.trim(),()=> 'NALIA EM / Clinical atlas');
+ if(/^Capitolul 0\d \/ 06$/.test(key))return raw.replace('Capitolul','Chapter');
+ const prefix=key.match(/^(\d+\.\s+|Mărește imaginea — |În continuare · )(.+)$/);
+ if(prefix){
+   const p=prefix[1]==='Mărește imaginea — '?'Enlarge image — ':prefix[1]==='În continuare · '?'Next · ':prefix[1];
+   const arrow=prefix[2].endsWith(' →')?' →':'',label=arrow?prefix[2].slice(0,-2):prefix[2];
+   return raw.replace(raw.trim(),()=>p+(englishAtlas[label]||label)+arrow);
+ }
+ const cite=key.match(/^(.*?) · Fig\. (\d+)$/);
+ if(cite&&englishAtlas[cite[1]])return raw.replace(raw.trim(),()=>englishAtlas[cite[1]]+' · Fig. '+cite[2]);
+ return raw;
+}
+function localizeClinical(english){
+ host.lang=english?'en':'ro';
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const n=walker.currentNode;if(n.parentElement?.closest('style,script'))continue;
+  if(!originalNodes.has(n))originalNodes.set(n,n.nodeValue);
+  const original=originalNodes.get(n),next=english?englishLabel(original):original;
+  if(n.nodeValue!==next)n.nodeValue=next;
+ }
+ for(const element of root.querySelectorAll('[alt],[aria-label],[title]')){
+  let values=originalAttrs.get(element);if(!values){values={};originalAttrs.set(element,values)}
+  for(const name of ['alt','aria-label','title']){
+   if(!element.hasAttribute(name))continue;
+   if(!Object.prototype.hasOwnProperty.call(values,name))values[name]=element.getAttribute(name);
+   const next=english?englishLabel(values[name]):values[name];
+   if(element.getAttribute(name)!==next)element.setAttribute(name,next);
+  }
+ }
+}
+
 function update(){
- const ro=document.documentElement.lang.split('-')[0]==='ro';
+ const locale=document.documentElement.lang.split('-')[0], ro=locale==='ro'||locale==='en';
+ localizeClinical(locale==='en');
  panel.classList.toggle('clinicRO',ro);
  host.hidden=!ro;
  if(!ro||panel.hidden){if(dialog.open)dialog.close();return}
