@@ -28,3 +28,25 @@ NaliaAdvisor.mount(()=>({data,decimal:data?.worksheet?".":$("decimal").value}));
 
 function renderLocalizedResult(){if(!report)return;const l=window.NaliaLocale?.getPreference()||'ro';for(const th of $("results").querySelectorAll('[data-nalia-indicator]')){th.textContent=NaliaReport.localizedLabel(th.dataset.naliaIndicator,report.method,l);th.lang=l;}const p=$("interpretation");p.textContent=NaliaReport.localizedInterpretation(report,l);p.lang=l;const f=NaliaReport.svg(report,l),root=$("figure");root.setAttribute('data-nalia-no-translate','');if(f)root.replaceChildren(document.importNode(new DOMParser().parseFromString(f,'image/svg+xml').documentElement,true));}
 window.addEventListener('nalia:localechange',renderLocalizedResult);
+
+
+// External analysis sessions are memory-only; expire at most seven days after import.
+const externalSessionTTL=7*24*60*60*1000;
+let externalSessionStarted=0;
+function expireExternalSession(){
+ if(externalSessionStarted && Date.now()-externalSessionStarted>=externalSessionTTL){
+  externalSessionStarted=0;
+  $("clear").click();
+  localMessage("status","Sesiunea externă a expirat. Datele locale au fost eliminate din interfață.");
+  return true;
+ }
+ return false;
+}
+setInterval(expireExternalSession,60000);
+window.addEventListener("focus",expireExternalSession);
+document.addEventListener("visibilitychange",expireExternalSession);
+$("load").addEventListener("click",()=>{externalSessionStarted=Date.now();},true);
+$("clear").addEventListener("click",()=>{externalSessionStarted=0;},true);
+for(const id of ["run","export","exportcsv","exportsvg","exporthtml","sheet"]){
+ $(id).addEventListener(id==="sheet"?"change":"click",e=>{if(expireExternalSession()){e.preventDefault();e.stopImmediatePropagation();}},true);
+}
