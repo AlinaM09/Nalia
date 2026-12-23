@@ -7,8 +7,9 @@ model = None
 lock = threading.Lock()
 @app.after_request
 def cors(response):
-    if request.headers.get("Origin") == "https://nalia-educational-pilot.onrender.com":
+    if request.headers.get("Origin") in {"https://nalia-educational-pilot.onrender.com", "https://nalia-research-collector-jpfd.onrender.com", "https://alinam09.github.io"}:
         response.headers["Access-Control-Allow-Origin"] = request.headers["Origin"]
+        response.headers["Vary"] = "Origin"
         response.headers["Access-Control-Allow-Headers"] = "Content-Type"
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     response.headers["Cache-Control"] = "no-store"
