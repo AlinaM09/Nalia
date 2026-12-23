@@ -46,3 +46,8 @@ def predict():
         return jsonify(error="Prediction unavailable; see service logs"),503
     finally:
         lock.release()
+
+@app.get("/selftest")
+def selftest():
+    with app.test_request_context("/predict", method="POST", json={"smiles":["CC(=O)Oc1ccccc1C(=O)O"]}):
+        return predict()
