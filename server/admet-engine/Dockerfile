@@ -5,6 +5,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends libxrender1 lib
 RUN pip install --no-cache-dir torch==2.5.0 --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir 'numpy<2' 'admet-ai==1.4.0' flask gunicorn
 COPY app.py /app/app.py
-RUN useradd --system --uid 10001 nalia
+RUN useradd --system --create-home --home-dir /home/nalia --uid 10001 nalia
 USER nalia
 CMD ["sh","-c","exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 1 --timeout 240 app:app"]
