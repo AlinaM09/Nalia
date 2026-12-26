@@ -1,0 +1,170 @@
+{
+  "signal": {
+    "file": "EXPERIMENTAL_Kovacheva_contCC_5s.csv",
+    "sha256_csv": "ab08efef6c48817f1df8671bb06d584ef615710d6c2f3f9b6c186dead854d52d",
+    "packed_parts": [
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.00.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.01.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.02.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.03.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.04.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.05.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.06.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.07.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.08.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.09.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.10.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.11.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.12.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.13.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.14.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.15.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.16.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.17.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.18.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.19.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.20.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.21.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.22.b64",
+      "packed/EXPERIMENTAL_Kovacheva_contCC_5s.23.b64"
+    ],
+    "meta": {
+      "kind": "experimental",
+      "source": "Kovacheva et al. 2025 | eLife.104037 | contCC example",
+      "species": "Mus musculus",
+      "biological_level": "single_recording",
+      "protocol": "In vitro continuous current clamp; Trace_1_2_1_1; first 100000 samples; 20 kHz; V to mV; exact experimental group unspecified"
+    },
+    "original_file": "in_vitro_contCC_example.mat",
+    "original_sha256": "dd10a8b825598381e65e4baf66537666e7f82656510daaf3fbfc1b040e115a3e",
+    "original_git_blob_sha1": "bd3ba22bab013df630fb81e57011aabd0048005f",
+    "original_url": "https://github.com/Roeper-Lab/Kovacheva_et_al_2025/blob/dbf05eb4b50f1a89555da4d59b125e1e17a6df49/in_vitro_contCC_example.mat",
+    "article_doi": "https://doi.org/10.7554/eLife.104037",
+    "dataset_doi": "https://doi.org/10.5061/dryad.76hdr7t6z",
+    "repository_license": "MIT",
+    "notes": "Experimental trace from the authors’ repository. Condition and animal/cell identity not supplied in this example. First 100000 native samples, 0 to 4.99995 s. No interpolation or filtering. Seconds rounded to 5 decimals (50 microsecond grid); volts multiplied by 1000. Third column (zero) not used. Original 200200 samples.",
+    "reference": {
+      "method": "Independent SciPy peak detection, height >=0 mV, prominence >=30 mV, minimum spacing 5 ms (100 samples).",
+      "event_count": 24,
+      "peak_times_s": [
+        0.1046,
+        0.30255,
+        0.4923,
+        0.69275,
+        0.8928,
+        1.0975,
+        1.3068,
+        1.5219,
+        1.7175,
+        1.9289,
+        2.1439,
+        2.33945,
+        2.54775,
+        2.75435,
+        2.9612,
+        3.16855,
+        3.37785,
+        3.57955,
+        3.8027,
+        3.99505,
+        4.20665,
+        4.40295,
+        4.6175,
+        4.8376
+      ],
+      "full_trace_peak_count": 48
+    }
+  },
+  "spikes": {
+    "file": "EXPERIMENTAL_Kovacheva_late_6OHDA_spikes.csv",
+    "sha256_csv": "5578c268b4a4adb4428e4ab23826d21462d1fa049610dac1ef2cf4bb1bb17dc0",
+    "packed_parts": [
+      "packed/EXPERIMENTAL_Kovacheva_late_6OHDA_spikes.00.b64",
+      "packed/EXPERIMENTAL_Kovacheva_late_6OHDA_spikes.01.b64",
+      "packed/EXPERIMENTAL_Kovacheva_late_6OHDA_spikes.02.b64"
+    ],
+    "meta": {
+      "kind": "experimental",
+      "source": "Kovacheva et al. 2025 | eLife.104037 | late 6-OHDA times",
+      "species": "Mus musculus",
+      "biological_level": "cell",
+      "protocol": "In vivo extracellular single-unit timestamps, chronic post-lesion 6-OHDA; 9 neuron columns from authors’ example. Already detected events; not voltage traces."
+    },
+    "original_file": "in_vivo_late_6OHDA_ISIs.txt",
+    "original_sha256": "e6b7e8d8a382069ee6b912f44adccc9e283c41b55d65c661d7916d4d2d761687",
+    "original_git_blob_sha1": "ddbbad33c293fdfd0502400b341ffd7fcadc8d16",
+    "original_url": "https://github.com/Roeper-Lab/Kovacheva_et_al_2025/blob/dbf05eb4b50f1a89555da4d59b125e1e17a6df49/in_vivo_late_6OHDA_ISIs.txt",
+    "article_doi": "https://doi.org/10.7554/eLife.104037",
+    "dataset_doi": "https://doi.org/10.5061/dryad.76hdr7t6z",
+    "repository_license": "MIT",
+    "notes": "The authors’ MATLAB import script identifies the columns as cumulative spike times in seconds, despite ISIs in the filename. Each column retained independently with source code as unit_id; blank/NaN padding removed only. No merging, gap filling, resampling, or biochemical measurements.",
+    "reference": {
+      "method": "NumPy independent first-to-last duration, reciprocal mean interval, and sample standard deviation divided by mean interval.",
+      "units": [
+        {
+          "unit_id": "G5oh_A01_n4",
+          "event_count": 4539,
+          "span_s": 599.85936,
+          "span_rate_hz": 7.565106594319042,
+          "isi_cv": 0.32486524781679454
+        },
+        {
+          "unit_id": "G6oh_A02_n3",
+          "event_count": 2060,
+          "span_s": 599.60872,
+          "span_rate_hz": 3.4339060312531813,
+          "isi_cv": 0.1803092311572761
+        },
+        {
+          "unit_id": "G6oh_A03_n6",
+          "event_count": 3630,
+          "span_s": 599.83196,
+          "span_rate_hz": 6.050027744436959,
+          "isi_cv": 0.3823577026469597
+        },
+        {
+          "unit_id": "G6oh_A03_n7",
+          "event_count": 4250,
+          "span_s": 599.8977199999999,
+          "span_rate_hz": 7.082874060598197,
+          "isi_cv": 0.28678970062937625
+        },
+        {
+          "unit_id": "G6oh_A03_n3",
+          "event_count": 3922,
+          "span_s": 599.8807799900001,
+          "span_rate_hz": 6.536298762673081,
+          "isi_cv": 0.2281811626261376
+        },
+        {
+          "unit_id": "G7oh_A03_n4",
+          "event_count": 3614,
+          "span_s": 599.6381600000001,
+          "span_rate_hz": 6.025300324448997,
+          "isi_cv": 0.5648083428522274
+        },
+        {
+          "unit_id": "G8oh_A01_n2",
+          "event_count": 807,
+          "span_s": 598.40388,
+          "span_rate_hz": 1.346916400341522,
+          "isi_cv": 1.266355817133819
+        },
+        {
+          "unit_id": "G8oh_A01_n3",
+          "event_count": 2642,
+          "span_s": 599.7355600000001,
+          "span_rate_hz": 4.40360748327146,
+          "isi_cv": 0.513676686633037
+        },
+        {
+          "unit_id": "G8oh_A03_n3",
+          "event_count": 4306,
+          "span_s": 599.6896,
+          "span_rate_hz": 7.178713787932957,
+          "isi_cv": 1.0516894357468443
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_full_panel_request (test_api.ApiTests.test_full_panel_request) ... ok
+test_full_signal_request (test_api.ApiTests.test_full_signal_request) ... ok
+test_health_and_assets (test_api.ApiTests.test_health_and_assets) ... ok
+test_invalid_request (test_api.ApiTests.test_invalid_request) ... ok
+test_known_demo_cannot_be_experimental (test_api.ApiTests.test_known_demo_cannot_be_experimental) ... ok
+test_adjacency_not_definite (test_engine.EngineTests.test_adjacency_not_definite) ... ok
+test_different_conditions_no_pair (test_engine.EngineTests.test_different_conditions_no_pair) ... ok
+test_extreme_config_reject (test_engine.EngineTests.test_extreme_config_reject) ... ok
+test_forbid_duplicate (test_engine.EngineTests.test_forbid_duplicate) ... ok
+test_forbid_unmatched (test_engine.EngineTests.test_forbid_unmatched) ... ok
+test_missing_and_zero_baseline (test_engine.EngineTests.test_missing_and_zero_baseline) ... ok
+test_no_crossing_no_invented_lag (test_engine.EngineTests.test_no_crossing_no_invented_lag) ... ok
+test_nonfinite_rejected (test_engine.EngineTests.test_nonfinite_rejected) ... ok
+test_panel_temporal_and_twins (test_engine.EngineTests.test_panel_temporal_and_twins) ... ok
+test_signal_known_count (test_engine.EngineTests.test_signal_known_count) ... ok
+test_signal_metadata (test_engine.EngineTests.test_signal_metadata) ... ok
+test_signal_requires_time_order (test_engine.EngineTests.test_signal_requires_time_order) ... ok
+test_assets_and_manifest (test_experimental.ExperimentalTests.test_assets_and_manifest) ... ok
+test_burst_boundary_and_terminal (test_experimental.ExperimentalTests.test_burst_boundary_and_terminal) ... ok
+test_invalid_timestamps (test_experimental.ExperimentalTests.test_invalid_timestamps) ... ok
+test_known_metadata_canonical (test_experimental.ExperimentalTests.test_known_metadata_canonical) ... ok
+test_real_cannot_be_synthetic (test_experimental.ExperimentalTests.test_real_cannot_be_synthetic) ... ok
+test_real_timestamps_numpy_reference (test_experimental.ExperimentalTests.test_real_timestamps_numpy_reference) ... ok
+test_real_waveform_reference (test_experimental.ExperimentalTests.test_real_waveform_reference) ... ok
+test_uploaded_data_not_verified (test_experimental.ExperimentalTests.test_uploaded_data_not_verified) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.395s
+
+OK

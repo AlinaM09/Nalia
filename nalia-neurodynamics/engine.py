@@ -5,7 +5,7 @@ from bisect import bisect_left
 from collections import defaultdict
 from itertools import combinations
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MAX_CHARS = 8_000_000
 MAX_SIGNAL_ROWS = 200_000
 MAX_PANEL_ROWS = 2_000
@@ -202,3 +202,68 @@ def analyze_panel(raw, meta, config=None):
                         "O valoare baseline nulă, zero sau lipsă face schimbarea relativă nedefinită.",
                         "Sensurile presupuse ale markerilor sunt operaționale, nu reguli biologice universale.",
                         "Rezultatele exportate sunt limitate la 500 de perechi pe direcție; numărul total rămâne raportat."]}
+
+MAX_SPIKE_ROWS = 60_000
+
+def burst_summary(times, onset=0.08, offset=0.16):
+    """Count runs of ISIs < onset to start, < offset to continue.
+    Report terminal run as right-censored; observed members still counted.
+    """
+    intervals = [b-a for a,b in zip(times,times[1:])]
+    # Round only roundoff at strict comparison boundaries, not measurement values.
+    runs=[]; start=None
+    for i, dt in enumerate(intervals):
+        if start is None:
+            if round(dt,12) < onset: start=i
+        elif round(dt,12) >= offset:
+            runs.append((start,i,False)); start=None
+    if start is not None: runs.append((start,len(times)-1,True))
+    # Runs include both endpoints; a separating ISI is never included.
+    count=sum(end-begin+1 for begin,end,_ in runs)
+    return {"burst_count_complete":sum(not cut for _,_,cut in runs),
+            "terminal_burst_censored":any(cut for _,_,cut in runs),
+            "observed_spikes_in_bursts":count,
+            "observed_burst_spike_pct":100*count/len(times)}
+
+def analyze_spikes(raw, meta, config=None):
+    """Analyze source-provided spike timestamps; no invented waveform or identity."""
+    prov=provenance(meta,raw)
+    if meta["biological_level"]!="cell":
+        raise ValueError("Trenurile de impulsuri necesită identificator individual pentru fiecare celulă.")
+    data=rows(raw,("unit_id","time_s"),MAX_SPIKE_ROWS)
+    groups=defaultdict(list)
+    for r in data:
+        uid=r["unit_id"].strip()
+        if not uid: raise ValueError("Identificator de celulă lipsă.")
+        t=number(r["time_s"],"time_s")
+        if t<0 or t>1e8: raise ValueError("Timpul evenimentelor trebuie să fie nenegativ și în secunde.")
+        series=groups[uid]
+        if series and t<=series[-1]: raise ValueError(f"Timp nesortat sau duplicat pentru {uid}.")
+        series.append(t)
+    if len(groups)>100: raise ValueError("Limită: 100 celule.")
+    units=[]
+    for uid, ts in groups.items():
+        if len(ts)<2: raise ValueError(f"Celula {uid} are sub două evenimente.")
+        d=[b-a for a,b in zip(ts,ts[1:])]
+        mean=statistics.mean(d)
+        if mean<1e-9: raise ValueError("Intervale incompatibile cu secunde; verificați unitatea.")
+        points=[[b,1000*dt] for b,dt in zip(ts[1:],d)]
+        # Keep a time-ordered min/max representation of ISI, avoiding loss of extremes.
+        preview=preview_trace([a[0] for a in points],[a[1] for a in points],800)
+        unit={"unit_id":uid,"event_count":len(ts),"first_s":ts[0],"last_s":ts[-1],
+              "span_s":ts[-1]-ts[0],"span_rate_hz":1/mean,"mean_isi_ms":1000*mean,
+              "isi_cv":statistics.stdev(d)/mean if len(d)>1 else None,
+              "median_isi_ms":1000*statistics.median(d),"isi_preview":preview,
+              "raster_first_30s":[t-ts[0] for t in ts if t-ts[0]<=30][:2000],
+              **burst_summary(ts)}
+        units.append(unit)
+    rates=[u["span_rate_hz"] for u in units]
+    return {"type":"spikes","provenance":prov,"parameters":{"burst_onset_ms":80,"burst_offset_ms":160},
+            "metrics":{"units":len(units),"events":len(data),"min_span_rate_hz":min(rates),
+                       "max_span_rate_hz":max(rates),"median_span_rate_hz":statistics.median(rates)},
+            "units":units,
+            "warnings":["Timpi ai evenimentelor detectate anterior; nu sunt valori de tensiune și nu reconstituim forma potențialului de acțiune.",
+                        "Rata este (N−1)/(ultimul − primul eveniment), nu N/durata achiziției; ferestrele marginilor nu sunt cunoscute.",
+                        "CV: deviație standard de eșantion / medie ISI. Criteriul burst exploratoriu: debut ISI <80 ms, continuare <160 ms; episodul terminal este cenzurat, evenimentele sale observate sunt numărate în procent.",
+                        "Fiecare celulă este raportată distinct. Celulele nu sunt echivalente cu animale independente; fără test inferențial sau predicție a supraviețuirii.",
+                        "Nu există măsurători ROS, ATP, α-sinucleină ori date proteomice potrivite acestor identificatori în acest exemplu."]}
