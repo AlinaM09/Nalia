@@ -74,6 +74,8 @@ def headers(r):
     r.headers["Referrer-Policy"]="same-origin"
     r.headers["X-Robots-Tag"]="noindex, nofollow"
     r.headers["Content-Security-Policy"]="default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    if request.endpoint=="questionnaire_preview" and auth() and r.status_code==200:
+        r.headers["Content-Security-Policy"]+="; img-src data:"
     r.headers["Strict-Transport-Security"]="max-age=31536000"
     return r
 def esc(x):return html.escape(str(x),quote=True)
@@ -127,7 +129,7 @@ def index():
     try: rows=db_rows(); data=analyze(rows,keys)
     except Exception:return page("<p>Citirea datelor este temporar indisponibilă.</p>"),503
     counts={d:sum(g["n"] for g in data if g["domain"]==d) for d in BANKS}
-    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a href="/expert-reviews">Evaluări independente specialiști</a> · <a href="/integrity-compliance">Integritate și conformitate</a> · <a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a> · <a href="/advanced.json">Analize avansate JSON</a> · <a href="/tests.csv">Tabelul tuturor testelor CSV</a> · <a href="/report">Raport științific complet</a></p>'
+    body='<form method="post" action="/logout"><input type="hidden" name="csrf" value="'+esc(csrf())+'"><button>Deconectare</button></form><p class="muted">Actualizare automată la 30 secunde cât timp pagina este deschisă. Sesiuni anonime/pseudonime; nu dovedesc persoane distincte.</p><div class="grid">'+''.join(f'<div class="metric">{d}<strong>{n}</strong></div>' for d,n in counts.items())+f'<div class="metric">Total<strong>{sum(counts.values())}</strong></div></div><p><a class="button" href="/questionnaires">Descarcă chestionarele integrale</a></p><p><a href="/expert-reviews">Evaluări independente specialiști</a> · <a href="/integrity-compliance">Integritate și conformitate</a> · <a href="/export.csv">Export răspunsuri CSV</a> · <a href="/statistics.json">Export statistic JSON</a> · <a href="/advanced.json">Analize avansate JSON</a> · <a href="/tests.csv">Tabelul tuturor testelor CSV</a> · <a href="/report">Raport științific complet</a></p>'
     if not keys:body+='<section><strong>Barem de scorare neactivat.</strong> Frecvențele, procentele, încrederea și timpii sunt calculați; corectitudinea și psihometria necesită barem aprobat.</section>'
     for g in data:
         body+=f'<section><h2>{esc(g["domain"])} · {g["n"]} sesiuni</h2><p class="muted">{esc(g["instrument"])} / {esc(g["stimulus_set"])}</p><p>Durata totală mediană: {fmt(g["duration_s"]["median"])} s · Încredere mediană: {fmt(g["confidence"]["median"])}%</p>'
@@ -223,7 +225,7 @@ def expert_reviews():
     try:
         with db_connection() as c:
             rows=c.execute("SELECT domain,code,received_at,payload FROM nalia_expert.reviews ORDER BY domain,received_at").fetchall()
-        body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews.json">Export JSON</a> · <a href="/integrity-compliance">Integritate și conformitate</a></p><section><h2>Evaluări retrospective de conținut</h2><p>Rezultate descriptive, fără estimarea acordului inter-evaluator când există un singur specialist per instrument.</p>'
+        body='<p><a href="/">Centralizator</a> · <a class="button" href="/questionnaires">Descarcă chestionarele integrale</a> · <a href="/expert-reviews.json">Export JSON</a> · <a href="/integrity-compliance">Integritate și conformitate</a></p><section><h2>Evaluări retrospective de conținut</h2><p>Rezultate descriptive, fără estimarea acordului inter-evaluator când există un singur specialist per instrument.</p>'
         body+='<p>Evaluări finalizate: '+str(len(rows))+'</p>'
         for domain,code,received,p in rows:
             body+='<h3>'+esc(domain)+' · '+esc(code)+'</h3><p>'+esc(received)+' · '+esc(p.get("instrument"))+'</p><table><tr><th>Item</th><th>Variantă propusă</th><th>Ratinguri</th><th>Justificare</th><th>Sursă</th><th>Observații</th></tr>'
@@ -267,3 +269,77 @@ def ai_disclosures_json():
             rows=c.execute("SELECT domain,code,revision,received_at,payload FROM nalia_expert.ai_disclosures ORDER BY domain,revision").fetchall()
         return Response(json.dumps([{"domain":d,"code":code,"revision":rev,"received_at":str(t),"payload":p} for d,code,rev,t,p in rows],ensure_ascii=False),mimetype="application/json",headers={"Content-Disposition":"attachment; filename=NALIA-AI-disclosures.json"})
     except Exception:return Response("Unavailable",status=503)
+
+
+# Export endpoints use only restricted reader connection and check existing MFA session.
+def questionnaire_data():
+    with db_connection() as c:
+        rows=c.execute("SELECT domain,cohort_id,session_id,source_blob,consent_sha256,payload_digest,received_at,payload FROM nalia_research.response_export ORDER BY domain,received_at,session_id").fetchall()
+        experts=c.execute("SELECT domain,code,received_at,payload FROM nalia_expert.reviews ORDER BY domain,received_at").fetchall()
+    return rows,experts
+
+@app.get("/questionnaires")
+def questionnaire_index():
+    if not auth():return redirect("/login")
+    from questionnaire_exports import CATALOG,entry_id,current
+    try:rows,experts=questionnaire_data()
+    except Exception:return page("<p>Datele de cercetare sunt temporar indisponibile.</p>"),503
+    body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews">Evaluări specialiști</a></p><section><h2>Chestionare integrale — arhivare privată</h2><p>Chestionarele originale necompletate, fiecare sesiune completată, evaluările specialiștilor, opțiunile, figurile, rezultatele și datele originale. ZIP cu documente HTML pentru consultare offline și imprimare PDF, Excel și JSON. Imaginile istorice neconfirmate sunt semnalate, nu înlocuite.</p><p><a class="button" href="/questionnaires/export/ALL.zip">Descarcă toate chestionarele integrale (ZIP)</a></p>'
+    for d in BANKS:
+        sessions=[r for r in rows if r[0]==d]; reviews=[r for r in experts if r[0]==d]
+        body+='<h3>'+esc(d)+'</h3><p>'+str(len(sessions))+' sesiuni · '+str(len(reviews))+' evaluări specialiști</p><p><a class="button" href="/questionnaires/export/'+d+'.zip">Descarcă arhiva '+d+'</a> · <a href="/questionnaires/view/blank/'+entry_id(current(d))+'">Chestionar necompletat</a> · <a href="/questionnaires/view/expert_blank/'+d+'">Formular specialist necompletat</a></p><details><summary>Chestionare și versiuni individuale</summary><ul>'
+        for i,r in enumerate(sessions,1):
+            body+='<li><a href="/questionnaires/view/participant/'+esc(str(r[2]))+'">Sesiunea '+str(i)+' · '+esc(str(r[6]))+'</a></li>'
+        for i,r in enumerate(reviews,1):
+            token=__import__('hashlib').sha256((d+'|'+str(r[1])+'|'+str(r[2])).encode()).hexdigest()
+            body+='<li><a href="/questionnaires/view/expert/'+token+'">Evaluarea specialistului '+esc(r[1])+'</a></li>'
+        for bank in CATALOG:
+            if bank['domain']==d:body+='<li><a href="/questionnaires/view/blank/'+entry_id(bank)+'">Original '+esc(bank['instrument'])+' / '+esc(bank['stimulus'])+' · '+esc(bank['commit'][:10])+'</a></li>'
+        body+='</ul></details>'
+    return page(body+'</section>')
+
+@app.get("/questionnaires/export/<domain>.zip")
+def questionnaire_zip(domain):
+    if not auth():return "Access denied",403
+    if domain not in (*BANKS,"ALL"):return "Not found",404
+    from flask import send_file
+    from questionnaire_exports import export_zip
+    try:
+        # Keep the archive in an unlinked temporary file, not shared or persistent storage.
+        rows,experts=questionnaire_data()
+        handle=export_zip(rows,experts,domain,keys)
+        response=send_file(handle,mimetype="application/zip",as_attachment=True,download_name="NALIA_EM_chestionare_integrale_"+domain+".zip")
+        response.call_on_close(handle.close)
+        return response
+    except Exception:
+        return "Export temporar indisponibil. Datele de cercetare nu au fost modificate.",503
+
+@app.get("/questionnaires/view/<kind>/<token>")
+def questionnaire_preview(kind,token):
+    if not auth():return "Access denied",403
+    from questionnaire_exports import CATALOG,entry_id,current,participant_bank,expert_bank,render,Assets
+    try:
+        assets=Assets()
+        if kind=="blank":
+            e=next((x for x in CATALOG if entry_id(x)==token),None)
+            if not e:return "Not found",404
+            content=render(e,kind,assets)
+        elif kind=="expert_blank" and token in BANKS:
+            content=render(current(token),kind,assets)
+        elif kind=="participant":
+            rows,_=questionnaire_data()
+            match=next((r for r in rows if str(r[2])==token),None)
+            if not match:return "Not found",404
+            d,cohort,sid,blob,ch,ph,when,p=match
+            e,note=participant_bank(d,p,blob,when)
+            content=render(e,kind,assets,payload=p,metadata={'domain':d,'Sesiune':sid,'Cohortă':cohort,'Salvare':str(when),'Amprentă sursă':blob,'Amprentă consimțământ':ch,'Amprentă răspunsuri':ph},keys=keys,note=note)
+        elif kind=="expert":
+            _,experts=questionnaire_data()
+            match=next((r for r in experts if __import__('hashlib').sha256((r[0]+'|'+str(r[1])+'|'+str(r[2])).encode()).hexdigest()==token),None)
+            if not match:return "Not found",404
+            d,code,when,p=match
+            e=expert_bank(d,p)
+            content=render(e,kind,assets,payload=p,metadata={'domain':d,'Cod specialist':code,'Salvare':str(when)},note='Amprentă bancă verificată.' if e else 'Amprentă bancă neasociată.')
+        else:return "Not found",404
+        return Response(content,mimetype="text/html")
+    except Exception:return "Document temporar indisponibil",503
