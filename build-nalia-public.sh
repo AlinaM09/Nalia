@@ -6,6 +6,8 @@ mkdir -p "$out/nalia-research" "$out/docs" "$out/data"
 # Publish only the already-public browser interface, not server code, databases,
 # credentials, experimental exports, model bundles, or raw research data.
 cp index.html "$out/"
+# Integrative Neuroarchitecture: explicit browser-only module assets.
+cp nalia-neuroarchitecture.css nalia-neuroarchitecture.mjs nalia-neuro-core.mjs "$out/"
 for file in molecular-lab.html nalia-*.html nalia-*.js gri-*.html gri-statistics.js crs*.html public-educational-pilot-staging.html research-readiness.html research-stimuli.html; do
   [ -f "$file" ] || continue
   case "$file" in nalia-educational-entry.html|nalia-*-demo.html|nalia-prof-client-demo.js|nalia-expert-precollection.html|crs-expert-review.html|gri-expert-review.html) continue;; esac
