@@ -45,7 +45,7 @@
       #nalia-cover-nav .nalia-nav-links button:not(.nalia-gold-home):focus-visible,#nalia-cover-nav .nalia-nav-links a:not(.nalia-gold-home):focus-visible{outline:2px solid #92596a;outline-offset:3px}
       @media(max-width:600px){#nalia-cover-nav .nalia-nav-links button:not(.nalia-gold-home),#nalia-cover-nav .nalia-nav-links a:not(.nalia-gold-home){padding:5px 9px!important}}
       @media(prefers-reduced-motion:reduce){#nalia-cover-nav .nalia-nav-links button,#nalia-cover-nav .nalia-nav-links a{transition:none!important}}
-      body.nalia-home-nav-enhanced #nav #tab-home{display:none!important}
+      body.nalia-home-nav-enhanced #nav #tab-home,body.nalia-home-nav-enhanced #nav #tab-neurodev{display:none!important}
       @media(max-width:600px){#nalia-home-topbar{min-height:52px;padding-left:12px;padding-right:12px}#nalia-home-topbar .nalia-home-brand{font-size:16px}#nalia-global-home,body.rn-home #nalia-cover-nav .nalia-nav-links button.nalia-gold-home.nalia-nav-current[data-nalia-action="top"]{font-size:14px!important;padding:5px 9px!important;gap:4px}#nalia-global-home .nalia-home-emblem,#nalia-cover-nav .nalia-gold-home .nalia-home-emblem{width:21px;height:21px}}
     `;
     document.head.append(style);
@@ -122,6 +122,7 @@
     cards.append(neuroButton);
     const groups = {
       neuroarchitecture: [
+        ['neurodev','Neurodezvoltare și neurodegenerare','Neurodevelopment and neurodegeneration','Explorează dezvoltarea sistemului nervos și mecanismele degenerării neuronale.','Explores nervous system development and neuronal degeneration.'],
         ['nalia-neuroarchitecture.html#neurodynamics','NeuroDynamics','NeuroDynamics','Electrofiziologie și analiză electrobiochimică.','Electrophysiology and electrobiochemical analysis.'],
         ['nalia-neuroarchitecture.html#transcriptome','Transcriptome Dynamics','Transcriptome Dynamics','Expresie genică și corecția testării multiple.','Gene expression and multiple-testing correction.'],
         ['nalia-neuroarchitecture.html#mitochondria','NeuroBiochemistry / MitoDynamics','NeuroBiochemistry / MitoDynamics','Metabolism neuronal și funcție mitocondrială.','Neuronal metabolism and mitochondrial function.'],
@@ -143,7 +144,6 @@
       learn: [
         ['ivf','FIV și PGT','IVF and PGT','Prezintă etapele fertilizării in vitro, ICSI și testarea genetică preimplantațională.','Explains IVF stages, ICSI and preimplantation genetic testing.'],
         ['fertage','Fertilitate și vârstă','Fertility and age','Explică relația dintre vârstă, rezerva ovariană și fertilitate.','Explains age, ovarian reserve and fertility.'],
-        ['neurodev','Neurodezvoltare și neurodegenerare','Neurodevelopment and neurodegeneration','Explorează dezvoltarea sistemului nervos și mecanismele degenerării neuronale.','Explores nervous system development and neuronal degeneration.'],
         ['tests','Investigații medicale','Medical investigations','Prezintă investigații biologice, genetice și clinice relevante.','Introduces relevant biological, genetic and clinical investigations.'],
         ['clinical','Atlas clinic','Clinical atlas','Ilustrează manifestări clinice și neurologice asociate bolii Parkinson.','Illustrates clinical and neurological features of Parkinson disease.'],
         ['genes','Atlas genetic','Gene atlas','Descrie genele asociate bolii Parkinson, variantele și tiparele de transmitere.','Describes Parkinson-associated genes, variants and inheritance patterns.'],
