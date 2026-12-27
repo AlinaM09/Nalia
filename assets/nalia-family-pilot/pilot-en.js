@@ -560,3 +560,8 @@ function calibrationPilot(){
 
 addEventListener('pagehide',clear)
 show(0)
+// Dedicated research entry: use the existing fictional demonstration, never participant data.
+if(researchMode() && new URLSearchParams(location.search).get('start')==='calculator'){
+ $('demo').click();
+ specialistReport();
+}

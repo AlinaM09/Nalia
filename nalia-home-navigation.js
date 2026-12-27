@@ -131,7 +131,9 @@
         ['nalia-neuroarchitecture.html#recovery','NeuroRecovery','NeuroRecovery','Evaluarea datelor de recuperare neuronală.','Evaluation of neuronal recovery data.'],
         ['nalia-neuroarchitecture.html#behavior','NeuroBehavioral Dynamics','NeuroBehavioral Dynamics','Fenotipuri comportamentale, inclusiv Danio rerio.','Behavioral phenotypes, including Danio rerio.'],
         ['nalia-neuroarchitecture.html#pharmacology','NeuroPharmacology','NeuroPharmacology','Acces la instrumentele farmacologice NALIA EM.','Access to NALIA EM pharmacology tools.'],
-        ['nalia-neuroarchitecture.html#atlas','Integrative Neurodegeneration Atlas','Integrative Neurodegeneration Atlas','Reunește rezultatele analitice ale sesiunii.','Brings together analytical results from the session.']
+        ['nalia-neuroarchitecture.html#atlas','Integrative Neurodegeneration Atlas','Integrative Neurodegeneration Atlas','Reunește rezultatele analitice ale sesiunii.','Brings together analytical results from the session.'],
+        ['nalia-family-pilot.html?v=20261228-menu','Istoric familial Parkinson în contextul FIV','Parkinson family history in the IVF context','Chestionar educațional privind antecedentele familiale și investigațiile genetice; exclusiv date fictive.','Educational questionnaire on family history and genetic investigations; fictional data only.'],
+        ['nalia-family-pilot.html?v=20261228-menu&mode=research&start=calculator','Calculator probabilistic FIV–Parkinson','IVF–Parkinson probability calculator','Laborator de simulare a transmiterii genetice și a scenariilor probabilistice, cu date sintetice.','Simulation laboratory for genetic transmission and probability scenarios, using synthetic data.']
       ],
       research: [
         ['nalia-research-studio.html','Laboratorul de cercetare','Research laboratory','Reunește instrumentele de cercetare și prezentarea evaluării independente.','Brings together research instruments and independent evaluation.'],
@@ -154,11 +156,9 @@
         ['epi','Simulare epigenetică','Epigenetics simulation','Explorează mecanismele epigenetice și efectele modelate asupra expresiei genice.','Explores epigenetic mechanisms and modeled effects on gene expression.'],
         ['inherit','Simulator de ereditate','Inheritance simulator','Simulează încrucișări mendeliene și distribuția probabilistică a genotipurilor.','Simulates Mendelian crosses and genotype probability distributions.'],
         ['molab','Laborator molecular','Molecular laboratory','Permite explorarea conceptelor și reprezentărilor moleculare.','Enables exploration of molecular concepts and representations.'],
-        ['guide','Navigator științific','Scientific navigator','Orientează utilizatorul către module și resurse în funcție de tema explorată.','Guides users to modules and resources by topic.'],
-        ['nalia-family-pilot.html?v=20261213-v14','Calculator integrativ FIV–Parkinson','Integrated IVF–Parkinson calculator','Simulează scenarii de transmitere genetică și probabilități în scop educațional.','Simulates genetic inheritance and probabilities for educational purposes.']
+        ['guide','Navigator științific','Scientific navigator','Orientează utilizatorul către module și resurse în funcție de tema explorată.','Guides users to modules and resources by topic.']
       ],
       analysis: [
-        ['nalia-family-pilot.html?v=20261213-v14','Calculator integrativ FIV–Parkinson','Integrated IVF–Parkinson calculator','Modelează scenarii genetice, genealogice și probabilistice în contextul FIV.','Models genetic, pedigree and probability scenarios in the IVF context.'],
         ['nalia-research-data.html','Analiză biostatistică','Biostatistical analysis','Importă date tabelare; efectuează statistici descriptive, teste inferențiale, corelații și regresii compatibile.','Imports tabular data and runs compatible descriptive statistics, inferential tests, correlations and regressions.'],
         ['nalia-predictive-studio.html','Farmacologie predictivă','Predictive pharmacology','Explorează structuri SMILES, descriptori moleculari și predicții ale modelelor NMPI disponibile.','Explores SMILES structures, molecular descriptors and available NMPI model predictions.'],
         ['nalia-predictive.html','Modele și metodologie predictivă','Predictive models and methodology','Prezintă metodologia și performanțele modelelor farmacologice.','Presents pharmacological model methodology and performance.'],
@@ -310,7 +310,8 @@
         entry.className = 'nalia-page-entry';
         if (internal) {entry.type='button'; entry.addEventListener('click',()=>{hide(false);document.getElementById('tab-'+target)?.click()});}
         else if (target.startsWith('nalia-neuroarchitecture.html#')) {const url=new URL(target,location.href);url.searchParams.set('lang',ro()?'ro':'en');entry.href=url.href;}
-        else {const en=document.documentElement.lang==='en';entry.href=en&&target==='nalia-questionnaires-public.html'?'nalia-questionnaires-public-en.html':en&&target.startsWith('nalia-family-pilot.html')?'nalia-family-pilot-en.html?lang=en&v=20261213-v14':target;}
+        else if(target.startsWith('nalia-family-pilot.html')){const url=new URL(target,location.href);url.searchParams.set('lang',ro()?'ro':'en');if(!ro())url.pathname=url.pathname.replace('nalia-family-pilot.html','nalia-family-pilot-en.html');entry.href=url.href;}
+        else {const en=document.documentElement.lang==='en';entry.href=en&&target==='nalia-questionnaires-public.html'?'nalia-questionnaires-public-en.html':target;}
         const title = document.createElement('span');title.className='nalia-page-title';title.textContent=local(r,e);
         const description = document.createElement('span');description.className='nalia-page-description';description.textContent=local(rd,ed);
         entry.append(title,description);pages.append(entry);
