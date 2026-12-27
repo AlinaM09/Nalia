@@ -41,6 +41,14 @@ class ExportTests(unittest.TestCase):
                 if name.startswith('assets/'):
                     self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(),name.split('/')[1].split('.')[0])
             self.assertTrue(any(x.startswith('assets/') for x in z.namelist()))
+            manifest=dict(line.split('  ',1)[::-1] for line in z.read('SHA256SUMS').decode().splitlines())
+            self.assertEqual(set(manifest),set(z.namelist())-{'SHA256SUMS'})
+            for name,digest in manifest.items():self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(),digest)
+            from openpyxl import load_workbook
+            w=load_workbook(io.BytesIO(z.read('date-analiza.xlsx')),read_only=True)
+            self.assertEqual(w['Punctaje']['D3'].value,160)
+            self.assertEqual(w['Participanți']['M2'].value,'B')
+            self.assertEqual(json.loads(z.read('date-originale.json')),json.loads(dump(raw_dataset([row],[expert]))))
     def test_unknown_and_mismatch(self):
         e,p=self.fake('AMG')
         self.assertIsNone(participant_bank('AMG',p,'incorrect','2026-12-27')[0])
@@ -48,10 +56,42 @@ class ExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             a=Assets(root=Path(d));path=Path(d)/'fake.png';path.write_bytes(b'wrong')
             with self.assertRaises(ValueError):a.read({'filename':'fake.png','sha256':'bad','mime':'image/png'})
+    def test_private_export_routes(self):
+        from unittest.mock import patch
+        import admin_app as appmod
+        e,p=self.fake('AMF');when=datetime(2026,12,27,tzinfo=timezone.utc)
+        ex={'instrument':e['instrument'],'bank_hash':e['bank_hash'],'rows':[{'id':i['id'],'answer':'C','why':'Test sintetic','source':'Test','ratings':dict.fromkeys(DIMS,4),'note':'Test'} for i in e['items']]}
+        row=('AMF','test','synthetic-test',e['source_blob'],'test','test',when,p)
+        expert=('AMF','TEST',when,ex)
+        token=hashlib.sha256(('AMF|TEST|'+str(when)).encode()).hexdigest()
+        paths=['/questionnaires/pdf/blank/'+entry_id(e),'/questionnaires/pdf/expert_blank/AMF','/questionnaires/pdf/participant/synthetic-test','/questionnaires/pdf/expert/'+token]
+        client=appmod.app.test_client()
+        with patch.object(appmod,'auth',return_value=False),patch.object(appmod,'questionnaire_data',side_effect=AssertionError('Unauthorized data read')):
+            for path in paths+['/questionnaires/export/ALL.zip','/questionnaires/export/ALL.json','/questionnaires/export/ALL.xlsx']:
+                self.assertEqual(client.get(path).status_code,403)
+        with patch.object(appmod,'auth',return_value=True),patch.object(appmod,'questionnaire_data',return_value=([row],[expert])):
+            html_response=client.get('/questionnaires').get_data(as_text=True)
+            for path in paths:
+                self.assertIn(path,html_response)
+                with client.get(path) as r:
+                    self.assertEqual(r.status_code,200,path)
+                    self.assertTrue(r.data.startswith(b'%PDF-'))
+                    self.assertIn('attachment',r.headers['Content-Disposition'])
+                    self.assertIn('no-store',r.headers['Cache-Control'])
+            r=client.get('/questionnaires/export/AMF.json')
+            self.assertEqual(r.status_code,200)
+            self.assertEqual(r.get_json(),json.loads(dump(raw_dataset([row],[expert]))))
+            r=client.get('/questionnaires/export/AMF.xlsx')
+            self.assertEqual(r.status_code,200)
+            self.assertTrue(r.data.startswith(b'PK'))
+            self.assertEqual(client.get('/questionnaires/export/AMF.exe').status_code,404)
+            self.assertEqual(client.get('/questionnaires/pdf/unknown/foo').status_code,404)
     def test_docker_current_assets_when_present(self):
         if not (ROOT/'shared_media').exists():self.skipTest('Production assets only in Docker image')
         for d in DOMAINS:
             e=current(d);a=Assets()
             for item in e['items']:a.visual(item,e)
             self.assertEqual(a.missing,[],d)
+            self.assertTrue(render_pdf(render(e,'blank',Assets())).startswith(b'%PDF-'),d)
 if __name__=='__main__':unittest.main()
+

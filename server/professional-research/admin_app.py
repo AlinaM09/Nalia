@@ -272,6 +272,17 @@ def ai_disclosures_json():
 
 
 # Export endpoints use only restricted reader connection and check existing MFA session.
+# Limit the memory-intensive PDF renderer to one request at a time.
+pdf_lock=threading.Lock()
+
+def questionnaire_links(kind,token,label):
+    preview=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=False)
+    pdf=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=True)
+    return '<a href="'+esc(preview)+'">'+esc(label)+'</a> · <a href="'+esc(pdf)+'" aria-label="Descarcă PDF — '+esc(label)+'">Descarcă PDF</a>'
+
+def download_links(domain):
+    base="/questionnaires/export/"+domain
+    return '<a class="button" href="'+base+'.zip">Arhivă integrală ZIP</a> · <a href="'+base+'.xlsx">Excel</a> · <a href="'+base+'.json">JSON</a>'
 def questionnaire_data():
     with db_connection() as c:
         rows=c.execute("SELECT domain,cohort_id,session_id,source_blob,consent_sha256,payload_digest,received_at,payload FROM nalia_research.response_export ORDER BY domain,received_at,session_id").fetchall()
@@ -284,17 +295,17 @@ def questionnaire_index():
     from questionnaire_exports import CATALOG,entry_id,current
     try:rows,experts=questionnaire_data()
     except Exception:return page("<p>Datele de cercetare sunt temporar indisponibile.</p>"),503
-    body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews">Evaluări specialiști</a></p><section><h2>Chestionare integrale — arhivare privată</h2><p>Chestionarele originale necompletate, fiecare sesiune completată, evaluările specialiștilor, opțiunile, figurile, rezultatele și datele originale. ZIP cu documente HTML pentru consultare offline și imprimare PDF, Excel și JSON. Imaginile istorice neconfirmate sunt semnalate, nu înlocuite.</p><p><a class="button" href="/questionnaires/export/ALL.zip">Descarcă toate chestionarele integrale (ZIP)</a></p>'
+    body='<p><a href="/">Centralizator</a> · <a href="/expert-reviews">Evaluări specialiști</a></p><section><h2>Chestionare integrale — arhivare privată</h2><p>Descărcați documente PDF individuale cu întrebări, variante, imagini și răspunsuri; arhiva ZIP conține versiunile HTML pentru consultare offline, Excel, JSON, bareme și manifest SHA-256. Imaginile istorice neconfirmate sunt semnalate, nu înlocuite.</p><h3>Toate specializările</h3><p>'+download_links("ALL")+'</p>'
     for d in BANKS:
         sessions=[r for r in rows if r[0]==d]; reviews=[r for r in experts if r[0]==d]
-        body+='<h3>'+esc(d)+'</h3><p>'+str(len(sessions))+' sesiuni · '+str(len(reviews))+' evaluări specialiști</p><p><a class="button" href="/questionnaires/export/'+d+'.zip">Descarcă arhiva '+d+'</a> · <a href="/questionnaires/view/blank/'+entry_id(current(d))+'">Chestionar necompletat</a> · <a href="/questionnaires/view/expert_blank/'+d+'">Formular specialist necompletat</a></p><details><summary>Chestionare și versiuni individuale</summary><ul>'
+        body+='<h3>'+esc(d)+'</h3><p>'+str(len(sessions))+' sesiuni · '+str(len(reviews))+' evaluări specialiști</p><p>'+download_links(d)+'</p><p>'+questionnaire_links("blank",entry_id(current(d)),"Chestionar necompletat")+'</p><p>'+questionnaire_links("expert_blank",d,"Formular specialist necompletat")+'</p><details><summary>Chestionare completate și versiuni istorice</summary><ul>'
         for i,r in enumerate(sessions,1):
-            body+='<li><a href="/questionnaires/view/participant/'+esc(str(r[2]))+'">Sesiunea '+str(i)+' · '+esc(str(r[6]))+'</a></li>'
+            body+='<li>'+questionnaire_links("participant",r[2],"Sesiunea "+str(i)+" · "+str(r[6]))+'</li>'
         for i,r in enumerate(reviews,1):
             token=__import__('hashlib').sha256((d+'|'+str(r[1])+'|'+str(r[2])).encode()).hexdigest()
-            body+='<li><a href="/questionnaires/view/expert/'+token+'">Evaluarea specialistului '+esc(r[1])+'</a></li>'
+            body+='<li>'+questionnaire_links("expert",token,"Evaluarea specialistului "+str(r[1]))+'</li>'
         for bank in CATALOG:
-            if bank['domain']==d:body+='<li><a href="/questionnaires/view/blank/'+entry_id(bank)+'">Original '+esc(bank['instrument'])+' / '+esc(bank['stimulus'])+' · '+esc(bank['commit'][:10])+'</a></li>'
+            if bank['domain']==d:body+='<li>'+questionnaire_links("blank",entry_id(bank),"Original "+bank['instrument']+" / "+bank['stimulus']+" · "+bank['commit'][:10])+'</li>'
         body+='</ul></details>'
     return page(body+'</section>')
 
@@ -314,10 +325,27 @@ def questionnaire_zip(domain):
     except Exception:
         return "Export temporar indisponibil. Datele de cercetare nu au fost modificate.",503
 
-@app.get("/questionnaires/view/<kind>/<token>")
-def questionnaire_preview(kind,token):
+@app.get("/questionnaires/export/<domain>.<fmt>")
+def questionnaire_structured(domain,fmt):
     if not auth():return "Access denied",403
-    from questionnaire_exports import CATALOG,entry_id,current,participant_bank,expert_bank,render,Assets
+    if domain not in (*BANKS,"ALL") or fmt not in ("json","xlsx"):return "Not found",404
+    from flask import send_file
+    from questionnaire_exports import select_domain, raw_dataset, dump, workbook
+    try:
+        rows,experts=select_domain(*questionnaire_data(),domain)
+        data=(dump(raw_dataset(rows,experts)).encode("utf-8") if fmt=="json"
+              else workbook(rows,experts,domain,keys))
+        mime="application/json" if fmt=="json" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        return send_file(io.BytesIO(data),mimetype=mime,as_attachment=True,download_name="NALIA_EM_"+domain+"."+fmt)
+    except Exception:
+        return "Export temporar indisponibil. Datele de cercetare nu au fost modificate.",503
+
+@app.get("/questionnaires/view/<kind>/<token>",defaults={"as_pdf":False})
+@app.get("/questionnaires/pdf/<kind>/<token>",defaults={"as_pdf":True})
+def questionnaire_preview(kind,token,as_pdf):
+    if not auth():return "Access denied",403
+    from questionnaire_exports import CATALOG,entry_id,current,participant_bank,expert_bank,render,Assets,render_pdf
+    if as_pdf and not pdf_lock.acquire(blocking=False):return "O altă descărcare PDF este în curs. Reîncercați.",429
     try:
         assets=Assets()
         if kind=="blank":
@@ -341,5 +369,13 @@ def questionnaire_preview(kind,token):
             e=expert_bank(d,p)
             content=render(e,kind,assets,payload=p,metadata={'domain':d,'Cod specialist':code,'Salvare':str(when)},note='Amprentă bancă verificată.' if e else 'Amprentă bancă neasociată.')
         else:return "Not found",404
+        if as_pdf:
+            from flask import send_file
+            pdf=render_pdf(content)
+            return send_file(io.BytesIO(pdf),mimetype="application/pdf",as_attachment=True,
+                             download_name="NALIA_EM_"+kind+"_"+re.sub(r"[^A-Za-z0-9_-]","_",token)[:90]+".pdf")
         return Response(content,mimetype="text/html")
     except Exception:return "Document temporar indisponibil",503
+    finally:
+        if as_pdf:pdf_lock.release()
+

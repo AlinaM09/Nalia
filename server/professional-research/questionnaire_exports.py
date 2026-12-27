@@ -122,7 +122,9 @@ def render(entry,kind,assets,*,payload=None,metadata=None,keys=None,note=''):
             h+='<p><strong>Punctaj înregistrat:</strong> '+str(sum(ratings))+' / '+str(4*len(entry['items'])*4)+'; '+str(len(ratings))+' evaluări dimensionale.</p>'
     for n,item in enumerate(entry['items'],1):
         r=by_id.get(item['id'],{});selected=r.get('answer' if expert else 'response')
-        h+='<article><h2>Întrebarea '+str(n).zfill(2)+' / '+str(len(entry['items']))+'</h2><h3>'+esc(item['title'])+'</h3><p>'+esc(item['context'])+'</p>'+assets.visual(item,entry)+'<h3>'+esc(item['question'])+'</h3><ul class="options">'
+        visual=assets.visual(item,entry)
+        if d=='AMF':visual='<div class="amf-molecules">'+visual+'</div>'
+        h+='<article><h2>Întrebarea '+str(n).zfill(2)+' / '+str(len(entry['items']))+'</h2><h3>'+esc(item['title'])+'</h3><p>'+esc(item['context'])+'</p>'+visual+'<h3>'+esc(item['question'])+'</h3><ul class="options">'
         for label,option in zip('ABCD',item['options']):
             checked=label==selected
             h+='<li class="option'+(' chosen' if checked else '')+'">'+('☒' if checked else '☐')+' '+label+'. '+esc(option)+(' — '+('Răspuns propus de specialist' if expert else 'Răspuns selectat') if checked else '')+'</li>'
@@ -141,19 +143,78 @@ def render(entry,kind,assets,*,payload=None,metadata=None,keys=None,note=''):
     if kind=='expert':
         h+='<p>Formular de evaluare independentă. Răspunsurile și bibliografia introduse de specialist se păstrează textual, fără reformulare.</p>'
     return document(title,h)
+# Same validated HTML renderer as the offline archive. Network and filesystem
+# fetches are forbidden; verified image bytes are supplied by Assets as data URIs.
+def render_pdf(content):
+    from weasyprint import HTML, CSS, default_url_fetcher
+    def data_only(url, *args, **kwargs):
+        if not url.startswith("data:"):
+            raise ValueError("PDF resource is not an embedded data URI")
+        return default_url_fetcher(url, *args, **kwargs)
+    pdf_css=CSS(string="""
+        @page { size: A4; margin: 15mm 13mm 16mm;
+          @bottom-left { content: "NALIA EM · Document de cercetare"; font: 9pt "DejaVu Serif"; color: #536652; }
+          @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "DejaVu Serif"; }
+        }
+        body { font-family: "Liberation Serif", "DejaVu Serif", serif; max-width: none; }
+        h1,h2,h3 { font-family: "Liberation Serif", "DejaVu Serif", serif; }
+        article { break-before: page; }
+        figure { break-inside: avoid; min-width: 0; }
+        .figgrid,.atlas-grid,.molgrid,.amf-molecules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+        figure img,figure svg { max-width: 100%; max-height: 82mm; }
+        figure svg[role=img] { max-height: 82mm; }
+        figure div[style*="position:relative"] { width: 100%; }
+        figure div[style*="position:relative"] > img { width: 100%; max-height:none; height:auto; }
+        figure div[style*="position:relative"] > svg { position:absolute; top:0; left:0; width:100%; height:100%; max-height:none; }
+        .amf-molecules figure:not(:only-child) img { max-height: 47mm; }
+        .field { overflow-wrap: anywhere; }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    """)
+    return HTML(string=content, url_fetcher=data_only).write_pdf(stylesheets=[pdf_css])
+
+def select_domain(rows,experts,domain):
+    if domain not in (*DOMAINS,'ALL'):raise ValueError('Unknown domain')
+    return ([r for r in rows if domain=='ALL' or r[0]==domain],
+            [r for r in experts if domain=='ALL' or r[0]==domain])
+
+def participant_metadata(d,cohort,sid,blob,ch,ph,when):
+    return {'domain':d,'Sesiune':sid,'Cohortă':cohort,'Salvare':iso(when),'Amprentă sursă':blob,'Amprentă consimțământ':ch,'Amprentă răspunsuri':ph}
+
+def expert_metadata(d,code,when):
+    return {'domain':d,'Cod specialist':code,'Salvare':iso(when)}
+
+def raw_dataset(rows,experts):
+    return ([dict(metadata=participant_metadata(d,cohort,sid,blob,ch,ph,when),payload=p)
+             for d,cohort,sid,blob,ch,ph,when,p in rows]
+            + [dict(metadata=expert_metadata(d,code,when),payload=p)
+               for d,code,when,p in experts])
+
+def archive_manifest(z):
+    # Hash every member, not only images. Stream decompression for bounded RAM.
+    lines=[]
+    for info in z.infolist():
+        h=hashlib.sha256()
+        with z.open(info) as member:
+            for chunk in iter(lambda:member.read(1024*1024),b''):
+                h.update(chunk)
+        lines.append(h.hexdigest()+'  '+info.filename)
+    return '\n'.join(lines)+'\n'
+
 def safe_cell(v):
     if v is not None and not isinstance(v,(str,int,float,bool)):v=str(v)
     # Prevent spreadsheet formula interpretation of research-provided free text.
     if isinstance(v,str) and v.lstrip().startswith(('=','+','-','@')):return "'"+v
     return v
-def workbook(rows,experts,domain):
+def workbook(rows,experts,domain,keys=None):
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill, Alignment
-    w=Workbook();s=w.active;s.title='Participanți';s.append(['Domeniu','Sesiune','Instrument','Stimuli','Salvare','Item','Context','Întrebare','A','B','C','D','Răspuns','Încredere (%)','Timp (ms)','Versiune consimțământ'])
+    w=Workbook();s=w.active;s.title='Participanți';s.append(['Domeniu','Sesiune','Instrument','Stimuli','Salvare','Item','Context','Întrebare','A','B','C','D','Răspuns','Încredere (%)','Timp (ms)','Versiune consimțământ','Barem','Corect (0/1)','Statut scorare'])
     for d,cohort,sid,blob,ch,ph,when,p in rows:
         bank,_=participant_bank(d,p,blob,when);items={i['id']:i for i in bank['items']} if bank else {}
+        key=(keys or {}).get(d);audit=version_scoring(d,p.get('instrument'),p.get('stimulus_set'),key)
+        allowed=bool(bank and audit['scoring_allowed'])
         for r in p.get('records',[]):
-            i=items.get(r['item_id'],{});s.append([safe_cell(v) for v in [d,sid,p.get('instrument'),p.get('stimulus_set'),iso(when),r['item_id'],i.get('context'),i.get('question'),*(i.get('options') or [None]*4),r.get('response'),r.get('confidence_pct'),r.get('response_ms'),p.get('consent_version')]])
+            i=items.get(r['item_id'],{});s.append([safe_cell(v) for v in [d,sid,p.get('instrument'),p.get('stimulus_set'),iso(when),r['item_id'],i.get('context'),i.get('question'),*(i.get('options') or [None]*4),r.get('response'),r.get('confidence_pct'),r.get('response_ms'),p.get('consent_version'),key.get(r['item_id']) if allowed else None,int(r.get('response')==key.get(r['item_id'])) if allowed else None,audit['status'] if bank else 'versiune neasociată']])
     s=w.create_sheet('Specialiști');s.append(['Domeniu','Cod','Instrument','Amprentă bancă','Salvare','Item','Context','Întrebare','A','B','C','D','Răspuns','Justificare','Sursă',*DIMS.values(),'Observații'])
     for d,code,when,p in experts:
         bank=expert_bank(d,p);items={i['id']:i for i in bank['items']} if bank else {}
@@ -163,15 +224,25 @@ def workbook(rows,experts,domain):
     for bank in CATALOG:
         if domain!='ALL' and bank['domain']!=domain:continue
         for i in bank['items']:s.append([safe_cell(v) for v in [bank['domain'],bank['instrument'],bank['stimulus'],bank['commit'],i['id'],i['title'],i['context'],i['question'],*i['options']]])
+    s=w.create_sheet('Punctaje');s.append(['Domeniu','Tip','Sesiune / cod','Punctaj','Maxim','Statut'])
+    for d,cohort,sid,blob,ch,ph,when,p in rows:
+        bank,_=participant_bank(d,p,blob,when)
+        key=(keys or {}).get(d);audit=version_scoring(d,p.get('instrument'),p.get('stimulus_set'),key)
+        rec=p.get('records',[]);ids=[r.get('item_id') for r in rec]
+        allowed=bool(bank and audit['scoring_allowed'] and len(ids)==len(key) and set(ids)==set(key))
+        s.append([safe_cell(v) for v in [d,'Participant',sid,sum(r.get('response')==key[r['item_id']] for r in rec) if allowed else None,len(bank['items']) if bank else None,audit['status'] if bank else 'versiune neasociată']])
+    for d,code,when,p in experts:
+        bank=expert_bank(d,p)
+        ratings=[v for r in p.get('rows',[]) for v in r.get('ratings',{}).values() if type(v) is int and 1<=v<=4]
+        s.append([safe_cell(v) for v in [d,'Specialist',code,sum(ratings) if ratings else None,16*len(bank['items']) if bank else None,'Punctaj înregistrat; '+str(len(ratings))+' evaluări dimensionale']])
     for sheet in w:
         sheet.freeze_panes='A2';sheet.auto_filter.ref=sheet.dimensions
         for c in sheet[1]:c.font=Font(color='FFFFFF',bold=True);c.fill=PatternFill('solid',fgColor='536652')
         for col in sheet.columns:sheet.column_dimensions[col[0].column_letter].width=26
     out=io.BytesIO();w.save(out);return out.getvalue()
 def export_zip(rows,experts,domain,keys,root=ROOT):
-    if domain not in (*DOMAINS,'ALL'):raise ValueError('Unknown domain')
-    rows=[r for r in rows if domain=='ALL' or r[0]==domain];experts=[r for r in experts if domain=='ALL' or r[0]==domain]
-    handle=tempfile.TemporaryFile();index=[];raw=[];counts=Counter()
+    rows,experts=select_domain(rows,experts,domain)
+    handle=tempfile.TemporaryFile();index=[];counts=Counter()
     try:
         with zipfile.ZipFile(handle,'w',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
             assets=Assets(z,root)
@@ -186,18 +257,18 @@ def export_zip(rows,experts,domain,keys,root=ROOT):
                 e=current(d);add('specialisti/'+d+'-necompletat.html',e,'expert_blank')
             for d,cohort,sid,blob,ch,ph,when,p in rows:
                 counts[d]+=1;e,note=participant_bank(d,p,blob,when)
-                md={'domain':d,'Sesiune':sid,'Cohortă':cohort,'Salvare':iso(when),'Amprentă sursă':blob,'Amprentă consimțământ':ch,'Amprentă răspunsuri':ph}
+                md=participant_metadata(d,cohort,sid,blob,ch,ph,when)
                 add('completate/'+d+'-'+str(counts[d]).zfill(3)+'.html',e,'participant',metadata=md,payload=p,keys=keys,note=note)
-                raw.append(dict(metadata=md,payload=p))
             for n,(d,code,when,p) in enumerate(experts,1):
-                e=expert_bank(d,p);md={'domain':d,'Cod specialist':code,'Salvare':iso(when)}
+                e=expert_bank(d,p);md=expert_metadata(d,code,when)
                 add('specialisti/'+d+'-completat-'+str(n).zfill(3)+'.html',e,'expert',metadata=md,payload=p,note='Amprenta băncii corespunde evaluării.' if e else 'Amprenta băncii nu corespunde niciunui instantaneu recuperat.')
-                raw.append(dict(metadata=md,payload=p))
-            z.writestr('date-originale.json',dump(raw))
+            z.writestr('date-originale.json',dump(raw_dataset(rows,experts)))
             z.writestr('bareme.json',dump({'approved_keys':{d:k for d,k in keys.items() if domain=='ALL' or d==domain},'note':'Barem de bază aprobat; aplicarea la reviziile istorice este provizorie conform auditului versiunii.'}))
             z.writestr('inventar.json',dump(dict(documents=index,missing_images=assets.missing,generated_at=datetime.now(timezone.utc).isoformat(),participants=len(rows),experts=len(experts))))
-            z.writestr('date-analiza.xlsx',workbook(rows,experts,domain))
+            z.writestr('date-analiza.xlsx',workbook(rows,experts,domain,keys))
             links=''.join('<li><a href="'+esc(e['path'])+'">'+esc(e['path'])+'</a> · '+('versiune neasociată' if not e['bank'] else str(e['missing_images'])+' imagini neconfirmate')+'</li>' for e in index)
-            z.writestr('index.html',document('Arhivă integrală confidențială','<p>Extrageți toate fișierele ZIP în același director, apoi deschideți acest index. Pentru PDF: deschideți un chestionar, apoi Imprimare → Salvare ca PDF. Niciun formular nu transmite date.</p><p>Participanți: '+str(len(rows))+' sesiuni · Specialiști: '+str(len(experts))+' evaluări.</p><p class="notice">Conținut istoric reconstituit din sursele versionate, nu capturi pixel-identice ale ecranelor. Textul integral al consimțământului privat nu este inclus; versiunea și amprenta salvate sunt păstrate. Imaginile fără dovadă de integritate sunt marcate explicit. Datele originale nu se modifică.</p><ul>'+links+'</ul>'))
+            z.writestr('index.html',document('Arhivă integrală confidențială','<p>Extrageți toate fișierele ZIP în același director, apoi deschideți acest index. Pentru PDF: deschideți un chestionar, apoi Imprimare → Salvare ca PDF. Niciun formular nu transmite date.</p><p>Participanți: '+str(len(rows))+' sesiuni · Specialiști: '+str(len(experts))+' evaluări.</p><p class="notice">Conținut istoric reconstituit din sursele versionate, nu capturi pixel-identice ale ecranelor. Textul integral al consimțământului privat nu este inclus; versiunea și amprenta salvate sunt păstrate. Imaginile fără dovadă de integritate sunt marcate explicit. Datele originale nu se modifică. Manifestul SHA256SUMS verifică integritatea tuturor fișierelor arhivei, exceptând manifestul însuși.</p><ul>'+links+'</ul>'))
+            z.writestr('SHA256SUMS',archive_manifest(z))
         handle.seek(0);return handle
     except Exception:handle.close();raise
+
