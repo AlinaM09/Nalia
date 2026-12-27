@@ -15,3 +15,7 @@ First implementation (0.1.0; 27 December 2026). Experimental research and educat
 `node tests/neuroarchitecture-core.mjs`
 
 For browser tests install Playwright + Chromium, start a local static server on port 8765, then run `node tests/neuroarchitecture-browser.mjs`. Set `NALIA_CHROMIUM_PATH` only if a non-default Chromium executable is required.
+
+## Annotated module illustrations (28 December 2026)
+
+Ten original AI-generated conceptual raster illustrations (`assets/neuroarchitecture/*.webp`) have three bilingual labels and leader lines each. Labels are rendered as language-aware text rather than generated lettering; the enlarged modal uses the same annotations. No third-party source imagery was imported for these ten assets. Their technical provenance, SHA-256 digests and label coordinates are recorded in `assets/neuroarchitecture/PROVENANCE.json`; the public human-readable register is `nalia-neuroarchitecture-images.html`. The images illustrate concepts, not verified anatomical specimens, experimental observations, or clinical findings. No additional image license is asserted. The previously selected homepage button image is unchanged.

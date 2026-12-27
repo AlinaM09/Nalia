@@ -1,0 +1,592 @@
+{
+  "schema_version": 1,
+  "project": "NALIA EM | Integrative Neuroarchitecture",
+  "generated_on": "2026-12-28",
+  "generator": "OpenAI ImageGen",
+  "origin": "AI-generated conceptual illustration created specifically for NALIA EM",
+  "external_source_images": false,
+  "license_notice": "No third-party image was imported. No specific Creative Commons or public-domain license is asserted. Use is subject to applicable service terms and law.",
+  "scientific_limitations": "Conceptual illustrations; not experimental records, real microscopy or validated anatomical figures. Labels identify illustrative motifs, not confirmed observations.",
+  "assets": [
+    {
+      "id": "neurodynamics",
+      "module": "NeuroDynamics",
+      "path": "assets/neuroarchitecture/neurodynamics.webp",
+      "sha256": "bca16ff45e165bbd792b1586d3f5bc44171d2b6046355f7c593f2e07ce7dc5f3",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Montaj conceptual de electrofiziologie neuronală (patch-clamp)",
+        "en": "Conceptual neuronal electrophysiology setup (patch clamp)"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Obiectiv microscopic",
+            "en": "Microscope objective"
+          },
+          "label_position_percent": [
+            20,
+            10
+          ],
+          "feature_position_percent": [
+            44,
+            27
+          ]
+        },
+        {
+          "label": {
+            "ro": "Microelectrod",
+            "en": "Microelectrode"
+          },
+          "label_position_percent": [
+            76,
+            42
+          ],
+          "feature_position_percent": [
+            58,
+            47
+          ]
+        },
+        {
+          "label": {
+            "ro": "Neuron",
+            "en": "Neuron"
+          },
+          "label_position_percent": [
+            29,
+            83
+          ],
+          "feature_position_percent": [
+            45,
+            63
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transcriptome",
+      "module": "Transcriptome Dynamics",
+      "path": "assets/neuroarchitecture/transcriptome.webp",
+      "sha256": "2330ba9e7add1f44c2a9a31a982c25500818af208e99ce99c60a8f397eaa457e",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Secvențiere și model molecular de ARN",
+        "en": "Sequencing and an RNA molecular model"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Model ARN",
+            "en": "RNA model"
+          },
+          "label_position_percent": [
+            18,
+            12
+          ],
+          "feature_position_percent": [
+            22,
+            32
+          ]
+        },
+        {
+          "label": {
+            "ro": "Secvențiator",
+            "en": "Sequencer"
+          },
+          "label_position_percent": [
+            74,
+            7
+          ],
+          "feature_position_percent": [
+            67,
+            24
+          ]
+        },
+        {
+          "label": {
+            "ro": "Microtuburi",
+            "en": "Microtubes"
+          },
+          "label_position_percent": [
+            34,
+            88
+          ],
+          "feature_position_percent": [
+            37,
+            75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mitochondria",
+      "module": "NeuroBiochemistry / MitoDynamics",
+      "path": "assets/neuroarchitecture/mitochondria.webp",
+      "sha256": "d0bf55cb287408cfc594c3098220eb6775c4c3fb96f724b64a35f417545df49f",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Reprezentarea conceptuală a structurii mitocondriale",
+        "en": "Conceptual view of mitochondrial structure"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Mitocondrie",
+            "en": "Mitochondrion"
+          },
+          "label_position_percent": [
+            22,
+            8
+          ],
+          "feature_position_percent": [
+            27,
+            22
+          ]
+        },
+        {
+          "label": {
+            "ro": "Membrană externă",
+            "en": "Outer membrane"
+          },
+          "label_position_percent": [
+            74,
+            10
+          ],
+          "feature_position_percent": [
+            69,
+            32
+          ]
+        },
+        {
+          "label": {
+            "ro": "Creste mitocondriale",
+            "en": "Mitochondrial cristae"
+          },
+          "label_position_percent": [
+            38,
+            88
+          ],
+          "feature_position_percent": [
+            45,
+            54
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inflammation",
+      "module": "NeuroInflammation",
+      "path": "assets/neuroarchitecture/inflammation.webp",
+      "sha256": "df00fc95bc567bedda7a69d1731d34df2651f6acd304d890b268f833da09db18",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Interacțiuni între celule gliale și neuroni",
+        "en": "Interactions between glial cells and neurons"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Microglie activată",
+            "en": "Activated microglia"
+          },
+          "label_position_percent": [
+            19,
+            12
+          ],
+          "feature_position_percent": [
+            28,
+            50
+          ]
+        },
+        {
+          "label": {
+            "ro": "Corp neuronal",
+            "en": "Neuronal soma"
+          },
+          "label_position_percent": [
+            79,
+            13
+          ],
+          "feature_position_percent": [
+            73,
+            42
+          ]
+        },
+        {
+          "label": {
+            "ro": "Prelungire neuronală",
+            "en": "Neuronal process"
+          },
+          "label_position_percent": [
+            82,
+            89
+          ],
+          "feature_position_percent": [
+            87,
+            63
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fate",
+      "module": "Neuronal Fate",
+      "path": "assets/neuroarchitecture/fate.webp",
+      "sha256": "5abca037b2e1ffaaa161bb7f49ae7882420be06894f4ca9b8179f0da30586010",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Model conceptual al modificărilor morfologice asociate apoptozei",
+        "en": "Conceptual model of morphological changes associated with apoptosis"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Neuron intact",
+            "en": "Intact neuron"
+          },
+          "label_position_percent": [
+            20,
+            10
+          ],
+          "feature_position_percent": [
+            15,
+            25
+          ]
+        },
+        {
+          "label": {
+            "ro": "Condensare nucleară",
+            "en": "Nuclear condensation"
+          },
+          "label_position_percent": [
+            76,
+            12
+          ],
+          "feature_position_percent": [
+            60,
+            48
+          ]
+        },
+        {
+          "label": {
+            "ro": "Vezicule membranare",
+            "en": "Membrane blebs"
+          },
+          "label_position_percent": [
+            76,
+            76
+          ],
+          "feature_position_percent": [
+            66,
+            59
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nigrostriatal",
+      "module": "Nigrostriatal Profiler",
+      "path": "assets/neuroarchitecture/nigrostriatal.webp",
+      "sha256": "0c3b766f11897361e6f5fb753cd23b7a01042e0204e46e484fa343cd103fba49",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Model orientativ al regiunilor cerebrale profunde",
+        "en": "Schematic model of deep brain regions"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Regiune striatală*",
+            "en": "Striatal region*"
+          },
+          "label_position_percent": [
+            20,
+            10
+          ],
+          "feature_position_percent": [
+            28,
+            41
+          ]
+        },
+        {
+          "label": {
+            "ro": "Substanța neagră*",
+            "en": "Substantia nigra*"
+          },
+          "label_position_percent": [
+            78,
+            22
+          ],
+          "feature_position_percent": [
+            55,
+            63
+          ]
+        },
+        {
+          "label": {
+            "ro": "Trunchi cerebral",
+            "en": "Brainstem"
+          },
+          "label_position_percent": [
+            20,
+            87
+          ],
+          "feature_position_percent": [
+            48,
+            82
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "module": "NeuroRecovery",
+      "path": "assets/neuroarchitecture/recovery.webp",
+      "sha256": "d8c9e0cb1b5fee28560a89a80c277908a819a88fa6f23b076b75e1051d1cae52",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Model conceptual al extinderii unei prelungiri neuronale",
+        "en": "Conceptual model of neuronal process outgrowth"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Corp neuronal",
+            "en": "Neuronal soma"
+          },
+          "label_position_percent": [
+            18,
+            11
+          ],
+          "feature_position_percent": [
+            22,
+            44
+          ]
+        },
+        {
+          "label": {
+            "ro": "Axon în regenerare",
+            "en": "Regenerating axon"
+          },
+          "label_position_percent": [
+            47,
+            85
+          ],
+          "feature_position_percent": [
+            47,
+            56
+          ]
+        },
+        {
+          "label": {
+            "ro": "Con de creștere",
+            "en": "Growth cone"
+          },
+          "label_position_percent": [
+            77,
+            19
+          ],
+          "feature_position_percent": [
+            79,
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "module": "NeuroBehavioral Dynamics",
+      "path": "assets/neuroarchitecture/behavior.webp",
+      "sha256": "fc992b40b490cead7620ce5b455802601c0c94f033451644e214ed6e885c3d6a",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Model experimental Danio rerio și monitorizarea comportamentului",
+        "en": "Danio rerio experimental model and behavioral monitoring"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Cameră de monitorizare",
+            "en": "Monitoring camera"
+          },
+          "label_position_percent": [
+            25,
+            8
+          ],
+          "feature_position_percent": [
+            63,
+            10
+          ]
+        },
+        {
+          "label": {
+            "ro": "Danio rerio",
+            "en": "Danio rerio"
+          },
+          "label_position_percent": [
+            22,
+            26
+          ],
+          "feature_position_percent": [
+            26,
+            37
+          ]
+        },
+        {
+          "label": {
+            "ro": "Bazin experimental",
+            "en": "Experimental tank"
+          },
+          "label_position_percent": [
+            79,
+            84
+          ],
+          "feature_position_percent": [
+            86,
+            75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pharmacology",
+      "module": "NeuroPharmacology",
+      "path": "assets/neuroarchitecture/pharmacology.webp",
+      "sha256": "94047360c6e399ad0acde72e90d6d9de9dc3474e5685d8edb4c6a412a7badf6e",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Analiză moleculară și instrumente de laborator",
+        "en": "Molecular analysis and laboratory equipment"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Model molecular",
+            "en": "Molecular model"
+          },
+          "label_position_percent": [
+            45,
+            12
+          ],
+          "feature_position_percent": [
+            48,
+            41
+          ]
+        },
+        {
+          "label": {
+            "ro": "Flacoane de probe",
+            "en": "Sample vials"
+          },
+          "label_position_percent": [
+            80,
+            35
+          ],
+          "feature_position_percent": [
+            78,
+            58
+          ]
+        },
+        {
+          "label": {
+            "ro": "Micropipetă",
+            "en": "Micropipette"
+          },
+          "label_position_percent": [
+            57,
+            89
+          ],
+          "feature_position_percent": [
+            70,
+            83
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atlas",
+      "module": "Integrative Neurodegeneration Atlas",
+      "path": "assets/neuroarchitecture/atlas.webp",
+      "sha256": "79325e023695c8a2ab6989fcd1cf8a3bc9d95e6b9a2db64bec3e5efdeb7a3c88",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Model multiscalar: anatomie, țesut și reprezentări analitice",
+        "en": "Multiscale model: anatomy, tissue and analytical representations"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Model cerebral",
+            "en": "Brain model"
+          },
+          "label_position_percent": [
+            77,
+            15
+          ],
+          "feature_position_percent": [
+            62,
+            18
+          ]
+        },
+        {
+          "label": {
+            "ro": "Țesut neuronal",
+            "en": "Neural tissue"
+          },
+          "label_position_percent": [
+            15,
+            48
+          ],
+          "feature_position_percent": [
+            18,
+            71
+          ]
+        },
+        {
+          "label": {
+            "ro": "Date ilustrative*",
+            "en": "Illustrative data*"
+          },
+          "label_position_percent": [
+            80,
+            85
+          ],
+          "feature_position_percent": [
+            81,
+            75
+          ]
+        }
+      ]
+    }
+  ]
+}
