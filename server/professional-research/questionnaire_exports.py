@@ -145,13 +145,13 @@ def render(entry,kind,assets,*,payload=None,metadata=None,keys=None,note=''):
     return document(title,h)
 # Same validated HTML renderer as the offline archive. Network and filesystem
 # fetches are forbidden; verified image bytes are supplied by Assets as data URIs.
-def render_pdf(content):
+def render_pdf(content,lang="ro"):
     from weasyprint import HTML, CSS, default_url_fetcher
     def data_only(url, *args, **kwargs):
         if not url.startswith("data:"):
             raise ValueError("PDF resource is not an embedded data URI")
         return default_url_fetcher(url, *args, **kwargs)
-    pdf_css=CSS(string="""
+    pdf_css_text="""
         @page { size: A4; margin: 15mm 13mm 16mm;
           @bottom-left { content: "NALIA EM · Document de cercetare"; font: 9pt "DejaVu Serif"; color: #536652; }
           @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "DejaVu Serif"; }
@@ -169,7 +169,9 @@ def render_pdf(content):
         .amf-molecules figure:not(:only-child) img { max-height: 47mm; }
         .field { overflow-wrap: anywhere; }
         pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    """)
+    """
+    if lang=="en":pdf_css_text=pdf_css_text.replace("Document de cercetare","Research document")
+    pdf_css=CSS(string=pdf_css_text)
     return HTML(string=content, url_fetcher=data_only).write_pdf(stylesheets=[pdf_css])
 
 def select_domain(rows,experts,domain):

@@ -3,7 +3,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir 'psycopg[binary]>=3.2,<4' 'gunicorn==23.0.0' 'Flask>=3.1,<4' 'pyotp==2.9.0' 'numpy==2.2.6' 'scipy==1.15.3' 'scikit-learn==1.5.2' 'factor-analyzer==0.5.1' 'openpyxl==3.1.5' 'weasyprint==66.0'
 COPY server/professional-research/collector.py server/professional-research/analytics.py server/professional-research/admin_app.py server/professional-research/test_analytics.py server/professional-research/advanced.py server/professional-research/test_advanced.py server/professional-research/stat_extensions.py /app/
-COPY server/professional-research/questionnaire_exports.py server/professional-research/questionnaire_catalog.part-*.b64 server/professional-research/amf_media.json server/professional-research/test_questionnaire_exports.py /app/
+COPY server/professional-research/questionnaire_exports_en.py server/professional-research/questionnaire_en_text.json server/professional-research/questionnaire_en_visual.json server/professional-research/questionnaire_en_svg.json server/professional-research/questionnaire_exports.py server/professional-research/questionnaire_catalog.part-*.b64 server/professional-research/amf_media.json server/professional-research/test_questionnaire_exports.py /app/
 COPY server/professional-research/shared_media/ /app/shared_media/
 COPY assets/ivf-v3/follicles.jpg /app/shared_media/818e276b39622d352208
 COPY assets/clinical-atlas-approved/elisa-1.jpg /app/shared_media/9897c970b9bb6b6809a1

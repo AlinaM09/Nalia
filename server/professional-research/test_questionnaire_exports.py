@@ -93,5 +93,64 @@ class ExportTests(unittest.TestCase):
             for item in e['items']:a.visual(item,e)
             self.assertEqual(a.missing,[],d)
             self.assertTrue(render_pdf(render(e,'blank',Assets())).startswith(b'%PDF-'),d)
+    def test_english_catalog_and_archive(self):
+        from questionnaire_exports_en import (TEXT,VISUAL,text_item,translate_visual,EnglishAssets,render_en,export_zip_en,dataset_en)
+        from openpyxl import load_workbook
+        for e in CATALOG:
+            for i in e['items']:
+                v=text_item(i)
+                self.assertEqual(len(v['options']),4)
+                translate_visual(i['visual_html'],strict=True)
+            for x in e['intro']:self.assertTrue(TEXT[x])
+        self.assertEqual(len(TEXT),385)
+        self.assertEqual(len(VISUAL),266)
+        rows=[]
+        for d in DOMAINS:
+            e,p=self.fake(d)
+            row=(d,'test','synthetic-'+d,e['source_blob'],'test','test',datetime(2026,12,27,tzinfo=timezone.utc),p)
+            rows.extend([row]*30)
+        keys_test={d:dict.fromkeys([i['id'] for i in current(d)['items']],'B') for d in DOMAINS}
+        translated=dataset_en(rows,keys_test)
+        self.assertEqual(len(translated),120)
+        self.assertEqual(sum(len(x['items']) for x in translated),1200)
+        self.assertTrue(all(x['score']==10 for x in translated))
+        self.assertEqual(translated[0]['original_payload'],rows[0][-1])
+        for d in DOMAINS:
+            e,p=self.fake(d)
+            content=render_en(e,'participant',EnglishAssets(),payload=p,metadata={'domain':d},keys=keys_test)
+            self.assertIn('lang="en"',content)
+            self.assertEqual(content.count('Selected answer'),10)
+            self.assertEqual(content.count('72%'),10)
+            self.assertEqual(content.count('450 ms'),10)
+            self.assertEqual(content.count('<li class="option'),40)
+            self.assertTrue(render_pdf(content,lang='en').startswith(b'%PDF-'))
+        with export_zip_en(rows,'ALL',keys_test) as h,zipfile.ZipFile(h) as z:
+            self.assertIsNone(z.testzip())
+            self.assertEqual(len([x for x in z.namelist() if x.startswith('completed/')]),120)
+            self.assertEqual(json.loads(z.read('data-en.json')),json.loads(dump(translated)))
+            self.assertEqual(json.loads(z.read('data-original.json')),json.loads(dump(raw_dataset(rows,[]))))
+            manifest=dict(line.split('  ',1)[::-1] for line in z.read('SHA256SUMS').decode().splitlines())
+            self.assertEqual(set(manifest),set(z.namelist())-{'SHA256SUMS'})
+            for name,digest in manifest.items():self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(),digest)
+            w=load_workbook(io.BytesIO(z.read('data-en.xlsx')),read_only=True)
+            self.assertEqual(w['Participants'].max_row,1201)
+            self.assertEqual(w['Scores'].max_row,121)
+    def test_english_private_routes(self):
+        from unittest.mock import patch
+        import admin_app as appmod
+        e,p=self.fake('AMF');row=('AMF','test','synthetic-test',e['source_blob'],'test','test',datetime(2026,12,27,tzinfo=timezone.utc),p)
+        client=appmod.app.test_client()
+        paths=['/questionnaires/en/export/ALL.'+ext for ext in ('zip','json','xlsx')]+['/questionnaires/view/participant/synthetic-test?lang=en','/questionnaires/pdf/participant/synthetic-test?lang=en']
+        with patch.object(appmod,'auth',return_value=False),patch.object(appmod,'questionnaire_data',side_effect=AssertionError('Unauthorized data read')):
+            for path in paths:self.assertEqual(client.get(path).status_code,403)
+        with patch.object(appmod,'auth',return_value=True),patch.object(appmod,'questionnaire_data',return_value=([row],[])):
+            self.assertIn('Completed questionnaires — English ZIP',client.get('/questionnaires').get_data(as_text=True))
+            for path in paths:
+                with client.get(path) as r:
+                    self.assertEqual(r.status_code,200,path)
+                    self.assertIn('no-store',r.headers['Cache-Control'])
+            self.assertEqual(client.get('/questionnaires/en/export/ALL.json').get_json()[0]['original_payload'],p)
+            self.assertEqual(client.get('/questionnaires/view/expert_blank/AMF?lang=en').status_code,404)
+
 if __name__=='__main__':unittest.main()
 

@@ -278,11 +278,13 @@ pdf_lock=threading.Lock()
 def questionnaire_links(kind,token,label):
     preview=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=False)
     pdf=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=True)
-    return '<a href="'+esc(preview)+'">'+esc(label)+'</a> · <a href="'+esc(pdf)+'" aria-label="Descarcă PDF — '+esc(label)+'">Descarcă PDF</a>'
+    en=' · <a href="'+esc(preview)+'?lang=en">English</a> · <a href="'+esc(pdf)+'?lang=en">PDF EN</a>' if kind in ("participant","blank") else ""
+    return '<a href="'+esc(preview)+'">'+esc(label)+'</a> · <a href="'+esc(pdf)+'" aria-label="Descarcă PDF — '+esc(label)+'">Descarcă PDF</a>'+en
 
 def download_links(domain):
     base="/questionnaires/export/"+domain
-    return '<a class="button" href="'+base+'.zip">Arhivă integrală ZIP</a> · <a href="'+base+'.xlsx">Excel</a> · <a href="'+base+'.json">JSON</a>'
+    en="/questionnaires/en/export/"+domain
+    return '<a class="button" href="'+base+'.zip">Arhivă integrală ZIP</a> · <a href="'+base+'.xlsx">Excel</a> · <a href="'+base+'.json">JSON</a><br><a class="button" href="'+en+'.zip">Completed questionnaires — English ZIP</a> · <a href="'+en+'.xlsx">Excel EN</a> · <a href="'+en+'.json">JSON EN</a>'
 def questionnaire_data():
     with db_connection() as c:
         rows=c.execute("SELECT domain,cohort_id,session_id,source_blob,consent_sha256,payload_digest,received_at,payload FROM nalia_research.response_export ORDER BY domain,received_at,session_id").fetchall()
@@ -340,11 +342,36 @@ def questionnaire_structured(domain,fmt):
     except Exception:
         return "Export temporar indisponibil. Datele de cercetare nu au fost modificate.",503
 
+@app.get("/questionnaires/en/export/<domain>.<fmt>")
+def questionnaire_english_export(domain,fmt):
+    if not auth():return "Access denied",403
+    if domain not in (*BANKS,"ALL") or fmt not in ("zip","json","xlsx"):return "Not found",404
+    from flask import send_file
+    from questionnaire_exports import select_domain,dump
+    from questionnaire_exports_en import export_zip_en,dataset_en,workbook_en
+    try:
+        rows,_=questionnaire_data()
+        rows,_=select_domain(rows,[],domain)
+        name="NALIA_EM_completed_EN_"+domain+"."+fmt
+        if fmt=="zip":
+            handle=export_zip_en(rows,domain,keys)
+            response=send_file(handle,mimetype="application/zip",as_attachment=True,download_name=name)
+            response.call_on_close(handle.close)
+            return response
+        data=dump(dataset_en(rows,keys)).encode("utf-8") if fmt=="json" else workbook_en(rows,keys)
+        mime="application/json" if fmt=="json" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        return send_file(io.BytesIO(data),mimetype=mime,as_attachment=True,download_name=name)
+    except Exception:return "English export temporarily unavailable. Original research data have not been modified.",503
+
 @app.get("/questionnaires/view/<kind>/<token>",defaults={"as_pdf":False})
 @app.get("/questionnaires/pdf/<kind>/<token>",defaults={"as_pdf":True})
 def questionnaire_preview(kind,token,as_pdf):
     if not auth():return "Access denied",403
     from questionnaire_exports import CATALOG,entry_id,current,participant_bank,expert_bank,render,Assets,render_pdf
+    english=request.args.get("lang")=="en"
+    if english:
+        if kind not in ("participant","blank"):return "Not found",404
+        from questionnaire_exports_en import render_en as render, EnglishAssets as Assets
     if as_pdf and not pdf_lock.acquire(blocking=False):return "O altă descărcare PDF este în curs. Reîncercați.",429
     try:
         assets=Assets()
@@ -371,9 +398,9 @@ def questionnaire_preview(kind,token,as_pdf):
         else:return "Not found",404
         if as_pdf:
             from flask import send_file
-            pdf=render_pdf(content)
+            pdf=render_pdf(content,lang="en" if english else "ro")
             return send_file(io.BytesIO(pdf),mimetype="application/pdf",as_attachment=True,
-                             download_name="NALIA_EM_"+kind+"_"+re.sub(r"[^A-Za-z0-9_-]","_",token)[:90]+".pdf")
+                             download_name="NALIA_EM_"+("EN_" if english else "")+kind+"_"+re.sub(r"[^A-Za-z0-9_-]","_",token)[:90]+".pdf")
         return Response(content,mimetype="text/html")
     except Exception:return "Document temporar indisponibil",503
     finally:
