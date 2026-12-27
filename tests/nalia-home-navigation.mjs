@@ -62,14 +62,14 @@ try {
   assert(modules.includes('Embriologie animată') && modules.includes('Simulator de ereditate'));
   assert.equal(learning.filter(label=>modules.includes(label)).length,0);
   assert(!modules.includes('Analiză biostatistică') && !modules.includes('Toate instrumentele de analiză'));
-  assert(analysis.includes('Toate instrumentele de analiză'));
+  assert(analysis.includes('Toate instrumentele de analiză')); assert(!analysis.some(label=>/centralizarea studiilor|study monitoring/i.test(label)));
   assert(analysis.includes('Analiză biostatistică') && analysis.includes('Farmacologie predictivă') && analysis.includes('Vizualizare și raportare biomedicală'));
   await page.locator('#nalia-research-studio-button').click();
   await page.waitForURL(u=>u.pathname.endsWith('/nalia-research-studio.html'));
   const questionnaireLinks=await page.locator('article a.entry').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.deepEqual(questionnaireLinks,['nalia-amg-demo.html','nalia-amf-demo.html','nalia-aml-demo.html','nalia-bfkt-demo.html','nalia-prof-expert-demo.html']);
+  assert.deepEqual(questionnaireLinks,['https://nalia-neurodynamics-jpfd.onrender.com/','nalia-questionnaires-public/AMG.html','nalia-questionnaires-public/AMF.html','nalia-questionnaires-public/AML.html','nalia-questionnaires-public/BFKT.html','nalia-questionnaires-public.html']);
   await visit('nalia-analysis-studio.html');
-  assert.equal(await page.locator('article a.entry').count(),7);
+  assert.equal(await page.locator('article a.entry').count(),6);
   assert.equal(await page.locator('article a.entry[href="nalia-research-data.html"]').count(),1);
   await visit('index.html');
   for(const category of ['analysis','modules']){
@@ -77,7 +77,7 @@ try {
    const pilot=page.locator('#nalia-dialog-options').getByRole('button',{name:'Calculator integrativ FIV–Parkinson',exact:true});
    await pilot.waitFor({state:'visible'});
    assert.equal(await pilot.count(),1);
-   if(category==='analysis')assert.equal(await page.locator('#nalia-dialog-options button').count(),8);
+   if(category==='analysis')assert.equal(await page.locator('#nalia-dialog-options button').count(),7);
    await Promise.all([page.waitForURL(canonical),pilot.click()]);
    await page.locator('#next').waitFor({state:'visible'});
    assert.equal(await page.locator('iframe').count(),0);

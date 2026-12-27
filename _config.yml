@@ -1,0 +1,9 @@
+# Exclude synthetic professional questionnaire demos from the public GitHub Pages site.
+exclude:
+  - nalia-amg-demo.html
+  - nalia-amf-demo.html
+  - nalia-aml-demo.html
+  - nalia-bfkt-demo.html
+  - nalia-prof-admin-demo.html
+  - nalia-prof-expert-demo.html
+  - nalia-prof-client-demo.js

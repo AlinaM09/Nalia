@@ -521,14 +521,13 @@ const rnLibraryLocaleBase=rnApplyLocale;rnApplyLocale=function(){rnLibraryLocale
 </script><script src="nalia-i18n-v2.js"></script><script>const rn40Base=rnApplyLocale;rnApplyLocale=function(){rn40Base();if(!rnLocales[rnLocale])return;document.querySelectorAll("#epi [data-en]").forEach(e=>{const v=window.rnTranslationBatch[e.dataset.en]?.[rnLocale];if(v&&!e.children.length)e.textContent=v;});rnNewDraw();};rnApplyLocale();</script><script src="nalia-rdgpa-v1.js"></script><script id="nalia-homepage-navigation">
 (()=>{const root=document.getElementById('nalia-home-cover'),header=document.querySelector('body>header');if(!root)return;
 // Learning is reference-oriented; Modules are interactive. Analysis tools share the same routes in every menu.
-const groups={learn:['ivf','fertage','neurodev','tests','clinical','genes','atlas','sources'],modules:['motion','endo','epi','inherit','molab','guide','study'],analysis:['study','biostat','predictive','genomic','report-stat','report-bio','management-demo','analysis-hub']};
+const groups={learn:['ivf','fertage','neurodev','tests','clinical','genes','atlas','sources'],modules:['motion','endo','epi','inherit','molab','guide','study'],analysis:['study','biostat','predictive','genomic','report-stat','report-bio','analysis-hub']};
 const destinations={
   'biostat':['nalia-research-data.html','Analiză biostatistică','Biostatistical analysis'],
   'predictive':['nalia-predictive-studio.html','Farmacologie predictivă','Predictive pharmacology'],
   'genomic':['nalia-bio-data.html','Analiză genomică și farmacoinformatică','Genomic and pharmacoinformatics analysis'],
   'report-stat':['nalia-research-data.html#exporthtml','Raportare biostatistică','Biostatistical reporting'],
   'report-bio':['nalia-bio-data.html#figure','Vizualizare și raportare biomedicală','Biomedical visualization and reporting'],
-  'management-demo':['nalia-prof-admin-demo.html','Centralizarea studiilor (demo)','Study monitoring (demo)'],
   'analysis-hub':['nalia-analysis-studio.html','Toate instrumentele de analiză','All analysis tools']
 };
 const labels={epi:['Simulare epigenetică','Epigenetics simulation'],endo:['Endocrinologie interactivă','Interactive endocrinology'],inherit:['Simulator de ereditate','Inheritance simulator'],guide:['Navigator științific','Scientific navigator']};

@@ -8,7 +8,7 @@ mkdir -p "$out/nalia-research" "$out/docs" "$out/data"
 cp index.html "$out/"
 for file in molecular-lab.html nalia-*.html nalia-*.js gri-*.html gri-statistics.js crs*.html public-educational-pilot-staging.html research-readiness.html research-stimuli.html; do
   [ -f "$file" ] || continue
-  case "$file" in nalia-educational-entry.html|nalia-prof-admin-demo.html|nalia-prof-expert-demo.html|nalia-expert-precollection.html|crs-expert-review.html|gri-expert-review.html) continue;; esac
+  case "$file" in nalia-educational-entry.html|nalia-*-demo.html|nalia-prof-client-demo.js|nalia-expert-precollection.html|crs-expert-review.html|gri-expert-review.html) continue;; esac
   cp "$file" "$out/"
 done
 # Curated static research instruments only. The dedicated directory contains
