@@ -98,6 +98,12 @@ function render(){
  const d=definitions.find(x=>x[0]===selected);$('#category').textContent=t(d[2],d[3]);$('#module-title').textContent=d[1];$('#module-description').textContent=t(d[4],d[5]);content.replaceChildren();
  if(d[6]==='external')external(d);else if(d[6]==='atlas')atlas();else analysis(d);
 }
-window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(definitions.some(x=>x[0]===id)){selected=id;render();$('#module-title').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches)$('#workspace').scrollIntoView({block:'start'});}});
+function route(id){if(!definitions.some(x=>x[0]===id)||selected===id)return;selected=id;render();$('#module-title').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches)$('#workspace').scrollIntoView({block:'start'});}
+function followModule(e){const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const id=a.hash.slice(1);if(!definitions.some(x=>x[0]===id))return;e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);route(id);}
+nav.addEventListener('click',followModule);
+content.addEventListener('click',followModule);
+const syncRoute=()=>route(definitions.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'neurodynamics');
+window.addEventListener('hashchange',syncRoute);
+window.addEventListener('popstate',syncRoute);
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('nalia-neuroarchitecture-language',lang);}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}));
 render();
