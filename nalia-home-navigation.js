@@ -751,3 +751,16 @@
   window.addEventListener('nalia:localechange',schedule);
   schedule();
 })();
+
+/* Unified NALIA academic typography across category directories and module pages. */
+(()=>{function apply(){if(document.getElementById('nalia-academic-typography-v1'))return;const style=document.createElement('style');style.id='nalia-academic-typography-v1';style.textContent=`
+body, main, section, article, p, label, input, select, textarea, button, table, td, th, figcaption, summary {font-family:"Times New Roman",Times,serif!important;}
+main, section, article, p, label, input, select, textarea, button {font-size:14px!important;font-weight:400!important;}
+table,td,th,figcaption {font-size:13px!important;}
+h1,h2,h3,h4,h5,h6,summary {font-family:Georgia,serif!important;font-weight:700!important;color:#654638!important;}
+h2{font-size:23px!important}h3,h4,h5,h6,summary{font-size:17px!important}
+#nalia-category-panel h2{font:700 23px/1.3 Georgia,serif!important;color:#654638!important}
+#nalia-category-panel .nalia-page-title{font:700 16px/1.3 Georgia,serif!important;color:#654638!important}
+#nalia-category-panel .nalia-page-description{font:400 13px/1.55 "Times New Roman",Times,serif!important}
+#nalia-home-cover .nalia-category-cards .nalia-card-label{font:400 15px/1.3 "Times New Roman",Times,serif!important}
+`;document.head.append(style)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply()})();
