@@ -90,12 +90,355 @@ function atlas(){
  p.append(list);
  const b=btn(t('Exportă atlasul JSON','Export atlas JSON'),()=>download('integrative_neurodegeneration_atlas.json',JSON.stringify({schema_version:VERSION,generated_at:new Date().toISOString(),modules:[...session.values()]},null,2),'application/json'),'primary');b.disabled=!session.size;p.append(append(el('div','actions'),b));content.append(p);
 }
+
+/* Original AI-generated raster images with explicitly positioned bilingual annotations.
+   All coordinates are percentages of the 3:2 source image. */
+const illustrations = {
+  "transcriptome": {
+    "ro": "Secvențiere și model molecular de ARN",
+    "en": "Sequencing and an RNA molecular model",
+    "notes": [
+      [
+        18,
+        12,
+        22,
+        32,
+        "Model ARN",
+        "RNA model"
+      ],
+      [
+        74,
+        7,
+        67,
+        24,
+        "Secvențiator",
+        "Sequencer"
+      ],
+      [
+        34,
+        88,
+        37,
+        75,
+        "Microtuburi",
+        "Microtubes"
+      ]
+    ]
+  },
+  "mitochondria": {
+    "ro": "Reprezentarea conceptuală a structurii mitocondriale",
+    "en": "Conceptual view of mitochondrial structure",
+    "notes": [
+      [
+        22,
+        8,
+        27,
+        22,
+        "Mitocondrie",
+        "Mitochondrion"
+      ],
+      [
+        74,
+        10,
+        69,
+        32,
+        "Membrană externă",
+        "Outer membrane"
+      ],
+      [
+        38,
+        88,
+        45,
+        54,
+        "Creste mitocondriale",
+        "Mitochondrial cristae"
+      ]
+    ]
+  },
+  "inflammation": {
+    "ro": "Interacțiuni între celule gliale și neuroni",
+    "en": "Interactions between glial cells and neurons",
+    "notes": [
+      [
+        19,
+        12,
+        28,
+        50,
+        "Microglie activată",
+        "Activated microglia"
+      ],
+      [
+        79,
+        13,
+        73,
+        42,
+        "Corp neuronal",
+        "Neuronal soma"
+      ],
+      [
+        82,
+        89,
+        87,
+        63,
+        "Prelungire neuronală",
+        "Neuronal process"
+      ]
+    ]
+  },
+  "fate": {
+    "ro": "Model conceptual al modificărilor morfologice asociate apoptozei",
+    "en": "Conceptual model of morphological changes associated with apoptosis",
+    "notes": [
+      [
+        20,
+        10,
+        15,
+        25,
+        "Neuron intact",
+        "Intact neuron"
+      ],
+      [
+        76,
+        12,
+        60,
+        48,
+        "Condensare nucleară",
+        "Nuclear condensation"
+      ],
+      [
+        76,
+        76,
+        66,
+        59,
+        "Vezicule membranare",
+        "Membrane blebs"
+      ]
+    ]
+  },
+  "nigrostriatal": {
+    "ro": "Model orientativ al regiunilor cerebrale profunde",
+    "en": "Schematic model of deep brain regions",
+    "notes": [
+      [
+        20,
+        10,
+        28,
+        41,
+        "Regiune striatală*",
+        "Striatal region*"
+      ],
+      [
+        78,
+        22,
+        55,
+        63,
+        "Substanța neagră*",
+        "Substantia nigra*"
+      ],
+      [
+        20,
+        87,
+        48,
+        82,
+        "Trunchi cerebral",
+        "Brainstem"
+      ]
+    ],
+    "schematic": true
+  },
+  "behavior": {
+    "ro": "Model experimental Danio rerio și monitorizarea comportamentului",
+    "en": "Danio rerio experimental model and behavioral monitoring",
+    "notes": [
+      [
+        25,
+        8,
+        63,
+        10,
+        "Cameră de monitorizare",
+        "Monitoring camera"
+      ],
+      [
+        22,
+        26,
+        26,
+        37,
+        "Danio rerio",
+        "Danio rerio"
+      ],
+      [
+        79,
+        84,
+        86,
+        75,
+        "Bazin experimental",
+        "Experimental tank"
+      ]
+    ]
+  },
+  "pharmacology": {
+    "ro": "Analiză moleculară și instrumente de laborator",
+    "en": "Molecular analysis and laboratory equipment",
+    "notes": [
+      [
+        45,
+        12,
+        48,
+        41,
+        "Model molecular",
+        "Molecular model"
+      ],
+      [
+        80,
+        35,
+        78,
+        58,
+        "Flacoane de probe",
+        "Sample vials"
+      ],
+      [
+        57,
+        89,
+        70,
+        83,
+        "Micropipetă",
+        "Micropipette"
+      ]
+    ]
+  },
+  "atlas": {
+    "ro": "Model multiscalar: anatomie, țesut și reprezentări analitice",
+    "en": "Multiscale model: anatomy, tissue and analytical representations",
+    "notes": [
+      [
+        77,
+        15,
+        62,
+        18,
+        "Model cerebral",
+        "Brain model"
+      ],
+      [
+        15,
+        48,
+        18,
+        71,
+        "Țesut neuronal",
+        "Neural tissue"
+      ],
+      [
+        80,
+        85,
+        81,
+        75,
+        "Date ilustrative*",
+        "Illustrative data*"
+      ]
+    ],
+    "schematic": true
+  },
+  "recovery": {
+    "ro": "Model conceptual al extinderii unei prelungiri neuronale",
+    "en": "Conceptual model of neuronal process outgrowth",
+    "notes": [
+      [
+        18,
+        11,
+        22,
+        44,
+        "Corp neuronal",
+        "Neuronal soma"
+      ],
+      [
+        47,
+        85,
+        47,
+        56,
+        "Axon în regenerare",
+        "Regenerating axon"
+      ],
+      [
+        77,
+        19,
+        79,
+        51,
+        "Con de creștere",
+        "Growth cone"
+      ]
+    ]
+  },
+  "neurodynamics": {
+    "ro": "Montaj conceptual de electrofiziologie neuronală (patch-clamp)",
+    "en": "Conceptual neuronal electrophysiology setup (patch clamp)",
+    "notes": [
+      [
+        20,
+        10,
+        44,
+        27,
+        "Obiectiv microscopic",
+        "Microscope objective"
+      ],
+      [
+        76,
+        42,
+        58,
+        47,
+        "Microelectrod",
+        "Microelectrode"
+      ],
+      [
+        29,
+        83,
+        45,
+        63,
+        "Neuron",
+        "Neuron"
+      ]
+    ]
+  }
+};
+const svgNS='http://www.w3.org/2000/svg';
+function visualCredit(id){
+ return t('Ilustrație conceptuală generată cu IA; nu reprezintă date experimentale.','AI-generated conceptual illustration; not experimental data.')+(illustrations[id].schematic?' '+t('* Reprezentare orientativă.','* Schematic representation.'):'');
+}
+function paintVisual(stage,id){
+ const item=illustrations[id],img=el('img');img.src='assets/neuroarchitecture/'+id+'.webp';img.alt=t(item.ro,item.en);img.width=1200;img.height=800;img.decoding='async';
+ const leaders=document.createElementNS(svgNS,'svg');leaders.setAttribute('class','visual-leaders');leaders.setAttribute('viewBox','0 0 100 100');leaders.setAttribute('preserveAspectRatio','none');leaders.setAttribute('aria-hidden','true');
+ const labels=[];
+ for(const [x,y,tx,ty,ro,en] of item.notes){
+   const line=document.createElementNS(svgNS,'line'),dot=document.createElementNS(svgNS,'circle');
+   for(const [k,v] of Object.entries({x1:x,y1:y,x2:tx,y2:ty}))line.setAttribute(k,String(v));
+   for(const [k,v] of Object.entries({cx:tx,cy:ty,r:.65}))dot.setAttribute(k,String(v));
+   leaders.append(line,dot);
+   const name=el('span','visual-label',t(ro,en));name.style.left=x+'%';name.style.top=y+'%';labels.push(name);
+ }
+ stage.replaceChildren(img,leaders,...labels);
+}
+function paintDialog(d){
+ $('#visual-dialog-title').textContent=d[1];
+ $('#visual-close').textContent=t('Închide','Close');
+ $('#visual-dialog-caption').textContent=visualCredit(d[0]);
+ paintVisual($('#visual-dialog-stage'),d[0]);
+}
+function updateIllustration(d){
+ paintVisual($('#visual-stage'),d[0]);
+ $('#visual-caption').textContent=visualCredit(d[0]);
+ $('#visual-provenance').textContent=t('Proveniență','Provenance');
+ $('#visual-provenance').href='nalia-neuroarchitecture-images.html?lang='+lang+'#'+d[0];
+ $('#visual-open').setAttribute('aria-label',t('Mărește ilustrația adnotată','Enlarge annotated illustration'));
+ $('#module-visual').hidden=false;
+ if($('#visual-dialog').open)paintDialog(d);
+}
+$('#visual-open').addEventListener('click',()=>{paintDialog(definitions.find(d=>d[0]===selected));$('#visual-dialog').showModal();});
+$('#visual-close').addEventListener('click',()=>$('#visual-dialog').close());
+$('#visual-dialog').addEventListener('click',e=>{if(e.target===$('#visual-dialog'))$('#visual-dialog').close();});
+
 function render(){
  document.documentElement.lang=lang;document.title='NALIA EM | '+t('Neuroarhitectură integrativă','Integrative Neuroarchitecture');
  document.querySelectorAll('[data-ro][data-en]').forEach(x=>x.textContent=x.dataset[lang]);
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  nav.replaceChildren();for(const d of definitions){const a=el('a');a.href='#'+d[0];if(d[0]===selected)a.setAttribute('aria-current','page');append(a,el('span','',d[1]),el('span','','›'));nav.append(a);}
- const d=definitions.find(x=>x[0]===selected);$('#category').textContent=t(d[2],d[3]);$('#module-title').textContent=d[1];$('#module-description').textContent=t(d[4],d[5]);content.replaceChildren();
+ const d=definitions.find(x=>x[0]===selected);$('#category').textContent=t(d[2],d[3]);$('#module-title').textContent=d[1];$('#module-description').textContent=t(d[4],d[5]);content.replaceChildren();updateIllustration(d);
  if(d[6]==='external')external(d);else if(d[6]==='atlas')atlas();else analysis(d);
 }
 function route(id){if(!definitions.some(x=>x[0]===id)||selected===id)return;selected=id;render();$('#module-title').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches)$('#workspace').scrollIntoView({block:'start'});}

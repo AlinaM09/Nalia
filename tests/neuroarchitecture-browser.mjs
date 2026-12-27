@@ -57,7 +57,51 @@ await page.getByRole('link',{name:'Deschide NeuroDynamics'}).waitFor();
 assert.equal(await page.locator('html').evaluate(x=>x.scrollWidth<=x.clientWidth),true);
 assert.equal(await page.locator('.hero img').evaluate(x=>x.naturalWidth)>0,true);
 await page.screenshot({path:'/tmp/nalia-neuro-mobile.png',fullPage:true});
+
+const illustrationIds=['neurodynamics','transcriptome','mitochondria','inflammation','fate','nigrostriatal','recovery','behavior','pharmacology','atlas'];
+async function verifyVisual(id,stage='#visual-stage'){
+ const s=page.locator(stage),img=s.locator('img'),labels=s.locator('.visual-label');
+ await img.waitFor({state:'visible'});
+ assert.equal(await img.getAttribute('src'),'assets/neuroarchitecture/'+id+'.webp');
+ assert.equal(await img.evaluate(async x=>{await x.decode();return x.naturalWidth===1200&&x.naturalHeight===800}),true);
+ assert.equal(await labels.count(),3);
+ assert.equal(await s.locator('.visual-leaders line').count(),3);
+ const layout=await s.evaluate(x=>{const b=x.getBoundingClientRect();const boxes=[...x.querySelectorAll('.visual-label')].map(e=>e.getBoundingClientRect());return {contained:boxes.every(r=>r.left>=b.left-.6&&r.right<=b.right+.6&&r.top>=b.top-.6&&r.bottom<=b.bottom+.6),overlap:boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))}});
+ assert.equal(layout.contained,true,id+' labels contained in image');
+ assert.equal(layout.overlap,false,id+' non-overlapping labels');
+}
+await page.setViewportSize({width:1440,height:1000});
+await page.goto(origin+'/nalia-neuroarchitecture.html?lang=ro#neurodynamics');
+for(const id of illustrationIds){
+ await page.locator('#module-nav a[href="#'+id+'"]').click();
+ await verifyVisual(id);
+ await page.getByRole('button',{name:'Mărește ilustrația adnotată'}).click();
+ await page.locator('#visual-dialog[open]').waitFor();
+ await verifyVisual(id,'#visual-dialog-stage');
+ assert.equal(await page.locator('#visual-dialog-stage .visual-label').allTextContents().then(x=>x.join('|')),await page.locator('#visual-stage .visual-label').allTextContents().then(x=>x.join('|')));
+ await page.getByRole('button',{name:'Închide',exact:true}).click();
+ await page.getByRole('button',{name:'EN',exact:true}).click();
+ await verifyVisual(id);
+ assert.match(await page.locator('#visual-caption').textContent(),/not experimental data/);
+ await page.getByRole('button',{name:'RO',exact:true}).click();
+}
+await page.locator('#module-nav a[href="#mitochondria"]').click();
+assert.match(await page.locator('#visual-stage .visual-label').allTextContents().then(x=>x.join('|')),/Creste mitocondriale/);
+await page.getByRole('button',{name:'EN',exact:true}).click();
+assert.match(await page.locator('#visual-stage .visual-label').allTextContents().then(x=>x.join('|')),/Mitochondrial cristae/);
+await page.setViewportSize({width:390,height:844});
+for(const id of illustrationIds){
+ await page.locator('#module-nav a[href="#'+id+'"]').click();
+ await verifyVisual(id);
+ assert.equal(await page.locator('html').evaluate(x=>x.scrollWidth<=x.clientWidth),true);
+}
+await page.locator('#visual-provenance').click();
+await page.locator('#atlas.entry').waitFor();
+assert.equal(await page.locator('.entry').count(),10);
+assert.equal(await page.locator('html').getAttribute('lang'),'en');
+assert.equal((await page.request.get(origin+'/assets/neuroarchitecture/PROVENANCE.json')).ok(),true);
 assert.deepEqual(errors,[]);
+
 if(process.env.NALIA_FULL_REPO==='1'){
   await page.setViewportSize({width:1440,height:1000});
   await page.goto(origin+'/index.html');
