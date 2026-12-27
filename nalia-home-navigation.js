@@ -310,7 +310,7 @@
         entry.className = 'nalia-page-entry';
         if (internal) {entry.type='button'; entry.addEventListener('click',()=>{hide(false);document.getElementById('tab-'+target)?.click()});}
         else if (target.startsWith('nalia-neuroarchitecture.html#')) {const url=new URL(target,location.href);url.searchParams.set('lang',ro()?'ro':'en');entry.href=url.href;}
-        else entry.href = target === 'nalia-questionnaires-public.html' && document.documentElement.lang === 'en' ? 'nalia-questionnaires-public-en.html' : target;
+        else {const en=document.documentElement.lang==='en';entry.href=en&&target==='nalia-questionnaires-public.html'?'nalia-questionnaires-public-en.html':en&&target.startsWith('nalia-family-pilot.html')?'nalia-family-pilot-en.html?lang=en&v=20261213-v14':target;}
         const title = document.createElement('span');title.className='nalia-page-title';title.textContent=local(r,e);
         const description = document.createElement('span');description.className='nalia-page-description';description.textContent=local(rd,ed);
         entry.append(title,description);pages.append(entry);
