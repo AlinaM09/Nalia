@@ -11,6 +11,16 @@ for file in molecular-lab.html nalia-*.html nalia-*.js gri-*.html gri-statistics
   case "$file" in nalia-educational-entry.html|nalia-prof-admin-demo.html|nalia-prof-expert-demo.html|nalia-expert-precollection.html|crs-expert-review.html|gri-expert-review.html) continue;; esac
   cp "$file" "$out/"
 done
+# Curated static research instruments only. The dedicated directory contains
+# blank templates and versioned visual assets, never response exports.
+mkdir -p "$out/nalia-questionnaires-public"
+cp nalia-questionnaires-public/*.html "$out/nalia-questionnaires-public/"
+cp -R nalia-questionnaires-public/assets "$out/nalia-questionnaires-public/"
+test -s "$out/nalia-questionnaires-public.html"
+for d in AMG AMF AML BFKT; do
+  test -s "$out/nalia-questionnaires-public/$d.html"
+  test -s "$out/nalia-questionnaires-public/$d-specialist.html"
+done
 # Existing public interface assets; no new source material is imported.
 cp -R assets "$out/"
 # Local audiovisual rights evidence is insufficient: do not ship the unverified film or poster.
