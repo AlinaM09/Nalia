@@ -37,6 +37,20 @@ assert.equal(await page.locator('tbody tr').count(),2);
 await page.goForward();
 await page.locator('#module-title').filter({hasText:'Integrative Neurodegeneration Atlas'}).waitFor();
 assert.equal(await page.locator('.atlas-item').count(),2);
+for(const [id,title] of [['inflammation','NeuroInflammation'],['fate','Neuronal Fate'],['nigrostriatal','Nigrostriatal Profiler'],['recovery','NeuroRecovery'],['behavior','NeuroBehavioral Dynamics']]){
+  await page.locator('a[href="#'+id+'"]').click();
+  await page.locator('#module-title').filter({hasText:title}).waitFor();
+  await page.locator('input[type=file]').setInputFiles({name:'validation.csv',mimeType:'text/csv',buffer:Buffer.from('group,endpoint,value,unit\nA,measurement,1,AU\nA,measurement,3,AU')});
+  await page.getByRole('button',{name:'Analyze data'}).click();
+  await page.locator('tbody tr').first().waitFor();
+  assert.equal(await page.locator('tbody tr').count(),1);
+  assert.equal(await page.locator('tbody tr td').nth(4).textContent(),'2');
+}
+await page.locator('a[href="#atlas"]').click();
+await page.locator('#module-title').filter({hasText:'Integrative Neurodegeneration Atlas'}).waitFor();
+assert.equal(await page.locator('.atlas-item').count(),7);
+await page.locator('a[href="#pharmacology"]').click();
+await page.getByRole('link',{name:'Predictive pharmacology',exact:true}).waitFor();
 await page.setViewportSize({width:390,height:844});
 await page.goto(origin+'/nalia-neuroarchitecture.html?lang=ro#neurodynamics');
 await page.getByRole('link',{name:'Deschide NeuroDynamics'}).waitFor();
@@ -51,7 +65,7 @@ if(process.env.NALIA_FULL_REPO==='1'){
   await fifth.waitFor({state:'visible'});
   assert.equal(await page.locator('.nalia-category-cards > button').count(),5);
   await fifth.click();
-  const panel=page.locator('#nalia-category-panel');
+  const panel=page.locator('#nalia-home-cover #nalia-category-panel');
   await panel.waitFor({state:'visible'});
   assert.equal(await panel.locator('.nalia-page-entry').count(),10);
   await page.screenshot({path:'/tmp/nalia-neuro-home.png',fullPage:true});
