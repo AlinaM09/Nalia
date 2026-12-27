@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parseCSV,summary,transcriptome,bh,csv} from '../nalia-neuro-core.mjs';
+const d=parseCSV('group,endpoint,value,unit\r\nA,ATP,1,nM\r\nA,ATP,3,nM\r\nB,ATP,4,nM\r\nA,ATP,7,uM');
+assert.deepEqual(summary(d)[0],{endpoint:'ATP',unit:'nM',group:'A',n:2,mean:2,sd:Math.sqrt(2),min:1,max:3});
+assert.equal(summary(d)[1].sd,null);assert.equal(summary(d).length,3);
+assert.equal(summary(parseCSV('group;endpoint;value;unit\nA;"ROS; test";1;AU'))[0].endpoint,'ROS; test');
+assert.equal(parseCSV('a,b\n"one, two","a""b"').rows[0].b,'a"b');
+assert.deepEqual(bh([0.04,0.01,0.03,0.002]),[0.04,0.02,0.04,0.008]);
+const tr=transcriptome(parseCSV('gene,control_mean,condition_mean,p_value\nG1,2,8,0.01\nG2,4,2,0.05'));assert.equal(tr[0].log2fc,2);assert.equal(tr[1].log2fc,-1);assert.equal(tr[0].q_value,0.02);
+for(const [input,error] of [['group,endpoint,value,unit\nA,ATP,,nM','number'],['group,endpoint,value\nA,ATP,1','schema']])assert.throws(()=>summary(parseCSV(input)),{message:error});
+assert.throws(()=>transcriptome(parseCSV('gene,control_mean,condition_mean,p_value\nG,0,8,0.1')),{message:'expression'});
+assert.throws(()=>transcriptome(parseCSV('gene,control_mean,condition_mean,p_value\nG,1,8,1.1')),{message:'pvalue'});
+assert.throws(()=>transcriptome(parseCSV('gene,control_mean,condition_mean,p_value\nG,1,8,0.1\nG,2,3,0.2')),{message:'duplicate'});
+assert.throws(()=>parseCSV('a,b\n"x,1'),{message:'csv_quote'});
+assert.throws(()=>parseCSV('a,b\nx'),{message:'columns'});
+assert.match(csv([{name:'=1+1',value:-1}]),/"'=1\+1","-1"/);
+console.log('PASS: CSV, validation, descriptive calculations, units, log2FC, BH, export.');

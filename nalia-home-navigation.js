@@ -106,7 +106,7 @@
 /* Shared language runtime, same-origin and compatible with self-only script CSP. */
 (()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js',current.src).href;document.head.append(s)})();
 
-/* Homepage workspace: four persistent categories and a contextual page directory.
+/* Homepage workspace: five persistent categories and a contextual page directory.
    Deliberately guarded so standalone modules and research collection are untouched. */
 (() => {
   'use strict';
@@ -114,7 +114,25 @@
     const root = document.getElementById('nalia-home-cover');
     const cards = root?.querySelector('.nalia-category-cards');
     if (!cards || root.querySelector('#nalia-category-panel')) return;
+    const neuroButton = document.createElement('button');
+    neuroButton.type = 'button';
+    neuroButton.id = 'nalia-neuroarchitecture-button';
+    neuroButton.dataset.naliaCategory = 'neuroarchitecture';
+    neuroButton.innerHTML = '<span class="nalia-card-art nalia-art-neuroarchitecture" aria-hidden="true"></span><span class="nalia-card-label" data-ro="Neuroarhitectură integrativă" data-en="Integrative Neuroarchitecture">Neuroarhitectură integrativă</span><span class="nalia-card-arrow" aria-hidden="true">›</span>';
+    cards.append(neuroButton);
     const groups = {
+      neuroarchitecture: [
+        ['nalia-neuroarchitecture.html#neurodynamics','NeuroDynamics','NeuroDynamics','Electrofiziologie și analiză electrobiochimică.','Electrophysiology and electrobiochemical analysis.'],
+        ['nalia-neuroarchitecture.html#transcriptome','Transcriptome Dynamics','Transcriptome Dynamics','Expresie genică și corecția testării multiple.','Gene expression and multiple-testing correction.'],
+        ['nalia-neuroarchitecture.html#mitochondria','NeuroBiochemistry / MitoDynamics','NeuroBiochemistry / MitoDynamics','Metabolism neuronal și funcție mitocondrială.','Neuronal metabolism and mitochondrial function.'],
+        ['nalia-neuroarchitecture.html#inflammation','NeuroInflammation','NeuroInflammation','Markeri ai răspunsului neuroinflamator.','Markers of neuroinflammatory response.'],
+        ['nalia-neuroarchitecture.html#fate','Neuronal Fate','Neuronal Fate','Viabilitate, apoptoză și supraviețuire celulară.','Viability, apoptosis and cell survival.'],
+        ['nalia-neuroarchitecture.html#nigrostriatal','Nigrostriatal Profiler','Nigrostriatal Profiler','Date experimentale ale căii nigrostriatale.','Experimental data on the nigrostriatal pathway.'],
+        ['nalia-neuroarchitecture.html#recovery','NeuroRecovery','NeuroRecovery','Evaluarea datelor de recuperare neuronală.','Evaluation of neuronal recovery data.'],
+        ['nalia-neuroarchitecture.html#behavior','NeuroBehavioral Dynamics','NeuroBehavioral Dynamics','Fenotipuri comportamentale, inclusiv Danio rerio.','Behavioral phenotypes, including Danio rerio.'],
+        ['nalia-neuroarchitecture.html#pharmacology','NeuroPharmacology','NeuroPharmacology','Acces la instrumentele farmacologice NALIA EM.','Access to NALIA EM pharmacology tools.'],
+        ['nalia-neuroarchitecture.html#atlas','Integrative Neurodegeneration Atlas','Integrative Neurodegeneration Atlas','Reunește rezultatele analitice ale sesiunii.','Brings together analytical results from the session.']
+      ],
       research: [
         ['nalia-research-studio.html','Laboratorul de cercetare','Research laboratory','Reunește instrumentele de cercetare și prezentarea evaluării independente.','Brings together research instruments and independent evaluation.'],
         ['nalia-questionnaires-public.html','Chestionare oficiale','Official questionnaires','Formulare finale pentru consultare, inclusiv evaluarea independentă.','Final reference instruments, including specialist evaluation.'],
@@ -162,6 +180,7 @@
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;max-width:none;margin:0;padding:0}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{display:grid;grid-template-columns:88px minmax(0,1fr) 22px;gap:12px;align-items:center;justify-items:start;min-height:84px;padding:10px 12px;border-radius:12px;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;text-align:left}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:88px;aspect-ratio:245/145;mask-image:none;border-radius:6px}
+      body.rn-home #nalia-home-cover .nalia-workspace .nalia-art-neuroarchitecture{background-image:url('assets/nalia-neuroarchitecture.webp');background-size:contain;background-color:#f8ece8;background-position:center;background-repeat:no-repeat}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-label{font:400 18px/1.23 Georgia,serif;margin:0;overflow-wrap:anywhere}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-arrow{width:22px;height:22px;transition:transform .22s ease}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button[aria-expanded=true]{background:linear-gradient(145deg,#fff9f3,#efd5dc)!important;border-color:#a67a43;box-shadow:0 5px 16px #77515c20}
@@ -277,6 +296,7 @@
     let active = null, timer = null;
     buttons.forEach(b => {b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false')});
     function render() {
+      neuroButton.querySelector('.nalia-card-label').textContent=local('Neuroarhitectură integrativă','Integrative Neuroarchitecture');
       cards.setAttribute('aria-label',local('Categorii NALIA EM','NALIA EM categories'));
       close.setAttribute('aria-label',local('Închide panoul','Close panel'));
       updatePreview();
@@ -289,6 +309,7 @@
         const entry = document.createElement(internal ? 'button' : 'a');
         entry.className = 'nalia-page-entry';
         if (internal) {entry.type='button'; entry.addEventListener('click',()=>{hide(false);document.getElementById('tab-'+target)?.click()});}
+        else if (target.startsWith('nalia-neuroarchitecture.html#')) {const url=new URL(target,location.href);url.searchParams.set('lang',ro()?'ro':'en');entry.href=url.href;}
         else entry.href = target === 'nalia-questionnaires-public.html' && document.documentElement.lang === 'en' ? 'nalia-questionnaires-public-en.html' : target;
         const title = document.createElement('span');title.className='nalia-page-title';title.textContent=local(r,e);
         const description = document.createElement('span');description.className='nalia-page-description';description.textContent=local(rd,ed);
