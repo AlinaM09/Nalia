@@ -289,7 +289,7 @@
         const entry = document.createElement(internal ? 'button' : 'a');
         entry.className = 'nalia-page-entry';
         if (internal) {entry.type='button'; entry.addEventListener('click',()=>{hide(false);document.getElementById('tab-'+target)?.click()});}
-        else entry.href = target;
+        else entry.href = target === 'nalia-questionnaires-public.html' && document.documentElement.lang === 'en' ? 'nalia-questionnaires-public-en.html' : target;
         const title = document.createElement('span');title.className='nalia-page-title';title.textContent=local(r,e);
         const description = document.createElement('span');description.className='nalia-page-description';description.textContent=local(rd,ed);
         entry.append(title,description);pages.append(entry);
