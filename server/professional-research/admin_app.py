@@ -278,13 +278,13 @@ pdf_lock=threading.Lock()
 def questionnaire_links(kind,token,label):
     preview=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=False)
     pdf=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=True)
-    en=' · <a href="'+esc(preview)+'?lang=en">English</a> · <a href="'+esc(pdf)+'?lang=en">PDF EN</a>' if kind in ("participant","blank") else ""
+    en=' · <a href="'+esc(preview)+'?lang=en">English</a> · <a href="'+esc(pdf)+'?lang=en">PDF EN</a>' if kind in ("participant","blank","expert","expert_blank") else ""
     return '<a href="'+esc(preview)+'">'+esc(label)+'</a> · <a href="'+esc(pdf)+'" aria-label="Descarcă PDF — '+esc(label)+'">Descarcă PDF</a>'+en
 
 def download_links(domain):
     base="/questionnaires/export/"+domain
     en="/questionnaires/en/export/"+domain
-    return '<a class="button" href="'+base+'.zip">Arhivă integrală ZIP</a> · <a href="'+base+'.xlsx">Excel</a> · <a href="'+base+'.json">JSON</a><br><a class="button" href="'+en+'.zip">Completed questionnaires — English ZIP</a> · <a href="'+en+'.xlsx">Excel EN</a> · <a href="'+en+'.json">JSON EN</a>'
+    return '<a class="button" href="'+base+'.zip">Arhivă integrală ZIP</a> · <a href="'+base+'.xlsx">Excel</a> · <a href="'+base+'.json">JSON</a><br><a class="button" href="'+en+'.zip">Completed and blank questionnaires + specialist evaluations — English ZIP</a> · <a href="'+en+'.xlsx">Excel EN</a> · <a href="'+en+'.json">JSON EN</a>'
 def questionnaire_data():
     with db_connection() as c:
         rows=c.execute("SELECT domain,cohort_id,session_id,source_blob,consent_sha256,payload_digest,received_at,payload FROM nalia_research.response_export ORDER BY domain,received_at,session_id").fetchall()
@@ -350,15 +350,14 @@ def questionnaire_english_export(domain,fmt):
     from questionnaire_exports import select_domain,dump
     from questionnaire_exports_en import export_zip_en,dataset_en,workbook_en
     try:
-        rows,_=questionnaire_data()
-        rows,_=select_domain(rows,[],domain)
-        name="NALIA_EM_completed_EN_"+domain+"."+fmt
+        rows,experts=select_domain(*questionnaire_data(),domain)
+        name="NALIA_EM_integral_EN_"+domain+"."+fmt
         if fmt=="zip":
-            handle=export_zip_en(rows,domain,keys)
+            handle=export_zip_en(rows,domain,keys,experts=experts)
             response=send_file(handle,mimetype="application/zip",as_attachment=True,download_name=name)
             response.call_on_close(handle.close)
             return response
-        data=dump(dataset_en(rows,keys)).encode("utf-8") if fmt=="json" else workbook_en(rows,keys)
+        data=dump(dataset_en(rows,keys,experts)).encode("utf-8") if fmt=="json" else workbook_en(rows,keys,experts)
         mime="application/json" if fmt=="json" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         return send_file(io.BytesIO(data),mimetype=mime,as_attachment=True,download_name=name)
     except Exception:return "English export temporarily unavailable. Original research data have not been modified.",503
@@ -370,7 +369,7 @@ def questionnaire_preview(kind,token,as_pdf):
     from questionnaire_exports import CATALOG,entry_id,current,participant_bank,expert_bank,render,Assets,render_pdf
     english=request.args.get("lang")=="en"
     if english:
-        if kind not in ("participant","blank"):return "Not found",404
+        if kind not in ("participant","blank","expert","expert_blank"):return "Not found",404
         from questionnaire_exports_en import render_en as render, EnglishAssets as Assets
     if as_pdf and not pdf_lock.acquire(blocking=False):return "O altă descărcare PDF este în curs. Reîncercați.",429
     try:

@@ -144,13 +144,66 @@ class ExportTests(unittest.TestCase):
         with patch.object(appmod,'auth',return_value=False),patch.object(appmod,'questionnaire_data',side_effect=AssertionError('Unauthorized data read')):
             for path in paths:self.assertEqual(client.get(path).status_code,403)
         with patch.object(appmod,'auth',return_value=True),patch.object(appmod,'questionnaire_data',return_value=([row],[])):
-            self.assertIn('Completed questionnaires — English ZIP',client.get('/questionnaires').get_data(as_text=True))
+            self.assertIn('Completed and blank questionnaires + specialist evaluations — English ZIP',client.get('/questionnaires').get_data(as_text=True))
             for path in paths:
                 with client.get(path) as r:
                     self.assertEqual(r.status_code,200,path)
                     self.assertIn('no-store',r.headers['Cache-Control'])
             self.assertEqual(client.get('/questionnaires/en/export/ALL.json').get_json()[0]['original_payload'],p)
-            self.assertEqual(client.get('/questionnaires/view/expert_blank/AMF?lang=en').status_code,404)
+            self.assertEqual(client.get('/questionnaires/view/expert_blank/AMF?lang=en').status_code,200)
+
+    def test_english_specialist_archive(self):
+        from unittest.mock import patch
+        from questionnaire_exports_en import expert_data,expert_translations,EnglishAssets,render_en,export_zip_en
+        from openpyxl import load_workbook
+        e=current('AMG')
+        raw='Text sintetic <script>alert(1)</script>'
+        mapping={sha(raw.encode()):'Synthetic scientific justification',sha(b'Test citation'):'Test citation',sha(b'Note'):'Comment'}
+        compressed=base64.b64encode(gzip.compress(json.dumps(mapping).encode())).decode()
+        p={'instrument':e['instrument'],'bank_hash':e['bank_hash'],'rows':[{'id':i['id'],'answer':'B','why':raw,'source':'Test citation','ratings':dict.fromkeys(DIMS,4),'note':'Note'} for i in e['items']]}
+        row=('AMG','TEST',datetime(2026,12,27,tzinfo=timezone.utc),p)
+        with patch.dict(__import__('os').environ,{'NALIA_EXPERT_EN_AMG':compressed}):
+            expert_translations.cache_clear()
+            a=expert_data(row)
+            self.assertEqual(a['score'],160);self.assertEqual(a['maximum'],160);self.assertEqual(a['rating_count'],40)
+            self.assertEqual(a['pending_text_fields'],0);self.assertEqual(a['original_payload'],p)
+            self.assertEqual(a['items'][0]['justification']['english'],'Synthetic scientific justification')
+            h=render_en(e,'expert',EnglishAssets(),payload=p,metadata={'domain':'AMG'})
+            self.assertEqual(h.count('Synthetic scientific justification'),10)
+            self.assertEqual(h.count('Answer proposed by specialist'),10)
+            self.assertIn('160 / 160',h);self.assertNotIn('<script>alert(1)</script>',h)
+            self.assertIn('&lt;script&gt;',h)
+            self.assertIn('Synthetic scientific justification',h)
+            self.assertTrue(render_pdf(h,lang='en').startswith(b'%PDF-'))
+            blank=render_en(e,'expert_blank',EnglishAssets())
+            self.assertIn('Blank independent specialist evaluation',blank);self.assertNotIn('Synthetic scientific justification',blank)
+            with export_zip_en([],'AMG',{},experts=[row]) as f,zipfile.ZipFile(f) as z:
+                self.assertIsNone(z.testzip())
+                self.assertIn('specialists/AMG-blank.html',z.namelist());self.assertIn('specialists/AMG-completed-001.html',z.namelist())
+                self.assertEqual(json.loads(z.read('inventory.json'))['specialist_pending_text_fields'],0)
+                data=json.loads(z.read('data-en.json'))
+                self.assertEqual(data[0]['items'][0]['justification']['original'],raw)
+                w=load_workbook(io.BytesIO(z.read('data-en.xlsx')),read_only=True)
+                self.assertEqual(w['Specialists'].max_row,11)
+                self.assertEqual(w['Specialist scores'].max_row,2)
+            p2={**p,'rows':[dict(p['rows'][0],why='Changed actual text')],'bank_hash':'mismatch'}
+            a2=expert_data(('AMG','TEST',row[2],p2))
+            self.assertIsNone(a2['bank']);self.assertIsNone(a2['maximum']);self.assertEqual(a2['pending_text_fields'],1)
+            h2=render_en(None,'expert',EnglishAssets(),metadata={'domain':'AMG'},payload=p2)
+            self.assertIn('English translation pending',h2);self.assertIn('Changed actual text',h2)
+        expert_translations.cache_clear()
+        import admin_app as appmod
+        client=appmod.app.test_client();token=hashlib.sha256(('AMG|TEST|'+str(row[2])).encode()).hexdigest()
+        paths=['/questionnaires/view/expert/'+token+'?lang=en','/questionnaires/pdf/expert/'+token+'?lang=en','/questionnaires/view/expert_blank/AMG?lang=en']
+        with patch.object(appmod,'auth',return_value=False),patch.object(appmod,'questionnaire_data',side_effect=AssertionError('Unauthorized data read')):
+            for path in paths:self.assertEqual(client.get(path).status_code,403)
+        with patch.dict(__import__('os').environ,{'NALIA_EXPERT_EN_AMG':compressed}),patch.object(appmod,'auth',return_value=True),patch.object(appmod,'questionnaire_data',return_value=([],[row])):
+            expert_translations.cache_clear()
+            for path in paths:
+                with client.get(path) as r:self.assertEqual(r.status_code,200,path);self.assertIn('no-store',r.headers['Cache-Control'])
+            r=client.get('/questionnaires/en/export/AMG.json')
+            self.assertEqual(r.get_json()[0]['pending_text_fields'],0)
+        expert_translations.cache_clear()
 
 if __name__=='__main__':unittest.main()
 
