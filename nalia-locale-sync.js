@@ -283,7 +283,30 @@ for(const [source,english] of Object.entries({
   "Question / Întrebare": "Question",
   "Integritate și conformitate / Integrity and compliance": "Integrity and compliance"
 }))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
-const lookup=(source,l=pref)=>{const key=String(source).trim();return (catalog[key]||catalog[key.replace(/\s+/g,' ')])?.[l]??source;};
+/* English runtime and report terminology. */
+for(const [source,english] of Object.entries({
+  "Începeți cu Diferențe perechi (descriptiv).": "Start with paired differences (descriptive).",
+  "Începeți cu Statistica descriptivă.": "Start with descriptive statistics.",
+  "Începeți cu Statistica descriptivă. Pentru comparații între grupuri, planificați post-hoc adecvat.": "Start with descriptive statistics. For between-group comparisons, plan appropriate post-hoc tests.",
+  "{n} rânduri cu valori numerice invalide. Corectați datele înainte de analiză.": "{n} rows contain invalid numerical values. Correct the data before analysis.",
+  "Observații independente și categorii mutual exclusive. Statistica Pearson și V Cramér sunt raportate; valoarea p nu este încă implementată. Verificați frecvențele așteptate.": "Independent observations and mutually exclusive categories. Pearson's statistic and Cramér's V are reported; the p-value is not yet implemented. Check the expected frequencies.",
+  "Test t Welch – grupuri independente": "Welch's t-test – independent groups",
+  "Testul de asociere categorială": "Categorical association test",
+  "Statistica χ² Pearson": "Pearson χ² statistic",
+  "V Cramér": "Cramér's V",
+  "Frecvența așteptată minimă": "Minimum expected frequency",
+  "Celule cu frecvență așteptată sub 5 (%)": "Cells with expected frequency below 5 (%)",
+  "Celule": "Cells",
+  "Rând": "Row",
+  "Coloană": "Column",
+  "Frecvență observată": "Observed frequency",
+  "Frecvență așteptată": "Expected frequency",
+  "Procent pe rând": "Row percentage",
+  "Procent pe coloană": "Column percentage",
+  "χ² Pearson = {chi}, grade de libertate = {df}, V Cramér = {v}. Frecvența așteptată minimă = {min}; {pct}% dintre celule au frecvență așteptată sub 5. Nu se calculează valoarea p; rezultatele descriu asocierea, nu cauzalitatea.": "Pearson χ² = {chi}, degrees of freedom = {df}, Cramér's V = {v}. Minimum expected frequency = {min}; {pct}% of cells have an expected frequency below 5. No p-value is calculated; the results describe association, not causation.",
+  "PASS Online — import declarat de utilizator": "PASS Online — user-declared import"
+}))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
+const lookup=(source,l=pref)=>{const key=String(source).trim();const direct=(catalog[key]||catalog[key.replace(/\s+/g,' ')])?.[l];if(direct!==undefined)return direct;if(l==='en'){const match=key.match(/^(\d+) rânduri cu valori numerice invalide\. Corectați datele înainte de analiză\.$/);if(match)return catalog['{n} rânduri cu valori numerice invalide. Corectați datele înainte de analiză.'].en.replace('{n}',match[1]);}return source;};
 const format=(source,values={},l=pref)=>String(lookup(source,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
 const labels=['Limbă','Language','Langue','Sprache','Idioma','Dil','Язык','语言','言語'];
 const nodes=new WeakMap(),attrs=new WeakMap(),initialTextNodes=new WeakSet();

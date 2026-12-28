@@ -6,8 +6,8 @@ const fmt=v=>v==null?"—":typeof v==="number"?Number.isInteger(v)?String(v):v.t
 function csv(rows){if(!rows.length)throw Error("Fără rezultate.");const keys=[...new Set(rows.flatMap(Object.keys))],cell=v=>{let s=v==null?"":String(v);if(typeof v==="string"&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};return [keys.map(cell).join(","),...rows.map(r=>keys.map(k=>cell(r[k])).join(","))].join("\r\n")}
 function flatten(o,p="",out=[]){for(const [k,v] of Object.entries(o)){if(v!==null&&typeof v==="object")flatten(v,p+k+" / ",out);else out.push({indicator:p+k,value:v})}return out}
 
-const labels={variance1:"Varianța grupului 1",variance2:"Varianța grupului 2",mean_difference:"Diferența medie",sd_difference:"Deviația standard a diferențelor",cohen_dz:"Cohen dz",n_control:"Număr probe – control",n_case:"Număr probe – caz",missing:"Valori lipsă",status:"Stadiul testului",ic50_nm:"IC50 țintă (nM)",comparator_ic50_nm:"IC50 comparator (nM)",comparator_pic50:"pIC50 comparator",group1:"Grupul 1",group2:"Grupul 2",n1:"Număr observații – grupul 1",n2:"Număr observații – grupul 2",mean1:"Media grupului 1",mean2:"Media grupului 2",estimate:"Estimarea efectului",standard_error:"Eroarea standard",t:"Statistica t",df:"Grade de libertate",p_two_sided:"Valoarea p bilaterală",ci95_lower:"Limita inferioară IC95%",ci95_upper:"Limita superioară IC95%",n:"Număr observații",mean:"Media",sd:"Deviația standard",median:"Mediana",q1:"Quartila Q1",q3:"Quartila Q3",min:"Minim",max:"Maxim",before:"Înainte",after:"După",difference_after_minus_before:"Diferența după − înainte",positive:"Diferențe pozitive",negative:"Diferențe negative",zero:"Diferențe nule",pearson:"Coeficientul Pearson r",spearman:"Coeficientul Spearman ρ",mae:"Eroarea absolută medie (MAE)",rmse:"Rădăcina erorii pătratice medii (RMSE)",bias_predicted_minus_observed:"Abaterea medie (prezis − observat)",r2:"Coeficientul R²",positives:"Cazuri pozitive",negatives:"Cazuri negative",roc_auc:"Aria de sub curba ROC (AUC)",brier:"Scorul Brier",mean_probability:"Probabilitatea medie prezisă",observed_prevalence:"Prevalența observată",mean_before:"Media înainte",mean_after:"Media după",groups:"Grupuri",label:"Etichetă",f:"Statistica F",df1:"Grade de libertate – numărător",df2:"Grade de libertate – numitor",p:"Valoarea p",eta_squared:"Eta pătrat (η²)",intercept:"Intercept",gene:"Genă",compound:"Compus",log2_difference:"Diferență medie log2",q:"Valoarea q (BH)",pic50:"pIC50",selectivity_comparator_over_target:"Selectivitate (comparator / țintă)"};
-const methods={variance_ratio:"Test F pentru raportul varianțelor",paired_effect:"Cohen dz",describe:"Statistică descriptivă",paired:"Diferențe perechi",correlation:"Corelații Pearson și Spearman",regression:"Evaluarea predicțiilor continue",welch:"Test t Welch – grupuri independente",paired_t:"Test t pentru perechi",anova:"ANOVA unifactorială",ols:"Regresie liniară simplă",binary:"Evaluarea predicțiilor binare",normalized_log2_expression_welch_bh:"Expresie genică log2 – Welch și BH",experimental_ic50_conversion:"Conversie experimentală IC50"};
+const labels={chi_square:'Statistica χ² Pearson',cramer_v:'V Cramér',minimum_expected:'Frecvența așteptată minimă',percent_expected_below_5:'Celule cu frecvență așteptată sub 5 (%)',cells:'Celule',row:'Rând',column:'Coloană',observed:'Frecvență observată',expected:'Frecvență așteptată',row_percent:'Procent pe rând',column_percent:'Procent pe coloană',variance1:"Varianța grupului 1",variance2:"Varianța grupului 2",mean_difference:"Diferența medie",sd_difference:"Deviația standard a diferențelor",cohen_dz:"Cohen dz",n_control:"Număr probe – control",n_case:"Număr probe – caz",missing:"Valori lipsă",status:"Stadiul testului",ic50_nm:"IC50 țintă (nM)",comparator_ic50_nm:"IC50 comparator (nM)",comparator_pic50:"pIC50 comparator",group1:"Grupul 1",group2:"Grupul 2",n1:"Număr observații – grupul 1",n2:"Număr observații – grupul 2",mean1:"Media grupului 1",mean2:"Media grupului 2",estimate:"Estimarea efectului",standard_error:"Eroarea standard",t:"Statistica t",df:"Grade de libertate",p_two_sided:"Valoarea p bilaterală",ci95_lower:"Limita inferioară IC95%",ci95_upper:"Limita superioară IC95%",n:"Număr observații",mean:"Media",sd:"Deviația standard",median:"Mediana",q1:"Quartila Q1",q3:"Quartila Q3",min:"Minim",max:"Maxim",before:"Înainte",after:"După",difference_after_minus_before:"Diferența după − înainte",positive:"Diferențe pozitive",negative:"Diferențe negative",zero:"Diferențe nule",pearson:"Coeficientul Pearson r",spearman:"Coeficientul Spearman ρ",mae:"Eroarea absolută medie (MAE)",rmse:"Rădăcina erorii pătratice medii (RMSE)",bias_predicted_minus_observed:"Abaterea medie (prezis − observat)",r2:"Coeficientul R²",positives:"Cazuri pozitive",negatives:"Cazuri negative",roc_auc:"Aria de sub curba ROC (AUC)",brier:"Scorul Brier",mean_probability:"Probabilitatea medie prezisă",observed_prevalence:"Prevalența observată",mean_before:"Media înainte",mean_after:"Media după",groups:"Grupuri",label:"Etichetă",f:"Statistica F",df1:"Grade de libertate – numărător",df2:"Grade de libertate – numitor",p:"Valoarea p",eta_squared:"Eta pătrat (η²)",intercept:"Intercept",gene:"Genă",compound:"Compus",log2_difference:"Diferență medie log2",q:"Valoarea q (BH)",pic50:"pIC50",selectivity_comparator_over_target:"Selectivitate (comparator / țintă)"};
+const methods={categorical:'Testul de asociere categorială',variance_ratio:"Test F pentru raportul varianțelor",paired_effect:"Cohen dz",describe:"Statistică descriptivă",paired:"Diferențe perechi",correlation:"Corelații Pearson și Spearman",regression:"Evaluarea predicțiilor continue",welch:"Test t Welch – grupuri independente",paired_t:"Test t pentru perechi",anova:"ANOVA unifactorială",ols:"Regresie liniară simplă",binary:"Evaluarea predicțiilor binare",normalized_log2_expression_welch_bh:"Expresie genică log2 – Welch și BH",experimental_ic50_conversion:"Conversie experimentală IC50"};
 const assumptions={welch:"Grupuri independente; distribuția de eșantionare a diferenței mediilor aproximativ normală.",paired_t:"Perechi independente; diferențe aproximativ normale.",anova:"Observații independente, reziduuri normale și varianțe egale.",ols:"Observații independente, relație liniară, varianță constantă și reziduuri aproximativ normale pentru inferență."};
 function label(k,method){return String(k).split(" / ").map(s=>s==="estimate"?(method==="ols"?"Panta regresiei":method==="paired_t"?"Diferența medie după − înainte":"Diferența mediilor (grup 1 − grup 2)"):/^\d+$/.test(s)?String(+s+1):labels[s]||s).join(" / ")}
 const num=v=>typeof v==="number"&&Number.isFinite(v)?(v!==0&&Math.abs(v)<.0001?v.toExponential(4):v.toLocaleString("ro-RO",{maximumSignificantDigits:7,useGrouping:false})):v==null?"neestimabil":v==="not_estimable"?"neestimabil":v==="tested"?"testat":String(v);
@@ -18,6 +18,7 @@ function interpretation(report){
  const ci=()=> "IC95% ["+f(m.ci95_lower)+"; "+f(m.ci95_upper)+"], p = "+f(m.p_two_sided)+". "+sig(m.p_two_sided);
  let s="";
  switch(report.method){
+ case "categorical":s="χ² Pearson = {chi}, grade de libertate = {df}, V Cramér = {v}. Frecvența așteptată minimă = {min}; {pct}% dintre celule au frecvență așteptată sub 5. Nu se calculează valoarea p; rezultatele descriu asocierea, nu cauzalitatea.".replace(/\{(\w+)\}/g,(_,k)=>String(({chi:f(m.chi_square),df:f(m.df),v:f(m.cramer_v),min:f(m.minimum_expected),pct:f(m.percent_expected_below_5)})[k]));break;
  case "variance_ratio":s="Raportul varianțelor F = "+f(m.f)+", p bilaterală = "+f(m.p_two_sided)+". "+sig(m.p_two_sided)+" Test sensibil la non-normalitate.";break;
  case "paired_effect":s="Cohen dz = "+f(m.cohen_dz)+". Semnul indică direcția schimbării după minus înainte; magnitudinea se interpretează contextual.";break;
  case "describe":s="Pentru "+report.columns[0]+", n = "+m.n+", media = "+f(m.mean)+", DS = "+f(m.sd)+", mediana = "+f(m.median)+", Q1–Q3 ["+f(m.q1)+"; "+f(m.q3)+"].";break;
@@ -37,18 +38,186 @@ function interpretation(report){
 
 // Display translations never change the canonical analysis, export schema or source language report.
 const exportEnglish={"Fără rezultate.":"No results.","Varianța grupului 1":"Group 1 variance","Varianța grupului 2":"Group 2 variance","Diferența medie":"Mean difference","Deviația standard a diferențelor":"Standard deviation of differences","Test F pentru raportul varianțelor":"F-test for the variance ratio","Diferențe perechi":"Paired differences","Expresie genică log2 – Welch și BH":"Log2 gene expression – Welch and BH","Conversie experimentală IC50":"Experimental IC50 conversion","Metodă":"Method","Motor numeric":"Numerical engine","Variabile":"Variables","Foaie Excel":"Excel worksheet","Grup de control":"Control group","Grup de caz":"Case group","Gene selectate":"Selected genes","Gene testabile":"Testable genes","Gene cu q ≤ 0,05":"Genes with q ≤ 0.05","Compuși":"Compounds","IC50 estimabile":"Estimable IC50 values","Coloană IC50":"IC50 column","Unitatea de import":"Input unit","Observații totale":"Total observations","Observații eligibile":"Eligible observations","Excluse pentru valori lipsă":"Excluded due to missing values","Ipotezele metodei":"Method assumptions","Raport de cercetare":"Research report","Generat (UTC):":"Generated (UTC):","01 · Metodologie și trasabilitate":"01 · Methodology and traceability","02 · Rezultate numerice":"02 · Numerical results","Indicator statistic":"Statistical indicator","Valoare":"Value","03 · Interpretare statistică":"03 · Statistical interpretation","04 · Reprezentare grafică":"04 · Graphical representation","05 · Metadate pentru reproducibilitate":"05 · Reproducibility metadata","Înregistrare tehnică originală":"Original technical record","Raport de cercetare exploratorie. Verificarea ipotezelor și interpretarea în contextul protocolului revin cercetătorului.":"Exploratory research report. The researcher is responsible for checking assumptions and interpreting the results in the context of the protocol.","Raportul varianțelor F = {f}, p bilaterală = {p}. {sig} Test sensibil la non-normalitate.":"Variance ratio F = {f}, two-sided p = {p}. {sig} This test is sensitive to non-normality.","Cohen dz = {dz}. Semnul indică direcția schimbării după minus înainte; magnitudinea se interpretează contextual.":"Cohen dz = {dz}. The sign indicates the direction of change after minus before; magnitude should be interpreted in context.","neestimabil":"not estimable","testat":"tested"};
+Object.assign(exportEnglish,{
+  "Fără rezultate.": "No results.",
+  "Varianța grupului 1": "Variance of group 1",
+  "Varianța grupului 2": "Variance of group 2",
+  "Număr probe – control": "Number of control samples",
+  "Număr probe – caz": "Number of case samples",
+  "Valori lipsă": "Missing values",
+  "Stadiul testului": "Test status",
+  "IC50 țintă (nM)": "Target IC50 (nM)",
+  "IC50 comparator (nM)": "Comparator IC50 (nM)",
+  "pIC50 comparator": "Comparator pIC50",
+  "Grupul 1": "Group 1",
+  "Grupul 2": "Group 2",
+  "Număr observații – grupul 1": "Number of observations – group 1",
+  "Număr observații – grupul 2": "Number of observations – group 2",
+  "Media grupului 1": "Group 1 mean",
+  "Media grupului 2": "Group 2 mean",
+  "Estimarea efectului": "Effect estimate",
+  "Eroarea standard": "Standard error",
+  "Statistica t": "t statistic",
+  "Grade de libertate": "Degrees of freedom",
+  "Valoarea p bilaterală": "Two-sided p value",
+  "Limita inferioară IC95%": "Lower 95% CI limit",
+  "Limita superioară IC95%": "Upper 95% CI limit",
+  "Număr observații": "Number of observations",
+  "Media": "Mean",
+  "Deviația standard": "Standard deviation",
+  "Mediana": "Median",
+  "Quartila Q1": "First quartile Q1",
+  "Quartila Q3": "Third quartile Q3",
+  "Minim": "Minimum",
+  "Maxim": "Maximum",
+  "Înainte": "Before",
+  "După": "After",
+  "Diferența după − înainte": "Difference after − before",
+  "Diferențe pozitive": "Positive differences",
+  "Diferențe negative": "Negative differences",
+  "Diferențe nule": "Zero differences",
+  "Coeficientul Pearson r": "Pearson r coefficient",
+  "Coeficientul Spearman ρ": "Spearman ρ coefficient",
+  "Eroarea absolută medie (MAE)": "Mean absolute error (MAE)",
+  "Rădăcina erorii pătratice medii (RMSE)": "Root mean squared error (RMSE)",
+  "Abaterea medie (prezis − observat)": "Mean bias (predicted − observed)",
+  "Coeficientul R²": "R² coefficient",
+  "Cazuri pozitive": "Positive cases",
+  "Cazuri negative": "Negative cases",
+  "Aria de sub curba ROC (AUC)": "Area under the ROC curve (AUC)",
+  "Scorul Brier": "Brier score",
+  "Probabilitatea medie prezisă": "Mean predicted probability",
+  "Prevalența observată": "Observed prevalence",
+  "Media înainte": "Mean before",
+  "Media după": "Mean after",
+  "Grupuri": "Groups",
+  "Etichetă": "Label",
+  "Statistica F": "F statistic",
+  "Grade de libertate – numărător": "Numerator degrees of freedom",
+  "Grade de libertate – numitor": "Denominator degrees of freedom",
+  "Valoarea p": "p value",
+  "Eta pătrat (η²)": "Eta squared (η²)",
+  "Genă": "Gene",
+  "Compus": "Compound",
+  "Diferență medie log2": "Mean log2 difference",
+  "Valoarea q (BH)": "q value (BH)",
+  "Selectivitate (comparator / țintă)": "Selectivity (comparator / target)",
+  "Test F pentru raportul varianțelor": "F-test for the ratio of variances",
+  "Statistică descriptivă": "Descriptive statistics",
+  "Corelații Pearson și Spearman": "Pearson and Spearman correlations",
+  "Evaluarea predicțiilor continue": "Continuous prediction assessment",
+  "Test t pentru perechi": "Paired t-test",
+  "ANOVA unifactorială": "One-way ANOVA",
+  "Regresie liniară simplă": "Simple linear regression",
+  "Evaluarea predicțiilor binare": "Binary prediction evaluation",
+  "Expresie genică log2 – Welch și BH": "Log2 gene expression – Welch and BH",
+  "Conversie experimentală IC50": "Experimental IC50 conversion",
+  "Grupuri independente; distribuția de eșantionare a diferenței mediilor aproximativ normală.": "Independent groups; approximately normal sampling distribution of the difference in means.",
+  "Perechi independente; diferențe aproximativ normale.": "Independent pairs; approximately normal differences.",
+  "Observații independente, reziduuri normale și varianțe egale.": "Independent observations, normal residuals and equal variances.",
+  "Observații independente, relație liniară, varianță constantă și reziduuri aproximativ normale pentru inferență.": "Independent observations, a linear relationship, constant variance and approximately normal residuals for inference.",
+  "Panta regresiei": "Regression slope",
+  "Diferența medie după − înainte": "Mean difference after − before",
+  "Diferența mediilor (grup 1 − grup 2)": "Difference in means (group 1 − group 2)",
+  "neestimabil": "Not estimable",
+  "Semnificația nu este estimabilă.": "Statistical significance is not estimable.",
+  "La pragul nominal α = 0,05, rezultatul este semnificativ statistic.": "At the nominal threshold α = 0.05, the result is statistically significant.",
+  "La pragul nominal α = 0,05, rezultatul nu este semnificativ statistic; aceasta nu demonstrează echivalența.": "At the nominal threshold α = 0.05, the result is not statistically significant; this does not establish equivalence.",
+  "Conversia în pIC50 facilitează compararea potenței pe scară logaritmică. Comparațiile sunt interpretabile în condiții experimentale compatibile; selectivitatea este raportul IC50 comparator / IC50 țintă.": "Conversion to pIC50 facilitates potency comparisons on a logarithmic scale. Comparisons are interpretable under compatible experimental conditions; selectivity is the ratio of comparator IC50 to target IC50.",
+  " Interpretarea este condiționată de ipotezele metodei și de controlul multiplicității, unde este necesar.": "Interpretation depends on the method’s assumptions and multiplicity control where required.",
+  "Metodă": "Method",
+  "Variabile": "Variables",
+  "Compuși": "Compounds",
+  "Observații totale": "Total observations",
+  "Excluse pentru valori lipsă": "Excluded due to missing values",
+  "01 · Metodologie și trasabilitate": "01 · Methodology and traceability",
+  "Valoare": "Value",
+  "03 · Interpretare statistică": "03 · Statistical interpretation",
+  "04 · Reprezentare grafică": "04 · Graphical representation",
+  "Înregistrare tehnică originală": "Original technical record",
+  "Raport de cercetare exploratorie. Verificarea ipotezelor și interpretarea în contextul protocolului revin cercetătorului.": "Exploratory research report. The researcher is responsible for checking assumptions and interpreting findings in the context of the protocol.",
+  "Raportul varianțelor F = {f}, p bilaterală = {p}. {sig} Test sensibil la non-normalitate.": "Variance ratio F = {f}, two-sided p = {p}. {sig} The test is sensitive to non-normality.",
+  "Cohen dz = {dz}. Semnul indică direcția schimbării după minus înainte; magnitudinea se interpretează contextual.": "Cohen dz = {dz}. The sign indicates the direction of change (after minus before); magnitude should be interpreted in context.",
+  "IC95% [{lo}; {hi}], p = {p}. {sig}": "95% CI [{lo}; {hi}], p = {p}. {sig}",
+  "Pentru {column}, n = {n}, media = {mean}, DS = {sd}, mediana = {median}, Q1–Q3 [{q1}; {q3}].": "For {column}, n = {n}, mean = {mean}, SD = {sd}, median = {median}, Q1–Q3 [{q1}; {q3}].",
+  "Media în {group1} (n = {n1}) este {mean1}, iar în {group2} (n = {n2}) este {mean2}. Diferența estimată ({group1} − {group2}) este {estimate}, t({df}) = {t}, {ci}": "The mean in {group1} (n = {n1}) is {mean1}, and in {group2} (n = {n2}) is {mean2}. The estimated difference ({group1} − {group2}) is {estimate}, t({df}) = {t}, {ci}",
+  "Pe {n} perechi, diferența medie după − înainte este {estimate}, t({df}) = {t}, {ci}": "Across {n} pairs, the mean after − before difference is {estimate}, t({df}) = {t}, {ci}",
+  "Pe {n} perechi, diferența medie după − înainte este {mean}. Diferențe pozitive: {positive}, negative: {negative}, nule: {zero}. Rezumat descriptiv.": "Across {n} pairs, the mean after − before difference is {mean}. Positive differences: {positive}, negative: {negative}, zero: {zero}. Descriptive summary.",
+  "Coeficienții Pearson r = {r} și Spearman ρ = {rho} descriu asocierea liniară, respectiv monotonă. Această analiză nu estimează valori p sau intervale de încredere și nu demonstrează cauzalitate.": "Pearson r = {r} and Spearman ρ = {rho} describe linear and monotonic association, respectively. This analysis does not estimate p values or confidence intervals and does not establish causality.",
+  "ANOVA: F({df1}, {df2}) = {f}, p = {p}, η² = {eta}. {sig} Testul global nu identifică perechile de grupuri diferite; sunt necesare comparații post-hoc adecvate.": "ANOVA: F({df1}, {df2}) = {f}, p = {p}, η² = {eta}. {sig} The omnibus test does not identify which groups differ; appropriate post-hoc comparisons are required.",
+  "Panta estimată pentru {x} este {estimate} unități ale {y} per unitate de predictor; R² = {r2}. {ci} Asocierea nu implică o relație cauzală.": "The estimated slope for {x} is {estimate} units of {y} per predictor unit; R² = {r2}. {ci} Association does not imply causation.",
+  "MAE = {mae}, RMSE = {rmse}, abatere medie prezis − observat = {bias}, R² = {r2}. R² poate fi negativ pentru predicții mai slabe decât reperul mediei observate.": "MAE = {mae}, RMSE = {rmse}, mean predicted − observed bias = {bias}, R² = {r2}. R² may be negative for predictions worse than the observed-mean baseline.",
+  "AUC ROC = {auc}, scor Brier = {brier}, prevalență observată = {prev}, probabilitate medie prezisă = {prob}. AUC descrie discriminarea; Brier măsoară eroarea probabilistică. Calibrarea și validarea externă necesită evaluări separate.": "ROC AUC = {auc}, Brier score = {brier}, observed prevalence = {prev}, mean predicted probability = {prob}. AUC describes discrimination; Brier measures probabilistic error. Calibration and external validation require separate assessments.",
+  "{k} din {n} gene cu q estimabilă îndeplinesc pragul BH q ≤ 0,05. Diferențele sunt pe scara log2; rezultatele depind de normalizare, design și controlul factorilor de confuzie.": "{k} of {n} genes with estimable q meet the BH threshold q ≤ 0.05. Differences are on the log2 scale; results depend on normalization, design and control of confounding.",
+  "Interpretarea este condiționată de ipotezele metodei și de controlul multiplicității, unde este necesar.": "Interpretation depends on the method’s assumptions and multiplicity control where required.",
+  "Distribuție – rezumat numeric": "Distribution – numerical summary",
+  "Mediană și interval Q1–Q3": "Median and Q1–Q3 interval",
+  "Medie": "Mean",
+  "Diferența mediilor și IC95%": "Difference in means and 95% CI",
+  "Diferența mediilor": "Difference in means",
+  "Diferența medie și IC95%": "Mean difference and 95% CI",
+  "După − înainte": "After − before",
+  "Diferență": "Difference",
+  "Panta regresiei și IC95%": "Regression slope and 95% CI",
+  "Panta": "Slope",
+  "Mediana și intervalul interquartil al diferențelor": "Median and interquartile interval of differences",
+  "Mediană și Q1–Q3": "Median and Q1–Q3",
+  "Media diferențelor": "Mean of differences",
+  "Coeficienți de corelație": "Correlation coefficients",
+  "Coeficient": "Coefficient",
+  "Mediile grupurilor ± o deviație standard": "Group means ± one standard deviation",
+  "Erorile predicțiilor continue": "Continuous prediction errors",
+  "Unitățile rezultatului": "Outcome units",
+  "Abatere medie": "Mean bias",
+  "Discriminare și eroare probabilistică": "Discrimination and probabilistic error",
+  "Scară 0–1 (indicatori diferiți)": "Scale 0–1 (different metrics)",
+  "Scor Brier": "Brier score",
+  "Prevalență": "Prevalence",
+  "Probabilitate medie": "Mean probability",
+  "Expresie diferențială · q ajustat": "Differential expression · adjusted q",
+  "pIC50 experimental": "Experimental pIC50",
+  "Diferență medie log2 (caz − control)": "Mean log2 difference (case − control)",
+  "Indicele compusului (ordinea importului)": "Compound index (import order)",
+  "Începeți cu Diferențe perechi (descriptiv).": "Start with paired differences (descriptive).",
+  "Începeți cu Statistica descriptivă.": "Start with descriptive statistics.",
+  "Începeți cu Statistica descriptivă. Pentru comparații între grupuri, planificați post-hoc adecvat.": "Start with descriptive statistics. For between-group comparisons, plan appropriate post-hoc tests.",
+  "{n} rânduri cu valori numerice invalide. Corectați datele înainte de analiză.": "{n} rows contain invalid numerical values. Correct the data before analysis.",
+  "Observații independente și categorii mutual exclusive. Statistica Pearson și V Cramér sunt raportate; valoarea p nu este încă implementată. Verificați frecvențele așteptate.": "Independent observations and mutually exclusive categories. Pearson's statistic and Cramér's V are reported; the p-value is not yet implemented. Check the expected frequencies.",
+  "Test t Welch – grupuri independente": "Welch's t-test – independent groups",
+  "Testul de asociere categorială": "Categorical association test",
+  "Statistica χ² Pearson": "Pearson χ² statistic",
+  "V Cramér": "Cramér's V",
+  "Frecvența așteptată minimă": "Minimum expected frequency",
+  "Celule cu frecvență așteptată sub 5 (%)": "Cells with expected frequency below 5 (%)",
+  "Celule": "Cells",
+  "Rând": "Row",
+  "Coloană": "Column",
+  "Frecvență observată": "Observed frequency",
+  "Frecvență așteptată": "Expected frequency",
+  "Procent pe rând": "Row percentage",
+  "Procent pe coloană": "Column percentage",
+  "χ² Pearson = {chi}, grade de libertate = {df}, V Cramér = {v}. Frecvența așteptată minimă = {min}; {pct}% dintre celule au frecvență așteptată sub 5. Nu se calculează valoarea p; rezultatele descriu asocierea, nu cauzalitatea.": "Pearson χ² = {chi}, degrees of freedom = {df}, Cramér's V = {v}. Minimum expected frequency = {min}; {pct}% of cells have an expected frequency below 5. No p-value is calculated; the results describe association, not causation.",
+  "PASS Online — import declarat de utilizator": "PASS Online — user-declared import",
+  "Diferența medie": "Mean difference",
+  "Deviația standard a diferențelor": "Standard deviation of differences",
+  "Diferențe perechi": "Paired differences",
+  "Cohen dz": "Cohen dz",
+  "Intercept": "Intercept",
+  "pIC50": "pIC50"
+});
 const local=(s,l)=>l==='ro'?s:(l==='en'&&exportEnglish[s]!==undefined?exportEnglish[s]:(globalThis.NaliaLocale?.lookup(s,l)??s));
 const localFormat=(s,values,l)=>String(local(s,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
 function localizedAssumptions(report,l='ro'){const text=assumptions[report.method]||report.assumptions;return typeof text==='string'?local(text,l):text;}
 function localizedLabel(k,method,l='ro'){const source=label(k,method),full=local(source,l);return full!==source?full:source.split(" / ").map(s=>local(s,l)).join(" / ")}
 function localizedInterpretation(report,l='ro'){
- if(l==='ro'||!globalThis.NaliaLocale)return interpretation(report);
+ if(l==='ro'||(l!=='en'&&!globalThis.NaliaLocale))return interpretation(report);
  const m=report.metrics||{}, f=v=>typeof v==='number'&&Number.isFinite(v)?(v!==0&&Math.abs(v)<.0001?v.toExponential(4):v.toLocaleString(l,{maximumSignificantDigits:7,useGrouping:false})):v==null?local('neestimabil',l):String(v);
  const fmt=(s,v={})=>localFormat(s,v,l);
  const sig=p=>local(!valid(p)?'Semnificația nu este estimabilă.':p<.05?'La pragul nominal α = 0,05, rezultatul este semnificativ statistic.':'La pragul nominal α = 0,05, rezultatul nu este semnificativ statistic; aceasta nu demonstrează echivalența.',l);
  const ci=()=>fmt('IC95% [{lo}; {hi}], p = {p}. {sig}',{lo:f(m.ci95_lower),hi:f(m.ci95_upper),p:f(m.p_two_sided),sig:sig(m.p_two_sided)});
  let s='';
  switch(report.method){
+ case 'categorical':s=fmt("χ² Pearson = {chi}, grade de libertate = {df}, V Cramér = {v}. Frecvența așteptată minimă = {min}; {pct}% dintre celule au frecvență așteptată sub 5. Nu se calculează valoarea p; rezultatele descriu asocierea, nu cauzalitatea.",{chi:f(m.chi_square),df:f(m.df),v:f(m.cramer_v),min:f(m.minimum_expected),pct:f(m.percent_expected_below_5)});break;
  case 'variance_ratio':if(l!=='en')return interpretation(report);s=fmt('Raportul varianțelor F = {f}, p bilaterală = {p}. {sig} Test sensibil la non-normalitate.',{f:f(m.f),p:f(m.p_two_sided),sig:sig(m.p_two_sided)});break;
  case 'paired_effect':if(l!=='en')return interpretation(report);s=fmt('Cohen dz = {dz}. Semnul indică direcția schimbării după minus înainte; magnitudinea se interpretează contextual.',{dz:f(m.cohen_dz)});break;
  case 'describe':s=fmt('Pentru {column}, n = {n}, media = {mean}, DS = {sd}, mediana = {median}, Q1–Q3 [{q1}; {q3}].',{column:report.columns[0],n:m.n,mean:f(m.mean),sd:f(m.sd),median:f(m.median),q1:f(m.q1),q3:f(m.q3)});break;
