@@ -10,7 +10,7 @@ cp index.html "$out/"
 cp nalia-neuroarchitecture.css nalia-neuroarchitecture.mjs nalia-neuro-core.mjs "$out/"
 for file in molecular-lab.html nalia-*.html nalia-*.js gri-*.html gri-statistics.js crs*.html public-educational-pilot-staging.html research-readiness.html research-stimuli.html; do
   [ -f "$file" ] || continue
-  case "$file" in nalia-educational-entry.html|nalia-*-demo.html|nalia-prof-client-demo.js|nalia-expert-precollection.html|crs-expert-review.html|gri-expert-review.html) continue;; esac
+  case "$file" in nalia-*-demo.html|nalia-prof-client-demo.js|nalia-expert-precollection.html|public-educational-pilot-staging.html|nalia-educational-entry.html|crs.html|crs-expert-review.html|crs-analysis.html|crs-governance.html|gri-pilot.html|gri-expert-review.html|gri-pilot-analysis.html|gri-centralizer.html|gri-sample-size.html|research-readiness.html|research-stimuli.html) continue;; esac
   cp "$file" "$out/"
 done
 # Curated static research instruments only. The dedicated directory contains
@@ -19,9 +19,16 @@ mkdir -p "$out/nalia-questionnaires-public"
 cp nalia-questionnaires-public/*.html "$out/nalia-questionnaires-public/"
 cp -R nalia-questionnaires-public/assets "$out/nalia-questionnaires-public/"
 test -s "$out/nalia-questionnaires-public.html"
+test -s "$out/nalia-questionnaires-public-en.html"
+test -s "$out/nalia-questionnaires-en.html"
+# Retired demos must not be copied by any public build step.
+for demo in nalia-amg-demo.html nalia-amf-demo.html nalia-aml-demo.html nalia-bfkt-demo.html nalia-prof-admin-demo.html nalia-prof-expert-demo.html nalia-prof-client-demo.js nalia-expert-precollection.html public-educational-pilot-staging.html nalia-educational-entry.html crs.html crs-expert-review.html crs-analysis.html crs-governance.html gri-pilot.html gri-expert-review.html gri-pilot-analysis.html gri-centralizer.html gri-sample-size.html research-readiness.html research-stimuli.html; do
+  test ! -e "$out/$demo"
+done
 for d in AMG AMF AML BFKT; do
   test -s "$out/nalia-questionnaires-public/$d.html"
   test -s "$out/nalia-questionnaires-public/$d-specialist.html"
+  test -s "$out/nalia-questionnaires-public/$d-specialist-en.html"
 done
 # Existing public interface assets; no new source material is imported.
 cp -R assets "$out/"

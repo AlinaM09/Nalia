@@ -1,4 +1,5 @@
-# Exclude synthetic professional questionnaire demos from the public GitHub Pages site.
+# Keep legacy/synthetic questionnaire demonstrations out of the public GitHub Pages site.
+# Retain source files and test fixtures in Git for reproducibility; do not exclude official instruments, translations, or the canonical calculator.
 exclude:
   - nalia-amg-demo.html
   - nalia-amf-demo.html
@@ -7,3 +8,17 @@ exclude:
   - nalia-prof-admin-demo.html
   - nalia-prof-expert-demo.html
   - nalia-prof-client-demo.js
+  - nalia-expert-precollection.html
+  - public-educational-pilot-staging.html
+  - nalia-educational-entry.html
+  - crs.html
+  - crs-expert-review.html
+  - crs-analysis.html
+  - crs-governance.html
+  - gri-pilot.html
+  - gri-expert-review.html
+  - gri-pilot-analysis.html
+  - gri-centralizer.html
+  - gri-sample-size.html
+  - research-readiness.html
+  - research-stimuli.html
