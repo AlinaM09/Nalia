@@ -264,23 +264,38 @@
     // Temporary neurulation video, independent of WebGL. Original renderer remains in Git history.
     const preview=document.createElement('section');
     preview.className='nalia-neuro-preview nalia-live-neuro nalia-video-neuro';
-    preview.innerHTML=' <div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata" src="assets/nalia-neurodegenerare-v1.mp4?v=20261228"></video></div>';
+    preview.innerHTML=' <div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata"></video></div>';
     workspace.append(preview);
     const video=preview.querySelector('video');
     const motionPref=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let userPaused=false, automaticPause=false;
+    let userPaused=false, automaticPause=false, switchingSource=false, sourceSwitchId=0, pendingPosition=0;
     const activePreview=()=>!preview.hidden&&!document.hidden&&document.body.classList.contains('rn-home');
     function updatePreview(){
       const romanian=document.documentElement.lang==='ro';
       preview.setAttribute('aria-label',romanian?'Animație educațională: Neurodegenerarea':'Educational animation: Neurodegeneration');
       video.setAttribute('aria-label',romanian?'Neurodegenerarea':'Neurodegeneration');
+      const source=romanian?'assets/nalia-neurodegenerare-v1.mp4?v=20261228':'assets/nalia-neurodegenerare-en-v1.mp4?v=20261228';
+      if(video.getAttribute('src')===source)return;
+      const position=switchingSource?pendingPosition:(Number.isFinite(video.currentTime)?video.currentTime:0);
+      pendingPosition=position;
+      const switchId=++sourceSwitchId;
+      switchingSource=true;
+      video.addEventListener('loadedmetadata',()=>{
+        if(switchId!==sourceSwitchId)return;
+        if(Number.isFinite(video.duration)&&position>0)video.currentTime=Math.min(position,Math.max(0,video.duration-0.1));
+        switchingSource=false;
+        syncPreview();
+      },{once:true});
+      video.src=source;
+      video.load();
     }
     function syncPreview(){
       updatePreview();
+      if(switchingSource)return;
       if(!activePreview()||motionPref.matches){if(!video.paused){automaticPause=true;video.pause()}return}
       if(!userPaused)video.play().catch(()=>{});
     }
-    video.addEventListener('pause',()=>{if(!automaticPause&&activePreview())userPaused=true;automaticPause=false});
+    video.addEventListener('pause',()=>{if(!switchingSource&&!automaticPause&&activePreview())userPaused=true;automaticPause=false});
     video.addEventListener('play',()=>{userPaused=false});
     motionPref.addEventListener?.('change',syncPreview);document.addEventListener('visibilitychange',syncPreview);
     function showPreview(){preview.hidden=false;syncPreview()}
