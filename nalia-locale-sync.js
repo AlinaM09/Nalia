@@ -256,6 +256,21 @@ for(const [source,english] of Object.entries({
   "Referințe / References:": "References:",
   "Acasă · NALIA EM": "Home · NALIA EM"
 }))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
+/* Clinical investigation atlas: references and composite attribution metadata. */
+for(const [source,english] of Object.entries({
+  "MedlinePlus — pregătirea pentru analize": "MedlinePlus — preparation for laboratory tests",
+  "WHO — Manual de andrologie, ediția 6": "WHO — laboratory manual for the examination and processing of human semen, 6th edition",
+  "German Society of Neurology — diagnostic și genetică (2024)": "German Society of Neurology — diagnosis and genetics (2024)",
+  "α-synuclein SAA — interpretare și limite (2025)": "α-synuclein SAA — interpretation and limitations (2025)",
+  "ASRM — reducerea riscului transmiterii virale în tratamentele de fertilitate (2023)": "ASRM — reducing the risk of viral transmission in fertility treatment (2023)",
+  "Nichols, Chen, Tomas și Palestro (2018)": "Nichols, Chen, Tomas and Palestro (2018)",
+  "Ajay Kumar Chaurasiya; versiune decupată de Doc James": "Ajay Kumar Chaurasiya; cropped version by Doc James",
+  "Jean-Martin Charcot, Lectures on the diseases of the nervous system (ediția 1879)": "Jean-Martin Charcot, Lectures on the diseases of the nervous system (1879 edition)",
+  "Peña-Bautista et al. (2023); figură realizată cu BioRender.com": "Peña-Bautista et al. (2023); figure created with BioRender.com",
+  "fișa sursei": "source record",
+  "licență declarată, drepturile individuale de confirmat": "declared licence; individual rights to be confirmed",
+  "Material realizat de Centers for Disease Control and Prevention (CDC). Disponibil gratuit la sursa oficială. Utilizarea acestui material în NALIA EM nu implică afilierea, aprobarea sau susținerea NALIA EM de către CDC, ATSDR, HHS ori Guvernul Statelor Unite. / Source: CDC. Available free of charge from CDC. Use does not imply endorsement of NALIA EM by CDC, ATSDR, HHS or the U.S. Government.": "Source: Centers for Disease Control and Prevention (CDC). Available free of charge from the official source. Use of this material in NALIA EM does not imply affiliation with, approval or endorsement of NALIA EM by CDC, ATSDR, HHS or the U.S. Government."
+}))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
 const lookup=(source,l=pref)=>{const key=String(source).trim();return (catalog[key]||catalog[key.replace(/\s+/g,' ')])?.[l]??source;};
 const format=(source,values={},l=pref)=>String(lookup(source,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
 const labels=['Limbă','Language','Langue','Sprache','Idioma','Dil','Язык','语言','言語'];
