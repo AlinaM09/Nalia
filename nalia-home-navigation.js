@@ -104,7 +104,7 @@
 })();
 
 /* Shared language runtime, same-origin and compatible with self-only script CSP. */
-(()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js',current.src).href;document.head.append(s)})();
+(()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js?v=20261228-en-coverage-3',current.src).href;document.head.append(s)})();
 
 /* Homepage workspace: five persistent categories and a contextual page directory.
    Deliberately guarded so standalone modules and research collection are untouched. */
@@ -717,7 +717,8 @@
       const term = reviewed[match[2]] || window.NaliaLocale?.lookup(match[2], 'en');
       if (term && term !== match[2]) return source.replace(key, () => match[1] + term);
     }
-    const value = reviewed[key] || window.NaliaLocale?.lookup(key,'en');
+    const normalized=key.replace(/\s+/g,' ');
+    const value = reviewed[key] || reviewed[normalized] || window.NaliaLocale?.lookup(key,'en');
     return value && value !== key ? source.replace(key, () => value) : source;
   }
   function apply() {

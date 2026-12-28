@@ -205,7 +205,58 @@ for(const [source,english] of Object.entries({
   "Observații independente, reziduuri normale și varianțe egale.": "Independent observations, normal residuals and equal variances.",
   "Observații independente, relație liniară, varianță constantă și reziduuri aproximativ normale pentru inferență.": "Independent observations, a linear relationship, constant variance and approximately normal residuals for inference."
 }))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
-const lookup=(source,l=pref)=>catalog[String(source).trim()]?.[l]??source;
+/* English atlas and statistical reporting coverage. */
+for(const [source,english] of Object.entries({
+  "Organizarea tubului seminifer": "Organisation of the seminiferous tubule",
+  "Identificarea spermatogoniilor": "Identification of spermatogonia",
+  "Aparatul Golgi": "Golgi apparatus",
+  "Structura spermatozoidului": "Structure of the spermatozoon",
+  "Morfologia la microscopul electronic": "Electron microscopic morphology",
+  "Canalul epididimar · 100×": "Epididymal duct · 100×",
+  "Atlasul fazei luteale": "Atlas of the luteal phase",
+  "ICSI la microscop": "ICSI under the microscope",
+  "Cinci zile de dezvoltare la microscop": "Five days of development under the microscope",
+  "De unde provin celulele analizate prin PGT?": "Where do the cells analysed by PGT originate?",
+  "Chen și colab. (2022), Frontiers in Reproductive Health, fig. 4": "Chen et al. (2022), Frontiers in Reproductive Health, Fig. 4",
+  "Yang și colab. (2022), Frontiers in Endocrinology, fig. 2": "Yang et al. (2022), Frontiers in Endocrinology, Fig. 2",
+  "Wu și colab. (2024), Frontiers in Genetics, fig. 4": "Wu et al. (2024), Frontiers in Genetics, Fig. 4",
+  "Wu și colab. (2024), Frontiers in Genetics, fig. 6": "Wu et al. (2024), Frontiers in Genetics, Fig. 6",
+  "Sciorio și colab. (2024), Frontiers in Cell and Developmental Biology, fig. 1": "Sciorio et al. (2024), Frontiers in Cell and Developmental Biology, Fig. 1",
+  "Rezultat numeric și două grupuri independente; test F bilateral, sensibil la abaterea de la normalitate.": "Numeric outcome and two independent groups; two-sided F-test, sensitive to departures from normality.",
+  "Perechi aliniate; diferența medie standardizată prin deviația standard a diferențelor.": "Aligned pairs; mean difference standardised by the standard deviation of the differences.",
+  "Test F pentru raportul varianțelor": "F-test for the ratio of variances",
+  "Compară dispersia a două populații.": "Compares the dispersion of two populations.",
+  "A: rezultat numeric; B: două grupuri.": "A: numeric outcome; B: two groups.",
+  "Grupuri independente, distribuții normale, varianțe pozitive.": "Independent groups, normal distributions, positive variances.",
+  "Raport F, grade de libertate și p bilaterală.": "F ratio, degrees of freedom and two-sided p-value.",
+  "Sensibil la non-normalitate; nu demonstrează egalitatea varianțelor.": "Sensitive to non-normality; does not establish equality of variances.",
+  "Compararea variabilității a două metode de măsurare.": "Comparison of the variability of two measurement methods.",
+  "Măsoară magnitudinea standardizată a schimbării în perechi.": "Measures the standardised magnitude of change within pairs.",
+  "A: înainte; B: după.": "A: before; B: after.",
+  "Perechi aliniate și independente; deviația standard a diferențelor pozitivă.": "Aligned, independent pairs; positive standard deviation of differences.",
+  "Diferența medie, deviația standard a diferențelor și dz.": "Mean difference, standard deviation of differences and dz.",
+  "Estimare descriptivă fără interval de încredere; nu demonstrează cauzalitate.": "Descriptive estimate without a confidence interval; does not establish causality.",
+  "Schimbarea scorului după instruire.": "Change in score following instruction.",
+  "Fundamentare metodologică:": "Methodological rationale:",
+  "Fără rezultate.": "No results.",
+  "Varianța grupului 1": "Variance of group 1",
+  "Varianța grupului 2": "Variance of group 2",
+  "Expresie genică log2 – Welch și BH": "Log2 gene expression – Welch and BH",
+  "Conversie experimentală IC50": "Experimental IC50 conversion",
+  "Compuși": "Compounds",
+  "Observații totale": "Total observations",
+  "Excluse pentru valori lipsă": "Excluded due to missing values",
+  "01 · Metodologie și trasabilitate": "01 · Methodology and traceability",
+  "03 · Interpretare statistică": "03 · Statistical interpretation",
+  "04 · Reprezentare grafică": "04 · Graphical representation",
+  "Înregistrare tehnică originală": "Original technical record",
+  "Raport de cercetare exploratorie. Verificarea ipotezelor și interpretarea în contextul protocolului revin cercetătorului.": "Exploratory research report. The researcher is responsible for checking assumptions and interpreting findings in the context of the protocol.",
+  "Raportul varianțelor F = {f}, p bilaterală = {p}. {sig} Test sensibil la non-normalitate.": "Variance ratio F = {f}, two-sided p = {p}. {sig} The test is sensitive to non-normality.",
+  "Cohen dz = {dz}. Semnul indică direcția schimbării după minus înainte; magnitudinea se interpretează contextual.": "Cohen dz = {dz}. The sign indicates the direction of change (after minus before); magnitude should be interpreted in context.",
+  "Referințe / References:": "References:",
+  "Acasă · NALIA EM": "Home · NALIA EM"
+}))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
+const lookup=(source,l=pref)=>{const key=String(source).trim();return (catalog[key]||catalog[key.replace(/\s+/g,' ')])?.[l]??source;};
 const format=(source,values={},l=pref)=>String(lookup(source,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
 const labels=['Limbă','Language','Langue','Sprache','Idioma','Dil','Язык','语言','言語'];
 const nodes=new WeakMap(),attrs=new WeakMap(),initialTextNodes=new WeakSet();
@@ -254,6 +305,7 @@ function broadcast(){
 function setLocale(l,{persist=true,applyMain=true}={}){
  if(!valid(l))return false;
  pref=l;document.documentElement.dataset.naliaLocale=l;
+ if(!main&&!protectedPage)document.documentElement.lang=l;
  if(persist)try{localStorage.setItem(key,l)}catch{}
  if(main&&applyMain&&document.documentElement.lang!==l)document.querySelector('#rnLanguages [data-locale="'+l+'"]')?.click();
  if(selector){selector.value=l;selector.setAttribute('aria-label',labels[codes.indexOf(l)]);selector.parentElement.querySelector('span').textContent=labels[codes.indexOf(l)];}

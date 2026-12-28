@@ -13,7 +13,7 @@ const definitions = [
 ];
 const t=(ro,en)=>lang==='en'?en:ro;
 let savedLang;
-try {savedLang=localStorage.getItem('nalia-neuroarchitecture-language');} catch{}
+try {savedLang=localStorage.getItem('nalia.locale.v1')||localStorage.getItem('nalia-neuroarchitecture-language');} catch{}
 let lang=new URLSearchParams(location.search).get('lang')||savedLang||'ro';
 if(!['ro','en'].includes(lang))lang='ro';
 const $=s=>document.querySelector(s), content=$('#module-content'), nav=$('#module-nav'), session=new Map(), selections=new Map();
@@ -22,7 +22,7 @@ const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=
 const format=x=>x==null?'—':typeof x==='number'?new Intl.NumberFormat(lang,{maximumSignificantDigits:6}).format(x):x;
 const append=(parent,...children)=>(parent.append(...children),parent);
 const btn=(label,action,style='secondary')=>{const b=el('button','btn '+style,label);b.type='button';b.addEventListener('click',action);return b;};
-const link=(label,href,style='primary')=>{const a=el('a','btn '+style,label);a.href=href;return a;};
+const link=(label,href,style='primary')=>{const a=el('a','btn '+style,label);const url=new URL(href,location.href);if(url.origin===location.origin)url.searchParams.set('lang',lang);a.href=url.href;return a;};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
 function panel(title,body){const p=el('div','panel');append(p,el('h3','',title),el('p','',body));return p;}
 const errors={
@@ -434,7 +434,7 @@ $('#visual-close').addEventListener('click',()=>$('#visual-dialog').close());
 $('#visual-dialog').addEventListener('click',e=>{if(e.target===$('#visual-dialog'))$('#visual-dialog').close();});
 
 function render(){
- document.documentElement.lang=lang;document.title='NALIA EM | '+t('Neuroarhitectură integrativă','Integrative Neuroarchitecture');
+ document.documentElement.lang=lang;document.documentElement.dataset.naliaLocale=lang;try{localStorage.setItem('nalia.locale.v1',lang)}catch{};document.querySelectorAll('header a[href]').forEach(a=>{const url=new URL(a.href,location.href);if(url.origin===location.origin){url.searchParams.set('lang',lang);a.href=url.href}});document.querySelector('header nav').setAttribute('aria-label',t('Navigare','Navigation'));nav.setAttribute('aria-label',t('Module','Modules'));document.title='NALIA EM | '+t('Neuroarhitectură integrativă','Integrative Neuroarchitecture');
  document.querySelectorAll('[data-ro][data-en]').forEach(x=>x.textContent=x.dataset[lang]);
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  nav.replaceChildren();for(const d of definitions){const a=el('a');a.href='#'+d[0];if(d[0]===selected)a.setAttribute('aria-current','page');append(a,el('span','',d[1]),el('span','','›'));nav.append(a);}
@@ -448,5 +448,5 @@ content.addEventListener('click',followModule);
 const syncRoute=()=>route(definitions.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'neurodynamics');
 window.addEventListener('hashchange',syncRoute);
 window.addEventListener('popstate',syncRoute);
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('nalia-neuroarchitecture-language',lang);}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('nalia-neuroarchitecture-language',lang);localStorage.setItem('nalia.locale.v1',lang);}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}));
 render();
