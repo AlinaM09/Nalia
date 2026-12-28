@@ -271,6 +271,18 @@ for(const [source,english] of Object.entries({
   "licență declarată, drepturile individuale de confirmat": "declared licence; individual rights to be confirmed",
   "Material realizat de Centers for Disease Control and Prevention (CDC). Disponibil gratuit la sursa oficială. Utilizarea acestui material în NALIA EM nu implică afilierea, aprobarea sau susținerea NALIA EM de către CDC, ATSDR, HHS ori Guvernul Statelor Unite. / Source: CDC. Available free of charge from CDC. Use does not imply endorsement of NALIA EM by CDC, ATSDR, HHS or the U.S. Government.": "Source: Centers for Disease Control and Prevention (CDC). Available free of charge from the official source. Use of this material in NALIA EM does not imply affiliation with, approval or endorsement of NALIA EM by CDC, ATSDR, HHS or the U.S. Government."
 }))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
+/* Residual labels verified on live English pages. */
+for(const [source,english] of Object.entries({
+  "Ipoteză de cercetare SNCA: două contexte de concepție, reprogramare epigenetică embrionară, metilare CpG și asocieri de investigat cu expresia și relevanța neuronală.": "SNCA research hypothesis: two conception contexts, embryonic epigenetic reprogramming, CpG methylation and associations with gene expression and neuronal relevance to be investigated.",
+  "Imagine redimensionată pentru afișare": "Image resized for display",
+  "· Imagine redimensionată pentru afișare": "· Image resized for display",
+  "← Laboratorul de cercetare": "← Research laboratory",
+  "Cohen dz – efect standardizat pereche": "Cohen dz – standardised paired effect size",
+  "Asistent de metodologie statistică": "Statistical methodology advisor",
+  "Language / Limbă": "Language",
+  "Question / Întrebare": "Question",
+  "Integritate și conformitate / Integrity and compliance": "Integrity and compliance"
+}))catalog[source]={...catalog[source],ro:catalog[source]?.ro||source,en:english};
 const lookup=(source,l=pref)=>{const key=String(source).trim();return (catalog[key]||catalog[key.replace(/\s+/g,' ')])?.[l]??source;};
 const format=(source,values={},l=pref)=>String(lookup(source,l)).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(values,k)?String(values[k]):m);
 const labels=['Limbă','Language','Langue','Sprache','Idioma','Dil','Язык','语言','言語'];

@@ -105,6 +105,7 @@ function mount(getContext){
  const sources=add("p",root);const small=add("small",sources,"Fundamentare metodologică: ");for(const [url,t] of [["https://stats.oarc.ucla.edu/other/mult-pkg/whatstat/","UCLA – alegerea testului"],["https://www.bmj.com/content/385/bmj-2023-078378","TRIPOD+AI"]]){const a=add("a",small,t);a.href=url;a.target="_blank";a.rel="noopener noreferrer";small.append(" · ")}
  let current=null;
  refresh=()=>{
+  root.setAttribute("aria-label",T("Asistent de metodologie statistică"));
   const v=Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value]));const g=v.goal;
   wrappers.units.hidden=!g||g==="describe";wrappers.design.hidden=g!=="compare";wrappers.compareTarget.hidden=g!=="compare";wrappers.predictor.hidden=!["association","fit"].includes(g);wrappers.assumptions.hidden=!(g==="fit"||g==="compare"&&v.compareTarget==="means"&&v.type==="numeric");wrappers.predictions.hidden=g!=="evaluate";
   current=advise(v);recTitle.textContent=current.method?F("Metodă candidată: {method}",{method:T(methods[current.method].title)}):T("Orientare metodologică");recText.textContent=T(current.message);recExtra.textContent=T(current.next||"");apply.disabled=!current.method;

@@ -95,7 +95,8 @@
       const legal = document.createElement('a');
       legal.href = new URL('nalia-legal-transparency.html', destination).href;
       legal.style.color = 'inherit';
-      legal.textContent = 'Integritate și conformitate / Integrity and compliance';
+      const localizeLegal=()=>{const l=window.NaliaLocale?.getPreference()||document.documentElement.lang;legal.textContent=l==='en'?'Integrity and compliance':l==='ro'?'Integritate și conformitate':window.NaliaLocale?.lookup('Integritate și conformitate',l)||'Integritate și conformitate / Integrity and compliance';};
+      window.addEventListener('nalia:localechange',localizeLegal);localizeLegal();
       footer.append(legal);
       document.body.append(footer);
     }
@@ -104,7 +105,7 @@
 })();
 
 /* Shared language runtime, same-origin and compatible with self-only script CSP. */
-(()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js?v=20261228-en-atlas-4',current.src).href;document.head.append(s)})();
+(()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js?v=20261228-en-detail-5',current.src).href;document.head.append(s)})();
 
 /* Homepage workspace: five persistent categories and a contextual page directory.
    Deliberately guarded so standalone modules and research collection are untouched. */

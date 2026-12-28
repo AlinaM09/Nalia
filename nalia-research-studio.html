@@ -62,4 +62,4 @@ h1{background-image:linear-gradient(180deg,#9b731c 0%,#d1ac4b 35%,#b78b27 59%,#9
 (()=>{const links=[...document.querySelectorAll('a[data-en-href]')];for(const link of links)link.dataset.roHref=link.getAttribute('href');
 function sync(){const en=(window.NaliaLocale?.getPreference()||document.documentElement.dataset.naliaLocale)==='en';for(const link of links)link.setAttribute('href',en?link.dataset.enHref:link.dataset.roHref);document.title=en?'Research laboratory':'Laboratorul de cercetare';}
 window.addEventListener('nalia:localechange',sync);sync();})();
-</script><script src="nalia-home-navigation.js?v=20261228-en-coverage-3" defer></script></body></html>
+</script><script src="nalia-home-navigation.js?v=20261228-en-detail-5" defer></script></body></html>
