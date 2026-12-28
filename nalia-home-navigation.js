@@ -220,7 +220,7 @@
       #nalia-home-cover .nalia-neuro-fail[hidden]{display:none}
       @media(max-width:600px){#nalia-home-cover .nalia-live-neuro .nalia-neuro-stage{height:365px}#nalia-home-cover .nalia-neuro-overlay{padding:14px 14px 8px}#nalia-home-cover .nalia-neuro-tags{bottom:12px;left:6px;right:6px;gap:4px}#nalia-home-cover .nalia-neuro-tags span{font-size:10px;padding:4px 7px}}
       #nalia-home-cover .nalia-neuro-video-stage{width:100%;background:transparent}
-      #nalia-home-cover .nalia-neuro-video{display:block;width:100%;height:auto;aspect-ratio:1280/574;object-fit:contain}
+      #nalia-home-cover .nalia-neuro-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
       @keyframes nalia-neuro-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
       @media(max-width:600px){#nalia-home-cover .nalia-neuro-preview,#nalia-category-panel{grid-column:1;grid-row:2}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-stage{height:clamp(190px,53vw,285px)}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-caption{padding:12px 14px;gap:6px 12px}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-control{gap:7px}}
       @media(prefers-reduced-motion:reduce){#nalia-home-cover .nalia-neuro-preview,#nalia-home-cover .nalia-neuro-preview figure,#nalia-home-cover .nalia-neuro-preview figure img{animation:none!important;transition:none!important;transform:none!important}}
@@ -264,7 +264,7 @@
     // Temporary neurulation video, independent of WebGL. Original renderer remains in Git history.
     const preview=document.createElement('section');
     preview.className='nalia-neuro-preview nalia-live-neuro nalia-video-neuro';
-    preview.innerHTML=' <div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata" src="assets/embriologie-ro/neurulatie-20261220-clean.mp4"></video></div>';
+    preview.innerHTML=' <div class="nalia-neuro-video-stage"><video class="nalia-neuro-video" controls muted loop playsinline preload="metadata" src="assets/nalia-neurodegenerare-v1.mp4?v=20261228"></video></div>';
     workspace.append(preview);
     const video=preview.querySelector('video');
     const motionPref=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -272,8 +272,8 @@
     const activePreview=()=>!preview.hidden&&!document.hidden&&document.body.classList.contains('rn-home');
     function updatePreview(){
       const romanian=document.documentElement.lang==='ro';
-      preview.setAttribute('aria-label',romanian?'Animație educațională: Neurulația':'Educational animation: Neurulation');
-      video.setAttribute('aria-label',romanian?'Neurulația':'Neurulation');
+      preview.setAttribute('aria-label',romanian?'Animație educațională: Neurodegenerarea':'Educational animation: Neurodegeneration');
+      video.setAttribute('aria-label',romanian?'Neurodegenerarea':'Neurodegeneration');
     }
     function syncPreview(){
       updatePreview();
