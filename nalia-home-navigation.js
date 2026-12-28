@@ -175,7 +175,7 @@
       body.rn-home #nalia-home-cover .nalia-quick{display:none!important}
       body.rn-home #nalia-home-cover .nalia-home-composition{justify-content:flex-start;padding-top:clamp(22px,3.8vh,44px);padding-bottom:40px}
       body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(43vw,500px);margin-bottom:10px;mix-blend-mode:darken!important}
-      body.rn-home #nalia-home-cover .nalia-home-title{width:min(740px,94%);max-width:740px;font-size:clamp(15px,1.24vw,18px);line-height:1.48;text-wrap:pretty}
+      body.rn-home #nalia-home-cover .nalia-home-title{width:min(760px,94%);max-width:760px;font-family:"Times New Roman",Times,serif!important;font-size:clamp(16px,1.2vw,18px)!important;font-weight:400!important;color:#84652f!important;line-height:1.55;text-wrap:pretty;text-shadow:none}
       #nalia-home-cover .nalia-workspace{display:grid;grid-template-columns:minmax(245px,300px) minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,42px);width:min(94%,1220px);margin:clamp(24px,4vh,42px) auto 0;text-align:left}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;max-width:none;margin:0;padding:0}
       body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{display:grid;grid-template-columns:88px minmax(0,1fr) 22px;gap:12px;align-items:center;justify-items:start;min-height:84px;padding:10px 12px;border-radius:12px;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;text-align:left}
@@ -245,8 +245,8 @@
     root.querySelector('.nalia-quick')?.remove();
     const introduction = root.querySelector('.nalia-home-title');
     if (introduction) {
-      introduction.dataset.ro = 'Platformă biomedicală integrativă, proiectată în scopul aprofundării cercetării interdisciplinare la confluența neuroștiințelor, medicinei reproductive, geneticii, bioinformaticii și farmacologiei computaționale. Arhitectura sa funcțională reunește instrumente de explorare neurobiologică și moleculară, atlase biomedicale, laboratoare virtuale, modelare biologică și probabilistică, analize biostatistice, genomice și transcriptomice, predicție farmacologică și metodologii de investigare, vizualizare și interpretare multidimensională a datelor științifice.';
-      introduction.dataset.en = 'An integrative biomedical platform designed to advance interdisciplinary research at the confluence of neuroscience, reproductive medicine, genetics, bioinformatics, and computational pharmacology. Its functional architecture encompasses tools for neurobiological and molecular exploration, biomedical atlases, virtual laboratories, biological and probabilistic modelling, biostatistical, genomic, and transcriptomic analyses, predictive pharmacology, and methodologies for the multidimensional investigation, visualisation, and interpretation of scientific data.';
+      introduction.dataset.ro = 'Platformă biomedicală integrativă, concepută la confluența neuroștiințelor, neurogeneticii, embriologiei și medicinei reproductive. Infrastructura sa computațională facilitează investigarea mecanismelor neurobiologice și moleculare, explorarea tehnologiilor de reproducere umană asistată, modelarea sistemelor biologice și estimarea probabilistică a susceptibilității genetice și a transmiterii ereditare, prin integrarea analizelor biostatistice, genomice și transcriptomice, a metodelor bioinformatice și a instrumentelor de predicție farmacologică.';
+      introduction.dataset.en = 'An integrative biomedical platform conceived at the confluence of neuroscience, neurogenetics, embryology, and reproductive medicine. Its computational infrastructure facilitates the investigation of neurobiological and molecular mechanisms, the exploration of assisted reproductive technologies, the modelling of biological systems, and the probabilistic assessment of genetic susceptibility and hereditary transmission through the integration of biostatistical, genomic, and transcriptomic analyses, bioinformatics methods, and pharmacological prediction tools.';
       introduction.textContent = document.documentElement.lang === 'ro' ? introduction.dataset.ro : introduction.dataset.en;
     }
     const workspace = document.createElement('div');
@@ -296,6 +296,7 @@
     let active = null, timer = null;
     buttons.forEach(b => {b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false')});
     function render() {
+      if (introduction) introduction.textContent = local(introduction.dataset.ro,introduction.dataset.en);
       neuroButton.querySelector('.nalia-card-label').textContent=local('Neuroarhitectură integrativă','Integrative Neuroarchitecture');
       cards.setAttribute('aria-label',local('Categorii NALIA EM','NALIA EM categories'));
       close.setAttribute('aria-label',local('Închide panoul','Close panel'));
