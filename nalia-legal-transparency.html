@@ -53,7 +53,7 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 </head>
 <body>
 <main>
-<nav aria-label="Navigare"><a href="index.html">← NALIA EM — Acasă</a> <label style="float:right"> <select id="integrity-language" aria-label="Language / Limbă"><option value="ro">Română</option><option value="en">English</option></select></label></nav>
+<nav aria-label="Navigare"><a id="integrity-home" href="index.html?lang=ro">← NALIA EM — Acasă</a> <label style="float:right"> <select id="integrity-language" aria-label="Language / Limbă"><option value="ro">Română</option><option value="en">English</option></select></label></nav>
 <article class="card" aria-labelledby="page-title">
 <h1 id="page-title">Integritate și conformitate</h1>
 <p>NALIA EM promovează integritatea academică, responsabilitatea științifică și transparența în dezvoltarea resurselor educaționale și de cercetare.</p>
@@ -69,7 +69,7 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 <p>Documentația justificativă și evidențele interne de audit pot fi consultate la cerere, în urma evaluării individuale a solicitării și aprobării accesului de către titularul platformei NALIA EM.</p>
 <h3>Declarații individuale privind utilizarea inteligenței artificiale</h3>
 <p>Registrul confidențial al declarațiilor retrospective ale specialiștilor este rezervat titularului autentificat. Orice consultare de către terți necesită aprobarea individuală a titularului.</p>
-<p><a class="request" href="https://nalia-centralizator-privat-jpfd.onrender.com/integrity-compliance">Acces titular — Registrul declarațiilor AI</a></p>
+<p><a id="integrity-registry" class="request" href="https://nalia-centralizator-privat-jpfd.onrender.com/integrity-compliance">Acces titular — Registrul declarațiilor AI</a></p>
 <details class="request-panel" id="request-panel">
 <summary>✉ Solicită acces la documentație</summary>
 <form id="integrity-request">
@@ -92,7 +92,7 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 <details class="public-details">
 <summary>Informații publice suplimentare și referințe</summary>
 <p>Modulele demonstrative nu sunt destinate introducerii de date medicale, genetice sau de identificare ale persoanelor reale. Pentru întrebări privind prelucrarea datelor, exercitarea drepturilor, retragerea din cercetare sau proveniența resurselor: <a href="mailto:dumalina21@gmail.com">dumalina21@gmail.com</a>. Datele comunicate prin corespondență sunt utilizate pentru soluționarea solicitărilor; vă rugăm să nu includeți informații personale sau medicale inutile.</p>
-<p><a href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX%3A32016R0679" target="_blank" rel="noopener noreferrer">GDPR</a> · <a href="https://www.dataprotection.ro/" target="_blank" rel="noopener noreferrer">ANSPDCP</a></p>
+<p><a id="integrity-gdpr" href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX%3A32016R0679" target="_blank" rel="noopener noreferrer">GDPR</a> · <a href="https://www.dataprotection.ro/" target="_blank" rel="noopener noreferrer">ANSPDCP</a></p>
 <p>Condițiile de reutilizare sunt cele stabilite pentru fiecare resursă în parte.</p>
 <ul>
 <li><a href="docs/NALIA-rights-reconciliation-2026-12-13.csv">Registrul de proveniență și atribuiri</a></li>
@@ -152,7 +152,7 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
     try{localStorage.setItem('nalia.locale.v1',value)}catch{}
     const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){
-      const n=walker.currentNode;if(n.parentElement?.closest('style,script,#integrity-language,textarea'))continue;
+      const n=walker.currentNode;if(n.parentElement?.closest('style,script,#integrity-language,textarea,#request-status'))continue;
       if(!original.has(n))original.set(n,n.nodeValue);
       const raw=original.get(n),key=raw.trim(),next=raw.replace(key,()=>T(key));
       if(n.nodeValue!==next)n.nodeValue=next;
@@ -167,6 +167,10 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
         element.setAttribute(name,T(saved[name]));
       }
     }
+    const locale=isEnglish?'en':'ro';
+    document.getElementById('integrity-home').href='index.html?lang='+locale;
+    document.getElementById('integrity-registry').href='https://nalia-centralizator-privat-jpfd.onrender.com/integrity-compliance?lang='+locale;
+    document.getElementById('integrity-gdpr').href='https://eur-lex.europa.eu/legal-content/'+locale.toUpperCase()+'/TXT/?uri=CELEX%3A32016R0679';
     document.getElementById('request-status').textContent='';
     for(const field of document.querySelectorAll('#integrity-request input,#integrity-request textarea'))field.setCustomValidity('');
   }
