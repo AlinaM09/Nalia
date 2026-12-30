@@ -105,7 +105,7 @@
 })();
 
 /* Shared language runtime, same-origin and compatible with self-only script CSP. */
-(()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js?v=20261228-en-reports-6',current.src).href;document.head.append(s)})();
+(()=>{const current=document.currentScript;if(!current||window.NaliaLocale)return;const s=document.createElement('script');s.src=new URL('nalia-locale-sync.js?v=20261230-en-audit-1',current.src).href;document.head.append(s)})();
 
 /* Homepage workspace: five persistent categories and a contextual page directory.
    Deliberately guarded so standalone modules and research collection are untouched. */
