@@ -1581,6 +1581,35 @@ Object.assign(ndLocale,{
   }
 });
 Object.assign(ndLocale,{"First 28 days and transition to infancy":{"fr":"28 premiers jours et transition vers la petite enfance","de":"Erste 28 Lebenstage und Übergang ins Säuglingsalter","es":"Primeros 28 días y transición a la lactancia","tr":"İlk 28 gün ve süt çocukluğu dönemine geçiş","ru":"Первые 28 дней и переход к младенческому возрасту","zh":"出生后最初28天及向婴儿期的过渡","ja":"生後28日間と乳児期への移行"}});
+Object.assign(ndLocale,{
+  "NEUROSCIENCE ATLAS": {
+    "fr": "ATLAS DE NEUROSCIENCES",
+    "de": "NEUROWISSENSCHAFTLICHER ATLAS",
+    "es": "ATLAS DE NEUROCIENCIAS",
+    "tr": "SİNİRBİLİM ATLASI",
+    "ru": "НЕЙРОНАУЧНЫЙ АТЛАС",
+    "zh": "神经科学图谱",
+    "ja": "神経科学アトラス"
+  },
+  "Prenatal timing uses postfertilization age (approximately two weeks less than obstetric gestational age). Processes overlap. Figures that use gestational age are marked with the abbreviation GW.": {
+    "fr": "La chronologie prénatale utilise l’âge post-fécondation (environ deux semaines de moins que l’âge gestationnel obstétrical). Les processus se chevauchent. Les figures utilisant l’âge gestationnel portent l’abréviation GW.",
+    "de": "Die pränatale Chronologie verwendet das Alter seit der Befruchtung (etwa zwei Wochen weniger als das geburtshilfliche Gestationsalter). Die Prozesse überlappen sich. Abbildungen mit Gestationsalter sind mit GW gekennzeichnet.",
+    "es": "La cronología prenatal utiliza la edad posfecundación (aproximadamente dos semanas menos que la edad gestacional obstétrica). Los procesos se solapan. Las figuras que utilizan la edad gestacional llevan la abreviatura GW.",
+    "tr": "Doğum öncesi zamanlama döllenme sonrası yaşı kullanır (obstetrik gebelik yaşından yaklaşık iki hafta daha az). Süreçler örtüşür. Gebelik yaşını kullanan şekiller GW kısaltmasıyla işaretlenmiştir.",
+    "ru": "Пренатальная хронология использует возраст после оплодотворения (примерно на две недели меньше акушерского гестационного возраста). Процессы перекрываются. На рисунках с гестационным возрастом указано сокращение GW.",
+    "zh": "产前时间采用受精后年龄（比产科孕龄约少两周）。各过程相互重叠。使用孕龄的图示以缩写 GW 标注。",
+    "ja": "出生前の時期は受精後齢（産科的妊娠週数より約2週間短い）で示す。各過程は重なり合う。妊娠週数を用いる図には略号GWを付す。"
+  },
+  "Lifespan perspective: maturation and aging do not constitute an obligatory progression to Parkinson disease. Prenatal vulnerability and later risk are research topics distinct from demonstrated causality.": {
+    "fr": "Perspective sur la vie entière : la maturation et le vieillissement ne conduisent pas nécessairement à la maladie de Parkinson. La vulnérabilité prénatale et le risque ultérieur sont des sujets de recherche distincts d’une causalité démontrée.",
+    "de": "Lebenslaufperspektive: Reifung und Alterung führen nicht zwangsläufig zur Parkinson-Krankheit. Pränatale Vulnerabilität und späteres Risiko sind Forschungsfragen und von nachgewiesener Kausalität zu unterscheiden.",
+    "es": "Perspectiva del ciclo vital: la maduración y el envejecimiento no constituyen una progresión obligatoria hacia la enfermedad de Parkinson. La vulnerabilidad prenatal y el riesgo posterior son temas de investigación distintos de una causalidad demostrada.",
+    "tr": "Yaşam boyu bakış açısı: olgunlaşma ve yaşlanma Parkinson hastalığına zorunlu bir ilerleme oluşturmaz. Doğum öncesi yatkınlık ve sonraki risk, kanıtlanmış nedensellikten ayrı araştırma konularıdır.",
+    "ru": "Перспектива жизненного цикла: созревание и старение не означают неизбежного развития болезни Паркинсона. Пренатальная уязвимость и последующий риск — темы исследований, отличные от доказанной причинности.",
+    "zh": "全生命周期视角：成熟与衰老并不必然发展为帕金森病。产前易感性与后期风险属于研究主题，应与已证实的因果关系区分。",
+    "ja": "生涯の視点：成熟と加齢が必ずパーキンソン病へ進行するわけではない。出生前の脆弱性と後年のリスクは研究課題であり、実証された因果関係とは区別する。"
+  }
+});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
