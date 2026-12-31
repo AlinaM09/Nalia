@@ -152,6 +152,32 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(client.get('/questionnaires/en/export/ALL.json').get_json()[0]['original_payload'],p)
             self.assertEqual(client.get('/questionnaires/view/expert_blank/AMF?lang=en').status_code,200)
 
+    def test_admin_export_language_preferences(self):
+        from unittest.mock import patch
+        import admin_app as appmod
+        client=appmod.app.test_client()
+        e,p=self.fake('AMF')
+        row=('AMF','test','synthetic-test',e['source_blob'],'test','test',datetime(2026,12,27,tzinfo=timezone.utc),p)
+        with patch.object(appmod,'auth',return_value=True),patch.object(appmod,'questionnaire_data',return_value=([row],[])):
+            page=client.get('/questionnaires?lang=en')
+            self.assertIn('lang="en"',page.get_data(as_text=True))
+            self.assertIn('/questionnaires/pdf/participant/synthetic-test?lang=en',page.get_data(as_text=True))
+            self.assertIn('PDF RO',page.get_data(as_text=True))
+            self.assertIn('Full original archive ZIP (RO)',page.get_data(as_text=True))
+            self.assertIn('lang="en"',client.get('/questionnaires/view/participant/synthetic-test').get_data(as_text=True))
+            self.assertIn('lang="ro"',client.get('/questionnaires/view/participant/synthetic-test?lang=ro').get_data(as_text=True))
+            self.assertTrue(client.get('/questionnaires/pdf/participant/synthetic-test?lang=en').data.startswith(b'%PDF-'))
+            appmod.pdf_lock.acquire()
+            try:
+                for lang,message in [('en','Another PDF download is in progress'),('ro','O altă descărcare PDF este în curs')]:
+                    response=client.get('/questionnaires/pdf/participant/synthetic-test?lang='+lang)
+                    self.assertEqual(response.status_code,429)
+                    self.assertIn(message,response.get_data(as_text=True))
+            finally:
+                appmod.pdf_lock.release()
+        with patch.object(appmod,'auth',return_value=False),patch.object(appmod,'questionnaire_data',side_effect=AssertionError('Unauthorized data read')):
+            self.assertEqual(client.get('/questionnaires/pdf/participant/synthetic-test?lang=en').status_code,403)
+
     def test_english_specialist_archive(self):
         from unittest.mock import patch
         from questionnaire_exports_en import expert_data,expert_translations,EnglishAssets,render_en,export_zip_en
