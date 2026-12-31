@@ -95,9 +95,9 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
 <p><a id="integrity-gdpr" href="https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX%3A32016R0679" target="_blank" rel="noopener noreferrer">GDPR</a> · <a href="https://www.dataprotection.ro/" target="_blank" rel="noopener noreferrer">ANSPDCP</a></p>
 <p>Condițiile de reutilizare sunt cele stabilite pentru fiecare resursă în parte.</p>
 <ul>
-<li><a href="docs/NALIA-rights-reconciliation-2026-12-13.csv">Registrul de proveniență și atribuiri</a></li>
-<li><a href="docs/NALIA-visual-release-2026-12-19.md">Documentația resurselor vizuale</a></li>
-<li><a href="docs/NALIA-software-and-data-notices.md">Componente software și surse de date</a></li>
+<li><a id="integrity-rights" href="docs/NALIA-rights-reconciliation-2026-12-13.csv">Registrul de proveniență și atribuiri</a></li>
+<li><a id="integrity-visual" href="docs/NALIA-visual-release-2026-12-19.md">Documentația resurselor vizuale</a></li>
+<li><a id="integrity-software" href="docs/NALIA-software-and-data-notices.md">Componente software și surse de date</a></li>
 </ul>
 </details>
 </main>
@@ -171,6 +171,9 @@ hr{border:0;border-top:1px solid var(--border);margin:26px 0 22px}
     document.getElementById('integrity-home').href='index.html?lang='+locale;
     document.getElementById('integrity-registry').href='https://nalia-centralizator-privat-jpfd.onrender.com/integrity-compliance?lang='+locale;
     document.getElementById('integrity-gdpr').href='https://eur-lex.europa.eu/legal-content/'+locale.toUpperCase()+'/TXT/?uri=CELEX%3A32016R0679';
+    document.getElementById('integrity-rights').href=isEnglish?'docs/NALIA-rights-reconciliation-2026-12-13-en.csv':'docs/NALIA-rights-reconciliation-2026-12-13.csv';
+    document.getElementById('integrity-visual').href=isEnglish?'docs/NALIA-visual-release-2026-12-19-en.html':'docs/NALIA-visual-release-2026-12-19.md';
+    document.getElementById('integrity-software').href=isEnglish?'docs/NALIA-software-and-data-notices-en.html':'docs/NALIA-software-and-data-notices.md';
     document.getElementById('request-status').textContent='';
     for(const field of document.querySelectorAll('#integrity-request input,#integrity-request textarea'))field.setCustomValidity('');
   }
