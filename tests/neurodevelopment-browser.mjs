@@ -60,8 +60,8 @@ try{
  if(await tab.isVisible())await tab.click();
  else if(await quick.isVisible())await quick.click();
  else {
-  await page.locator('button:visible[data-nalia-category="learn"]').click();
-  const options=page.locator('#nalia-dialog-options button');
+  await page.locator('#nalia-neuroarchitecture-button').click();
+  const options=page.locator('#nalia-category-panel button.nalia-page-entry');
   const label=/neurodezvoltare|neurodevelopment/i;
   await options.filter({hasText:label}).click();
  }
