@@ -21,12 +21,14 @@ for(const [name,engine,settings] of [
    const tab=page.locator('#tab-'+id);
    if(await tab.isVisible())await tab.click();
    else {
-    const quick=page.locator('#nalia-home-cover button[data-nalia-target="'+id+'"]');
-    if(await quick.isVisible()) await quick.click();
-    else {
-     await page.locator('#nalia-home-cover button[data-nalia-category="modules"]').click();
-     await page.locator('#nalia-dialog-options').getByRole('button',{name:(await tab.textContent()).trim(),exact:true}).click();
-    }
+    const routes={motion:['modules','Embriologie animată'],epi:['modules','Simulare epigenetică'],tests:['learn','Investigații medicale'],neurodev:['neuroarchitecture','Neurodezvoltare și neurodegenerare']};
+    assert(routes[id],'Unknown visible navigation path: '+id);
+    const [category,title]=routes[id];
+    await page.locator('#nalia-home-cover [data-nalia-category="'+category+'"]').click();
+    const entry=page.locator('#nalia-category-panel .nalia-page-entry').filter({has:page.getByText(title,{exact:true})});
+    await entry.waitFor({state:'visible'});
+    assert.equal(await entry.count(),1);
+    await entry.click();
    }
    await page.locator('#'+id).waitFor({state:'visible'});
   };
@@ -40,12 +42,14 @@ for(const [name,engine,settings] of [
    await page.locator('#naliaResult').waitFor({state:'visible'});
    assert.match(await page.locator('#naliaResult').innerText(),/50%/);
   };
-  // Production acceptance: the public Analysis entry must open the canonical calculator,
+  // Production acceptance: the public Neuroarchitecture entry must open the canonical calculator,
   // not the retired GRI interface. Do not intercept or modify this navigation.
   const canonical = u => u.pathname.endsWith('/nalia-family-pilot.html');
-  await page.locator('[data-nalia-category="analysis"]').click();
-  const canonicalButton=page.locator('#nalia-dialog-options').getByRole('button',{name:'Calculator integrativ FIV–Parkinson',exact:true});
-  assert.equal(await page.locator('#nalia-dialog-options button').count(),1);
+  await page.locator('[data-nalia-category="neuroarchitecture"]').click();
+  const canonicalButton=page.locator('#nalia-category-panel a.nalia-page-entry[href*="nalia-family-pilot"]:not([href*="start=calculator"])');
+  await canonicalButton.waitFor({state:'visible'});
+  assert.equal(await canonicalButton.count(),1);
+  assert.equal(await page.locator('#nalia-category-panel a[href*="start=calculator"]').count(),1);
   await Promise.all([page.waitForURL(canonical),canonicalButton.click()]);
   await page.locator('#next').waitFor({state:'visible'});
   assert.equal(await page.locator('iframe').count(),0);
@@ -106,7 +110,7 @@ for(const [name,engine,settings] of [
    const response=await route.fetch();
    assert(response.ok(),'Legacy fixture index must load');
    const html=await response.text();
-   const guard=/function show\(id\)\{if\(\['study','family','risk','intergen'\]\.includes\(id\)\)\{window\.location\.assign\('nalia-family-pilot\.html(?:\?[^']*)?'\);return\}/g;
+   const guard=/function show\(id\)\{if\(\['study','family','risk','intergen'\]\.includes\(id\)\)\{window\.location\.assign\((?:document\.documentElement\.lang==='en'\?'nalia-family-pilot-en\.html(?:\?[^']*)?':)?'nalia-family-pilot\.html(?:\?[^']*)?'\);return\}/g;
    assert.equal([...html.matchAll(guard)].length,1,'Legacy fixture must match exactly one current redirect guard');
    // The production stylesheet intentionally hides retired panels even after the
    // redirect is removed. Restore visibility only in this isolated fixture;

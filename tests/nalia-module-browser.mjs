@@ -93,12 +93,14 @@ const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
    const tab=page.locator('#tab-'+id);
    if(await tab.isVisible())await tab.click();
    else {
-    const quick=page.locator('#nalia-home-cover button[data-nalia-target="'+id+'"]');
-    if(await quick.isVisible()) await quick.click();
-    else {
-     await page.locator('#nalia-home-cover button[data-nalia-category="modules"]').click();
-     await page.locator('#nalia-dialog-options').getByRole('button',{name:(await tab.textContent()).trim(),exact:true}).click();
-    }
+    const routes={motion:['modules','Embriologie animată'],epi:['modules','Simulare epigenetică'],tests:['learn','Investigații medicale'],neurodev:['neuroarchitecture','Neurodezvoltare și neurodegenerare']};
+    assert(routes[id],'Unknown visible navigation path: '+id);
+    const [category,title]=routes[id];
+    await page.locator('#nalia-home-cover [data-nalia-category="'+category+'"]').click();
+    const entry=page.locator('#nalia-category-panel .nalia-page-entry').filter({has:page.getByText(title,{exact:true})});
+    await entry.waitFor({state:'visible'});
+    assert.equal(await entry.count(),1);
+    await entry.click();
    }
    await page.locator('#'+id).waitFor({state:'visible'});
   };
@@ -433,7 +435,7 @@ const expected='GRI-0.1.3-demo';
    const response=await route.fetch();
    assert(response.ok(),'Legacy fixture index must load');
    const html=await response.text();
-   const guard=/function show\(id\)\{if\(\['study','family','risk','intergen'\]\.includes\(id\)\)\{window\.location\.assign\('nalia-family-pilot\.html(?:\?[^']*)?'\);return\}/g;
+   const guard=/function show\(id\)\{if\(\['study','family','risk','intergen'\]\.includes\(id\)\)\{window\.location\.assign\((?:document\.documentElement\.lang==='en'\?'nalia-family-pilot-en\.html(?:\?[^']*)?':)?'nalia-family-pilot\.html(?:\?[^']*)?'\);return\}/g;
    assert.equal([...html.matchAll(guard)].length,1,'Legacy fixture must match exactly one current redirect guard');
    // The production stylesheet intentionally hides retired panels even after the
    // redirect is removed. Restore visibility only in this isolated fixture;

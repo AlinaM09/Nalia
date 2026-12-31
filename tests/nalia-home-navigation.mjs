@@ -34,7 +34,15 @@ try {
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/nalia-legal-transparency.html')),integrity.click()]);
   assert.equal((await page.locator('h1').innerText()).trim(),'Integritate și conformitate');
   assert.equal(await page.locator('article.card').count(),1);
-  assert.equal(await page.locator('.request[href^="mailto:"]').count(),1);
+  await page.locator('#request-panel > summary').click();
+  await page.locator('#integrity-request').waitFor({state:'visible'});
+  assert.equal(await page.locator('#request-email[type="email"]').count(),1);
+  assert.equal(await page.locator('#request-phone[type="tel"]').count(),1);
+  assert.equal(await page.locator('#request-purpose[required]').count(),1);
+  assert.equal(await page.locator('#integrity-request button[type="submit"]').count(),1);
+  assert.equal(await page.locator('#email-client').count(),1);
+  // No real request or personal data is submitted during QA.
+  assert.equal(await page.locator('details.public-details a[href^="mailto:"]').count(),1);
   assert.equal(await page.locator('details.public-details').count(),1);
   await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),page.locator('nav[aria-label="Navigare"] a').click()]);
   await page.locator('#nalia-home-cover').waitFor({state:'visible'});
@@ -56,55 +64,52 @@ try {
   const canonical = u=>u.pathname.endsWith('/nalia-family-pilot.html');
   assert.equal(await page.locator('[data-nalia-category="research"]').count(),0,'retired research category must not reappear');
   // Public reference material and practical modules are distinct; analytical tools share canonical routes.
-  const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const labels=await page.locator('#nalia-dialog-options button').allTextContents();await page.locator('#nalia-dialog-close').click();return labels;};
+  const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const panel=page.locator('#nalia-category-panel');await panel.waitFor({state:'visible'});const labels=await panel.locator('.nalia-page-title').allTextContents();await panel.locator('.nalia-panel-close').click();await panel.waitFor({state:'hidden'});return labels;};
   const learning=await menuLabels('learn'), modules=await menuLabels('modules'), analysis=await menuLabels('analysis');
   assert(learning.includes('Atlas genetic') && learning.includes('Bibliotecă științifică'));
   assert(modules.includes('Embriologie animată') && modules.includes('Simulator de ereditate'));
   assert.equal(learning.filter(label=>modules.includes(label)).length,0);
   assert(!modules.includes('Analiză biostatistică') && !modules.includes('Toate instrumentele de analiză'));
-  assert(analysis.includes('Toate instrumentele de analiză')); assert(!analysis.some(label=>/centralizarea studiilor|study monitoring/i.test(label)));
+  assert(analysis.includes('Toate instrumentele de analiză')); assert(analysis.includes('Centralizarea studiilor – prezentare'), 'public overview label; not access to private research data');
   assert(analysis.includes('Analiză biostatistică') && analysis.includes('Farmacologie predictivă') && analysis.includes('Vizualizare și raportare biomedicală'));
   await page.locator('#nalia-research-studio-button').click();
   await page.waitForURL(u=>u.pathname.endsWith('/nalia-research-studio.html'));
   const questionnaireLinks=await page.locator('article a.entry').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.deepEqual(questionnaireLinks,['https://nalia-neurodynamics-jpfd.onrender.com/','nalia-questionnaires-public/AMG.html','nalia-questionnaires-public/AMF.html','nalia-questionnaires-public/AML.html','nalia-questionnaires-public/BFKT.html','nalia-questionnaires-public.html']);
+  assert.deepEqual(questionnaireLinks,['https://nalia-neurodynamics-jpfd.onrender.com/?lang=ro','nalia-questionnaires-public/AMG.html','nalia-questionnaires-public/AMF.html','nalia-questionnaires-public/AML.html','nalia-questionnaires-public/BFKT.html','nalia-questionnaires-public.html']);
   await visit('nalia-analysis-studio.html');
-  assert.equal(await page.locator('article a.entry').count(),6);
+  assert.equal(await page.locator('article a.entry').count(),5);
   assert.equal(await page.locator('article a.entry[href="nalia-research-data.html"]').count(),1);
   await visit('index.html');
-  for(const category of ['analysis','modules']){
-   await page.locator('[data-nalia-category="'+category+'"]').click();
-   const pilot=page.locator('#nalia-dialog-options').getByRole('button',{name:'Calculator integrativ FIV–Parkinson',exact:true});
+  for(const mode of ['public','research']){
+   await page.locator('[data-nalia-category="neuroarchitecture"]').click();
+   const panel=page.locator('#nalia-category-panel');
+   await panel.waitFor({state:'visible'});
+   assert.equal(await panel.locator('.nalia-page-entry').count(),13);
+   const pilot=panel.locator(mode==='research'?'a[href*="start=calculator"]':'a[href*="nalia-family-pilot"]:not([href*="start=calculator"])');
    await pilot.waitFor({state:'visible'});
    assert.equal(await pilot.count(),1);
-   if(category==='analysis')assert.equal(await page.locator('#nalia-dialog-options button').count(),7);
-   await Promise.all([page.waitForURL(canonical),pilot.click()]);
-   await page.locator('#next').waitFor({state:'visible'});
+   await Promise.all([page.waitForURL(u=>canonical(u)&&(mode==='research'?u.searchParams.get('mode')==='research'&&u.searchParams.get('start')==='calculator':!u.searchParams.has('mode'))),pilot.click()]);
    assert.equal(await page.locator('iframe').count(),0);
    const home=page.getByRole('link',{name:'Acasă – interfața principală NALIA'});
    await home.waitFor({state:'visible'});
-   if(category==='analysis'){
+   if(mode==='public'){
+    await page.locator('#next').waitFor({state:'visible'});
     await page.locator('#demo').click();
-    await page.getByRole('heading',{name:'Probabilitatea dezvoltării bolii Parkinson la descendent',exact:true}).waitFor();
     await page.locator('#dash').waitFor({state:'visible'});
     assert.equal(await page.locator('#cal-example, #mc-n, #specialist').count(),0,'public report must not expose research controls');
-    await home.waitFor({state:'visible'});
-    console.log('PASS public demo report without research inputs');
-    await visit('nalia-family-pilot.html?mode=research');
-    await page.locator('#demo').click();
-    await page.getByText('Laborator științific — exclusiv cercetare',{exact:true}).click();
-    await page.locator('#specialist').click();
-    await page.locator('#nalia-advanced > summary').click();
+    console.log('PASS public report without research inputs');
+   }else{
+    await page.locator('#nalia-advanced').waitFor({state:'attached'});
+    if(!await page.locator('#nalia-advanced').evaluate(e=>e.open))await page.locator('#nalia-advanced > summary').click();
     await page.locator('#cal-example').waitFor({state:'visible'});
     await page.locator('#cal-example').click();
     await page.locator('#cal-out').getByText('Brier Score',{exact:true}).waitFor();
     assert.equal(await page.locator('#mc-n').count(),1);
-    await page.getByRole('link',{name:'Evaluare independentă (specialiști)'}).waitFor();
     console.log('PASS separate research laboratory calibration');
    }
    await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/index.html')),home.click()]);
    await page.locator('#nalia-home-cover').waitFor({state:'visible'});
-   console.log('PASS',category,'→ canonical calculator → Acasă');
+   console.log('PASS neuroarchitecture',mode,'→ canonical destination → Acasă');
   }
   await visit('nalia-current-pilot.html');
   await page.waitForURL(canonical);

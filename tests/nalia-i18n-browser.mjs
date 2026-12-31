@@ -5,7 +5,12 @@ try{
  const page=await browser.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
- await page.locator('#nalia-home-cover button[data-nalia-target="epi"]').click();
+ await page.locator('#nalia-home-cover [data-nalia-category="modules"]').click();
+ const epiEntry=page.locator('#nalia-category-panel .nalia-page-entry').filter({has:page.getByText('Simulare epigenetică',{exact:true})});
+ await epiEntry.waitFor({state:'visible'});
+ assert.equal(await epiEntry.count(),1);
+ await epiEntry.click();
+ await page.locator('#epi').waitFor({state:'visible'});
  const locales=['fr','tr','es','ru','zh','ja','de'];
  for(const locale of locales){
   await page.locator('#rnLanguages [data-locale="'+locale+'"]').evaluate(e=>e.click());
