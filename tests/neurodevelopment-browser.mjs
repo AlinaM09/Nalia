@@ -61,7 +61,7 @@ try{
  else if(await quick.isVisible())await quick.click();
  else {
   const category=page.locator('#nalia-neuroarchitecture-button');
-  const panel=page.locator('#nalia-category-panel');
+  const panel=page.locator('#nalia-home-cover #nalia-category-panel[role="region"]');
   const options=panel.locator('button.nalia-page-entry');
   const label=/neurodezvoltare|neurodevelopment/i;
   await category.waitFor({state:'visible'});
