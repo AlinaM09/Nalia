@@ -3092,3 +3092,19 @@ Object.assign(window.rnTranslationBatch,{
     "ja": "A. ロテノン列の淡いスポットは5mCシグナルが弱いことを示す。B. H3K27acは総H3で正規化された。アスタリスクは著者が報告した統計的に有意な差を示す（p < 0.05、生物学的反復3）。"
   }
 });
+
+Object.assign(window.rnTranslationBatch,{
+  "All NALIA modules": {
+    "ro": "Toate modulele NALIA",
+    "en": "All NALIA modules",
+    "fr": "Tous les modules NALIA",
+    "de": "Alle NALIA-Module",
+    "es": "Todos los módulos de NALIA",
+    "tr": "Tüm NALIA modülleri",
+    "ru": "Все модули NALIA",
+    "zh": "NALIA 的所有模块",
+    "ja": "NALIAの全モジュール",
+    "it": "Tutti i moduli NALIA",
+    "pt": "Todos os módulos NALIA"
+  }
+});
