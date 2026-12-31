@@ -1580,6 +1580,7 @@ Object.assign(ndLocale,{
     "de": "Die wissenschaftliche Abbildung ist über die unten angegebene Quelle abrufbar."
   }
 });
+Object.assign(ndLocale,{"First 28 days and transition to infancy":{"fr":"28 premiers jours et transition vers la petite enfance","de":"Erste 28 Lebenstage und Übergang ins Säuglingsalter","es":"Primeros 28 días y transición a la lactancia","tr":"İlk 28 gün ve süt çocukluğu dönemine geçiş","ru":"Первые 28 дней и переход к младенческому возрасту","zh":"出生后最初28天及向婴儿期的过渡","ja":"生後28日間と乳児期への移行"}});
 const T=(pair)=>{const lang=document.documentElement.lang;return lang==="ro"?pair[0]:lang==="en"?pair[1]:(ndLocale[pair[1]]?.[lang]??window.rnTranslationBatch?.[pair[1]]?.[lang]??pair[1]);};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tx=(x,y,p,size=19,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="#49343b" font-family="system-ui,sans-serif">'+esc(T(p))+'</text>';
