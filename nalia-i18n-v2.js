@@ -3108,3 +3108,340 @@ Object.assign(window.rnTranslationBatch,{
     "pt": "Todos os módulos NALIA"
   }
 });
+
+/* Expanded endocrine descriptions (all seven additional locales). */
+Object.assign(window.rnTranslationBatch,{
+  "1 / 5 — Follicular selection and response to FSH": {
+    "fr": "1 / 5 — Sélection folliculaire et réponse à la FSH",
+    "de": "1 / 5 — Follikelauswahl und FSH-Reaktion",
+    "es": "1 / 5 — Selección folicular y respuesta a la FSH",
+    "tr": "1 / 5 — Folikül seçimi ve FSH yanıtı",
+    "ru": "1 / 5 — Отбор фолликулов и ответ на ФСГ",
+    "zh": "1 / 5 — 卵泡选择与FSH反应",
+    "ja": "1 / 5 — 卵胞選択とFSHへの反応"
+  },
+  "The diagram traces follicular development and the periods during which granulosa cells secrete AMH and inhibin B. The complete sequence takes place over several months. In a natural ovulatory cycle, usually only one follicle reaches ovulation.": {
+    "fr": "Le schéma retrace le développement folliculaire et les périodes de sécrétion de l’AMH et de l’inhibine B par les cellules de la granulosa. La séquence complète s’étend sur plusieurs mois. Dans un cycle ovulatoire naturel, un seul follicule atteint généralement l’ovulation.",
+    "de": "Das Schema zeigt die Follikelentwicklung und die Zeiträume der AMH- und Inhibin-B-Sekretion durch Granulosazellen. Der gesamte Ablauf dauert mehrere Monate. In einem natürlichen ovulatorischen Zyklus erreicht meist nur ein Follikel die Ovulation.",
+    "es": "El esquema muestra el desarrollo folicular y los periodos en que las células de la granulosa secretan AMH e inhibina B. La secuencia completa dura varios meses. En un ciclo ovulatorio natural, normalmente solo un folículo llega a la ovulación.",
+    "tr": "Şema folikül gelişimini ve granüloza hücrelerinin AMH ile inhibin B salgıladığı dönemleri gösterir. Tüm süreç birkaç ay sürer. Doğal ovulatuvar döngüde genellikle yalnızca bir folikül ovulasyona ulaşır.",
+    "ru": "Схема показывает развитие фолликулов и периоды секреции АМГ и ингибина B клетками гранулёзы. Весь процесс занимает несколько месяцев. В естественном овуляторном цикле обычно овулирует только один фолликул.",
+    "zh": "图示展示卵泡发育及颗粒细胞分泌AMH和抑制素B的时期。完整过程持续数月。自然排卵周期通常只有一个卵泡达到排卵阶段。",
+    "ja": "図は卵胞発育と顆粒膜細胞がAMHおよびインヒビンBを分泌する時期を示す。全過程は数か月にわたる。自然排卵周期では通常、1個の卵胞のみが排卵に至る。"
+  },
+  "In panel A, groups with higher serum FSH levels had, on average, larger follicles after five days of stimulation. Panels B and C show variability in response to recombinant FSH. Points represent study observations, and distributions overlap.": {
+    "fr": "Dans le panneau A, les groupes ayant une FSH sérique plus élevée présentaient en moyenne des follicules plus grands après cinq jours de stimulation. Les panneaux B et C montrent la variabilité de la réponse à la FSH recombinante. Les points représentent les observations de l’étude et les distributions se chevauchent.",
+    "de": "In Abbildung A hatten Gruppen mit höherem Serum-FSH nach fünf Stimulationstagen im Mittel größere Follikel. B und C zeigen die Variabilität der Reaktion auf rekombinantes FSH. Die Punkte sind Studienbeobachtungen; die Verteilungen überlappen sich.",
+    "es": "En el panel A, los grupos con mayor FSH sérica presentaron en promedio folículos mayores tras cinco días de estimulación. Los paneles B y C muestran la variabilidad de respuesta a la FSH recombinante. Los puntos representan observaciones del estudio y las distribuciones se superponen.",
+    "tr": "A panelinde serum FSH düzeyi daha yüksek gruplarda beş günlük stimülasyon sonrası foliküller ortalama olarak daha büyüktür. B ve C panelleri rekombinant FSH yanıtındaki değişkenliği gösterir. Noktalar çalışma gözlemleridir ve dağılımlar örtüşür.",
+    "ru": "На панели A группы с более высоким сывороточным ФСГ имели в среднем более крупные фолликулы после пяти дней стимуляции. Панели B и C показывают вариабельность ответа на рекомбинантный ФСГ. Точки отражают наблюдения исследования, распределения перекрываются.",
+    "zh": "A图中血清FSH较高的组刺激五天后卵泡平均更大。B图和C图展示对重组FSH反应的变异。各点代表研究观测值，分布存在重叠。",
+    "ja": "パネルAでは血清FSHが高い群ほど刺激5日後の卵胞が平均的に大きかった。BとCは遺伝子組換えFSHへの反応のばらつきを示す。点は研究の観測値であり、分布は重なる。"
+  },
+  "Folliculogenesis, AMH and inhibin B": {
+    "fr": "Folliculogenèse, AMH et inhibine B",
+    "de": "Follikulogenese, AMH und Inhibin B",
+    "es": "Foliculogénesis, AMH e inhibina B",
+    "tr": "Folikülogenez, AMH ve inhibin B",
+    "ru": "Фолликулогенез, АМГ и ингибин B",
+    "zh": "卵泡发生、AMH与抑制素B",
+    "ja": "卵胞形成、AMHとインヒビンB"
+  },
+  "Relationship between FSH and follicular growth after stimulation": {
+    "fr": "Relation entre FSH et croissance folliculaire après stimulation",
+    "de": "Zusammenhang zwischen FSH und Follikelwachstum nach Stimulation",
+    "es": "Relación entre FSH y crecimiento folicular tras la estimulación",
+    "tr": "Stimülasyon sonrası FSH ile folikül büyümesi ilişkisi",
+    "ru": "Связь ФСГ с ростом фолликулов после стимуляции",
+    "zh": "刺激后FSH与卵泡生长的关系",
+    "ja": "刺激後のFSHと卵胞発育の関係"
+  },
+  "Human ovarian follicle": {
+    "fr": "Follicule ovarien humain",
+    "de": "Menschlicher Ovarialfollikel",
+    "es": "Folículo ovárico humano",
+    "tr": "İnsan over folikülü",
+    "ru": "Фолликул яичника человека",
+    "zh": "人卵巢卵泡",
+    "ja": "ヒト卵巣の卵胞"
+  },
+  "Monitoring multiple follicles": {
+    "fr": "Surveillance de plusieurs follicules",
+    "de": "Überwachung mehrerer Follikel",
+    "es": "Monitorización de múltiples folículos",
+    "tr": "Çoklu folikül takibi",
+    "ru": "Мониторинг нескольких фолликулов",
+    "zh": "多卵泡监测",
+    "ja": "複数卵胞のモニタリング"
+  },
+  "Oocyte and cumulus cells": {
+    "fr": "Ovocyte et cellules du cumulus",
+    "de": "Oozyte und Kumuluszellen",
+    "es": "Ovocito y células del cúmulo",
+    "tr": "Oosit ve kumulus hücreleri",
+    "ru": "Ооцит и клетки кумулюса",
+    "zh": "卵母细胞与卵丘细胞",
+    "ja": "卵母細胞と卵丘細胞"
+  },
+  "Human metaphase II oocyte": {
+    "fr": "Ovocyte humain en métaphase II",
+    "de": "Menschliche Metaphase-II-Oozyte",
+    "es": "Ovocito humano en metafase II",
+    "tr": "İnsan metafaz II oositi",
+    "ru": "Ооцит человека в метафазе II",
+    "zh": "人减数第二次分裂中期卵母细胞",
+    "ja": "ヒト第二減数分裂中期卵母細胞"
+  },
+  "Preovulatory follicle": {
+    "fr": "Follicule préovulatoire",
+    "de": "Präovulatorischer Follikel",
+    "es": "Folículo preovulatorio",
+    "tr": "Preovulatuvar folikül",
+    "ru": "Преовуляторный фолликул",
+    "zh": "排卵前卵泡",
+    "ja": "排卵前卵胞"
+  },
+  "Oocyte retrieval in IVF": {
+    "fr": "Recueil d’ovocytes en FIV",
+    "de": "Eizellentnahme bei IVF",
+    "es": "Punción ovárica en FIV",
+    "tr": "IVF’de oosit toplama",
+    "ru": "Получение ооцитов при ЭКО",
+    "zh": "IVF取卵",
+    "ja": "IVFの採卵"
+  },
+  "Corpus luteum formation": {
+    "fr": "Formation du corps jaune",
+    "de": "Bildung des Gelbkörpers",
+    "es": "Formación del cuerpo lúteo",
+    "tr": "Korpus luteum oluşumu",
+    "ru": "Образование жёлтого тела",
+    "zh": "黄体形成",
+    "ja": "黄体形成"
+  },
+  "Effect of progesterone on the endometrium": {
+    "fr": "Effet de la progestérone sur l’endomètre",
+    "de": "Wirkung von Progesteron auf das Endometrium",
+    "es": "Efecto de la progesterona en el endometrio",
+    "tr": "Progesteronun endometriuma etkisi",
+    "ru": "Влияние прогестерона на эндометрий",
+    "zh": "孕酮对内膜的作用",
+    "ja": "子宮内膜に対するプロゲステロンの作用"
+  },
+  "The micrograph shows the oocyte at the centre, surrounded by the zona pellucida and cumulus cells. Under FSH stimulation, granulosa cells support follicular development and produce estradiol. In a natural cycle, one follicle usually becomes dominant.": {
+    "fr": "La micrographie montre l’ovocyte au centre, entouré de la zone pellucide et des cellules du cumulus. Sous l’effet de la FSH, les cellules de la granulosa soutiennent le développement folliculaire et produisent de l’estradiol. Dans un cycle naturel, un follicule devient généralement dominant.",
+    "de": "Die Mikroaufnahme zeigt die Oozyte im Zentrum, umgeben von Zona pellucida und Kumuluszellen. Unter FSH fördern Granulosazellen die Follikelentwicklung und produzieren Östradiol. Im natürlichen Zyklus wird meist ein Follikel dominant.",
+    "es": "La micrografía muestra el ovocito central rodeado por la zona pelúcida y células del cúmulo. Bajo estímulo de FSH, las células de la granulosa favorecen el desarrollo folicular y producen estradiol. En un ciclo natural suele dominar un folículo.",
+    "tr": "Mikrografta merkezdeki oosit zona pellusida ve kumulus hücreleri ile çevrilidir. FSH uyarısıyla granüloza hücreleri folikül gelişimini destekler ve östradiol üretir. Doğal döngüde genellikle bir folikül baskın hale gelir.",
+    "ru": "На микрофотографии в центре ооцит, окружённый прозрачной оболочкой и клетками кумулюса. Под действием ФСГ клетки гранулёзы поддерживают развитие фолликула и вырабатывают эстрадиол. В естественном цикле обычно доминирует один фолликул.",
+    "zh": "显微图中卵母细胞位于中央，周围为透明带和卵丘细胞。FSH刺激下颗粒细胞支持卵泡发育并产生雌二醇。自然周期通常形成一个优势卵泡。",
+    "ja": "顕微鏡像では中央の卵母細胞を透明帯と卵丘細胞が囲む。FSH刺激により顆粒膜細胞は卵胞発育を支えエストラジオールを産生する。自然周期では通常1個の卵胞が優位となる。"
+  },
+  "Coloured outlines delineate follicles in three ultrasound planes. The lower-right reconstruction shows their individual volumes. During stimulation, the clinician monitors growth of the entire cohort. Colours identify follicles and do not indicate oocyte maturity.": {
+    "fr": "Les contours colorés délimitent les follicules dans trois plans échographiques. La reconstruction en bas à droite montre leurs volumes individuels. Pendant la stimulation, le clinicien surveille la croissance de toute la cohorte. Les couleurs identifient les follicules, non la maturité ovocytaire.",
+    "de": "Farbige Umrisse markieren die Follikel in drei Ultraschallebenen. Die Rekonstruktion unten rechts zeigt die Einzelvolumina. Während der Stimulation überwacht der Arzt das Wachstum der gesamten Kohorte. Farben kennzeichnen Follikel, nicht die Eizellreife.",
+    "es": "Los contornos de color delimitan folículos en tres planos ecográficos. La reconstrucción inferior derecha muestra sus volúmenes individuales. Durante la estimulación se monitoriza el crecimiento de toda la cohorte. Los colores identifican folículos, no la madurez ovocitaria.",
+    "tr": "Renkli sınırlar üç ultrason düzleminde folikülleri gösterir. Sağ alttaki rekonstrüksiyon ayrı hacimleri gösterir. Stimülasyonda klinisyen tüm kohortun büyümesini izler. Renkler folikülleri tanımlar, oosit olgunluğunu göstermez.",
+    "ru": "Цветные контуры выделяют фолликулы в трёх ультразвуковых плоскостях. Реконструкция справа внизу показывает их индивидуальные объёмы. При стимуляции врач отслеживает рост всей когорты. Цвета обозначают фолликулы, а не зрелость ооцитов.",
+    "zh": "彩色轮廓标记三个超声切面中的卵泡。右下方重建显示各卵泡体积。刺激期间临床医生监测整个卵泡群的生长。颜色仅用于识别卵泡，不代表卵母细胞成熟度。",
+    "ja": "色付き輪郭は3つの超音波断面の卵胞を示す。右下の再構成像は個々の体積を示す。刺激中は医師が卵胞群全体の発育を監視する。色は卵胞を識別し、卵母細胞の成熟度は示さない。"
+  },
+  "The cells surrounding the oocyte form the cumulus oophorus. Before ovulation, LH signalling in follicular cells promotes cumulus expansion and meiotic resumption. The image shows the structure involved in this process.": {
+    "fr": "Les cellules entourant l’ovocyte forment le cumulus oophorus. Avant l’ovulation, le signal LH dans les cellules folliculaires favorise l’expansion du cumulus et la reprise méiotique. L’image montre la structure impliquée.",
+    "de": "Die umgebenden Zellen bilden den Cumulus oophorus. Vor der Ovulation fördert die LH-Signalgebung in Follikelzellen Expansion des Kumulus und Wiederaufnahme der Meiose. Das Bild zeigt die beteiligte Struktur.",
+    "es": "Las células que rodean el ovocito forman el cúmulo oóforo. Antes de ovular, la señal de LH en las células foliculares promueve la expansión del cúmulo y la reanudación meiótica. La imagen muestra la estructura implicada.",
+    "tr": "Oositi çevreleyen hücreler kumulus ooforusu oluşturur. Ovulasyondan önce folikül hücrelerinde LH sinyali kumulus genişlemesini ve mayozun yeniden başlamasını destekler. Görsel ilgili yapıyı gösterir.",
+    "ru": "Окружающие ооцит клетки образуют яйценосный бугорок. До овуляции сигнал ЛГ в фолликулярных клетках способствует расширению кумулюса и возобновлению мейоза. Изображена участвующая структура.",
+    "zh": "卵母细胞周围细胞形成卵丘。排卵前卵泡细胞中的LH信号促进卵丘扩张和减数分裂恢复。图示该过程涉及的结构。",
+    "ja": "卵母細胞を囲む細胞は卵丘を形成する。排卵前、卵胞細胞のLHシグナルは卵丘の膨化と減数分裂の再開を促す。画像は関与する構造を示す。"
+  },
+  "At the 12 o’clock position, the first polar body is visible between the oocyte and zona pellucida. Immediately below it, the meiotic spindle is visible under polarized light. This is the nuclear maturity stage sought after final maturation triggering.": {
+    "fr": "À 12 heures, le premier globule polaire est visible entre l’ovocyte et la zone pellucide. Juste en dessous, le fuseau méiotique apparaît en lumière polarisée. C’est le stade de maturité nucléaire recherché après le déclenchement de la maturation finale.",
+    "de": "Auf 12 Uhr ist der erste Polkörper zwischen Oozyte und Zona pellucida sichtbar. Direkt darunter liegt die im polarisierten Licht sichtbare meiotische Spindel. Dies ist das nach Auslösung der Endreifung angestrebte Kernreifestadium.",
+    "es": "A las 12 horas se observa el primer cuerpo polar entre ovocito y zona pelúcida. Justo debajo se ve el huso meiótico con luz polarizada. Es el estadio de madurez nuclear buscado tras el desencadenamiento de la maduración final.",
+    "tr": "Saat 12 yönünde ilk kutup cisimciği oosit ile zona pellusida arasında görülür. Hemen altında polarize ışıkla mayoz iği görünür. Son olgunlaşma tetiklemesi sonrası hedeflenen nükleer olgunluk evresidir.",
+    "ru": "В положении 12 часов между ооцитом и прозрачной оболочкой видно первое полярное тельце. Сразу под ним в поляризованном свете видно веретено мейоза. Это стадия ядерной зрелости, ожидаемая после триггера финального созревания.",
+    "zh": "12点钟方向可见卵母细胞与透明带间的第一极体。其正下方用偏振光可见减数分裂纺锤体。这是终末成熟触发后所期望的核成熟阶段。",
+    "ja": "12時方向に卵母細胞と透明帯の間の第一極体が見える。その直下に偏光で減数分裂紡錘体が見える。最終成熟誘起後に求める核成熟段階である。"
+  },
+  "In this Doppler ultrasound image, the dark area corresponds to the fluid-filled follicular cavity. The follicle measures 20 × 24 mm. The cumulus oophorus is visible at the lower pole. The image shows the stage preceding follicular rupture, which releases the cumulus–oocyte complex.": {
+    "fr": "Sur cette échographie Doppler, la zone sombre correspond à la cavité folliculaire remplie de liquide. Le follicule mesure 20 × 24 mm. Le cumulus oophorus est visible au pôle inférieur. L’image montre le stade précédant la rupture folliculaire qui libère le complexe cumulus–ovocyte.",
+    "de": "Im Doppler-Ultraschall entspricht die dunkle Zone der flüssigkeitsgefüllten Follikelhöhle. Der Follikel misst 20 × 24 mm. Am unteren Pol ist der Cumulus oophorus sichtbar. Das Bild zeigt das Stadium vor der Follikelruptur, die den Kumulus-Oozyten-Komplex freisetzt.",
+    "es": "En esta ecografía Doppler, la zona oscura corresponde a la cavidad folicular llena de líquido. El folículo mide 20 × 24 mm. El cúmulo oóforo se ve en el polo inferior. La imagen muestra la fase previa a la rotura folicular que libera el complejo cúmulo–ovocito.",
+    "tr": "Doppler ultrason görüntüsünde koyu alan sıvı dolu folikül boşluğudur. Folikül 20 × 24 mm boyutundadır. Alt kutupta kumulus ooforus görülür. Görsel kumulus–oosit kompleksini serbest bırakan folikül yırtılmasından önceki evreyi gösterir.",
+    "ru": "На допплеровском УЗИ тёмная область соответствует заполненной жидкостью полости фолликула. Размер фолликула 20 × 24 мм. У нижнего полюса виден яйценосный бугорок. Показана стадия перед разрывом фолликула, освобождающим комплекс кумулюс–ооцит.",
+    "zh": "多普勒超声图中的暗区为充满液体的卵泡腔。卵泡大小20 × 24毫米，下极可见卵丘。图示卵泡破裂释放卵丘–卵母细胞复合体之前的阶段。",
+    "ja": "ドプラ超音波像の暗部は液体で満たされた卵胞腔である。卵胞は20 × 24 mm。下極に卵丘が見える。卵丘–卵母細胞複合体を放出する卵胞破裂の前段階を示す。"
+  },
+  "The upper part illustrates the ultrasound probe and follicular fluid aspiration. The embryologist searches the retrieved fluid for the cumulus–oocyte complex. The lower part shows sample processing in the cited study, a research step distinct from the clinical procedure.": {
+    "fr": "La partie supérieure illustre la sonde échographique et l’aspiration du liquide folliculaire. L’embryologiste recherche le complexe cumulus–ovocyte dans le liquide recueilli. La partie inférieure montre le traitement des échantillons de l’étude citée, étape de recherche distincte de l’acte clinique.",
+    "de": "Oben sind Ultraschallsonde und Aspiration der Follikelflüssigkeit dargestellt. Der Embryologe sucht darin nach dem Kumulus-Oozyten-Komplex. Unten ist die Probenverarbeitung der zitierten Studie dargestellt, ein vom klinischen Verfahren getrennter Forschungsschritt.",
+    "es": "La parte superior muestra la sonda ecográfica y aspiración del líquido folicular. El embriólogo busca el complejo cúmulo–ovocito en el líquido recuperado. La parte inferior muestra el procesamiento de muestras del estudio citado, una etapa de investigación distinta del procedimiento clínico.",
+    "tr": "Üst kısım ultrason probunu ve folikül sıvısı aspirasyonunu gösterir. Embriyolog alınan sıvıda kumulus–oosit kompleksini arar. Alt kısım atıf yapılan çalışmanın örnek işleme aşamasıdır, klinik işlemden farklı bir araştırma adımıdır.",
+    "ru": "Вверху показаны ультразвуковой датчик и аспирация фолликулярной жидкости. Эмбриолог ищет в полученной жидкости комплекс кумулюс–ооцит. Внизу показана обработка образцов в цитируемом исследовании — исследовательский этап, отличный от клинической процедуры.",
+    "zh": "上部展示超声探头和卵泡液抽吸。胚胎学家在获得的液体中寻找卵丘–卵母细胞复合体。下部展示引用研究中的样本处理，属于不同于临床操作的研究步骤。",
+    "ja": "上部は超音波プローブと卵胞液の吸引を示す。胚培養士は回収液から卵丘–卵母細胞複合体を探す。下部は引用研究の試料処理で、臨床手技と異なる研究工程である。"
+  },
+  "In the anatomical section, label 9 indicates a nearly mature follicle and 9′ a postovulatory follicle. Label 10 identifies the folded wall of the corpus luteum. It forms through luteinization of granulosa and theca interna cells and secretes progesterone.": {
+    "fr": "Sur la coupe anatomique, le repère 9 indique un follicule presque mûr et 9′ un follicule postovulatoire. Le repère 10 indique la paroi plissée du corps jaune. Celui-ci se forme par lutéinisation des cellules de la granulosa et de la thèque interne et sécrète de la progestérone.",
+    "de": "Im anatomischen Schnitt bezeichnet 9 einen fast reifen und 9′ einen postovulatorischen Follikel. 10 markiert die gefaltete Gelbkörperwand. Der Gelbkörper entsteht durch Luteinisierung von Granulosa- und Theca-interna-Zellen und sezerniert Progesteron.",
+    "es": "En el corte anatómico, 9 señala un folículo casi maduro y 9′ uno posovulatorio. El 10 identifica la pared plegada del cuerpo lúteo. Se forma por luteinización de células de la granulosa y teca interna y secreta progesterona.",
+    "tr": "Anatomik kesitte 9 olgunluğa yakın, 9′ ovulasyon sonrası folikülü gösterir. 10 korpus luteumun kıvrımlı duvarıdır. Granüloza ve teka interna hücrelerinin luteinizasyonu ile oluşur ve progesteron salgılar.",
+    "ru": "На анатомическом срезе 9 обозначает почти зрелый фолликул, 9′ — постовуляторный. 10 показывает складчатую стенку жёлтого тела. Оно формируется при лютеинизации клеток гранулёзы и внутренней теки и секретирует прогестерон.",
+    "zh": "解剖切面中9标记近成熟卵泡，9′标记排卵后卵泡，10标记黄体褶皱壁。黄体由颗粒细胞和内膜层细胞黄体化形成，并分泌孕酮。",
+    "ja": "解剖断面の9はほぼ成熟した卵胞、9′は排卵後卵胞、10は黄体のひだ状壁を示す。顆粒膜細胞と内莢膜細胞の黄体化により形成され、プロゲステロンを分泌する。"
+  },
+  "The micrograph shows tortuous glands of the secretory endometrium stained with hematoxylin and eosin. After ovarian stimulation and retrieval, progesterone administered for luteal support promotes this transformation of the uterine mucosa previously primed by estradiol.": {
+    "fr": "La micrographie montre les glandes sinueuses de l’endomètre sécrétoire colorées à l’hématoxyline-éosine. Après stimulation et recueil ovocytaire, la progestérone administrée en soutien lutéal favorise cette transformation de la muqueuse utérine préalablement préparée par l’estradiol.",
+    "de": "Die Mikroaufnahme zeigt gewundene Drüsen des sekretorischen Endometriums in Hämatoxylin-Eosin-Färbung. Nach Stimulation und Eizellentnahme fördert Progesteron zur Lutealphasenunterstützung diese Umwandlung der zuvor durch Östradiol vorbereiteten Uterusschleimhaut.",
+    "es": "La micrografía muestra glándulas tortuosas del endometrio secretor teñidas con hematoxilina y eosina. Tras estimulación y punción, la progesterona para soporte lúteo promueve esta transformación de la mucosa uterina previamente preparada por estradiol.",
+    "tr": "Mikrografta hematoksilen-eozin ile boyanmış sekretuar endometriumun kıvrımlı bezleri görülür. Stimülasyon ve oosit toplama sonrası luteal destek için verilen progesteron, östradiol ile önceden hazırlanmış uterus mukozasının bu dönüşümünü destekler.",
+    "ru": "На микрофотографии видны извитые железы секреторного эндометрия, окрашенные гематоксилином и эозином. После стимуляции и пункции прогестерон для поддержки лютеиновой фазы способствует этой трансформации слизистой матки, предварительно подготовленной эстрадиолом.",
+    "zh": "显微图显示苏木精–伊红染色的分泌期内膜迂曲腺体。卵巢刺激及取卵后，用于黄体支持的孕酮促进此前经雌二醇准备的子宫黏膜发生这一转变。",
+    "ja": "顕微鏡像はHE染色した分泌期子宮内膜の蛇行腺を示す。卵巣刺激と採卵後の黄体補充用プロゲステロンは、エストラジオールで準備された子宮粘膜のこの変化を促す。"
+  },
+  "The curve rises during the second part of the night. Testosterone secretion is influenced by sleep onset and continuity.": {
+    "fr": "La courbe monte durant la seconde partie de la nuit. La sécrétion de testostérone dépend de l’endormissement et de la continuité du sommeil.",
+    "de": "Die Kurve steigt in der zweiten Nachthälfte. Die Testosteronsekretion wird vom Einschlafen und der Schlafkontinuität beeinflusst.",
+    "es": "La curva asciende en la segunda mitad de la noche. La secreción de testosterona depende del inicio y continuidad del sueño.",
+    "tr": "Eğri gecenin ikinci yarısında yükselir. Testosteron salgısı uykunun başlangıcı ve sürekliliğinden etkilenir.",
+    "ru": "Кривая повышается во второй половине ночи. Секреция тестостерона зависит от начала и непрерывности сна.",
+    "zh": "曲线在后半夜上升。睾酮分泌受入睡时间和睡眠连续性影响。",
+    "ja": "曲線は夜の後半に上昇する。テストステロン分泌は入眠と睡眠の連続性に影響される。"
+  },
+  "At the same clock time, a person working nights may have a different profile.": {
+    "fr": "À la même heure, une personne travaillant de nuit peut présenter un profil différent.",
+    "de": "Zur gleichen Uhrzeit kann eine Person mit Nachtarbeit ein anderes Profil haben.",
+    "es": "A la misma hora, una persona que trabaja de noche puede tener un perfil diferente.",
+    "tr": "Aynı saatte gece çalışan bir kişinin profili farklı olabilir.",
+    "ru": "В то же время суток у работающего ночью человека профиль может отличаться.",
+    "zh": "在相同钟点，夜班工作者的曲线可能不同。",
+    "ja": "同じ時刻でも夜勤者では異なるプロファイルを示し得る。"
+  },
+  "The rise slows as the curve approaches the morning maximum.": {
+    "fr": "La hausse ralentit à l’approche du maximum matinal.",
+    "de": "Der Anstieg verlangsamt sich, wenn sich die Kurve dem Morgenmaximum nähert.",
+    "es": "El ascenso se ralentiza al acercarse al máximo matutino.",
+    "tr": "Eğri sabah maksimumuna yaklaşırken yükseliş yavaşlar.",
+    "ru": "Рост замедляется по мере приближения к утреннему максимуму.",
+    "zh": "曲线接近早晨峰值时上升减缓。",
+    "ja": "朝の最大値に近づくにつれ上昇が緩やかになる。"
+  },
+  "The relatively high levels during this period also reflect endocrine processes associated with sleep in the preceding hours.": {
+    "fr": "Les taux relativement élevés durant cette période reflètent aussi les processus endocriniens associés au sommeil des heures précédentes.",
+    "de": "Die relativ hohen Werte spiegeln auch endokrine Prozesse wider, die mit dem Schlaf der vorherigen Stunden zusammenhängen.",
+    "es": "Los niveles relativamente altos reflejan también procesos endocrinos asociados al sueño de las horas anteriores.",
+    "tr": "Bu dönemdeki görece yüksek düzeyler önceki saatlerdeki uykuya bağlı endokrin süreçleri de yansıtır.",
+    "ru": "Относительно высокие уровни отражают также эндокринные процессы, связанные со сном в предыдущие часы.",
+    "zh": "这一时期相对较高的水平也反映此前数小时睡眠相关的内分泌过程。",
+    "ja": "この時期の比較的高い値は、それ以前の睡眠に関連する内分泌過程も反映する。"
+  },
+  "At 08:00, the curve reaches the maximum selected for this model. The timing of the physiological maximum varies across individuals.": {
+    "fr": "À 08 h 00, la courbe atteint le maximum choisi pour ce modèle. L’heure du maximum physiologique varie selon les individus.",
+    "de": "Um 08:00 Uhr erreicht die Kurve das gewählte Modellmaximum. Der Zeitpunkt des physiologischen Maximums variiert individuell.",
+    "es": "A las 08:00 la curva alcanza el máximo elegido para el modelo. El momento del máximo fisiológico varía entre individuos.",
+    "tr": "Saat 08:00’de eğri model için seçilen maksimuma ulaşır. Fizyolojik maksimumun zamanı kişiden kişiye değişir.",
+    "ru": "В 08:00 кривая достигает выбранного для модели максимума. Время физиологического максимума индивидуально.",
+    "zh": "08:00曲线达到模型选定的峰值。生理峰值时间因人而异。",
+    "ja": "08:00にモデルで設定した最大値に達する。生理的最大値の時刻は個人により異なる。"
+  },
+  "Around the maximum, the slope of the curve approaches zero. Pulsatile LH secretion continues during this interval.": {
+    "fr": "Près du maximum, la pente tend vers zéro. La sécrétion pulsatile de LH se poursuit pendant cet intervalle.",
+    "de": "Nahe dem Maximum nähert sich die Steigung null. Die pulsatile LH-Sekretion setzt sich fort.",
+    "es": "Alrededor del máximo la pendiente se aproxima a cero. La secreción pulsátil de LH continúa durante este intervalo.",
+    "tr": "Maksimum çevresinde eğim sıfıra yaklaşır. Bu aralıkta pulsatil LH salgısı sürer.",
+    "ru": "Вблизи максимума наклон кривой приближается к нулю. Пульсирующая секреция ЛГ продолжается.",
+    "zh": "峰值附近曲线斜率趋近于零。此期间LH脉冲式分泌仍持续。",
+    "ja": "最大値付近では曲線の傾きがゼロに近づく。この間もLHのパルス状分泌は続く。"
+  },
+  "The curve declines after the morning maximum. In the body, LH pulses may produce brief increases in testosterone against this declining trend.": {
+    "fr": "La courbe baisse après le maximum matinal. Les pulsations de LH peuvent provoquer de brèves hausses de testostérone sur cette tendance décroissante.",
+    "de": "Nach dem Morgenmaximum fällt die Kurve. LH-Pulse können vor diesem Abwärtstrend kurzzeitige Testosteronanstiege auslösen.",
+    "es": "La curva desciende tras el máximo matutino. Los pulsos de LH pueden producir aumentos breves de testosterona sobre esta tendencia descendente.",
+    "tr": "Eğri sabah maksimumundan sonra düşer. LH atımları bu düşüş eğiliminde kısa testosteron artışları oluşturabilir.",
+    "ru": "После утреннего максимума кривая снижается. Импульсы ЛГ могут вызывать кратковременные подъёмы тестостерона на фоне снижения.",
+    "zh": "曲线在晨间峰值后下降。LH脉冲可能在下降趋势中引起短暂睾酮升高。",
+    "ja": "朝の最大値後に曲線は低下する。この低下傾向の中でLHパルスが一時的なテストステロン上昇を生じ得る。"
+  },
+  "Wake time contributes to differences between measurements taken at the same clock time on different days.": {
+    "fr": "L’heure du réveil contribue aux différences entre les mesures effectuées à la même heure à des jours différents.",
+    "de": "Die Aufwachzeit trägt zu Unterschieden zwischen Messungen zur gleichen Uhrzeit an verschiedenen Tagen bei.",
+    "es": "La hora de despertar contribuye a las diferencias entre mediciones realizadas a la misma hora en días distintos.",
+    "tr": "Uyanma saati farklı günlerde aynı saatte yapılan ölçümler arasındaki farklara katkıda bulunur.",
+    "ru": "Время пробуждения влияет на различия между измерениями в одно и то же время в разные дни.",
+    "zh": "起床时间会影响不同日期同一钟点测量值之间的差异。",
+    "ja": "起床時刻は異なる日に同じ時刻で測定した値の差に関与する。"
+  },
+  "The curve decreases towards evening levels. Leydig cells continue to synthesize testosterone in response to LH.": {
+    "fr": "La courbe descend vers les niveaux du soir. Les cellules de Leydig continuent de synthétiser la testostérone en réponse à la LH.",
+    "de": "Die Kurve fällt in Richtung Abendwerte. Leydig-Zellen bilden weiterhin Testosteron als Reaktion auf LH.",
+    "es": "La curva desciende hacia niveles vespertinos. Las células de Leydig siguen sintetizando testosterona en respuesta a LH.",
+    "tr": "Eğri akşam düzeylerine doğru düşer. Leydig hücreleri LH yanıtıyla testosteron sentezlemeyi sürdürür.",
+    "ru": "Кривая снижается к вечерним уровням. Клетки Лейдига продолжают синтез тестостерона в ответ на ЛГ.",
+    "zh": "曲线逐渐下降至傍晚水平。Leydig细胞继续在LH作用下合成睾酮。",
+    "ja": "曲線は夕方の水準へ低下する。ライディッヒ細胞はLHに応答してテストステロン合成を続ける。"
+  },
+  "The curve represents relative change. An afternoon measurement is interpreted in the context of its sampling time.": {
+    "fr": "La courbe représente une variation relative. Une mesure l’après-midi s’interprète selon l’heure du prélèvement.",
+    "de": "Die Kurve stellt relative Veränderung dar. Ein Nachmittagsmesswert wird im Zusammenhang mit der Probenahmezeit interpretiert.",
+    "es": "La curva representa un cambio relativo. Una medición vespertina se interpreta según la hora de toma de muestra.",
+    "tr": "Eğri göreceli değişimi temsil eder. Öğleden sonraki ölçüm örnekleme saati bağlamında yorumlanır.",
+    "ru": "Кривая отражает относительное изменение. Дневное измерение интерпретируют с учётом времени забора образца.",
+    "zh": "曲线表示相对变化。下午测量值应结合采样时间解释。",
+    "ja": "曲線は相対変化を示す。午後の測定値は採取時刻を考慮して解釈する。"
+  },
+  "As the profile approaches its minimum, the decline slows.": {
+    "fr": "À l’approche du minimum, la baisse ralentit.",
+    "de": "Bei Annäherung an das Minimum verlangsamt sich die Abnahme.",
+    "es": "El descenso se ralentiza al acercarse al mínimo.",
+    "tr": "Profil minimuma yaklaşırken düşüş yavaşlar.",
+    "ru": "При приближении к минимуму снижение замедляется.",
+    "zh": "接近最低值时下降减缓。",
+    "ja": "最低値に近づくにつれ低下が緩やかになる。"
+  },
+  "Lower circulating concentrations in the evening may be part of normal daily physiological variation.": {
+    "fr": "Des concentrations circulantes plus faibles le soir peuvent relever de la variation physiologique quotidienne normale.",
+    "de": "Niedrigere zirkulierende Konzentrationen am Abend können zur normalen täglichen physiologischen Schwankung gehören.",
+    "es": "Las concentraciones circulantes menores por la tarde-noche pueden formar parte de la variación fisiológica diaria normal.",
+    "tr": "Akşam daha düşük dolaşımdaki konsantrasyonlar normal günlük fizyolojik değişimin parçası olabilir.",
+    "ru": "Более низкие вечерние концентрации в крови могут быть частью нормальных суточных физиологических колебаний.",
+    "zh": "傍晚循环浓度较低可能属于正常昼夜生理变化。",
+    "ja": "夕方の循環血中濃度低下は正常な日内生理変動の一部であり得る。"
+  },
+  "At 20:00, the profile reaches the conventional minimum of the simulation. Testicular endocrine activity continues.": {
+    "fr": "À 20 h 00, le profil atteint le minimum conventionnel de la simulation. L’activité endocrine testiculaire se poursuit.",
+    "de": "Um 20:00 Uhr erreicht das Profil das festgelegte Simulationsminimum. Die endokrine Hodenaktivität setzt sich fort.",
+    "es": "A las 20:00 el perfil alcanza el mínimo convencional de la simulación. La actividad endocrina testicular continúa.",
+    "tr": "Saat 20:00’de profil simülasyonun belirlenmiş minimumuna ulaşır. Testiküler endokrin aktivite sürer.",
+    "ru": "В 20:00 профиль достигает условного минимума симуляции. Эндокринная активность яичек продолжается.",
+    "zh": "20:00曲线达到模拟设定的最低值。睾丸内分泌活动仍持续。",
+    "ja": "20:00にシミュレーションで定めた最小値に達する。精巣の内分泌活動は続く。"
+  },
+  "A relative minimum on this curve does not establish a hormonal deficiency.": {
+    "fr": "Un minimum relatif sur cette courbe ne démontre pas un déficit hormonal.",
+    "de": "Ein relatives Minimum dieser Kurve belegt keinen Hormonmangel.",
+    "es": "Un mínimo relativo en esta curva no establece una deficiencia hormonal.",
+    "tr": "Bu eğrideki göreceli minimum hormonal eksikliği kanıtlamaz.",
+    "ru": "Относительный минимум кривой не устанавливает гормональную недостаточность.",
+    "zh": "此曲线的相对最低值不能判定激素缺乏。",
+    "ja": "この曲線の相対的最小値はホルモン欠乏を示すものではない。"
+  },
+  "The curve begins a new rising interval. The physiological rise depends on the timing of sleep onset.": {
+    "fr": "La courbe entame une nouvelle phase ascendante. La hausse physiologique dépend de l’heure de l’endormissement.",
+    "de": "Die Kurve beginnt einen neuen Anstieg. Der physiologische Anstieg hängt vom Zeitpunkt des Einschlafens ab.",
+    "es": "La curva inicia un nuevo ascenso. El ascenso fisiológico depende del momento de inicio del sueño.",
+    "tr": "Eğri yeni bir yükseliş dönemine başlar. Fizyolojik yükseliş uyku başlangıcı zamanına bağlıdır.",
+    "ru": "Кривая начинает новый подъём. Физиологическое повышение зависит от времени засыпания.",
+    "zh": "曲线开始新的上升阶段。生理性上升取决于入睡时间。",
+    "ja": "曲線は新たな上昇期に入る。生理的上昇は入眠時刻に依存する。"
+  },
+  "The model is periodic. After 23:00, the animation returns to 00:00 on the following day.": {
+    "fr": "Le modèle est périodique. Après 23 h 00, l’animation revient à 00 h 00 le lendemain.",
+    "de": "Das Modell ist periodisch. Nach 23:00 Uhr kehrt die Animation zu 00:00 Uhr des Folgetages zurück.",
+    "es": "El modelo es periódico. Tras las 23:00, la animación vuelve a las 00:00 del día siguiente.",
+    "tr": "Model periyodiktir. 23:00’ten sonra animasyon ertesi günün 00:00 saatine döner.",
+    "ru": "Модель периодическая. После 23:00 анимация возвращается к 00:00 следующего дня.",
+    "zh": "模型具有周期性。23:00后动画返回次日00:00。",
+    "ja": "モデルは周期的である。23:00の後、アニメーションは翌日の00:00に戻る。"
+  }
+});

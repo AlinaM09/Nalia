@@ -81,20 +81,82 @@ try{
       }
     }
     mode.value='m';mode.dispatchEvent(new Event('change'));
-    check('endoExplain','Leydig cells secrete testosterone under LH stimulation. Rhythm also depends on sleep, age and health.');
+    // The circadian module now uses eight physiological bands instead of the legacy fixed explanation.
+    // Keep an independent expected-key fixture for the actual published notes and clock details.
+    const bands=[
+  [
+    "Night-time sleep",
+    "The curve rises during the second part of the night. Testosterone secretion is influenced by sleep onset and continuity.",
+    "At the same clock time, a person working nights may have a different profile."
+  ],
+  [
+    "Around awakening",
+    "The rise slows as the curve approaches the morning maximum.",
+    "The relatively high levels during this period also reflect endocrine processes associated with sleep in the preceding hours."
+  ],
+  [
+    "Illustrative morning maximum",
+    "At 08:00, the curve reaches the maximum selected for this model. The timing of the physiological maximum varies across individuals.",
+    "Around the maximum, the slope of the curve approaches zero. Pulsatile LH secretion continues during this interval."
+  ],
+  [
+    "After awakening",
+    "The curve declines after the morning maximum. In the body, LH pulses may produce brief increases in testosterone against this declining trend.",
+    "Wake time contributes to differences between measurements taken at the same clock time on different days."
+  ],
+  [
+    "Daytime interval",
+    "The curve decreases towards evening levels. Leydig cells continue to synthesize testosterone in response to LH.",
+    "The curve represents relative change. An afternoon measurement is interpreted in the context of its sampling time."
+  ],
+  [
+    "Afternoon and early evening",
+    "As the profile approaches its minimum, the decline slows.",
+    "Lower circulating concentrations in the evening may be part of normal daily physiological variation."
+  ],
+  [
+    "Illustrative evening minimum",
+    "At 20:00, the profile reaches the conventional minimum of the simulation. Testicular endocrine activity continues.",
+    "A relative minimum on this curve does not establish a hormonal deficiency."
+  ],
+  [
+    "Transition to night",
+    "The curve begins a new rising interval. The physiological rise depends on the timing of sleep onset.",
+    "The model is periodic. After 23:00, the animation returns to 00:00 on the following day."
+  ]
+];
+    for(let hour=0;hour<24;hour++){
+      day.value=String(hour);day.dispatchEvent(new Event('input'));
+      const band=hour<5?0:hour<8?1:hour===8?2:hour<12?3:hour<16?4:hour<20?5:hour===20?6:7;
+      const [title,note,detail]=bands[band];
+      check('endoPhase',title);check('endoExplain',note);
+      const expected=lookup(detail);
+      if(expected&&document.getElementById('clockRead').textContent!==String(hour).padStart(2,'0')+':00 · '+expected)mismatches.push('clock '+hour);
+    }
     const slider=document.getElementById('ivfEndoStep');
+    const initial=['1 / 5 — Follicular selection and response to FSH','The diagram traces follicular development and the periods during which granulosa cells secrete AMH and inhibin B. The complete sequence takes place over several months. In a natural ovulatory cycle, usually only one follicle reaches ovulation.','In panel A, groups with higher serum FSH levels had, on average, larger follicles after five days of stimulation. Panels B and C show variability in response to recombinant FSH. Points represent study observations, and distributions overlap.'];
     for(let i=0;i<ivfEndoStages.length;i++){
       slider.value=String(i);slider.dispatchEvent(new Event('input'));
-      const row=ivfEndoStages[i];
-      const title=lookup(row[1]);if(title&&!document.getElementById('ivfEndoTitle').textContent.includes(title))mismatches.push('stage '+i);
-      check('naturalText',row[3]);check('stimText',row[5]);
+      if(i===0){
+        check('ivfEndoTitle',initial[0]);check('naturalText',initial[1]);check('stimText',initial[2]);
+        for(const [id,key] of [['naturalFol','Folliculogenesis, AMH and inhibin B'],['stimFol','Relationship between FSH and follicular growth after stimulation']]){
+          const expected=lookup(key);if(expected&&document.getElementById(id).alt!==expected)mismatches.push(id+' alt');
+        }
+      }else{
+        const title=lookup(ivfEndoStages[i][1]);if(title&&!document.getElementById('ivfEndoTitle').textContent.includes(title))mismatches.push('stage '+i);
+        for(const [j,key] of ['natural','stim'].entries()){
+          const [imageTitle,description]=newEndoAtlasEN[(i-1)*2+j];
+          check(key+'Text',description);
+          const expected=lookup(imageTitle);if(expected&&document.getElementById(key+'Fol').alt!==expected)mismatches.push(key+'Fol alt '+i);
+        }
+      }
     }
     mode.value='f';mode.dispatchEvent(new Event('change'));slider.value='0';slider.dispatchEvent(new Event('input'));
     return {missing:[...missing],mismatches};
   });
   assert.deepEqual(endoAudit.missing,[],locale+' endocrinology missing dictionary keys');
   assert.deepEqual(endoAudit.mismatches,[],locale+' endocrinology rendered daily and stage content');
-  console.log('PASS endocrine static text, 28 days and five IVF comparison stages',locale);
+  console.log('PASS endocrine static text, 28 days, 24 hours and five IVF comparison stages',locale);
 
   console.log('PASS batch 3 IVF and inheritance localization',locale);
   console.log('PASS epigenetics and six newer module dictionaries',locale);
