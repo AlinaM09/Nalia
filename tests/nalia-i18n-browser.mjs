@@ -170,8 +170,24 @@ try{
       if(!opts.length||!select||!out)continue;
       for(let i=0;i<opts.length;i++){
         select.value=String(i);select.dispatchEvent(new Event('change'));
-        const expected=lookup(opts[i][3]);
-        if(!expected||!out.textContent.startsWith(expected))failures.push({id,index:i,expected,actual:out.textContent.slice(0,200)});
+        if(id==='fertage'){
+          // The current atlas replaced the legacy one-line profile result.
+          const enProfiles=[["Under 35", "How the ovarian reserve develops", "During fetal development, a single layer of flattened cells surrounds each primary oocyte to form a primordial follicle. These follicles lie in the ovarian cortex and account for most of the ovarian reserve. Their average density is higher in younger women.", "Some resting follicles begin to grow. Most of these regress through follicular atresia, while a small fraction reach ovulation. Atresia therefore accounts for most follicle loss."], ["Ages 35–39", "Decline in follicle numbers", "On average, fewer primordial follicles remain in the ovarian cortex at ages 35–39 than at younger ages. The decline is continuous and its rate varies. Two women of the same age can have different ovarian reserves even when both have regular cycles.", "Clinicians estimate ovarian reserve indirectly using serum anti-Müllerian hormone (AMH) and antral follicle count on ultrasound. The fluid-filled cavity shown here makes antral follicles visible on ultrasound. Both measures help estimate how many oocytes may be retrieved after ovarian stimulation."], ["Age 40 and over", "Ovarian reserve and oocyte maturation", "During the reproductive years after age 40, fewer primordial follicles typically remain. Fewer follicles may therefore respond to ovarian stimulation in a given cycle. Ovulation can continue even with a diminished reserve.", "With age, chromosomes are more likely to segregate unevenly during meiosis. An oocyte may receive an extra chromosome or lack one, a condition called aneuploidy. This can affect embryonic development after fertilisation. Follicle number and chromosome segregation describe distinct aspects of reproductive biology."], ["Advanced paternal age", "Spermatogenesis and paternal age", "Germ cells differentiate into spermatozoa within the seminiferous tubules. This process continues throughout adult life. At the population level, increasing age is associated with lower average semen volume and sperm motility. Progressive motility describes forward movement along a relatively straight path or a broad curve.", "Sperm precursor cells divide repeatedly. Changes in the DNA sequence can arise during replication. The average number of new (<i>de novo</i>) paternal variants detected in offspring increases with paternal age. Their biological significance depends on their location and effect on gene function."]];
+          const dict=window.naliaFertageTranslations;
+          const plain=s=>s?.replace(/<\/?i>/g,'');
+          const expected=enProfiles[i].map(k=>plain(dict?.[k]?.[lang]));
+          const card=out.querySelector('.fa-card');
+          const actual=[card?.querySelector('div>small')?.textContent,card?.querySelector('h3')?.textContent,...[...(card?.querySelectorAll('div>p')||[])].map(e=>e.textContent)];
+          if(expected.some(x=>!x)||JSON.stringify(actual)!==JSON.stringify(expected))failures.push({id,index:i,expected,actual});
+          const titles=['Longitudinal section of an ovary','Antral follicle','Ovarian cortex with sparse follicles','Cross section of a seminiferous tubule'];
+          const imageTitle=dict?.[titles[i]]?.[lang];
+          if(!imageTitle||card?.querySelector('img')?.alt!==imageTitle)failures.push({id,index:i,imageTitle,actual:card?.querySelector('img')?.alt});
+          const compare=dict?.['Compare ovarian reserve']?.[lang];
+          if(!compare||out.querySelector('summary')?.textContent!==compare)failures.push({id,index:i,compare,actual:out.querySelector('summary')?.textContent});
+        }else{
+          const expected=lookup(opts[i][3]);
+          if(!expected||!out.textContent.startsWith(expected))failures.push({id,index:i,expected,actual:out.textContent.slice(0,200)});
+        }
       }
       select.value='0';select.dispatchEvent(new Event('change'));
     }
