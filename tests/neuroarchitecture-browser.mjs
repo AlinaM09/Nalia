@@ -99,6 +99,32 @@ assert.equal(await page.locator('.atlas-item').count(),0);
 await page.reload();await page.getByRole('button',{name:'Clear local results'}).waitFor();
 assert.equal(await page.locator('.atlas-item').count(),0);
 
+// Exercise automatic transport in Chromium with an intercepted engine origin.
+// This is a transport fixture, not a live-service or experimental-data claim.
+const engineOrigin='https://nalia-neurodynamics-jpfd.onrender.com';
+await page.context().route(engineOrigin+'/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Transport test</title>'}));
+await page.locator('#module-nav a[href="#neurodynamics"]').click();
+const popPromise=page.waitForEvent('popup');await page.getByRole('link',{name:'Open NeuroDynamics'}).click();const popup=await popPromise;
+await popup.waitForLoadState('domcontentloaded');
+const token=new URL(popup.url()).searchParams.get('atlas_token');assert(token);
+const payload={type:'signal',provenance:{engine_version:'test',kind:'synthetic'},metrics:{samples:100,event_count:2},warnings:[]};
+await popup.evaluate(({payload,origin})=>window.opener.postMessage({type:'NALIA_NEURO_RESULT_V1',token:'wrong',payload},origin),{payload,origin});
+await popup.evaluate(({payload,origin,token})=>{window.testAck=null;window.addEventListener('message',e=>{if(e.data?.type==='NALIA_NEURO_ACK_V1')window.testAck=e.data;});window.opener.postMessage({type:'NALIA_NEURO_RESULT_V1',token,payload},origin);},{payload,origin,token});
+await popup.waitForFunction(()=>window.testAck!==null);
+assert.equal(await popup.evaluate(()=>window.testAck.saved),true);
+assert.equal(await popup.evaluate(()=>window.testAck.token),token);
+await popup.close();await page.context().unroute(engineOrigin+'/**');
+await page.locator('#module-nav a[href="#atlas"]').click();
+assert.equal(await page.locator('.atlas-item').count(),1);
+// A second same-origin tab can send a completed engine result; storage event refreshes atlas.
+const pharmacologyTab=await page.context().newPage();
+await pharmacologyTab.goto(origin+'/nalia-neuroarchitecture.html?lang=en#pharmacology');
+assert.equal(await pharmacologyTab.evaluate(async()=>{const {storeExternal}=await import('/nalia-neuro-external.mjs');return storeExternal(localStorage,'pharmacology',{engine:'ADMET-AI',version:'test',results:[{smiles:'CCO',properties:{BBB_Martins:.2}}]},'transport test');}),true);
+await page.locator('.atlas-item').nth(1).waitFor();
+assert.equal(await page.locator('.atlas-item').count(),2);
+await pharmacologyTab.close();
+page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear local results'}).click();
+
 await page.locator('a[href="#pharmacology"]').click();
 await page.getByRole('link',{name:'Predictive pharmacology',exact:true}).waitFor();
 await page.setViewportSize({width:390,height:844});
