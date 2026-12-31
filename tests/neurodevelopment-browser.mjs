@@ -60,7 +60,7 @@ try{
  if(await tab.isVisible())await tab.click();
  else if(await quick.isVisible())await quick.click();
  else {
-  await page.locator('button:visible[data-nalia-category="modules"]').click();
+  await page.locator('button:visible[data-nalia-category="learn"]').click();
   const options=page.locator('#nalia-dialog-options button');
   const label=/neurodezvoltare|neurodevelopment/i;
   await options.filter({hasText:label}).click();
