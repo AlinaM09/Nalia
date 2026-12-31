@@ -213,15 +213,15 @@ try{
  const readAtlas=async locale=>{
    await page.locator('#rnLanguages [data-locale="'+locale+'"]').evaluate(e=>e.click());
    await page.waitForFunction(l=>document.documentElement.lang===l,locale);
-   await atlas.locator('[data-nd-phase="0"]').evaluate(e=>e.click());
+   await atlas.locator('.zNav select').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('change',{bubbles:true}));});
    const result=[];
    for(let i=0;i<14;i++){
      result.push({
        title:await atlas.locator('article h3').textContent(),
        scientific:await atlas.locator('article').evaluate(a=>[a.querySelector('h3+p')?.textContent,...[...a.querySelectorAll('.nd-card p')].map(e=>e.textContent)]),
-       age:(await atlas.locator('article .nd-eyebrow').textContent()).split(' • ').slice(1).join(' • ')
+       age:(await atlas.locator('article .nd-eyebrow').textContent()).split(' · ').slice(1).join(' · ')
      });
-     if(i<13)await atlas.locator('[data-nd-next]').evaluate(e=>e.click());
+     if(i<13)await atlas.locator('.zNav button[data-nd-jump="'+(i+1)+'"]').evaluate(e=>e.click());
    }
    assert.ok(result.every(x=>x.title.trim()&&x.age.trim()),locale+' atlas chronology populated');
    assert.equal(new Set(result.map(x=>x.title)).size,14,locale+' 14 distinct stage titles');
