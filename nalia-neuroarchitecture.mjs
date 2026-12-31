@@ -1,4 +1,7 @@
-import {VERSION, parseCSV, summary, transcriptome, csv} from './nalia-neuro-core.mjs?v=20261231-biological-1';
+import {VERSION, parseCSV, summary, transcriptome, csv} from './nalia-neuro-core.mjs?v=20261231-domain-1';
+import {domains,domainAnalysis} from './nalia-neuro-domain.mjs?v=20261231-domain-1';
+import {loadResults,saveResults,clearResults,STORAGE_KEY} from './nalia-neuro-storage.mjs?v=20261231-domain-1';
+import {externalRecord} from './nalia-neuro-external.mjs?v=20261231-domain-1';
 const definitions = [
  ['neurodynamics','NeuroDynamics','Neurofiziologie','Neurophysiology','Analiza semnalelor electrofiziologice și a relațiilor electrobiochimice prin motorul NeuroDynamics existent.','Electrophysiological signal analysis and electrobiochemical relationships through the existing NeuroDynamics engine.','external','https://nalia-neurodynamics-jpfd.onrender.com/'],
  ['transcriptome','Transcriptome Dynamics','Expresie genică','Gene expression','Calculează log₂ fold change din medii de expresie normalizată și corectează valorile p furnizate prin metoda Benjamini–Hochberg.','Calculates log₂ fold change from normalized expression means and applies Benjamini–Hochberg correction to supplied p-values.','transcriptome'],
@@ -18,7 +21,10 @@ let savedLang;
 try {savedLang=localStorage.getItem('nalia.locale.v1')||localStorage.getItem('nalia-neuroarchitecture-language');} catch{}
 let lang=new URLSearchParams(location.search).get('lang')||savedLang||'ro';
 if(!['ro','en'].includes(lang))lang='ro';
-const $=s=>document.querySelector(s), content=$('#module-content'), nav=$('#module-nav'), session=new Map(), selections=new Map();
+const $=s=>document.querySelector(s), content=$('#module-content'), nav=$('#module-nav'), selections=new Map();
+const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)};
+const restored=loadResults(storage),session=restored.records;let storageOK=restored.ok;
+const persist=()=>{storageOK=saveResults(storage,session);return storageOK};
 let selected=definitions.some(d=>d[0]===location.hash.slice(1))?location.hash.slice(1):'neurodynamics';
 const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
 const format=x=>x==null?'—':typeof x==='number'?new Intl.NumberFormat(lang,{maximumSignificantDigits:6}).format(x):x;
@@ -27,11 +33,11 @@ const btn=(label,action,style='secondary')=>{const b=el('button','btn '+style,la
 const link=(label,href,style='primary')=>{const a=el('a','btn '+style,label);const url=new URL(href,location.href);if(url.origin===location.origin||url.origin==='https://nalia-neurodynamics-jpfd.onrender.com')url.searchParams.set('lang',lang);a.href=url.href;return a;};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
 function panel(title,body){const p=el('div','panel');append(p,el('h3','',title),el('p','',body));return p;}
-const errors={
+const errors={domain_bounds:['Valori biologice sau număr de celule invalide.','Invalid biological values or cell counts.'],domain_denominator:['Numitorul trebuie să fie diferit de zero.','A nonzero denominator is required.'],domain_duplicate:['Observație duplicată; identificatorii trebuie să fie unici.','Duplicate observation; identifiers must be unique.'],external_format:['Format de rezultat extern incompatibil.','Unsupported external result format.'],
  empty:['Fișierul nu conține observații.','The file contains no observations.'], headers:['Antetul trebuie să conțină coloane unice.','Headers must be unique.'], schema:['Coloanele obligatorii lipsesc. Descarcă șablonul pentru formatul exact.','Required columns are missing. Download the template for the exact format.'], columns:['Numărul de coloane diferă între rânduri.','Column counts differ across rows.'], csv_quote:['Ghilimele CSV invalide.','Invalid CSV quoting.'], number:['Există o valoare numerică absentă sau invalidă. Folosește punctul zecimal.','A numeric value is missing or invalid. Use a decimal point.'], label:['Există o etichetă absentă sau prea lungă.','A label is missing or too long.'], limit:['Limita este 20.000 de observații.','The limit is 20,000 observations.'], range:['Valori în afara domeniului numeric acceptat.','Values exceed the supported numerical range.'], biological_percent:['Procentul absolut de viabilitate, supraviețuire, apoptoză sau moarte celulară trebuie să fie între 0 și 100.','Absolute viability, survival, apoptosis or cell death percentages must be between 0 and 100.'], biological_fraction:['Fracția absolută de viabilitate, supraviețuire, apoptoză sau moarte celulară trebuie să fie între 0 și 1.','Absolute viability, survival, apoptosis or cell death fractions must be between 0 and 1.'], duplicate:['Fiecare genă trebuie să apară o singură dată.','Each gene must appear only once.'], expression:['Mediile de expresie trebuie să fie strict pozitive, normalizate și comparabile.','Expression means must be strictly positive, normalized and comparable.'], pvalue:['Valorile p trebuie să fie reale, între 0 și 1.','P-values must be real numbers between 0 and 1.'], file:['Selectează un fișier CSV sau TSV de maximum 5 MB.','Select a CSV or TSV file no larger than 5 MB.'], read:['Fișierul nu a putut fi citit.','The file could not be read.']
 };
 const columns={endpoint:['Indicator','Endpoint'],unit:['Unitate','Unit'],group:['Grup','Group'],n:['n','n'],mean:['Medie','Mean'],sd:['Abatere standard','Standard deviation'],min:['Minim','Minimum'],max:['Maxim','Maximum'],gene:['Genă','Gene'],control_mean:['Medie control','Control mean'],condition_mean:['Medie condiție','Condition mean'],log2fc:['log₂ FC','log₂ FC'],p_value:['p','p'],q_value:['q (BH)','q (BH)']};
-const summarize=(rows)=>{const wrap=el('div','tablewrap'),table=el('table'),head=el('thead'),hr=el('tr'),body=el('tbody'),keys=Object.keys(rows[0]||{});keys.forEach(k=>hr.append(el('th','',t(...(columns[k]||[k,k])))));head.append(hr);for(const r of rows.slice(0,200)){const tr=el('tr');keys.forEach(k=>tr.append(el('td','',format(r[k]))));body.append(tr);}append(table,head,body);wrap.append(table);return wrap;};
+const summarize=(rows)=>{const wrap=el('div','tablewrap'),table=el('table'),head=el('thead'),hr=el('tr'),body=el('tbody'),keys=[...new Set(rows.flatMap(Object.keys))];keys.forEach(k=>hr.append(el('th','',t(...(columns[k]||[k,k])))));head.append(hr);for(const r of rows.slice(0,200)){const tr=el('tr');keys.forEach(k=>tr.append(el('td','',format(r[k]))));body.append(tr);}append(table,head,body);wrap.append(table);return wrap;};
 function chart(rows,container,id){
  const endpoints=[...new Set(rows.map(r=>JSON.stringify([r.endpoint,r.unit])))];
  const label=el('label','muted',t('Indicator vizualizat','Displayed endpoint')+' '), select=el('select');select.setAttribute('aria-label',label.textContent.trim());
@@ -49,7 +55,7 @@ function renderResults(out,record,d){
  const actions=el('div','actions');
  actions.append(btn(t('Export CSV','Export CSV'),()=>download(d[0]+'_results.csv',csv(rows),'text/csv;charset=utf-8')),btn(t('Export JSON','Export JSON'),()=>download(d[0]+'_results.json',JSON.stringify(record,null,2),'application/json')));
  append(out,actions);
- if(d[6]==='summary'){const graphic=el('div','panel');graphic.append(el('h3','',t('Medii pe grupuri','Group means')));chart(rows,graphic,d[0]);out.append(graphic);}
+ if(d[6]==='summary'&&record.analysis_type!=='domain'){const graphic=el('div','panel');graphic.append(el('h3','',t('Medii pe grupuri','Group means')));chart(rows,graphic,d[0]);out.append(graphic);}
  out.append(summarize(rows));if(rows.length>200)out.append(el('p','muted',t('Primele 200 de rânduri sunt afișate; exportul conține toate rezultatele.','The first 200 rows are displayed; exports contain every result.')));
 }
 function analysis(d){
@@ -58,6 +64,9 @@ function analysis(d){
  append(card,el('code','schema',schema));
  const n=el('p','note',transcript?t('Nu se efectuează normalizarea datelor brute, estimarea valorilor p, PCA, UMAP sau GSEA. Valorile q sunt ajustate exclusiv în familia de gene importată.','Raw data normalization, p-value estimation, PCA, UMAP and GSEA are not performed. Q-values are adjusted only within the imported gene family.'):t('Se calculează n, media, abaterea standard eșantională (n ≥ 2), minimul și maximul, separat pe indicator, unitate și grup. Nu se calculează scoruri biologice compozite sau inferență clinică.','Calculates n, mean, sample standard deviation (n ≥ 2), minimum and maximum, separately by endpoint, unit and group. No composite biological scores or clinical inference are calculated.'));
  card.append(n);
+ const domain=domains[d[0]];
+ if(domain){const section=panel(t('Analiză biologică dedicată','Domain-specific analysis'),t(domain.ro,domain.en));section.append(el('code','schema',domain.schema),el('p','note',domain.method),btn(t('Descarcă șablon biologic CSV','Download biological CSV template'),()=>download(d[0]+'_biological_template.csv',domain.schema+'\r\n','text/csv;charset=utf-8')));card.append(section);section.append(el('p','muted',t('Formatul este detectat automat. Folosește șablonul biologic complet pentru această analiză sau șablonul descriptiv pentru măsurători generale.','Format is detected automatically. Use the complete biological template for this analysis or the descriptive template for general measurements.')));}
+
  if(d[0]==='fate')card.append(el('p','note',t('Pentru proporții absolute folosește un indicator precum viability, survival, apoptosis, cell death (sau echivalentul românesc), cu unitatea % (0–100) sau fraction (0–1). Pentru valori raportate la control, folosește unitatea % of control, iar pentru modificări relative precizează change în denumirea indicatorului.','For absolute proportions, use an endpoint such as viability, survival, apoptosis, cell death (or the Romanian equivalent), with unit % (0–100) or fraction (0–1). For values normalized to a control, use % of control, and for relative changes specify change in the endpoint name.')));
  const upload=el('div','upload'), input=el('input');input.type='file';input.accept='.csv,.tsv,text/csv,text/tab-separated-values';input.setAttribute('aria-label',t('Importă fișierul','Import file'));upload.append(input);card.append(upload);
  const actions=el('div','actions'), status=el('div','status'), out=el('div','results');status.setAttribute('role','status');
@@ -66,32 +75,44 @@ function analysis(d){
   const current=input.files[0];try{
    if(!current||current.size>5*1024*1024||!(/\.(csv|tsv)$/i.test(current.name)))throw Error('file');
    let raw;try{raw=await current.text();}catch{throw Error('read');}
-   const parsed=parseCSV(raw),rows=transcript?transcriptome(parsed):summary(parsed);
-   const record={schema_version:VERSION,module:d[0],method:transcript?'log2(condition_mean/control_mean); BH adjustment of supplied p-values':'descriptive summary per endpoint, unit and group; sample SD (n-1)',generated_at:new Date().toISOString(),input_count:parsed.rows.length,rows};
-   session.set(d[0],record);
-   if(selected===d[0]&&out.isConnected){status.textContent=t('Analiza a fost calculată. Fișierul a rămas în browser.','Analysis computed. The file stayed in your browser.');renderResults(out,record,d);}
+   const parsed=parseCSV(raw),dedicated=!!domain&&!['group','endpoint','value','unit'].every(k=>parsed.headers.includes(k)),rows=transcript?transcriptome(parsed):dedicated?domainAnalysis(d[0],parsed):summary(parsed);
+   const record={schema_version:VERSION,module:d[0],analysis_type:dedicated?'domain':transcript?'transcriptome':'summary',method:dedicated?domain.method:transcript?'log2(condition_mean/control_mean); BH adjustment of supplied p-values':'descriptive summary per endpoint, unit and group; sample SD (n-1)',generated_at:new Date().toISOString(),input_count:parsed.rows.length,rows};
+   session.set(d[0],record);persist();
+   if(selected===d[0]&&out.isConnected){status.textContent=t('Analiza a fost calculată. Fișierul a rămas în browser.','Analysis computed. The file stayed in your browser.')+storageMessage();renderResults(out,record,d);}
   }catch(e){if(selected===d[0]&&out.isConnected){status.className='status error';status.textContent=t(...(errors[e.message]||errors.read))+(session.has(d[0])?' '+t('Rezultatele anterioare rămân afișate.','Previous results remain displayed.'):'');}}
   finally{run.disabled=false;}
  },'primary');
  run.disabled=true;input.addEventListener('change',()=>{run.disabled=!input.files.length;status.textContent='';});
  append(actions,run,btn(t('Descarcă șablon CSV','Download CSV template'),()=>download(d[0]+'_template.csv',schema+'\r\n','text/csv;charset=utf-8')));
- append(card,actions,status);append(content,card,el('p','muted',t('Import local, fără stocare pe server. Rezultatele rămân doar în această sesiune; exportă-le înainte de reîncărcare. Nu încărca date identificabile.','Local import, without server storage. Results remain only in this session; export them before reloading. Do not import identifiable data.')),out);renderResults(out,session.get(d[0]),d);
+ append(card,actions,status);append(content,card,el('p','muted',t('Import local, fără stocare pe server. Rezultatele calculate sunt salvate în acest browser; poți să le ștergi din atlas. Nu încărca date identificabile.','Local import, without server storage. Computed results are saved in this browser; you can delete them in the atlas. Do not import identifiable data.')),out);renderResults(out,session.get(d[0]),d);
 }
+function storageMessage(){return storageOK?t(' Rezultatele sunt salvate local.',' Results are saved locally.'):t(' Stocarea locală nu este disponibilă sau este plină. Exportă rezultatele înainte de reîncărcare.',' Local storage is unavailable or full. Export results before reloading.')}
+let ndWindow=null,ndToken=null;
+window.addEventListener('message',e=>{
+ if(e.origin!=='https://nalia-neurodynamics-jpfd.onrender.com'||e.source!==ndWindow||e.data?.type!=='NALIA_NEURO_RESULT_V1'||e.data.token!==ndToken)return;
+ try{const r=externalRecord('neurodynamics',e.data.payload,e.origin);session.set(r.module,r);persist();e.source.postMessage({type:'NALIA_NEURO_ACK_V1',token:ndToken,saved:storageOK},e.origin);if(selected==='neurodynamics'||selected==='atlas')render();}catch{}
+});
+window.addEventListener('storage',e=>{if(e.key!==STORAGE_KEY)return;const state=loadResults(storage);if(!state.ok){storageOK=false;return;}if(!storageOK)return;session.clear();for(const [id,r] of state.records)session.set(id,r);if(selected==='atlas'||selected==='pharmacology')render();});
 function external(d){
  const neuro=d[0]==='neurodynamics';
  const p=panel(t('Motor existent','Existing engine'),neuro?t('NeuroDynamics este disponibil separat în serviciul experimental existent. Nu duplicăm motorul și nu modificăm datele sau configurarea sa.','NeuroDynamics is available separately in the existing experimental service. Its engine, data and configuration are unchanged.'):t('Instrumentele predictive și farmacoinformatice sunt disponibile în laboratoarele existente. Interpretarea rămâne supusă limitărilor fiecărui model.','Predictive and pharmacoinformatics tools are available in the existing laboratories. Interpretation remains subject to each model’s limitations.'));
  const a=el('div','actions');a.append(link(neuro?t('Deschide NeuroDynamics','Open NeuroDynamics'):t('Farmacologie predictivă','Predictive pharmacology'),d[7]));
+ if(neuro){const launch=a.querySelector('a');launch.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();ndToken=crypto.randomUUID();const u=new URL(launch.href);u.searchParams.set('atlas_token',ndToken);ndWindow=window.open(u.href,'_blank');if(!ndWindow){location.href=launch.href;}});}
+ if(!neuro){const engine=a.querySelector('a'),u=new URL(engine.href);u.searchParams.set('atlas','1');engine.href=u.href;}
  if(!neuro)a.append(link(t('Analiză genomică și farmacoinformatică','Genomic and pharmacoinformatics analysis'),'nalia-bio-data.html','secondary'));
  p.append(a);content.append(p);
- content.append(el('p','note',neuro?t('Conexiune către serviciul extern. Acesta poate necesita câteva momente pentru pornire. Importul rezultatelor NeuroDynamics în atlas nu este automat în această versiune.','External service link. It may take a moment to start. NeuroDynamics results are not automatically imported into the atlas in this version.'):t('Conexiunile externe nu transferă automat date în atlasul acestei sesiuni.','External links do not automatically transfer data to this session atlas.')));
+ content.append(el('p','note',neuro?t('Deschide motorul din acest modul pentru transferul automat după analiză. Păstrează această filă deschisă. Dacă transferul nu este disponibil, importă exportul JSON.','Open the engine from this module for automatic transfer after analysis. Keep this tab open. If transfer is unavailable, import the JSON export.'):t('Rezultatele farmacologice transferate de laborator sunt disponibile în atlas. Poți importa și un rezultat JSON compatibil.','Transferred pharmacology laboratory results are available in the atlas. You can also import a compatible JSON result.')));
+ const inp=el('input');inp.type='file';inp.accept='.json,application/json';inp.setAttribute('aria-label',t('Importă rezultat JSON','Import JSON result'));const status=el('div','status');status.setAttribute('role','status');
+ const out=el('div','results');const imp=btn(t('Importă rezultat extern','Import external result'),async()=>{try{const f=inp.files[0];if(!f||f.size>3000000)throw Error('external_format');const r=externalRecord(d[0],JSON.parse(await f.text()),'JSON import');session.set(d[0],r);persist();status.textContent=t('Rezultat importat.','Result imported.')+storageMessage();renderResults(out,r,d);}catch{status.textContent=t(...errors.external_format);}},'primary');
+ content.append(inp,imp,status,out);renderResults(out,session.get(d[0]),d);
 }
 function atlas(){
- const p=panel(t('Rezultate din sesiunea curentă','Current session results'),t('Rezultatele modulelor locale sunt grupate după domeniu și metodă analitică. Nicio valoare nu este combinată într-un indice de neurodegenerare.','Local module results are grouped by domain and analysis method. No values are combined into a neurodegeneration index.'));
+ const p=panel(t('Rezultate salvate local','Locally saved results'),t('Rezultatele modulelor locale și externe sunt grupate după domeniu și metodă analitică. Nicio valoare nu este combinată într-un indice de neurodegenerare.','Local and external module results are grouped by domain and analysis method. No values are combined into a neurodegeneration index.'));
  const list=el('div','atlas-list');
  if(!session.size)list.append(el('p','note',t('Nu există încă rezultate. Importă date într-un modul de analiză locală.','There are no results yet. Import data into a local analysis module.')));
  for(const [id,r] of session){const d=definitions.find(x=>x[0]===id);const a=el('a','',moduleTitle(d));a.href='#'+id;append(list,append(el('div','atlas-item'),a,el('span','muted',r.rows.length+' '+t('rânduri','rows'))));}
- p.append(list);
- const b=btn(t('Exportă atlasul JSON','Export atlas JSON'),()=>download('integrative_neurodegeneration_atlas.json',JSON.stringify({schema_version:VERSION,generated_at:new Date().toISOString(),modules:[...session.values()]},null,2),'application/json'),'primary');b.disabled=!session.size;p.append(append(el('div','actions'),b));content.append(p);
+ p.append(list);p.append(el('p','note',storageMessage()));
+ const b=btn(t('Exportă atlasul JSON','Export atlas JSON'),()=>download('integrative_neurodegeneration_atlas.json',JSON.stringify({schema_version:VERSION,generated_at:new Date().toISOString(),modules:[...session.values()]},null,2),'application/json'),'primary');b.disabled=!session.size;p.append(append(el('div','actions'),b,btn(t('Șterge rezultatele locale','Clear local results'),()=>{if(!confirm(t('Ștergi toate rezultatele neuroarhitecturii salvate în browser?','Delete all neuroarchitecture results stored in this browser?')))return;if(clearResults(storage)){session.clear();storageOK=true;render();}else{storageOK=false;render();}})));content.append(p);
 }
 
 /* Original AI-generated raster images with explicitly positioned bilingual annotations.
@@ -453,3 +474,4 @@ window.addEventListener('hashchange',syncRoute);
 window.addEventListener('popstate',syncRoute);
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('nalia-neuroarchitecture-language',lang);localStorage.setItem('nalia.locale.v1',lang);}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}));
 render();
+

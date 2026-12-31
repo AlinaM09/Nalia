@@ -1,5 +1,5 @@
 /* NALIA EM | Neuroarchitecture. Research calculations run locally in the browser. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const LIMIT = 20000;
 export function parseCSV(raw) {
   raw = String(raw).replace(/^\uFEFF/, '');
@@ -88,7 +88,8 @@ export function transcriptome(data){
 }
 export function csv(rows){
   if(!rows.length)return '';
-  const keys=Object.keys(rows[0]);
+  const keys=[...new Set(rows.flatMap(Object.keys))];
   const escape=v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
   return [keys.join(','),...rows.map(r=>keys.map(k=>escape(r[k])).join(','))].join('\r\n')+'\r\n';
 }
+

@@ -68,6 +68,37 @@ await page.getByRole('button',{name:'EN',exact:true}).click();
 await page.locator('a[href="#atlas"]').click();
 await page.locator('#module-title').filter({hasText:'Integrative Neurodegeneration Atlas'}).waitFor();
 assert.equal(await page.locator('.atlas-item').count(),7);
+await page.reload();
+await page.locator('.atlas-item').first().waitFor();
+assert.equal(await page.locator('.atlas-item').count(),7,'results restored after page reload');
+const dedicatedFixtures=[
+ ['mitochondria','sample,atp,adp,amp,unit\nA,6,2,2,uM','0.7'],
+ ['inflammation','marker,group,control_mean,condition_mean,unit\nIL6,A,2,8,pg/mL','4'],
+ ['fate','sample,total_cells,viable_cells,apoptotic_cells\nA,100,80,10','80'],
+ ['nigrostriatal','sample,ipsilateral,contralateral,unit\nA,40,100,AU','60'],
+ ['recovery','sample,baseline,injury,followup,unit,followup_days\nA,100,20,60,AU,7','50'],
+ ['behavior','sample,distance,distance_unit,duration_s,immobile_s\nA,120,cm,60,15','25']
+];
+for(const [id,input,expected] of dedicatedFixtures){
+ await page.locator('#module-nav a[href="#'+id+'"]').click();
+ await page.locator('input[type=file]').setInputFiles({name:'specific.csv',mimeType:'text/csv',buffer:Buffer.from(input)});
+ await page.getByRole('button',{name:'Analyze data',exact:true}).click();
+ await page.locator('.status').filter({hasText:'Analysis computed'}).waitFor();
+ assert((await page.locator('tbody td').allTextContents()).includes(expected),id+' domain result');
+}
+await page.locator('#module-nav a[href="#neurodynamics"]').click();
+await page.locator('input[type=file]').setInputFiles({name:'nd.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'signal',provenance:{engine_version:'test',kind:'synthetic'},metrics:{samples:100,event_count:2},warnings:[]}))});
+await page.getByRole('button',{name:'Import external result'}).click();
+await page.locator('.status').filter({hasText:'Result imported'}).waitFor();
+await page.locator('#module-nav a[href="#atlas"]').click();
+assert.equal(await page.locator('.atlas-item').count(),8);
+await page.reload();await page.locator('.atlas-item').first().waitFor();
+assert.equal(await page.locator('.atlas-item').count(),8);
+page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear local results'}).click();
+assert.equal(await page.locator('.atlas-item').count(),0);
+await page.reload();await page.getByRole('button',{name:'Clear local results'}).waitFor();
+assert.equal(await page.locator('.atlas-item').count(),0);
+
 await page.locator('a[href="#pharmacology"]').click();
 await page.getByRole('link',{name:'Predictive pharmacology',exact:true}).waitFor();
 await page.setViewportSize({width:390,height:844});
@@ -153,3 +184,4 @@ if(process.env.NALIA_FULL_REPO==='1'){
   assert.equal(await page.locator('#module-title').textContent(),(await page.locator('html').getAttribute('lang'))==='en'?'Transcriptome Dynamics':'Dinamica transcriptomului');
 }
 await browser.close();console.log('PASS: 10 core modules, 13 homepage entries (full repository), biological bounds, import, export, language, session atlas, mobile layout.');
+
