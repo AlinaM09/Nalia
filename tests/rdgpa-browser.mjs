@@ -4,6 +4,12 @@ import { readFile } from 'node:fs/promises';
 
 const url=process.env.NALIA_URL || 'http://127.0.0.1:8765/';
 const expected='GRI-0.1.3-demo';
+// GitHub Pages intentionally excludes legacy/synthetic research pages. Keep the
+// full functional regression on the checkout, and verify that those pages are
+// absent on the published site instead of attempting to publish them again.
+const published=!['localhost','127.0.0.1','[::1]'].includes(new URL(url).hostname);
+const excluded=(await readFile('_config.yml','utf8')).split(/\r?\n/).map(line=>line.match(/^\s*-\s+([^#\s]+\.html)\s*$/)?.[1]).filter(Boolean);
+for(const path of ['gri-centralizer.html','gri-expert-review.html','gri-pilot.html','gri-pilot-analysis.html','gri-sample-size.html','crs.html','crs-analysis.html','crs-expert-review.html','research-stimuli.html','research-readiness.html'])assert(excluded.includes(path),'Expected local-only research fixture: '+path);
 for(const [name,engine,settings] of [
  ['Chromium',chromium,{viewport:{width:1280,height:900}}],
  ['WebKit mobile',webkit,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3}]
@@ -501,6 +507,14 @@ for(const [name,engine,settings] of [
   assert.deepEqual(ndFailures,[],'Atlas reference image failures (see individual URLs above)');
   console.log(name+': PASS – neurodevelopment atlas, 14 stages, Romanian/English, selector and pager, all 41 distinct images decoded');
 
+  if(published){
+   for(const path of excluded){
+    const response=await page.request.get(new URL(path,url).href,{timeout:15000,maxRedirects:0});
+    assert([404,410].includes(response.status()),'Excluded research/demo page must not be public: '+path+' HTTP '+response.status());
+   }
+   console.log(name+': PASS – '+excluded.length+' excluded demo/research pages absent from public deployment; full functional checks run on checkout');
+   continue;
+  }
   const centralURL=new URL('gri-centralizer.html',url).href;
   let centralResponse;
   for(let n=0;n<6;n++){centralResponse=await page.goto(centralURL,{waitUntil:'domcontentloaded'});if(centralResponse?.ok())break;await page.waitForTimeout(5000)}
@@ -735,6 +749,7 @@ for(const [name,engine,settings] of [
   assert.equal(await page.locator('#pd-ivf-illustration article').count(),2);
   assert.equal(await page.locator('#pd-ivf-image').count(),0);
   assert(await page.locator('#dynamic-cell').evaluate(e=>e.open));
+  if(published){assert.deepEqual(errors,[]);console.log(name+': PASS – public homepage and molecular-lab research illustrations; excluded candidate pages checked separately');continue;}
   await visit('research-stimuli.html');
   assert.equal(await page.locator('#cases article').count(),7);
   assert.match(await page.locator('#distribution').innerText(),/50%/);
