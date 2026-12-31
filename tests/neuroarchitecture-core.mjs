@@ -14,4 +14,18 @@ assert.throws(()=>transcriptome(parseCSV('gene,control_mean,condition_mean,p_val
 assert.throws(()=>parseCSV('a,b\n"x,1'),{message:'csv_quote'});
 assert.throws(()=>parseCSV('a,b\nx'),{message:'columns'});
 assert.match(csv([{name:'=1+1',value:-1}]),/"'=1\+1","-1"/);
+const measure=(endpoint,value,unit)=>parseCSV('group,endpoint,value,unit\nA,'+endpoint+','+value+','+unit);
+for(const label of ['viability','Cell Viability','viabilitate neuronală','survival','apoptosis','moarte celulară','cell viability (%)','percentage of viable cells']){
+ for(const v of [-5,120])assert.throws(()=>summary(measure(label,v,'%')),{message:'biological_percent'});
+ for(const v of [0,100,50.5])assert.equal(summary(measure(label,v,'%'))[0].mean,v);
+}
+for(const v of [-.01,1.01])assert.throws(()=>summary(measure('viabilitate',v,'fracție')),{message:'biological_fraction'});
+for(const v of [0,.5,1])assert.equal(summary(measure('survival',v,'fraction'))[0].mean,v);
+assert.equal(summary(measure('viability change',-5,'%'))[0].mean,-5);
+assert.equal(summary(measure('viability',120,'% of control'))[0].mean,120);
+assert.equal(summary(measure('ATP',120,'%'))[0].mean,120);
+assert.equal(summary(measure('membrane potential',-60,'mV'))[0].mean,-60);
+assert.throws(()=>summary(measure('viability','0x10','%')),{message:'number'});
+assert.equal(summary(measure('viability','1e2','%'))[0].mean,100);
+console.log('PASS biological bounds: absolute percentages/fractions, RO/EN aliases, boundaries, and relative-change exceptions.');
 console.log('PASS: CSV, validation, descriptive calculations, units, log2FC, BH, export.');

@@ -28,13 +28,35 @@ export function parseCSV(raw) {
   return {headers, rows:rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]])))};
 }
 const requireColumns=(data,keys)=>{if(keys.some(k=>!data.headers.includes(k)))throw Error('schema');};
-const num=(x,err='number')=>{if(x==null||String(x).trim()===''||!Number.isFinite(Number(x)))throw Error(err);return Number(x)};
+const num=(x,err='number')=>{if(x==null||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(String(x).trim())||!Number.isFinite(Number(x)))throw Error(err);return Number(x)};
 const name=x=>{if(!x||String(x).length>150)throw Error('label');return String(x)};
+// Only absolute cell-outcome proportions have a biological [0,100] or [0,1] bound.
+// Relative changes, percent of control, assay intensity and fold change are not proportions.
+const labelKey=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[_-]/g,' ').replace(/\s+/g,' ').trim();
+const absoluteCellOutcomes=new Set([
+ 'viability','cell viability','neuronal viability','neuron viability','viable cells','viable neurons','live cells','live neurons',
+ 'survival','cell survival','neuronal survival','neuron survival','surviving cells','surviving neurons',
+ 'apoptosis','cell apoptosis','neuronal apoptosis','apoptotic cells','apoptotic neurons','cell death','neuronal death','dead cells','dead neurons',
+ 'viabilitate','viabilitate celulara','viabilitate neuronala','celule viabile','neuroni viabili','celule vii','neuroni vii',
+ 'supravietuire','supravietuire celulara','supravietuire neuronala','celule supravietuitoare','neuroni supravietuitori',
+ 'apoptoza','apoptoza celulara','apoptoza neuronala','celule apoptotice','neuroni apoptotici','moarte celulara','moarte neuronala','celule moarte','neuroni morti'
+]);
+const percentageUnits=new Set(['%','percent','percentage','pct','procent','procente']);
+const fractionUnits=new Set(['fraction','proportion','fractie','proportie']);
+function validateBiologicalValue(endpoint,unit,value){
+ const u=labelKey(unit);
+ const e=labelKey(endpoint).replace(/\s*\(\s*(%|percent|percentage|procent|fraction|proportion|fractie|proportie)\s*\)$/, '').replace(/^(percentage of|percent of|procent(ul)? de|proportia de|fraction of|proportion of)\s+/, '').replace(/\s+(percentage|percent|procent|fraction|proportion|fractie|proportie)$/, '').trim();
+ if(!absoluteCellOutcomes.has(e))return;
+ if(percentageUnits.has(u)&&(value<0||value>100))throw Error('biological_percent');
+ if(fractionUnits.has(u)&&(value<0||value>1))throw Error('biological_fraction');
+}
+
 export function summary(data){
   requireColumns(data,['group','endpoint','value','unit']);
   const map=new Map();
   for(const r of data.rows){
     const group=name(r.group), endpoint=name(r.endpoint), unit=name(r.unit), value=num(r.value);
+    validateBiologicalValue(endpoint,unit,value);
     const key=JSON.stringify([endpoint,unit,group]);if(!map.has(key))map.set(key,{endpoint,unit,group,values:[]});
     map.get(key).values.push(value);
   }

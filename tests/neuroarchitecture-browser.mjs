@@ -47,6 +47,24 @@ for(const [id,title] of [['inflammation','NeuroInflammation'],['fate','Neuronal 
   assert.equal(await page.locator('tbody tr').count(),1);
   assert.equal(await page.locator('tbody tr td').nth(4).textContent(),'2');
 }
+await page.locator('a[href="#fate"]').click();
+const validCSV='group,endpoint,value,unit\nA,viability,0,%\nA,viability,100,%';
+async function runFate(csv,label='Analyze data'){
+ await page.locator('input[type=file]').setInputFiles({name:'fate.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ await page.getByRole('button',{name:label,exact:true}).click();
+}
+await runFate(validCSV);
+await page.locator('.status').filter({hasText:'Analysis computed'}).waitFor();
+assert.equal(await page.locator('tbody tr td').nth(4).textContent(),'50');
+for(const [v,unit,message] of [[-5,'%','between 0 and 100'],[120,'%','between 0 and 100'],[1.2,'fraction','between 0 and 1']]){
+ await runFate('group,endpoint,value,unit\nA,viability,'+v+','+unit);
+ await page.locator('.status.error').filter({hasText:message}).waitFor();
+ assert.equal(await page.locator('tbody tr td').nth(4).textContent(),'50');
+}
+await page.getByRole('button',{name:'RO',exact:true}).click();
+await runFate('group,endpoint,value,unit\nA,viabilitate neuronală,120,%','Analizează datele');
+await page.locator('.status.error').filter({hasText:'între 0 și 100'}).waitFor();
+await page.getByRole('button',{name:'EN',exact:true}).click();
 await page.locator('a[href="#atlas"]').click();
 await page.locator('#module-title').filter({hasText:'Integrative Neurodegeneration Atlas'}).waitFor();
 assert.equal(await page.locator('.atlas-item').count(),7);
@@ -121,10 +139,17 @@ if(process.env.NALIA_FULL_REPO==='1'){
   await fifth.click();
   const panel=page.locator('#nalia-home-cover #nalia-category-panel');
   await panel.waitFor({state:'visible'});
-  assert.equal(await panel.locator('.nalia-page-entry').count(),10);
+  assert.equal(await panel.locator('.nalia-page-entry').count(),13);
+  assert.equal(await panel.locator('button.nalia-page-entry').count(),1);
+  assert.equal(await panel.locator('a.nalia-page-entry').count(),12);
+  for(const id of ['neurodynamics','transcriptome','mitochondria','inflammation','fate','nigrostriatal','recovery','behavior','pharmacology','atlas']){
+    assert.equal(await panel.locator('a[href*="nalia-neuroarchitecture.html"][href$="#'+id+'"]').count(),1);
+  }
+  assert.equal(await panel.locator('a[href*="nalia-family-pilot"][href*="start=calculator"]').count(),1);
+  assert.equal(await panel.locator('a[href*="nalia-family-pilot"]:not([href*="start=calculator"])').count(),1);
   await page.screenshot({path:'/tmp/nalia-neuro-home.png',fullPage:true});
   await panel.locator('a[href*="#transcriptome"]').click();
   await page.locator('#module-title').waitFor();
   assert.equal(await page.locator('#module-title').textContent(),(await page.locator('html').getAttribute('lang'))==='en'?'Transcriptome Dynamics':'Dinamica transcriptomului');
 }
-await browser.close();console.log('PASS: 10 modules, import, export, language, session atlas, mobile layout.');
+await browser.close();console.log('PASS: 10 core modules, 13 homepage entries (full repository), biological bounds, import, export, language, session atlas, mobile layout.');

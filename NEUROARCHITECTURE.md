@@ -19,3 +19,7 @@ For browser tests install Playwright + Chromium, start a local static server on 
 ## Annotated module illustrations (28 December 2026)
 
 Ten original AI-generated conceptual raster illustrations (`assets/neuroarchitecture/*.webp`) have three bilingual labels and leader lines each. Labels are rendered as language-aware text rather than generated lettering; the enlarged modal uses the same annotations. No third-party source imagery was imported for these ten assets. Their technical provenance, SHA-256 digests and label coordinates are recorded in `assets/neuroarchitecture/PROVENANCE.json`; the public human-readable register is `nalia-neuroarchitecture-images.html`. The images illustrate concepts, not verified anatomical specimens, experimental observations, or clinical findings. No additional image license is asserted. The previously selected homepage button image is unchanged.
+
+## Biological input validation (31 December 2026)
+
+Explicit absolute viability, survival, apoptosis and cell death endpoints (Romanian and English labels) with percentage units must be within [0,100]; explicit fractions/proportions must be in [0,1]. Relative changes and values expressed as percent of control are not absolute proportions and must be labeled accordingly. Other indicators and assay units are unchanged. Decimal numbers and scientific notation are supported; hexadecimal, binary and octal literals are rejected. Validation occurs before a result replaces a valid previous result. The homepage test distinguishes 13 menu entries from 10 core modules.
