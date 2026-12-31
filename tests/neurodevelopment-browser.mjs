@@ -60,10 +60,20 @@ try{
  if(await tab.isVisible())await tab.click();
  else if(await quick.isVisible())await quick.click();
  else {
-  await page.locator('#nalia-neuroarchitecture-button').click();
-  const options=page.locator('#nalia-category-panel button.nalia-page-entry');
+  const category=page.locator('#nalia-neuroarchitecture-button');
+  const panel=page.locator('#nalia-category-panel');
+  const options=panel.locator('button.nalia-page-entry');
   const label=/neurodezvoltare|neurodevelopment/i;
-  await options.filter({hasText:label}).click();
+  await category.waitFor({state:'visible'});
+  if(engine==='webkit'){
+   await category.tap({timeout:30000});
+   await panel.waitFor({state:'visible',timeout:30000});
+   await options.filter({hasText:label}).tap({timeout:30000});
+  }else{
+   await category.click();
+   await panel.waitFor({state:'visible'});
+   await options.filter({hasText:label}).click();
+  }
  }
  await nd.waitFor({state:'visible'});
  await lang('ro');
