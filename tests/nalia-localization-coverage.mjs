@@ -48,8 +48,21 @@ try{
  const source=fs.readFileSync('nalia-neurodevelopment-atlas.js','utf8');
  const ds=source.indexOf('const ndLocale'), de=source.indexOf('const T=');
  const dict={};
- for(const m of source.slice(ds,de).matchAll(/(?:const ndLocale=|Object\.assign\(ndLocale,)(\{[\s\S]*?\n\})(?:;|\);)/g)) Object.assign(dict,JSON.parse(m[1]));
- for(const m of source.slice(ds,de).matchAll(/Object\.assign\(ndLocale,(\{[^\n]*\})\);/g)) Object.assign(dict,JSON.parse(m[1]));
+ // Parse each JSON object by balanced braces, respecting quoted strings.
+ const segment=source.slice(ds,de);
+ for(const m of segment.matchAll(/(?:const ndLocale\s*=|Object\.assign\(ndLocale,\s*)\s*(?=\{)/g)){
+   const begin=m.index+m[0].length;
+   let depth=0,quoted=false,escaped=false,finish=-1;
+   for(let i=begin;i<segment.length;i++){
+     const c=segment[i];
+     if(quoted){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quoted=false;continue;}
+     if(c==='"'){quoted=true;continue;}
+     if(c==='{')depth++;
+     if(c==='}'&&--depth===0){finish=i+1;break;}
+   }
+   if(finish<0)throw new Error('Unclosed atlas dictionary');
+   Object.assign(dict,JSON.parse(segment.slice(begin,finish)));
+ }
  const required=[...new Set([...source.slice(source.indexOf('const stages='),source.indexOf('const images=')).matchAll(/([tdcfk]|age):\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g),...source.slice(de).matchAll(/\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g),...source.slice(de).matchAll(/L\("((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\)/g)].map(m=>m.at(-1)))];
  report.atlasMissingTranslations=required.flatMap(key=>locales.slice(2).filter(lang=>!dict[key]?.[lang]?.trim()).map(lang=>({key,lang})));
  report.atlasRequiredStrings=required.length;
