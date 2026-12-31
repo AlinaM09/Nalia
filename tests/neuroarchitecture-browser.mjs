@@ -5,10 +5,10 @@ const browser=await chromium.launch({...(process.env.NALIA_CHROMIUM_PATH?{execut
 const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const origin=process.env.NALIA_TEST_ORIGIN||'http://127.0.0.1:8765';
-await page.goto(origin+'/nalia-neuroarchitecture.html#mitochondria');
+await page.goto(origin+'/nalia-neuroarchitecture.html?lang=ro#mitochondria');
 await page.locator('#module-title').waitFor();
 assert.equal(await page.locator('#module-nav a').count(),10);
-assert.equal(await page.locator('#module-title').textContent(),'NeuroBiochemistry / MitoDynamics');
+assert.equal(await page.locator('#module-title').textContent(),'Neurobiochimie și dinamică mitocondrială');
 await page.locator('input[type=file]').setInputFiles({name:'measurements.csv',mimeType:'text/csv',buffer:Buffer.from('group,endpoint,value,unit\nA,ATP,1,nM\nA,ATP,3,nM\nB,ATP,4,nM')});
 await page.getByRole('button',{name:'Analizează datele'}).click();
 await page.locator('tbody tr').first().waitFor();
@@ -19,6 +19,7 @@ assert.equal(csvDownload.suggestedFilename(),'mitochondria_results.csv');
 await page.screenshot({path:'/tmp/nalia-neuro-desktop.png',fullPage:true});
 await page.getByRole('button',{name:'EN',exact:true}).click();
 assert.equal(await page.locator('html').getAttribute('lang'),'en');
+assert.equal(await page.locator('#module-title').textContent(),'NeuroBiochemistry / MitoDynamics');
 assert.equal(await page.locator('tbody tr').count(),2);
 await page.locator('a[href="#transcriptome"]').click();
 await page.locator('#module-title').filter({hasText:'Transcriptome Dynamics'}).waitFor();
@@ -54,6 +55,10 @@ await page.getByRole('link',{name:'Predictive pharmacology',exact:true}).waitFor
 await page.setViewportSize({width:390,height:844});
 await page.goto(origin+'/nalia-neuroarchitecture.html?lang=ro#neurodynamics');
 await page.getByRole('link',{name:'Deschide NeuroDynamics'}).waitFor();
+assert.equal(new URL(await page.getByRole('link',{name:'Deschide NeuroDynamics'}).getAttribute('href')).searchParams.get('lang'),'ro');
+await page.getByRole('button',{name:'EN',exact:true}).click();
+assert.equal(new URL(await page.getByRole('link',{name:'Open NeuroDynamics'}).getAttribute('href')).searchParams.get('lang'),'en');
+await page.getByRole('button',{name:'RO',exact:true}).click();
 assert.equal(await page.locator('html').evaluate(x=>x.scrollWidth<=x.clientWidth),true);
 assert.equal(await page.locator('.hero img').evaluate(x=>x.naturalWidth)>0,true);
 await page.screenshot({path:'/tmp/nalia-neuro-mobile.png',fullPage:true});
@@ -98,6 +103,11 @@ for(const id of illustrationIds){
 await page.locator('#visual-provenance').click();
 await page.locator('#atlas.entry').waitFor();
 assert.equal(await page.locator('.entry').count(),10);
+assert.equal(await page.locator('#atlas h2').textContent(),'Integrative Neurodegeneration Atlas');
+await page.getByRole('button',{name:'RO',exact:true}).click();
+assert.equal(await page.locator('#atlas h2').textContent(),'Atlas integrativ al neurodegenerării');
+assert.match(await page.locator('.wordmark').getAttribute('href'),/lang=ro/);
+await page.getByRole('button',{name:'EN',exact:true}).click();
 assert.equal(await page.locator('html').getAttribute('lang'),'en');
 assert.equal((await page.request.get(origin+'/assets/neuroarchitecture/PROVENANCE.json')).ok(),true);
 assert.deepEqual(errors,[]);
@@ -115,6 +125,6 @@ if(process.env.NALIA_FULL_REPO==='1'){
   await page.screenshot({path:'/tmp/nalia-neuro-home.png',fullPage:true});
   await panel.locator('a[href*="#transcriptome"]').click();
   await page.locator('#module-title').waitFor();
-  assert.equal(await page.locator('#module-title').textContent(),'Transcriptome Dynamics');
+  assert.equal(await page.locator('#module-title').textContent(),(await page.locator('html').getAttribute('lang'))==='en'?'Transcriptome Dynamics':'Dinamica transcriptomului');
 }
 await browser.close();console.log('PASS: 10 modules, import, export, language, session atlas, mobile layout.');
