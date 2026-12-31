@@ -293,7 +293,10 @@ for(const [name,engine,settings] of [
   await medicalFrame.locator('[data-filter="all"]').click();
   await medicalFrame.locator('#count').filter({hasText:/^28 fișe/}).waitFor({state:'visible',timeout:12000});
   assert.equal(await medCards.count(),28);
-  assert.equal(await medicalFrame.locator('#refs a').count(),16);
+  // The independent historical review is an internal protocol, not an external clinical reference.
+  assert.equal(await medicalFrame.locator('#refs a[href^="https://"]').count(),16);
+  assert.equal(await medicalFrame.locator('#refs a').count(),17);
+  assert.equal(await medicalFrame.locator('#refs a[href="docs/NALIA-medical-atlas-independent-review-ro.html"]').count(),1);
   const medTitles=await medCards.locator('summary strong').allTextContents();
   assert.equal(new Set(medTitles).size,28);
   const medArt=new Set(), medReferences=new Set(), medFailures=[];
@@ -675,7 +678,7 @@ for(const [name,engine,settings] of [
   let crsResponse;for(let n=0;n<6;n++){crsResponse=await page.goto(crsURL,{waitUntil:'domcontentloaded'});if(crsResponse?.ok()&&await page.evaluate(()=>!!window.NaliaCRS))break;await page.waitForTimeout(5000)}
   assert(crsResponse?.ok(),'CRS HTTP '+crsResponse?.status());
   const crsFiles=[];
-  for(const [track,title,answers] of [['pharma','NALIA Pharma',[1,3,2,4,2,3,4,1]],['embryo','NALIA Embryo',[2,3,4,1,2,3,4,1]]]){
+  for(const [track,title,answers] of [['pharma','NALIA EM Pharma',[1,3,2,4,2,3,4,1]],['embryo','NALIA EM Embryo',[2,3,4,1,2,3,4,1]]]){
    const begin=page.getByRole('button',{name:'Începe '+title});
    await begin.click();assert.match(await page.getByRole('alert').innerText(),/Confirmați/);
    await page.locator('#demo').check();await begin.click();
