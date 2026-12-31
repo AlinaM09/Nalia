@@ -14,10 +14,10 @@ try{
  for(const lang of locales){
    await page.locator('#rnLanguages [data-locale="'+lang+'"]').evaluate(e=>e.click());
    await page.waitForFunction(l=>document.documentElement.lang===l,lang);
-   await page.locator('[data-nd-phase="0"]').evaluate(e=>e.click());
+   await page.locator('#nalia-neuro-atlas .zNav select').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('change',{bubbles:true}));});
    const stages=[];
    for(let i=0;i<14;i++){
-     if(i) await page.locator('[data-nd-next]').evaluate(e=>e.click());
+     if(i) await page.locator('#nalia-neuro-atlas .zNav button[data-nd-jump="'+i+'"]').evaluate(e=>e.click());
      const info=await page.locator('#nalia-neuro-atlas article').evaluate(a=>({title:a.querySelector('h3')?.textContent,description:a.querySelector('h3+p')?.textContent,cards:[...a.querySelectorAll('.nd-card p')].map(e=>e.textContent),labels:[...a.querySelectorAll('svg text')].map(e=>e.textContent)}));
      if(lang==='en'){
        info.images=await page.locator('#nalia-neuro-atlas article').evaluate(async article=>Promise.all([...article.querySelectorAll('img')].map(img=>new Promise(resolve=>{
@@ -27,7 +27,6 @@ try{
      }
      stages.push(info);
    }
-   for(let i=0;i<13;i++)await page.locator('[data-nd-prev]').evaluate(e=>e.click());
    report.atlas.push({lang,stages});
  }
  for(const file of files){
@@ -39,6 +38,7 @@ try{
  const ds=source.indexOf('const ndLocale'), de=source.indexOf('const T=');
  const dict={};
  for(const m of source.slice(ds,de).matchAll(/(?:const ndLocale=|Object\.assign\(ndLocale,)(\{[\s\S]*?\n\})(?:;|\);)/g)) Object.assign(dict,JSON.parse(m[1]));
+ for(const m of source.slice(ds,de).matchAll(/Object\.assign\(ndLocale,(\{[^\n]*\})\);/g)) Object.assign(dict,JSON.parse(m[1]));
  const required=[...new Set([...source.slice(source.indexOf('const stages='),source.indexOf('const images=')).matchAll(/([tdcfk]|age):\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g),...source.slice(de).matchAll(/\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g),...source.slice(de).matchAll(/L\("((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\)/g)].map(m=>m.at(-1)))];
  report.atlasMissingTranslations=required.flatMap(key=>locales.slice(2).filter(lang=>!dict[key]?.[lang]?.trim()).map(lang=>({key,lang})));
  report.atlasRequiredStrings=required.length;
