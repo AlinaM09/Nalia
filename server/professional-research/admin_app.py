@@ -304,13 +304,21 @@ pdf_lock=threading.Lock()
 def questionnaire_links(kind,token,label):
     preview=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=False)
     pdf=url_for("questionnaire_preview",kind=kind,token=str(token),as_pdf=True)
-    en=' · <a href="'+esc(preview)+'?lang=en">English</a> · <a href="'+esc(pdf)+'?lang=en">PDF EN</a>' if kind in ("participant","blank","expert","expert_blank") else ""
-    return '<a href="'+esc(preview)+'">'+esc(label)+'</a> · <a href="'+esc(pdf)+L('" aria-label="Descarcă PDF — ','" aria-label="Download PDF — ')+esc(label)+L('">Descarcă PDF</a>','">Download PDF</a>')+en
+    lang=admin_language()
+    other="ro" if lang=="en" else "en"
+    alternate=L("English","Original (RO)")
+    alternate_pdf=L("PDF EN","PDF RO")
+    return ('<a href="'+esc(preview)+'?lang='+lang+'">'+esc(label)+'</a> · <a href="'+esc(pdf)+'?lang='+lang+
+            L('" aria-label="Descarcă PDF — ','" aria-label="Download PDF — ')+esc(label)+
+            L('">Descarcă PDF</a>','">Download PDF</a>')+
+            ' · <a href="'+esc(preview)+'?lang='+other+'">'+alternate+'</a> · <a href="'+esc(pdf)+'?lang='+other+'">'+alternate_pdf+'</a>')
 
 def download_links(domain):
     base="/questionnaires/export/"+domain
     en="/questionnaires/en/export/"+domain
-    return '<a class="button" href="'+base+L('.zip">Arhivă integrală ZIP</a> · <a href="','.zip">Full archive ZIP</a> · <a href="')+base+'.xlsx">Excel</a> · <a href="'+base+'.json">JSON</a><br><a class="button" href="'+en+'.zip">Completed and blank questionnaires + specialist evaluations — English ZIP</a> · <a href="'+en+'.xlsx">Excel EN</a> · <a href="'+en+'.json">JSON EN</a>'
+    original='<a class="button" href="'+base+L('.zip">Arhivă integrală ZIP (original RO)</a> · <a href="','.zip">Full original archive ZIP (RO)</a> · <a href="')+base+'.xlsx">Excel RO</a> · <a href="'+base+'.json">JSON RO</a>'
+    translated='<a class="button" href="'+en+'.zip">Completed and blank questionnaires + specialist evaluations — English ZIP</a> · <a href="'+en+'.xlsx">Excel EN</a> · <a href="'+en+'.json">JSON EN</a>'
+    return L(original+'<br>'+translated,translated+'<br>'+original)
 def questionnaire_data():
     with db_connection() as c:
         rows=c.execute("SELECT domain,cohort_id,session_id,source_blob,consent_sha256,payload_digest,received_at,payload FROM nalia_research.response_export ORDER BY domain,received_at,session_id").fetchall()
@@ -351,7 +359,7 @@ def questionnaire_zip(domain):
         response.call_on_close(handle.close)
         return response
     except Exception:
-        return "Export temporar indisponibil. Datele de cercetare nu au fost modificate.",503
+        return L("Export temporar indisponibil. Datele de cercetare nu au fost modificate.","Export temporarily unavailable. Research data have not been modified."),503
 
 @app.get("/questionnaires/export/<domain>.<fmt>")
 def questionnaire_structured(domain,fmt):
@@ -366,7 +374,7 @@ def questionnaire_structured(domain,fmt):
         mime="application/json" if fmt=="json" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         return send_file(io.BytesIO(data),mimetype=mime,as_attachment=True,download_name="NALIA_EM_"+domain+"."+fmt)
     except Exception:
-        return "Export temporar indisponibil. Datele de cercetare nu au fost modificate.",503
+        return L("Export temporar indisponibil. Datele de cercetare nu au fost modificate.","Export temporarily unavailable. Research data have not been modified."),503
 
 @app.get("/questionnaires/en/export/<domain>.<fmt>")
 def questionnaire_english_export(domain,fmt):
@@ -393,11 +401,11 @@ def questionnaire_english_export(domain,fmt):
 def questionnaire_preview(kind,token,as_pdf):
     if not auth():return "Access denied",403
     from questionnaire_exports import CATALOG,entry_id,current,participant_bank,expert_bank,render,Assets,render_pdf
-    english=request.args.get("lang")=="en"
+    english=admin_language()=="en"
     if english:
         if kind not in ("participant","blank","expert","expert_blank"):return "Not found",404
         from questionnaire_exports_en import render_en as render, EnglishAssets as Assets
-    if as_pdf and not pdf_lock.acquire(blocking=False):return "O altă descărcare PDF este în curs. Reîncercați.",429
+    if as_pdf and not pdf_lock.acquire(blocking=False):return L("O altă descărcare PDF este în curs. Reîncercați.","Another PDF download is in progress. Please try again."),429
     try:
         assets=Assets()
         if kind=="blank":
@@ -427,7 +435,7 @@ def questionnaire_preview(kind,token,as_pdf):
             return send_file(io.BytesIO(pdf),mimetype="application/pdf",as_attachment=True,
                              download_name="NALIA_EM_"+("EN_" if english else "")+kind+"_"+re.sub(r"[^A-Za-z0-9_-]","_",token)[:90]+".pdf")
         return Response(content,mimetype="text/html")
-    except Exception:return "Document temporar indisponibil",503
+    except Exception:return L("Document temporar indisponibil","Document temporarily unavailable"),503
     finally:
         if as_pdf:pdf_lock.release()
 
