@@ -1,6 +1,7 @@
 "use strict";
 /* Human-readable localizations only; analysis data and source identifiers are not translated. */
 const ND_EN=Object.freeze({
+  "Documentație metodologică": "Methodological documentation",
   "Înapoi la laboratorul NALIA EM": "Back to the NALIA EM laboratory",
   "Prototip de cercetare · v0.2": "Research prototype · v0.2",
   "Neurofiziologie și biochimie neuronală": "Neurophysiology and neuronal biochemistry",
@@ -204,5 +205,5 @@ function ndTranslate(value,language=ndLang){if(typeof value!=="string"||language
 const T=value=>ndTranslate(value);
 const ndStaticText=[],ndAttrs=[];
 function ndInitStatic(){for(const o of document.querySelectorAll("select option:not([value])"))o.value=o.textContent;const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode,e=n.parentElement;if(!e||e.closest("script,style,#filehint,#fileinfo,#resulttitle,#resultsubtitle,#status,#output,#catalog"))continue;const s=n.nodeValue.trim();if(Object.hasOwn(ND_EN,s))ndStaticText.push([n,s,n.nodeValue.match(/^\s*/)[0],n.nodeValue.match(/\s*$/)[0]]);}for(const e of document.querySelectorAll("[aria-label],[placeholder]"))for(const name of ["aria-label","placeholder"]){const s=e.getAttribute(name);if(s&&Object.hasOwn(ND_EN,s))ndAttrs.push([e,name,s]);}}
-function ndApplyStatic(){document.documentElement.lang=ndLang;for(const [n,s,b,a] of ndStaticText)n.nodeValue=b+T(s)+a;for(const [e,k,s] of ndAttrs)e.setAttribute(k,T(s));const select=document.getElementById("nd-language");select.value=ndLang;const back=document.querySelector(".brand a");const u=new URL(back.href);u.searchParams.set("lang",ndLang);back.href=u.href;}
+function ndApplyStatic(){document.documentElement.lang=ndLang;for(const [n,s,b,a] of ndStaticText)n.nodeValue=b+T(s)+a;for(const [e,k,s] of ndAttrs)e.setAttribute(k,T(s));const select=document.getElementById("nd-language");select.value=ndLang;const back=document.querySelector(".brand a");const u=new URL(back.href);u.searchParams.set("lang",ndLang);back.href=u.href;document.getElementById("nd-methodology").href="/static/methodology-"+ndLang+".html";}
 function ndChange(lang){if(!["ro","en"].includes(lang))return;ndLang=lang;try{localStorage.setItem("nalia.neurodynamics.lang",lang);const u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u.href);}catch{}ndApplyStatic();}
