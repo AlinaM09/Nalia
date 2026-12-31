@@ -30,8 +30,19 @@ try{
    report.atlas.push({lang,stages});
  }
  for(const file of files){
-   await page.goto(base+encodeURIComponent(file),{waitUntil:'domcontentloaded'});
-   report.pages.push(await page.evaluate(file=>({file,lang:document.documentElement.lang,selectors:[...document.querySelectorAll('select')].map(s=>({id:s.id,values:[...s.options].map(o=>o.value)})).filter(s=>s.values.includes('ro')&&s.values.includes('en')),title:document.title}),file));
+   const auditPage=await browser.newPage();
+   try{
+     await auditPage.goto(base+encodeURIComponent(file),{waitUntil:'load'});
+     let info;
+     for(let attempt=0;attempt<3;attempt++){
+       try{
+         await auditPage.waitForLoadState('domcontentloaded');
+         info=await auditPage.evaluate(file=>({file,url:location.href,lang:document.documentElement.lang,selectors:[...document.querySelectorAll('select')].map(s=>({id:s.id,values:[...s.options].map(o=>o.value)})).filter(s=>s.values.includes('ro')&&s.values.includes('en')),title:document.title}),file);
+         break;
+       }catch(e){if(attempt===2||!/Execution context was destroyed|Cannot find context/i.test(String(e)))throw e;}
+     }
+     report.pages.push(info);
+   }finally{await auditPage.close();}
  }
  // Verify every atlas-owned localized string, including SVG labels and UI text.
  const source=fs.readFileSync('nalia-neurodevelopment-atlas.js','utf8');
