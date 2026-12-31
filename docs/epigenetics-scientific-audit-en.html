@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NALIA EM — Documentary audit of the epigenetics module</title><style>body{max-width:980px;margin:2rem auto;padding:0 1rem;font:18px/1.55 "Times New Roman",serif;color:#342b2d;background:#faf7f1}h1,h2{font-family:Georgia,serif;color:#614854}a{color:#655b38}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d5c9c7;padding:.65rem;vertical-align:top;text-align:left}th{background:#eee5e6}code{overflow-wrap:anywhere}.table{overflow-x:auto}</style></head>
+<body><main><p><a href="epigenetics-scientific-audit.md">Romanian source document</a> · <a href="../index.html?lang=en">NALIA EM home</a></p>
+<h1>NALIA — Documentary audit of the Epigenetics module</h1>
+<p>Date: 10 December 2026. Status: internal documentary review of educational content, not independent expert validation or clinical validation. This is an English translation of the historical Romanian document, not a new audit.</p>
+<h2>Scope and traceability</h2>
+<ul><li>Implementation of the four illustrations: commit <code>63caf8a7d0db33033c62a421b5671117aeb2bfaf</code>.</li><li>Regression test: commit <code>0a401c23a16b088ee425b9d088869c549db560b4</code>.</li><li><a href="https://github.com/AlinaM09/Nalia/actions/runs/48541051420">GitHub Actions run no. 27</a>: successful in Chromium and emulated mobile WebKit, both on the local copy and on GitHub Pages. The test verifies four distinct and visible SVGs, captions, switching the selector and returning to the first option.</li><li>Code reviewed: index.html, blob <code>c98c017caac0724db524186015d09282f050cf12</code>; function <code>rnEpiMolecular</code>.</li></ul>
+<h2>Mechanistic audit</h2><div class="table"><table><thead><tr><th>Representation</th><th>Supported interpretation</th><th>Graphic / interpretive limitation</th></tr></thead><tbody>
+<tr><td>Open chromatin</td><td>DNA accessibility may facilitate the binding of transcription factors.</td><td>Accessibility is not equivalent to actual transcription.</td></tr>
+<tr><td>Promoter methylation</td><td>DNMT catalyses methylation at carbon 5 of cytosine; regulatory effects depend on the locus and cell type.</td><td>The CH₃ symbols are conceptual; they do not represent an atomistic chemical structure, a measured CpG sequence or a map of the SNCA locus.</td></tr>
+<tr><td>Compact chromatin</td><td>Nucleosome organization and associated interactions may restrict DNA access.</td><td>This does not imply a universal rigid fibre or absolute repression.</td></tr>
+<tr><td>Histone acetylation</td><td>HAT/KAT enzymes acetylate histone lysine residues; increased accessibility is frequently associated with this modification.</td><td>This does not guarantee transcriptional activation; the drawing does not identify a particular lysine or modification.</td></tr>
+</tbody></table></div>
+<h2>Distinguishing the evidence</h2><ol>
+<li>Parkinson's disease: Jowaed et al. (2010) reported that SNCA expression is regulated through methylation of intron 1. This should not be confused with a generic promoter. Other studies have reported different results; differences in brain region, cell type and method prevent direct generalization.</li>
+<li>Assisted reproduction: human studies investigate possible methylation differences associated with ART, with heterogeneous evidence and limitations concerning persistence and functional significance.</li>
+<li>Intersection of IVF and Parkinson's disease: the consulted sources do not demonstrate that IVF causes Parkinson's disease, do not estimate individual Parkinson's disease risk after IVF and do not support converting epigenetic changes into probabilities of genetic variant transmission.</li>
+</ol>
+<h2>References consulted</h2><ul>
+<li>Klokkaris A, Migdalska-Richards A. An Overview of Epigenetic Changes in the Parkinson’s Disease Brain. IJMS (2024);25:6168. <a href="https://doi.org/10.3390/ijms25116168">DOI</a>.</li>
+<li>Jowaed A et al. Methylation regulates alpha-synuclein expression and is decreased in Parkinson's disease patients' brains. J Neurosci (2010). <a href="https://pubmed.ncbi.nlm.nih.gov/20445061/">PubMed</a>.</li>
+<li>Hypomethylation of intron1 of α-synuclein gene does not correlate with Parkinson’s disease. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5297217/">PMC</a>.</li>
+<li>DNA methylation profiles after ART during human lifespan: a systematic review and meta-analysis. Human Reproduction Update (2022). <a href="https://pubmed.ncbi.nlm.nih.gov/35259267/">PubMed</a>.</li>
+<li>Assisted reproductive technologies are associated with limited epigenetic variation at birth that largely resolves by adulthood. Nature Communications (2019). <a href="https://doi.org/10.1038/s41467-019-11929-9">DOI</a>.</li></ul>
+<h2>Requirements for independent validation</h2><p>Assessment by a specialist in molecular genetics/epigenetics and a specialist in embryology; separate review of each representation, its terminology and the relationship between text and image; documentation of observations, corrections and the accepted version. Browser testing does not replace these steps. The illustrations are conceptual vector graphics, not micrographs or experimental structural models.</p>
+</main></body></html>

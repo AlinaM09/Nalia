@@ -12,6 +12,8 @@ const definitions = [
  ['atlas','Integrative Neurodegeneration Atlas','Integrare multiscalară','Multiscale integration','Reunește rezultatele obținute în această sesiune fără a combina artificial unități sau a calcula un scor clinic.','Collects results obtained in this session without artificially combining units or calculating a clinical score.','atlas']
 ];
 const t=(ro,en)=>lang==='en'?en:ro;
+const moduleTitles={"neurodynamics":["Dinamică neuronală","NeuroDynamics"],"transcriptome":["Dinamica transcriptomului","Transcriptome Dynamics"],"mitochondria":["Neurobiochimie și dinamică mitocondrială","NeuroBiochemistry / MitoDynamics"],"inflammation":["Neuroinflamație","NeuroInflammation"],"fate":["Destin neuronal","Neuronal Fate"],"nigrostriatal":["Profilare nigrostriatală","Nigrostriatal Profiler"],"recovery":["Recuperare neuronală","NeuroRecovery"],"behavior":["Dinamică neurocomportamentală","NeuroBehavioral Dynamics"],"pharmacology":["Neurofarmacologie","NeuroPharmacology"],"atlas":["Atlas integrativ al neurodegenerării","Integrative Neurodegeneration Atlas"]};
+const moduleTitle=d=>t(...moduleTitles[d[0]]);
 let savedLang;
 try {savedLang=localStorage.getItem('nalia.locale.v1')||localStorage.getItem('nalia-neuroarchitecture-language');} catch{}
 let lang=new URLSearchParams(location.search).get('lang')||savedLang||'ro';
@@ -22,7 +24,7 @@ const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=
 const format=x=>x==null?'—':typeof x==='number'?new Intl.NumberFormat(lang,{maximumSignificantDigits:6}).format(x):x;
 const append=(parent,...children)=>(parent.append(...children),parent);
 const btn=(label,action,style='secondary')=>{const b=el('button','btn '+style,label);b.type='button';b.addEventListener('click',action);return b;};
-const link=(label,href,style='primary')=>{const a=el('a','btn '+style,label);const url=new URL(href,location.href);if(url.origin===location.origin)url.searchParams.set('lang',lang);a.href=url.href;return a;};
+const link=(label,href,style='primary')=>{const a=el('a','btn '+style,label);const url=new URL(href,location.href);if(url.origin===location.origin||url.origin==='https://nalia-neurodynamics-jpfd.onrender.com')url.searchParams.set('lang',lang);a.href=url.href;return a;};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
 function panel(title,body){const p=el('div','panel');append(p,el('h3','',title),el('p','',body));return p;}
 const errors={
@@ -86,7 +88,7 @@ function atlas(){
  const p=panel(t('Rezultate din sesiunea curentă','Current session results'),t('Rezultatele modulelor locale sunt grupate după domeniu și metodă analitică. Nicio valoare nu este combinată într-un indice de neurodegenerare.','Local module results are grouped by domain and analysis method. No values are combined into a neurodegeneration index.'));
  const list=el('div','atlas-list');
  if(!session.size)list.append(el('p','note',t('Nu există încă rezultate. Importă date într-un modul de analiză locală.','There are no results yet. Import data into a local analysis module.')));
- for(const [id,r] of session){const d=definitions.find(x=>x[0]===id);const a=el('a','',d[1]);a.href='#'+id;append(list,append(el('div','atlas-item'),a,el('span','muted',r.rows.length+' '+t('rânduri','rows'))));}
+ for(const [id,r] of session){const d=definitions.find(x=>x[0]===id);const a=el('a','',moduleTitle(d));a.href='#'+id;append(list,append(el('div','atlas-item'),a,el('span','muted',r.rows.length+' '+t('rânduri','rows'))));}
  p.append(list);
  const b=btn(t('Exportă atlasul JSON','Export atlas JSON'),()=>download('integrative_neurodegeneration_atlas.json',JSON.stringify({schema_version:VERSION,generated_at:new Date().toISOString(),modules:[...session.values()]},null,2),'application/json'),'primary');b.disabled=!session.size;p.append(append(el('div','actions'),b));content.append(p);
 }
@@ -415,7 +417,7 @@ function paintVisual(stage,id){
  stage.replaceChildren(img,leaders,...labels);
 }
 function paintDialog(d){
- $('#visual-dialog-title').textContent=d[1];
+ $('#visual-dialog-title').textContent=moduleTitle(d);
  $('#visual-close').textContent=t('Închide','Close');
  $('#visual-dialog-caption').textContent=visualCredit(d[0]);
  paintVisual($('#visual-dialog-stage'),d[0]);
@@ -434,11 +436,11 @@ $('#visual-close').addEventListener('click',()=>$('#visual-dialog').close());
 $('#visual-dialog').addEventListener('click',e=>{if(e.target===$('#visual-dialog'))$('#visual-dialog').close();});
 
 function render(){
- document.documentElement.lang=lang;document.documentElement.dataset.naliaLocale=lang;try{localStorage.setItem('nalia.locale.v1',lang)}catch{};document.querySelectorAll('header a[href]').forEach(a=>{const url=new URL(a.href,location.href);if(url.origin===location.origin){url.searchParams.set('lang',lang);a.href=url.href}});document.querySelector('header nav').setAttribute('aria-label',t('Navigare','Navigation'));nav.setAttribute('aria-label',t('Module','Modules'));document.title='NALIA EM | '+t('Neuroarhitectură integrativă','Integrative Neuroarchitecture');
+ document.documentElement.lang=lang;document.documentElement.dataset.naliaLocale=lang;try{localStorage.setItem('nalia.locale.v1',lang)}catch{};document.querySelectorAll('header a[href]').forEach(a=>{const url=new URL(a.href,location.href);if(url.origin===location.origin){url.searchParams.set('lang',lang);a.href=url.href}});document.querySelector('header nav').setAttribute('aria-label',t('Navigare','Navigation'));nav.setAttribute('aria-label',t('Module','Modules'));document.querySelector('.languages').setAttribute('aria-label',t('Limbă','Language'));document.title='NALIA EM | '+t('Neuroarhitectură integrativă','Integrative Neuroarchitecture');
  document.querySelectorAll('[data-ro][data-en]').forEach(x=>x.textContent=x.dataset[lang]);
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
- nav.replaceChildren();for(const d of definitions){const a=el('a');a.href='#'+d[0];if(d[0]===selected)a.setAttribute('aria-current','page');append(a,el('span','',d[1]),el('span','','›'));nav.append(a);}
- const d=definitions.find(x=>x[0]===selected);$('#category').textContent=t(d[2],d[3]);$('#module-title').textContent=d[1];$('#module-description').textContent=t(d[4],d[5]);content.replaceChildren();updateIllustration(d);
+ nav.replaceChildren();for(const d of definitions){const a=el('a');a.href='#'+d[0];if(d[0]===selected)a.setAttribute('aria-current','page');append(a,el('span','',moduleTitle(d)),el('span','','›'));nav.append(a);}
+ const d=definitions.find(x=>x[0]===selected);$('#category').textContent=t(d[2],d[3]);$('#module-title').textContent=moduleTitle(d);$('#module-description').textContent=t(d[4],d[5]);content.replaceChildren();updateIllustration(d);
  if(d[6]==='external')external(d);else if(d[6]==='atlas')atlas();else analysis(d);
 }
 function route(id){if(!definitions.some(x=>x[0]===id)||selected===id)return;selected=id;render();$('#module-title').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches)$('#workspace').scrollIntoView({block:'start'});}
