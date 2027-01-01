@@ -43,9 +43,12 @@ const ci=wilson(80,100);assert.ok(Math.abs(ci[0]-71.117083)<.00001&&Math.abs(ci[
 assert.equal(analyze('nigrostriatal','A,40,100,AU').reduction_pct,60);
 assert.equal(analyze('recovery','A,100,20,60,AU,7').recovered_pct,50);
 assert.equal(analyze('recovery','A,100,20,120,AU,7').recovered_pct,125);
+// Shared NFRI intentionally represents absent/nonpositive functional deficit as undefined.
+assert.equal(analyze('recovery','A,100,100,60,AU,7').recovered_pct,null);
+assert.equal(analyze('recovery','A,20,100,60,AU,7').recovered_pct,null);
 assert.equal(analyze('behavior','A,120,cm,60,15').mean_speed,2);
 assert.equal(analyze('behavior','A,120,cm,60,15').immobility_pct,25);
-for(const [id,line] of [['mitochondria','A,0,0,0,uM'],['inflammation','IL6,A,0,8,pg/mL'],['fate','A,100,120,10'],['nigrostriatal','A,40,0,AU'],['recovery','A,100,100,60,AU,7'],['behavior','A,120,cm,60,70']])assert.throws(()=>analyze(id,line));
+for(const [id,line] of [['mitochondria','A,0,0,0,uM'],['inflammation','IL6,A,0,8,pg/mL'],['fate','A,100,120,10'],['nigrostriatal','A,40,0,AU'],['behavior','A,120,cm,60,70']])assert.throws(()=>analyze(id,line));
 assert.throws(()=>domainAnalysis('fate',parseCSV(domains.fate.schema+'\nA,10,5,1\nA,10,5,1')),{message:'domain_duplicate'});
 const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
 const payload={type:'signal',provenance:{engine_version:'0.2.0',kind:'synthetic'},metrics:{samples:100,event_count:2},warnings:[]};
