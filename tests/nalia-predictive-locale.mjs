@@ -12,8 +12,8 @@ const context=await browser.newContext({acceptDownloads:true});
 const page=await context.newPage();
 const errors=[];page.on("pageerror",e=>errors.push(String(e)));
 async function download(id){
- const [d]=await Promise.all([page.waitForEvent("download"),page.locator("#"+id).focus().then(()=>page.keyboard.press("Enter"))]).catch(async e=>{throw new Error("Download "+id+" failed; page errors: "+JSON.stringify(errors)+"; button: "+await page.locator("#"+id).evaluate(n=>JSON.stringify({disabled:n.disabled,html:n.outerHTML,handler:String(n.onclick)})),{cause:e})});
- assert.equal(await d.failure(),null);return readFile(await d.path(),"utf8");
+ const [d]=await Promise.all([page.waitForEvent("download"),page.locator("#"+id).press("Enter")]).catch(async e=>{throw new Error("Download "+id+" failed; page errors: "+JSON.stringify(errors)+"; button: "+await page.locator("#"+id).evaluate(n=>JSON.stringify({disabled:n.disabled,html:n.outerHTML,handler:String(n.onclick)})),{cause:e})});
+ assert.equal(await d.failure(),null);const content=await readFile(await d.path(),"utf8");await page.waitForTimeout(500);return content;
 }
 try{
  // All responses are synthetic and local. No structure or private model is sent to any external service.
