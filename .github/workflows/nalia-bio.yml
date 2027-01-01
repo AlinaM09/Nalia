@@ -6,6 +6,9 @@ on:
       - 'nalia-bio-data.html'
       - 'nalia-report.js'
       - 'tests/nalia-bio-test.js'
+      - 'tests/nalia-export-localization-browser.mjs'
+      - 'nalia-rds-ui.js'
+      - 'nalia-research-data.html'
       - '.github/workflows/nalia-bio.yml'
   workflow_dispatch:
 permissions:
@@ -19,3 +22,12 @@ jobs:
         with:
           node-version: '22'
       - run: node --check nalia-bio-ui.js && node --check nalia-rds-ui.js && node tests/nalia-bio-test.js
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify real RO/EN downloads
+        run: |
+          python3 -m http.server 8765 > /tmp/nalia-export-localization-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/nalia-bio-data.html >/dev/null && break; sleep 1; done
+          node tests/nalia-export-localization-browser.mjs
