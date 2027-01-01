@@ -441,7 +441,7 @@ const illustrations = {
 };
 const svgNS='http://www.w3.org/2000/svg';
 function visualCredit(id){
- return t('Ilustrație conceptuală generată cu IA; nu reprezintă date experimentale.','AI-generated conceptual illustration; not experimental data.')+(illustrations[id].schematic?' '+t('* Reprezentare orientativă.','* Schematic representation.'):'');
+ const item=illustrations[id];return t(item.ro,item.en)+' · '+t('Sursă: NALIA EM · OpenAI ImageGen','Source: NALIA EM · OpenAI ImageGen');
 }
 function paintVisual(stage,id){
  const item=illustrations[id],img=el('img');img.src='assets/neuroarchitecture/'+id+'.webp';img.alt=t(item.ro,item.en);img.width=1200;img.height=800;img.decoding='async';
@@ -522,11 +522,15 @@ function plasticityPlot(record,host){
  for(let i=0;i<5;i++){const v=lo+span*i/4;add('text',{x:x(v),y:h-15,'font-size':10,'text-anchor':'middle',fill:'#30352b'},Number(v.toPrecision(4)).toString())}
  host.append(el('h3','',metric));if(mode==='prediction')host.append(el('p','note',t('Roz: estimare; cerc alb: observație; olive: interval predictiv de grup.','Pink: prediction; open circle: observation; olive: group prediction interval.')));host.append(svg);if(all.length>40)host.append(el('p','muted',t('Graficul afișează primele 40 de rezultate; exporturile includ toate rezultatele.','The chart shows the first 40 results; exports include every result.')));
 }
+const plasticityVisuals={"synaptic":["Plasticitate sinaptică: sinapsă și amplitudinea EPSC în ferestrele de referință și tardivă","Synaptic plasticity: synapse and EPSC magnitude in baseline and late windows"],"intrinsic":["Relația frecvență–curent (F–I) înainte și după modificarea excitabilității","Frequency–current (F–I) relation before and after a change in excitability"],"homeostatic":["Traiectorie schematică: activitate de referință, perturbare și urmărire","Schematic trajectory: baseline activity, perturbation and follow-up"],"structural":["Remodelare structurală: lungimea neuritelor, ramificarea și spinii dendritici","Structural remodeling: neurite length, branching and dendritic spines"],"molecular":["Semnalizare asociată plasticității: BDNF–TrkB, CREB și proteine sinaptice","Plasticity-associated signaling: BDNF–TrkB, CREB and synaptic proteins"],"prediction":["Modelare predictivă: biomarkeri preintervenție, partiții independente și evaluare la urmărire","Predictive modelling: pre-intervention biomarkers, independent partitions and follow-up evaluation"]};
 let plasticitySelected='synaptic';
 function plasticityResearch(){
  const p=panel(t('Analize dedicate de neuroplasticitate','Dedicated neuroplasticity analyses'),t('Șase funcții exploratorii distincte. Date pereche, identitatea unității biologice și proveniența trebuie documentate; nu se atribuie un scor unic de neuroplasticitate.','Six distinct exploratory functions. Document paired data, biological-unit identity and provenance; no single neuroplasticity score is inferred.'));
  p.id='plasticity-analytics';const select=el('select');select.id='plasticity-mode';select.setAttribute('aria-label',t('Funcție de neuroplasticitate','Neuroplasticity function'));
  for(const [id,m] of Object.entries(PLASTICITY_MODES)){const o=el('option','',t(m.ro,m.en));o.value=id;select.append(o)}select.value=plasticitySelected;
+ const visual=el('figure','plasticity-visual');visual.id='plasticity-visual';visual.style.cssText='max-width:620px;margin:12px auto 16px;text-align:center;padding:10px;border:1px solid #e2d0c4;border-radius:12px;background:#fffdf9';
+ const visualImage=el('img');visualImage.width=720;visualImage.height=420;visualImage.decoding='async';visualImage.style.cssText='display:block;width:100%;height:auto;border-radius:8px';
+ const visualCaption=el('figcaption');visualCaption.style.cssText='font-size:.84rem;line-height:1.45;margin:7px 4px;color:#705b51';visual.append(visualImage,visualCaption);
  const schema=el('code','schema'),note=el('p','note'),form=el('div'),file=el('input');file.id='plasticity-file';file.type='file';file.accept='.csv,.tsv,.json,text/csv,application/json';file.setAttribute('aria-label',t('Fișier de neuroplasticitate','Neuroplasticity file'));
  const origin=el('select');origin.setAttribute('aria-label',t('Originea datelor','Data origin'));
  for(const [id,ro,en] of [['','Selectează originea','Select origin'],['experimental','Experimentale (declarate)','Experimental (declared)'],['synthetic','Sintetice','Synthetic'],['digitized','Digitizate (estimări)','Digitized (estimates)']]){const e=el('option','',t(ro,en));e.value=id;origin.append(e)}
@@ -534,7 +538,7 @@ function plasticityResearch(){
  const status=el('p','plasticity-status'),out=el('div','results');status.setAttribute('role','status');
  const check=el('input');check.type='checkbox';const label=el('label');label.append(check,document.createTextNode(t(' Confirm că măsurătorile sunt comparabile și corelate cu aceeași unitate biologică; pentru predicție, grupurile și predictorii au fost definiți înaintea evaluării.',' I confirm comparable measurements linked to the same biological unit; for prediction, groups and predictors were defined before evaluation.')));
  const template=()=>download('neuroplasticity_'+select.value+'_template.csv',PLASTICITY_MODES[select.value].schema+'\r\n','text/csv;charset=utf-8');
- const refresh=()=>{const m=PLASTICITY_MODES[select.value];schema.textContent=m.schema;note.textContent=t(m.roNote,m.enNote);out.replaceChildren();status.textContent='';const saved=session.get('plasticity-'+select.value);if(saved)show(saved)};
+ const refresh=()=>{const mode=select.value,m=PLASTICITY_MODES[mode],v=plasticityVisuals[mode];visualImage.src='assets/neuroarchitecture/'+mode+'-'+lang+'.svg';visualImage.alt=t(...v);visualCaption.textContent=t(...v)+' · '+t('Sursă: NALIA EM · schemă originală','Source: NALIA EM · original diagram');schema.textContent=m.schema;note.textContent=t(m.roNote,m.enNote);out.replaceChildren();status.textContent='';const saved=session.get('plasticity-'+select.value);if(saved)show(saved)};
  function show(record){out.replaceChildren();out.append(el('p','note',t('Rezultate exploratorii. Origine: ','Exploratory results. Origin: ')+record.manifest.origin+' · '+record.manifest.source));plasticityPlot(record,out);out.append(summarize(record.rows));if(record.rows.length>200)out.append(el('p','muted',t('Tabel: primele 200 rânduri. Export: toate rezultatele.','Table: first 200 rows. Export: all results.')));
   const meta=el('pre');meta.style.whiteSpace='pre-wrap';meta.style.overflowWrap='anywhere';meta.textContent=JSON.stringify({summary:record.research_result.summary,model:record.research_result.model,limitations:record.research_result.limitations,manifest:record.manifest},null,2);out.append(meta);universalExports(out,record,'neuroplasticity_'+record.research_result.analysis,out);
  }
@@ -548,7 +552,7 @@ function plasticityResearch(){
    const record={schema_version:VERSION,module:'plasticity-'+mode,analysis_type:'plasticity-'+mode,method:'Neuroplasticity Analytics '+mode,generated_at:now,input_count:result.input_count,rows:result.rows,research_result:result,manifest:{analysis:mode,version:PLASTICITY_VERSION,origin:originValue,source:sourceValue,sha256,observations:result.input_count,status:'exploratory',generated_at:now}};
    session.set(record.module,record);const saved=persist();if(select.value===mode){show(record);status.textContent=saved?t('Analiză calculată și salvată în atlas.','Analysis computed and saved in atlas.'):t('Analiză calculată; stocarea locală a eșuat. Descarcă rezultatele.','Analysis computed; local saving failed. Download the results.');}
  }catch(e){if(select.value===mode)status.textContent=t('Eroare: ','Error: ')+e.message;}finally{run.disabled=false}},'primary');
- select.addEventListener('change',()=>{plasticitySelected=select.value;check.checked=false;refresh()});form.append(select,schema,note,file,origin,source,label,append(el('div','actions'),btn(t('Descarcă șablon de neuroplasticitate CSV','Download neuroplasticity CSV template'),template),run),status,out);
+ select.addEventListener('change',()=>{plasticitySelected=select.value;check.checked=false;refresh()});form.append(select,visual,schema,note,file,origin,source,label,append(el('div','actions'),btn(t('Descarcă șablon de neuroplasticitate CSV','Download neuroplasticity CSV template'),template),run),status,out);
  p.append(form);content.append(p);refresh();
 }
 

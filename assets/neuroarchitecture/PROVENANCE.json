@@ -358,7 +358,7 @@
     },
     {
       "id": "recovery",
-      "module": "NeuroRecovery",
+      "module": "Neuroplasticity Analytics",
       "path": "assets/neuroarchitecture/recovery.webp",
       "sha256": "d8c9e0cb1b5fee28560a89a80c277908a819a88fa6f23b076b75e1051d1cae52",
       "dimensions": {
@@ -587,6 +587,170 @@
           ]
         }
       ]
+    }
+  ],
+  "additional_original_diagrams": [
+    {
+      "id": "neurodev",
+      "module": "Neurodevelopment",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Neurulație: placa neurală, șanțul neural și tubul neural",
+        "en": "Neurulation: neural plate, neural groove and neural tube"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/neurodev-ro.svg",
+        "en": "assets/neuroarchitecture/neurodev-en.svg"
+      }
+    },
+    {
+      "id": "family",
+      "module": "Family history",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Pedigree schematic: structura familială pe trei generații",
+        "en": "Pedigree schematic: family structure across three generations"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/family-ro.svg",
+        "en": "assets/neuroarchitecture/family-en.svg"
+      }
+    },
+    {
+      "id": "probability",
+      "module": "Probability calculator",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Diagramă Punnett: exemplu de transmitere mendeliană Aa × aa",
+        "en": "Punnett square: example of Mendelian inheritance Aa × aa"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/probability-ro.svg",
+        "en": "assets/neuroarchitecture/probability-en.svg"
+      }
+    },
+    {
+      "id": "synaptic",
+      "module": "Synaptic plasticity",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Plasticitate sinaptică: sinapsă și amplitudinea EPSC în ferestrele de referință și tardivă",
+        "en": "Synaptic plasticity: synapse and EPSC magnitude in baseline and late windows"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/synaptic-ro.svg",
+        "en": "assets/neuroarchitecture/synaptic-en.svg"
+      }
+    },
+    {
+      "id": "intrinsic",
+      "module": "Intrinsic plasticity",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Relația frecvență–curent (F–I) înainte și după modificarea excitabilității",
+        "en": "Frequency–current (F–I) relation before and after a change in excitability"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/intrinsic-ro.svg",
+        "en": "assets/neuroarchitecture/intrinsic-en.svg"
+      }
+    },
+    {
+      "id": "homeostatic",
+      "module": "Homeostatic plasticity",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Traiectorie schematică: activitate de referință, perturbare și urmărire",
+        "en": "Schematic trajectory: baseline activity, perturbation and follow-up"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/homeostatic-ro.svg",
+        "en": "assets/neuroarchitecture/homeostatic-en.svg"
+      }
+    },
+    {
+      "id": "structural",
+      "module": "Structural plasticity",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Remodelare structurală: lungimea neuritelor, ramificarea și spinii dendritici",
+        "en": "Structural remodeling: neurite length, branching and dendritic spines"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/structural-ro.svg",
+        "en": "assets/neuroarchitecture/structural-en.svg"
+      }
+    },
+    {
+      "id": "molecular",
+      "module": "Molecular plasticity",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Semnalizare asociată plasticității: BDNF–TrkB, CREB și proteine sinaptice",
+        "en": "Plasticity-associated signaling: BDNF–TrkB, CREB and synaptic proteins"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/molecular-ro.svg",
+        "en": "assets/neuroarchitecture/molecular-en.svg"
+      }
+    },
+    {
+      "id": "prediction",
+      "module": "Recoverability prediction",
+      "source": "NALIA EM — original vector diagram",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 720,
+        "height": 420
+      },
+      "description": {
+        "ro": "Modelare predictivă: biomarkeri preintervenție, partiții independente și evaluare la urmărire",
+        "en": "Predictive modelling: pre-intervention biomarkers, independent partitions and follow-up evaluation"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/prediction-ro.svg",
+        "en": "assets/neuroarchitecture/prediction-en.svg"
+      }
     }
   ]
 }

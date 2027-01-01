@@ -170,6 +170,9 @@
         ['nalia-analysis-studio.html','Toate instrumentele de analiză','All analysis tools','Reunește laboratoarele de calcul, analiză și raportare științifică.','Brings together computational, analytical and scientific reporting laboratories.']
       ]
     };
+    // Each neuroarchitecture sector has a specific visual with a localized caption and origin.
+    const sectorVisuals = {"neurodynamics":["Montaj conceptual de electrofiziologie neuronală (patch-clamp)","Conceptual neuronal electrophysiology setup (patch clamp)","raster"],"transcriptome":["Secvențiere și model molecular de ARN","Sequencing and an RNA molecular model","raster"],"mitochondria":["Reprezentarea conceptuală a structurii mitocondriale","Conceptual view of mitochondrial structure","raster"],"inflammation":["Interacțiuni între celule gliale și neuroni","Interactions between glial cells and neurons","raster"],"fate":["Model conceptual al modificărilor morfologice asociate apoptozei","Conceptual model of morphological changes associated with apoptosis","raster"],"nigrostriatal":["Model orientativ al regiunilor cerebrale profunde","Schematic model of deep brain regions","raster"],"recovery":["Model conceptual al extinderii unei prelungiri neuronale","Conceptual model of neuronal process outgrowth","raster"],"behavior":["Model experimental Danio rerio și monitorizarea comportamentului","Danio rerio experimental model and behavioral monitoring","raster"],"pharmacology":["Analiză moleculară și instrumente de laborator","Molecular analysis and laboratory equipment","raster"],"atlas":["Model multiscalar: anatomie, țesut și reprezentări analitice","Multiscale model: anatomy, tissue and analytical representations","raster"],"neurodev":["Neurulație: placa neurală, șanțul neural și tubul neural","Neurulation: neural plate, neural groove and neural tube","vector"],"family":["Pedigree schematic: structura familială pe trei generații","Pedigree schematic: family structure across three generations","vector"],"probability":["Diagramă Punnett: exemplu de transmitere mendeliană Aa × aa","Punnett square: example of Mendelian inheritance Aa × aa","vector"]};
+    const visualKey = target => target==='neurodev'?'neurodev':target.startsWith('nalia-neuroarchitecture.html#')?target.split('#')[1]:target.startsWith('nalia-family-pilot.html')?(target.includes('start=calculator')?'probability':'family'):null;
     const style = document.createElement('style');
     style.id = 'nalia-contextual-workspace-style';
     style.textContent = `
@@ -237,6 +240,12 @@
       #nalia-category-panel .nalia-page-entry:hover,#nalia-category-panel .nalia-page-entry:focus-visible{background:#f9edeb!important;border-color:#b59261}
       #nalia-category-panel .nalia-page-entry::after{content:"›";position:absolute;right:12px;top:14px;color:#9b773f;font:24px/1 Georgia,serif}
       #nalia-category-panel .nalia-page-title{font:400 17px/1.25 Georgia,serif;color:#552934}
+      #nalia-category-panel .nalia-sector-image{display:block;width:100%;margin:0 0 7px;min-width:0}
+      #nalia-category-panel .nalia-sector-image img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#fbf7f0;border:1px solid #e8d9cb;border-radius:8px;max-width:none;max-height:160px}
+      #nalia-category-panel .nalia-sector-caption{display:block;color:#705b51;font:400 12px/1.35 "Times New Roman",Times,serif;margin:5px 0 0;overflow-wrap:anywhere}
+      #nalia-category-panel .nalia-sector-source{display:block;color:#847361;font:400 11px/1.35 "Times New Roman",Times,serif;margin:2px 0 0}
+      #nalia-category-panel .nalia-page-entry:has(.nalia-sector-image){padding:12px 30px 12px 12px}
+      @media(max-width:600px){#nalia-category-panel .nalia-sector-image img{max-height:172px}}
       #nalia-category-panel .nalia-page-description{font:400 13px/1.52 system-ui,sans-serif;color:#654953}
       @media(max-width:850px){#nalia-home-cover .nalia-workspace{grid-template-columns:minmax(205px,245px) minmax(0,1fr);gap:16px;width:96%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:62px minmax(0,1fr) 20px;gap:9px;padding:10px;min-height:76px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:62px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-label{font-size:16px}#nalia-category-panel .nalia-panel-pages{grid-template-columns:1fr}}
       @media(max-width:600px){body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(85vw,375px)}#nalia-home-cover .nalia-workspace{grid-template-columns:1fr;gap:18px;width:100%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:85px minmax(0,1fr) 24px;min-height:70px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:85px}#nalia-category-panel{padding:18px}#nalia-category-panel .nalia-page-entry{min-height:0}}
@@ -331,6 +340,19 @@
         else {const en=document.documentElement.lang==='en';entry.href=en&&target==='nalia-questionnaires-public.html'?'nalia-questionnaires-public-en.html':target;}
         const title = document.createElement('span');title.className='nalia-page-title';title.textContent=local(r,e);
         const description = document.createElement('span');description.className='nalia-page-description';description.textContent=local(rd,ed);
+        if(keyOf(active)==='neuroarchitecture'){
+          const key=visualKey(target),v=sectorVisuals[key];
+          if(v){
+            const figure=document.createElement('span');figure.className='nalia-sector-image';
+            const image=document.createElement('img');image.dataset.sector=key;
+            image.src='assets/neuroarchitecture/'+key+(v[2]==='vector'?(ro()?'-ro.svg':'-en.svg'):'.webp');
+            image.alt=local(v[0],v[1]);image.loading='lazy';image.decoding='async';image.width=v[2]==='vector'?720:1200;image.height=v[2]==='vector'?420:800;
+            const caption=document.createElement('span');caption.className='nalia-sector-caption';caption.textContent=local(v[0],v[1]);
+            const source=document.createElement('span');source.className='nalia-sector-source';
+            source.textContent=v[2]==='raster'?local('Sursă: NALIA EM · OpenAI ImageGen','Source: NALIA EM · OpenAI ImageGen'):local('Sursă: NALIA EM · schemă originală','Source: NALIA EM · original diagram');
+            figure.append(image,caption,source);entry.append(figure);
+          }
+        }
         entry.append(title,description);pages.append(entry);
       });
     }
