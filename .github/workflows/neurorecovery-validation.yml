@@ -1,0 +1,23 @@
+name: NeuroRecovery validation
+on:
+  push:
+    paths:
+      - 'nalia-neurorecovery*'
+      - 'nalia-neuroarchitecture*'
+      - 'tests/neurorecovery-calibration.test.cjs'
+      - '.github/workflows/neurorecovery-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check nalia-neurorecovery-core.js
+      - run: node --check nalia-neurorecovery-extensions.mjs
+      - run: node --check nalia-neuroarchitecture.mjs
+      - run: node --test tests/neurorecovery-calibration.test.cjs
