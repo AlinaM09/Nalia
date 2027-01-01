@@ -1,5 +1,5 @@
 import {neurodynamicsDisplay,localizeNDRecord} from './nalia-neurodynamics-i18n.mjs?v=20270101-1';
-import {PLASTICITY_VERSION,MODES as PLASTICITY_MODES,analyzePlasticity} from './nalia-neuroplasticity.mjs?v=20270101-1';
+import {PLASTICITY_VERSION,MODES as PLASTICITY_MODES,analyzePlasticity} from './nalia-neuroplasticity.mjs?v=20270101-precision-1';
 import {zip,xlsx,pdf,png,recoveryExportCSV} from './nalia-neuro-export.mjs?v=20270101-export-3';
 import {core,interventionWindow,proteomicDynamics,degenerationOrdering} from './nalia-neurorecovery-extensions.mjs?v=20261231-1';
 import {VERSION, parseCSV, summary, transcriptome, csv} from './nalia-neuro-core.mjs?v=20261231-domain-1';
