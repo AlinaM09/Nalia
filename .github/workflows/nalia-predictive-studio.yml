@@ -5,6 +5,7 @@ on:
       - 'server/nalia_predictive_studio.py'
       - 'nalia-predictive-studio.html'
       - 'tests/nalia-predictive-studio-test.py'
+      - 'tests/nalia-predictive-locale.mjs'
       - '.github/workflows/nalia-predictive-studio.yml'
   workflow_dispatch:
 permissions:
@@ -22,3 +23,9 @@ jobs:
       - run: |
           python -c "from pathlib import Path; s=Path('nalia-predictive-studio.html').read_text(); Path('/tmp/studio.js').write_text(s.split('<script>')[1].split('</script>')[0])"
           node --check /tmp/studio.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nalia-predictive-locale.mjs
