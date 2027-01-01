@@ -1,12 +1,12 @@
 import {neurodynamicsDisplay} from './nalia-neurodynamics-i18n.mjs?v=20270101-1';
-import {messageLabel,localizeNeuroRecord,localizeResearch,fieldLabel,displayValue,reportText,moduleLabel} from './nalia-neuro-localization.mjs?v=20270101-l10n-1';
-import {PLASTICITY_VERSION,MODES as PLASTICITY_MODES,analyzePlasticity} from './nalia-neuroplasticity.mjs?v=20270101-precision-1';
-import {zip,xlsx,pdf,png,recoveryExportCSV} from './nalia-neuro-export.mjs?v=20270101-l10n-2';
+import {messageLabel,localizeNeuroRecord,localizeResearch,fieldLabel,displayValue,reportText,moduleLabel} from './nalia-neuro-localization.mjs?v=20270102-homeostasis-1';
+import {PLASTICITY_VERSION,MODES as PLASTICITY_MODES,analyzePlasticity} from './nalia-neuroplasticity.mjs?v=20270102-homeostasis-1';
+import {zip,xlsx,pdf,png,recoveryExportCSV} from './nalia-neuro-export.mjs?v=20270102-homeostasis-1';
 import {core,interventionWindow,proteomicDynamics,degenerationOrdering} from './nalia-neurorecovery-extensions.mjs?v=20261231-1';
 import {VERSION, parseCSV, summary, transcriptome, csv} from './nalia-neuro-core.mjs?v=20261231-domain-1';
 import {domains,domainAnalysis} from './nalia-neuro-domain.mjs?v=20261231-domain-1';
-import {loadResults,saveResults,clearResults,STORAGE_KEY} from './nalia-neuro-storage.mjs?v=20270101-plasticity-1';
-import {externalRecord} from './nalia-neuro-external.mjs?v=20261231-domain-1';
+import {loadResults,saveResults,clearResults,STORAGE_KEY} from './nalia-neuro-storage.mjs?v=20270102-homeostasis-1';
+import {externalRecord} from './nalia-neuro-external.mjs?v=20270102-homeostasis-1';
 const definitions = [
  ['neurodynamics','NeuroDynamics','Neurofiziologie','Neurophysiology','Analiza semnalelor electrofiziologice și a relațiilor electrobiochimice prin motorul NeuroDynamics existent.','Electrophysiological signal analysis and electrobiochemical relationships through the existing NeuroDynamics engine.','external','https://nalia-neurodynamics-jpfd.onrender.com/'],
  ['transcriptome','Transcriptome Dynamics','Expresie genică','Gene expression','Calculează log₂ fold change din medii de expresie normalizată și corectează valorile p furnizate prin metoda Benjamini–Hochberg.','Calculates log₂ fold change from normalized expression means and applies Benjamini–Hochberg correction to supplied p-values.','transcriptome'],
@@ -532,7 +532,7 @@ const plasticityVisuals={"synaptic":["Plasticitate sinaptică: vezicule, fantă 
 const realisticPlasticityVisuals=new Set(['synaptic','homeostatic','structural','molecular']);
 let plasticitySelected='synaptic';
 function plasticityResearch(){
- const p=panel(t('Analize dedicate de neuroplasticitate','Dedicated neuroplasticity analyses'),t('Șase funcții exploratorii distincte. Date pereche, identitatea unității biologice și proveniența trebuie documentate.','Six distinct exploratory functions. Document paired data, biological-unit identity and provenance.'));
+ const p=panel(t('Analize dedicate de neuroplasticitate','Dedicated neuroplasticity analyses'),t('Șapte funcții exploratorii distincte. Date pereche, identitatea unității biologice și proveniența trebuie documentate.','Seven distinct exploratory functions. Document paired data, biological-unit identity and provenance.'));
  p.id='plasticity-analytics';const select=el('select');select.id='plasticity-mode';select.setAttribute('aria-label',t('Funcție de neuroplasticitate','Neuroplasticity function'));
  for(const [id,m] of Object.entries(PLASTICITY_MODES)){const o=el('option','',t(m.ro,m.en));o.value=id;select.append(o)}select.value=plasticitySelected;
  const visual=el('figure','plasticity-visual');visual.id='plasticity-visual';visual.style.cssText='max-width:620px;margin:12px auto 16px;text-align:center;padding:10px;border:1px solid #e2d0c4;border-radius:12px;background:#fffdf9';
@@ -544,22 +544,24 @@ function plasticityResearch(){
  const source=el('input');source.type='text';source.maxLength=500;source.placeholder=t('DOI, identificator sau protocol','DOI, identifier or protocol');source.setAttribute('aria-label',t('Sursă și proveniență','Source and provenance'));
  const status=el('p','plasticity-status'),out=el('div','results');status.setAttribute('role','status');
  const check=el('input');check.type='checkbox';const label=el('label');label.append(check,document.createTextNode(t(' Confirm că măsurătorile sunt comparabile și corelate cu aceeași unitate biologică; pentru predicție, grupurile și predictorii au fost definiți înaintea evaluării.',' I confirm comparable measurements linked to the same biological unit; for prediction, groups and predictors were defined before evaluation.')));
+ const protocolConfirm=el('input');protocolConfirm.type='checkbox';const protocolLabel=el('label');protocolLabel.append(protocolConfirm,document.createTextNode(t(' Confirm protocolul MEA/PTX și cele două ferestre de 36 binuri; datele nu includ urmărirea.',' I confirm the MEA/PTX protocol and both 36-bin windows; data exclude follow-up.')));
  const template=()=>download('neuroplasticity_'+select.value+'_template.csv',PLASTICITY_MODES[select.value].schema+'\r\n','text/csv;charset=utf-8');
- const refresh=()=>{const mode=select.value,m=PLASTICITY_MODES[mode],v=plasticityVisuals[mode];const realistic=realisticPlasticityVisuals.has(mode);visualImage.src='assets/neuroarchitecture/'+mode+(realistic?'-realistic-'+lang+'.webp':'-'+lang+'.svg');visualImage.width=realistic?1200:720;visualImage.height=realistic?800:420;visualImage.alt=t(...v);visualCaption.textContent=t(...v)+' · '+(realistic?t('Sursă: NALIA EM · OpenAI ImageGen','Source: NALIA EM · OpenAI ImageGen'):t('Sursă: NALIA EM · schemă originală','Source: NALIA EM · original diagram'));schema.textContent=m.schema;note.textContent=t(m.roNote,m.enNote);out.replaceChildren();status.textContent='';const saved=session.get('plasticity-'+select.value);if(saved)show(saved)};
+ const refresh=()=>{const mode=select.value,m=PLASTICITY_MODES[mode],visualMode=mode==='homeostatic_prediction'?'homeostatic':mode,v=plasticityVisuals[visualMode];const realistic=realisticPlasticityVisuals.has(visualMode);visualImage.src='assets/neuroarchitecture/'+visualMode+(realistic?'-realistic-'+lang+'.webp':'-'+lang+'.svg');visualImage.width=realistic?1200:720;visualImage.height=realistic?800:420;visualImage.alt=t(...v);visualCaption.textContent=t(...v)+' · '+(realistic?t('Sursă: NALIA EM · OpenAI ImageGen','Source: NALIA EM · OpenAI ImageGen'):t('Sursă: NALIA EM · schemă originală','Source: NALIA EM · original diagram'));protocolLabel.hidden=mode!=='homeostatic_prediction';schema.textContent=m.schema;note.textContent=t(m.roNote,m.enNote);out.replaceChildren();status.textContent='';const saved=session.get('plasticity-'+select.value);if(saved)show(saved)};
  function show(record){out.replaceChildren();out.append(el('p','note',t('Rezultate exploratorii. Origine: ','Exploratory results. Origin: ')+displayValue('origin',record.manifest.origin,lang)+' · '+record.manifest.source));plasticityPlot(record,out);out.append(summarize(record.rows));if(record.rows.length>200)out.append(el('p','muted',t('Tabel: primele 200 rânduri. Export: toate rezultatele.','Table: first 200 rows. Export: all results.')));
   const meta=el('pre');meta.style.whiteSpace='pre-wrap';meta.style.overflowWrap='anywhere';meta.textContent=reportText(localizeResearch({summary:record.research_result.summary,model:record.research_result.model,limitations:record.research_result.limitations,manifest:record.manifest},lang),lang);out.append(meta);universalExports(out,record,'neuroplasticity_'+record.research_result.analysis,out);
  }
- const run=btn(t('Execută analiza de neuroplasticitate','Run neuroplasticity analysis'),async()=>{const mode=select.value,input=file.files[0],originValue=origin.value,sourceValue=source.value.trim(),confirmed=check.checked;run.disabled=true;status.textContent='';try{
+ const run=btn(t('Execută analiza de neuroplasticitate','Run neuroplasticity analysis'),async()=>{const mode=select.value,input=file.files[0],originValue=origin.value,sourceValue=source.value.trim(),confirmed=check.checked,protocolConfirmed=protocolConfirm.checked;run.disabled=true;status.textContent='';try{
    if(!input||input.size>5*1024*1024)throw Error(t('Selectează un fișier de maximum 5 MB.','Select a file up to 5 MB.'));
+   if(mode==='homeostatic_prediction'&&!protocolConfirmed)throw Error(t('Confirmă protocolul MEA/PTX și ferestrele de măsurare.','Confirm the MEA/PTX protocol and measurement windows.'));
    if(!originValue||!sourceValue||!confirmed)throw Error(t('Completează originea, sursa și confirmarea metodologică.','Complete origin, source and methodological confirmation.'));
-   if(mode==='prediction'&&originValue==='digitized')throw Error(t('Estimările agregate digitizate nu sunt adecvate predicției neuronale individuale.','Digitized aggregate estimates are not suitable for individual neuronal prediction.'));
+   if(['prediction','homeostatic_prediction'].includes(mode)&&originValue==='digitized')throw Error(t('Estimările agregate digitizate nu sunt adecvate predicției neuronale individuale.','Digitized aggregate estimates are not suitable for individual neuronal prediction.'));
    const raw=await input.text(),rows=input.name.toLowerCase().endsWith('.json')?JSON.parse(raw):parseCSV(raw).rows;
    const result=analyzePlasticity(mode,rows),now=new Date().toISOString();
    const sha256=globalThis.crypto?.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),b=>b.toString(16).padStart(2,'0')).join(''):null;
    const record={schema_version:VERSION,module:'plasticity-'+mode,analysis_type:'plasticity-'+mode,method:'Neuroplasticity Analytics '+mode,generated_at:now,input_count:result.input_count,rows:result.rows,research_result:result,manifest:{analysis:mode,version:PLASTICITY_VERSION,origin:originValue,source:sourceValue,sha256,observations:result.input_count,status:'exploratory',generated_at:now}};
    session.set(record.module,record);const saved=persist();if(select.value===mode){show(record);status.textContent=saved?t('Analiză calculată și salvată în atlas.','Analysis computed and saved in atlas.'):t('Analiză calculată; stocarea locală a eșuat. Descarcă rezultatele.','Analysis computed; local saving failed. Download the results.');}
  }catch(e){if(select.value===mode)status.textContent=t('Eroare: ','Error: ')+messageLabel(e.message,lang);}finally{run.disabled=false}},'primary');
- select.addEventListener('change',()=>{plasticitySelected=select.value;check.checked=false;refresh()});form.append(select,visual,schema,note,file,origin,source,label,append(el('div','actions'),btn(t('Descarcă șablon de neuroplasticitate CSV','Download neuroplasticity CSV template'),template),run),status,out);
+ select.addEventListener('change',()=>{plasticitySelected=select.value;check.checked=false;protocolConfirm.checked=false;refresh()});form.append(select,visual,schema,note,file,origin,source,label,protocolLabel,append(el('div','actions'),btn(t('Descarcă șablon de neuroplasticitate CSV','Download neuroplasticity CSV template'),template),run),status,out);
  p.append(form);content.append(p);refresh();
 }
 
@@ -580,4 +582,5 @@ window.addEventListener('hashchange',syncRoute);
 window.addEventListener('popstate',syncRoute);
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('nalia-neuroarchitecture-language',lang);localStorage.setItem('nalia.locale.v1',lang);}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}));
 render();
+
 

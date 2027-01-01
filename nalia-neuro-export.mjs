@@ -1,4 +1,4 @@
-import {fieldLabel,displayValue,reportText,moduleLabel} from './nalia-neuro-localization.mjs?v=20270101-l10n-1';
+import {fieldLabel,displayValue,reportText,moduleLabel} from './nalia-neuro-localization.mjs?v=20270102-homeostasis-1';
 import {fontBase64,glyphMap} from './nalia-neuro-report-font.mjs?v=20270101-l10n-1';
 const enc=new TextEncoder(),bytes=x=>typeof x==='string'?enc.encode(x):x;
 const cat=parts=>{const out=new Uint8Array(parts.reduce((s,p)=>s+p.length,0));let i=0;for(const p of parts){out.set(p,i);i+=p.length;}return out;};
@@ -34,3 +34,4 @@ export function pdf(result,manifest){
 export async function png(svg){const copy=svg.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('color','#30352b');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});const c=document.createElement('canvas');c.width=2400;c.height=2000;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return new Uint8Array(await (await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('PNG failed')),'image/png'))).arrayBuffer());}finally{URL.revokeObjectURL(url);}}
 
 export function recoveryExportCSV(result){const rows=Array.isArray(result)?result:result.predictions??[result];const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];const cell=v=>{let x=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);if(typeof v==='string'&&/^[\s]*[=+@-]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"';};return [keys.map(cell).join(','),...rows.map(r=>keys.map(k=>cell(r[k])).join(','))].join('\r\n');}
+

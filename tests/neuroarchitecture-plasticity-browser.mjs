@@ -10,7 +10,7 @@ try{
  await page.goto(entry);
  await page.locator('#plasticity-mode').waitFor();
  assert.equal(await page.locator('#module-title').textContent(),'Neuroplasticity Analytics');
- assert.equal(await page.locator('#plasticity-mode option').count(),6);
+ assert.equal(await page.locator('#plasticity-mode option').count(),7);
  assert.equal(await page.locator('#module-nav a').count(),10);
  for(const [mode,rows] of Object.entries(fixtures)){
    // Separate page per analysis, retaining same-origin local storage; avoid Chromium's rapid sequential-download limits.
@@ -58,3 +58,5 @@ try{
  assert.deepEqual(errors,[]);
  console.log('Six independently saved analyses, atlas reload, all six bilingual scientific illustrations and RO/EN verified; no page errors.');
 }finally{await browser.close()}
+
+await import('./neuroarchitecture-homeostatic-browser.mjs');

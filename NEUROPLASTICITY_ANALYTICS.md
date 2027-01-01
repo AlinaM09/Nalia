@@ -25,3 +25,24 @@ Biological and external validation remain pending. No claim of novelty or direct
 
 ### v0.1.1 — numerical threshold handling (2027-01-01)
 The homeostatic computation now treats floating-point roundoff at a mathematically zero perturbation as undefined, and ties at the inclusive 10% baseline band consistently. The tolerance is relative to the compared magnitudes (64 machine epsilons); it is not a physiological threshold. All other analysis formulas and source input fields are unchanged. The regression test covers exact zero, both inclusive band boundaries, outside-band rejection and a small nonzero deficit. The independent Tyssowski et al. (2019) supplementary data reconstruction (DOI 10.1523/JNEUROSCI.1108-19.2019.F1-1) involved 2,078 units and 822,888 five-minute observations used in the test. The candidate matched 16,624 independently calculated fields within numerical tolerance; ten original boundary disagreements were corrected. The supplement was supplied as PDF, and workbook sheet labels were not recoverable. This demonstrates numerical behavior on the reconstructed observations, not clinical or Parkinson-specific predictive validity.
+
+
+### v0.2.0 — frozen exploratory MEA homeostatic predictor (2027-01-02)
+
+A seventh mode, **MEA homeostatic prediction (Tyssowski)**, uses eight pre-follow-up features from 36 five-minute spike-count bins per early window. Data source: Tyssowski et al., J Neurosci (2019), [Figure 1-1](https://doi.org/10.1523/JNEUROSCI.1108-19.2019), original data as supplied in XLSX format; SHA-256 is recorded in the frozen model. The nine PTX sheets contain 887 spike-sorted units. The separate DMSO sheets contain 1,191 units and are not used in the PTX model. The windows are reconstructed as zero-based half-open ranges [0,36), [42,78), [360,396) of the 397 observations following the header (baseline, 0.5–3.5 h post-PTX, reconstructed 27–30 h endpoint). The final window is used for model development and retrospective validation only.
+
+Features: log2 baseline mean spike count, log2 stimulation/baseline mean, population CV and OLS log1p-count slope for each early window, and fraction of zero bins in each. Ridge predicts log2(final mean/baseline mean). Inner GroupKFold(3) chooses alpha from 0.1, 1, 10, 100, 1000 by MAE; outer leave-one-replicate-out evaluates predictions. Logistic C=1 models separately estimate membership in the symmetric multiplicative bands [1/1.3,1.3] and [0.5,2]. Raw scores are uncalibrated. All standardization and fitting for validation occur within the training folds.
+
+| Historical, unit-weighted pooled LOBO estimate | Value |
+|---|---:|
+| Ridge MAE, log2 ratio | 0.872823 |
+| Ridge RMSE, log2 ratio | 1.273311 |
+| Ridge R² | 0.205002 |
+| Factor 1.3 AUROC | 0.654898 |
+| Factor 1.3 Brier | 0.210325 |
+| Factor 2 AUROC | 0.709409 |
+| Factor 2 Brier | 0.194767 |
+
+The browser inference coefficients were refit on all nine PTX replicates, with selected ridge alpha=100. Performance above applies to the retrospective pipeline, not the all-data fitted coefficients on independent samples. Outcomes used for selection of sustained activity in the original experiment can induce selection bias; no prospective or independent external validation, prediction interval or clinical interpretation is claimed. The two logistic estimates are separately fitted and not constrained to order. Predictions outside any individual feature's observed training range are withheld. This simple marginal-range guard does not validate multivariate applicability. Exploratory predicted HRI = 100 × (1 − |estimated final − baseline| / |mean early perturbation − baseline|), null for exact zero perturbation; this uses a mean perturbation, rather than the last single perturbation measurement in the existing descriptive analysis.
+
+Import one row per unit: group_id, unit_id, condition (PTX), baseline_counts, stimulation_counts. Both arrays contain exactly 36 consecutive nonnegative integer spike counts; CSV cells hold quoted JSON arrays. Users confirm protocol compatibility. Results integrate with the existing atlas, persistence and export options. No individual experimental data are included in the repository. Training reproduction: scripts/train_tyssowski_homeostatic.py <spreadsheet.xlsx> <model.json>; requires NumPy, pandas, openpyxl, scikit-learn (tested with 1.8.0). The JS fixture is synthetic and compares independently calculated Python features and outputs.

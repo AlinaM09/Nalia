@@ -1,4 +1,4 @@
-import {validRecord,loadResults,saveResults} from './nalia-neuro-storage.mjs?v=20261231-domain-1';
+import {validRecord,loadResults,saveResults} from './nalia-neuro-storage.mjs?v=20270102-homeostasis-1';
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const flat=(x)=>Object.fromEntries(Object.entries(x).filter(([k,v])=>v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)));
 export function externalRecord(module,payload,source){
@@ -28,3 +28,4 @@ export function storeExternal(storage,module,payload,source){
  const state=loadResults(storage);if(!state.ok)return false;
  const record=externalRecord(module,payload,source);state.records.set(module,record);return saveResults(storage,state.records);
 }
+

@@ -26,3 +26,5 @@ assert.equal(band.within_10pct_at_last_two,true,'Both exact 10% endpoints includ
 const outside=analyzePlasticity('homeostatic',bins([...Array(36).fill(10),20,12,9],[...Array(36).fill('baseline'),'perturbation','followup','followup'])).rows[0];assert.equal(outside.within_10pct_at_last_two,false);assert.equal(outside.first_observed_sustained_return_h,null);
 const tiny=analyzePlasticity('homeostatic', [{group_id:'p',unit_id:'u',condition:'c',time_h:0,phase:'baseline',firing_hz:1e-12},{group_id:'p',unit_id:'u',condition:'c',time_h:1,phase:'baseline',firing_hz:1e-12},{group_id:'p',unit_id:'u',condition:'c',time_h:2,phase:'perturbation',firing_hz:2e-12},{group_id:'p',unit_id:'u',condition:'c',time_h:3,phase:'followup',firing_hz:1e-12},{group_id:'p',unit_id:'u',condition:'c',time_h:4,phase:'followup',firing_hz:1e-12}]).rows[0];approx(tiny.distance_restored_pct,100);
 console.log('PASS: precision regression cases, exact zero and inclusive threshold; small nonzero values retained.');
+
+await import('./neuroarchitecture-homeostatic-core.mjs');
