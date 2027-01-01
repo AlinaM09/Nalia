@@ -114,7 +114,7 @@
   function init() {
     const root = document.getElementById('nalia-home-cover');
     const cards = root?.querySelector('.nalia-category-cards');
-    if (!cards || root.querySelector('#nalia-home-category-panel')) return;
+    if (!cards || root.querySelector('#nalia-category-panel')) return;
     const neuroButton = document.createElement('button');
     neuroButton.type = 'button';
     neuroButton.id = 'nalia-neuroarchitecture-button';
@@ -209,7 +209,7 @@
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-dots{display:flex;gap:5px;align-items:center}
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-dot{width:7px;height:7px;border-radius:8px;background:#d6b8bf;transition:background .3s ease,width .3s ease}
       #nalia-home-cover .nalia-neuro-preview .nalia-neuro-dot.current{width:19px;background:#9c7353}
-      #nalia-home-category-panel{grid-column:2;grid-row:1}
+      #nalia-category-panel{grid-column:2;grid-row:1}
       #nalia-home-cover .nalia-live-neuro{background:#fffbf5dc;border:1px solid #c9ab9d80;box-shadow:0 12px 30px #63334d16}
       #nalia-home-cover .nalia-live-neuro .nalia-neuro-stage{height:clamp(335px,34vw,440px);background:radial-gradient(ellipse at 50% 52%,#81434b 0%,#4c2835 46%,#251723 100%);border-radius:19px 19px 0 0;isolation:isolate}
       #nalia-home-cover .nalia-neuro-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -226,30 +226,30 @@
       #nalia-home-cover .nalia-neuro-video-stage{width:100%;background:transparent}
       #nalia-home-cover .nalia-neuro-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
       @keyframes nalia-neuro-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-      @media(max-width:600px){#nalia-home-cover .nalia-neuro-preview,#nalia-home-category-panel{grid-column:1;grid-row:2}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-stage{height:clamp(190px,53vw,285px)}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-caption{padding:12px 14px;gap:6px 12px}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-control{gap:7px}}
+      @media(max-width:600px){#nalia-home-cover .nalia-neuro-preview,#nalia-category-panel{grid-column:1;grid-row:2}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-stage{height:clamp(190px,53vw,285px)}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-caption{padding:12px 14px;gap:6px 12px}#nalia-home-cover .nalia-neuro-preview .nalia-neuro-control{gap:7px}}
       @media(prefers-reduced-motion:reduce){#nalia-home-cover .nalia-neuro-preview,#nalia-home-cover .nalia-neuro-preview figure,#nalia-home-cover .nalia-neuro-preview figure img{animation:none!important;transition:none!important;transform:none!important}}
-      #nalia-home-category-panel{min-width:0;background:#fffaf6f7;border:1px solid #d5beb1;border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 14px 44px #482a3426;opacity:0;transform:translateY(7px);transition:opacity .22s ease,transform .22s ease}
-      #nalia-home-category-panel[hidden]{display:none!important}
-      #nalia-home-category-panel.is-open{opacity:1;transform:translateY(0)}
-      #nalia-home-category-panel .nalia-panel-top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #dfcdc1;padding-bottom:13px;margin-bottom:16px}
-      #nalia-home-category-panel h2{font:400 clamp(24px,2.7vw,34px)/1.2 Georgia,serif;color:#552934;margin:0;letter-spacing:-.02em}
-      #nalia-home-category-panel .nalia-panel-close{background:transparent!important;border:0;border-radius:8px;display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;font:400 28px/1 Georgia,serif;color:#79505b}
-      #nalia-home-category-panel .nalia-panel-close:hover{background:#f1e2e4!important}
-      #nalia-home-category-panel .nalia-panel-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-      #nalia-home-category-panel .nalia-page-entry{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;text-align:left;width:100%;min-height:100px;padding:13px 30px 13px 14px;background:#fffdf9!important;border:1px solid #e2d0c4;border-radius:10px;color:#593640;font:inherit;text-decoration:none;transition:background .2s ease,border-color .2s ease;box-sizing:border-box}
-      #nalia-home-category-panel .nalia-page-entry:hover,#nalia-home-category-panel .nalia-page-entry:focus-visible{background:#f9edeb!important;border-color:#b59261}
-      #nalia-home-category-panel .nalia-page-entry::after{content:"›";position:absolute;right:12px;top:14px;color:#9b773f;font:24px/1 Georgia,serif}
-      #nalia-home-category-panel .nalia-page-title{font:400 17px/1.25 Georgia,serif;color:#552934}
-      #nalia-home-category-panel .nalia-sector-image{display:block;width:100%;margin:0 0 7px;min-width:0}
-      #nalia-home-category-panel .nalia-sector-image img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#fbf7f0;border:1px solid #e8d9cb;border-radius:8px;max-width:none;max-height:160px}
-      #nalia-home-category-panel .nalia-sector-caption{display:block;color:#705b51;font:400 12px/1.35 "Times New Roman",Times,serif;margin:5px 0 0;overflow-wrap:anywhere}
-      #nalia-home-category-panel .nalia-sector-source{display:block;color:#847361;font:400 11px/1.35 "Times New Roman",Times,serif;margin:2px 0 0}
-      #nalia-home-category-panel .nalia-page-entry:has(.nalia-sector-image){padding:12px 30px 12px 12px}
-      @media(max-width:600px){#nalia-home-category-panel .nalia-sector-image img{max-height:172px}}
-      #nalia-home-category-panel .nalia-page-description{font:400 13px/1.52 system-ui,sans-serif;color:#654953}
-      @media(max-width:850px){#nalia-home-cover .nalia-workspace{grid-template-columns:minmax(205px,245px) minmax(0,1fr);gap:16px;width:96%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:62px minmax(0,1fr) 20px;gap:9px;padding:10px;min-height:76px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:62px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-label{font-size:16px}#nalia-home-category-panel .nalia-panel-pages{grid-template-columns:1fr}}
-      @media(max-width:600px){body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(85vw,375px)}#nalia-home-cover .nalia-workspace{grid-template-columns:1fr;gap:18px;width:100%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:85px minmax(0,1fr) 24px;min-height:70px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:85px}#nalia-home-category-panel{padding:18px}#nalia-home-category-panel .nalia-page-entry{min-height:0}}
-      @media(prefers-reduced-motion:reduce){#nalia-home-category-panel,#nalia-home-category-panel .nalia-page-entry,body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button,body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-arrow{transition:none!important}}
+      #nalia-category-panel{min-width:0;background:#fffaf6f7;border:1px solid #d5beb1;border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 14px 44px #482a3426;opacity:0;transform:translateY(7px);transition:opacity .22s ease,transform .22s ease}
+      #nalia-category-panel[hidden]{display:none!important}
+      #nalia-category-panel.is-open{opacity:1;transform:translateY(0)}
+      #nalia-category-panel .nalia-panel-top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #dfcdc1;padding-bottom:13px;margin-bottom:16px}
+      #nalia-category-panel h2{font:400 clamp(24px,2.7vw,34px)/1.2 Georgia,serif;color:#552934;margin:0;letter-spacing:-.02em}
+      #nalia-category-panel .nalia-panel-close{background:transparent!important;border:0;border-radius:8px;display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;font:400 28px/1 Georgia,serif;color:#79505b}
+      #nalia-category-panel .nalia-panel-close:hover{background:#f1e2e4!important}
+      #nalia-category-panel .nalia-panel-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      #nalia-category-panel .nalia-page-entry{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;text-align:left;width:100%;min-height:100px;padding:13px 30px 13px 14px;background:#fffdf9!important;border:1px solid #e2d0c4;border-radius:10px;color:#593640;font:inherit;text-decoration:none;transition:background .2s ease,border-color .2s ease;box-sizing:border-box}
+      #nalia-category-panel .nalia-page-entry:hover,#nalia-category-panel .nalia-page-entry:focus-visible{background:#f9edeb!important;border-color:#b59261}
+      #nalia-category-panel .nalia-page-entry::after{content:"›";position:absolute;right:12px;top:14px;color:#9b773f;font:24px/1 Georgia,serif}
+      #nalia-category-panel .nalia-page-title{font:400 17px/1.25 Georgia,serif;color:#552934}
+      #nalia-category-panel .nalia-sector-image{display:block;width:100%;margin:0 0 7px;min-width:0}
+      #nalia-category-panel .nalia-sector-image img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#fbf7f0;border:1px solid #e8d9cb;border-radius:8px;max-width:none;max-height:160px}
+      #nalia-category-panel .nalia-sector-caption{display:block;color:#705b51;font:400 12px/1.35 "Times New Roman",Times,serif;margin:5px 0 0;overflow-wrap:anywhere}
+      #nalia-category-panel .nalia-sector-source{display:block;color:#847361;font:400 11px/1.35 "Times New Roman",Times,serif;margin:2px 0 0}
+      #nalia-category-panel .nalia-page-entry:has(.nalia-sector-image){padding:12px 30px 12px 12px}
+      @media(max-width:600px){#nalia-category-panel .nalia-sector-image img{max-height:172px}}
+      #nalia-category-panel .nalia-page-description{font:400 13px/1.52 system-ui,sans-serif;color:#654953}
+      @media(max-width:850px){#nalia-home-cover .nalia-workspace{grid-template-columns:minmax(205px,245px) minmax(0,1fr);gap:16px;width:96%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:62px minmax(0,1fr) 20px;gap:9px;padding:10px;min-height:76px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:62px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-label{font-size:16px}#nalia-category-panel .nalia-panel-pages{grid-template-columns:1fr}}
+      @media(max-width:600px){body.rn-home #nalia-home-cover .nalia-home-composition .nalia-wordmark{width:min(85vw,375px)}#nalia-home-cover .nalia-workspace{grid-template-columns:1fr;gap:18px;width:100%}body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button{grid-template-columns:85px minmax(0,1fr) 24px;min-height:70px}body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-art{width:85px}#nalia-category-panel{padding:18px}#nalia-category-panel .nalia-page-entry{min-height:0}}
+      @media(prefers-reduced-motion:reduce){#nalia-category-panel,#nalia-category-panel .nalia-page-entry,body.rn-home #nalia-home-cover .nalia-workspace .nalia-category-cards button,body.rn-home #nalia-home-cover .nalia-workspace .nalia-card-arrow{transition:none!important}}
     `;
     document.head.append(style);
     root.querySelector('.nalia-quick')?.remove();
@@ -265,7 +265,7 @@
     workspace.append(cards);
     cards.setAttribute('role','group');
     const panel = document.createElement('div');
-    panel.id = 'nalia-home-category-panel';
+    panel.id = 'nalia-category-panel';
     panel.hidden = true;
     panel.setAttribute('role','region');
     panel.setAttribute('aria-labelledby','nalia-panel-title');
@@ -805,9 +805,9 @@ main, section, article, p, label, input, select, textarea, button {font-size:14p
 table,td,th,figcaption {font-size:13px!important;}
 h1,h2,h3,h4,h5,h6,summary {font-family:Georgia,serif!important;font-weight:700!important;color:#654638!important;}
 h2{font-size:23px!important}h3,h4,h5,h6,summary{font-size:17px!important}
-#nalia-home-category-panel h2{font:700 23px/1.3 Georgia,serif!important;color:#654638!important}
-#nalia-home-category-panel .nalia-page-title{font:700 16px/1.3 Georgia,serif!important;color:#654638!important}
-#nalia-home-category-panel .nalia-page-description{font:400 13px/1.55 "Times New Roman",Times,serif!important}
+#nalia-category-panel h2{font:700 23px/1.3 Georgia,serif!important;color:#654638!important}
+#nalia-category-panel .nalia-page-title{font:700 16px/1.3 Georgia,serif!important;color:#654638!important}
+#nalia-category-panel .nalia-page-description{font:400 13px/1.55 "Times New Roman",Times,serif!important}
 #nalia-home-cover .nalia-category-cards .nalia-card-label{font:400 15px/1.3 "Times New Roman",Times,serif!important}
 `;document.head.append(style)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply()})();
 

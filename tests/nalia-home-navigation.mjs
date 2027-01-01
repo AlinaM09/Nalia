@@ -21,9 +21,10 @@ try {
   await visit('index.html');
   await link.waitFor({state:'attached'});
   // The contextual directory must have its own ID, not reuse the hidden legacy element.
-  await page.locator('#nalia-home-category-panel').waitFor({state:'attached'});
-  assert.equal(await page.locator('#nalia-home-category-panel').count(),1);
-  assert.ok(await page.locator('#nalia-category-panel').count()<=1,'legacy placeholder ID must be unique');
+  await page.locator('#nalia-category-panel').waitFor({state:'attached'});
+  assert.equal(await page.locator('#nalia-category-panel').count(),1);
+  assert.ok(await page.locator('#nalia-legacy-category-panel').count()<=1,'legacy placeholder ID must be unique');
+  assert.equal(await page.locator('#nalia-category-panel').getAttribute('role'),'region');
   // Verify the four stage labels, caption and licence in both directions.
   await page.locator('#tab-ivf').evaluate(b=>b.click());
   const stages=page.locator('.ivfplate .stadii');
@@ -86,7 +87,7 @@ try {
   const canonical = u=>u.pathname.endsWith('/nalia-family-pilot.html');
   assert.equal(await page.locator('[data-nalia-category="research"]').count(),0,'retired research category must not reappear');
   // Public reference material and practical modules are distinct; analytical tools share canonical routes.
-  const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const panel=page.locator('#nalia-home-category-panel');await panel.waitFor({state:'visible'});const labels=await panel.locator('.nalia-page-title').allTextContents();await panel.locator('.nalia-panel-close').click();await panel.waitFor({state:'hidden'});return labels;};
+  const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const panel=page.locator('#nalia-category-panel');await panel.waitFor({state:'visible'});const labels=await panel.locator('.nalia-page-title').allTextContents();await panel.locator('.nalia-panel-close').click();await panel.waitFor({state:'hidden'});return labels;};
   const learning=await menuLabels('learn'), modules=await menuLabels('modules'), analysis=await menuLabels('analysis');
   assert(learning.includes('Atlas genetic') && learning.includes('Bibliotecă științifică'));
   assert(modules.includes('Embriologie animată') && modules.includes('Simulator de ereditate'));
@@ -104,7 +105,7 @@ try {
   await visit('index.html');
   for(const mode of ['public','research']){
    await page.locator('[data-nalia-category="neuroarchitecture"]').click();
-   const panel=page.locator('#nalia-home-category-panel');
+   const panel=page.locator('#nalia-category-panel');
    await panel.waitFor({state:'visible'});
    assert.equal(await panel.locator('.nalia-page-entry').count(),13);
    const pilot=panel.locator(mode==='research'?'a[href*="start=calculator"]':'a[href*="nalia-family-pilot"]:not([href*="start=calculator"])');
