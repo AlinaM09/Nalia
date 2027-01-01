@@ -20,6 +20,28 @@ try {
  if (process.env.NALIA_HOME_SUITE==='main') {
   await visit('index.html');
   await link.waitFor({state:'attached'});
+  // The contextual directory must have its own ID, not reuse the hidden legacy element.
+  await page.locator('#nalia-home-category-panel').waitFor({state:'attached'});
+  assert.equal(await page.locator('#nalia-home-category-panel').count(),1);
+  assert.ok(await page.locator('#nalia-category-panel').count()<=1,'legacy placeholder ID must be unique');
+  // Verify the four stage labels, caption and licence in both directions.
+  await page.locator('#tab-ivf').evaluate(b=>b.click());
+  const stages=page.locator('.ivfplate .stadii');
+  await stages.waitFor({state:'visible'});
+  assert.deepEqual(await stages.locator('div > b').allTextContents(),['Zigot','Segmentare','Morulă','Blastocist']);
+  await page.locator('#rnLanguages [data-locale="en"]').evaluate(b=>b.click());
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ivfplate .stadii > div > b')).map(e=>e.textContent).join('|')==='Zygote|Cleavage|Morula|Blastocyst');
+  assert.match(await stages.innerText(),/During compaction, the boundaries between cells become more difficult to distinguish\./);
+  assert.match(await stages.innerText(),/Public domain/);
+  const links=await stages.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+  await page.locator('#rnLanguages [data-locale="ro"]').evaluate(b=>b.click());
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ivfplate .stadii > div > b')).map(e=>e.textContent).join('|')==='Zigot|Segmentare|Morulă|Blastocist');
+  assert.match(await stages.innerText(),/Prin compactare, limitele dintre celule devin mai greu de distins\./);
+  assert.match(await stages.innerText(),/Domeniu public/);
+  assert.deepEqual(await stages.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),links);
+  await visit('index.html');
+  await link.waitFor({state:'attached'});
+
   assert.equal(await link.isVisible(),false); await page.locator('#nalia-cover-nav .nalia-gold-home').waitFor({state:'visible'}); await stableColors(page.locator('#nalia-cover-nav .nalia-gold-home')); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-emblem').count(),0); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg.nalia-home-entry').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home svg').count(),1); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home').evaluate(a=>getComputedStyle(a).backgroundColor),'rgb(255, 252, 245)'); assert.equal(await page.locator('#nalia-cover-nav .nalia-gold-home .nalia-home-baby').count(),0);
   const integrity=page.locator('#nalia-integrity-nav');
   await integrity.waitFor({state:'visible'});
@@ -64,7 +86,7 @@ try {
   const canonical = u=>u.pathname.endsWith('/nalia-family-pilot.html');
   assert.equal(await page.locator('[data-nalia-category="research"]').count(),0,'retired research category must not reappear');
   // Public reference material and practical modules are distinct; analytical tools share canonical routes.
-  const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const panel=page.locator('#nalia-category-panel');await panel.waitFor({state:'visible'});const labels=await panel.locator('.nalia-page-title').allTextContents();await panel.locator('.nalia-panel-close').click();await panel.waitFor({state:'hidden'});return labels;};
+  const menuLabels=async category=>{await page.locator('[data-nalia-category="'+category+'"]').click();const panel=page.locator('#nalia-home-category-panel');await panel.waitFor({state:'visible'});const labels=await panel.locator('.nalia-page-title').allTextContents();await panel.locator('.nalia-panel-close').click();await panel.waitFor({state:'hidden'});return labels;};
   const learning=await menuLabels('learn'), modules=await menuLabels('modules'), analysis=await menuLabels('analysis');
   assert(learning.includes('Atlas genetic') && learning.includes('Bibliotecă științifică'));
   assert(modules.includes('Embriologie animată') && modules.includes('Simulator de ereditate'));
@@ -82,7 +104,7 @@ try {
   await visit('index.html');
   for(const mode of ['public','research']){
    await page.locator('[data-nalia-category="neuroarchitecture"]').click();
-   const panel=page.locator('#nalia-category-panel');
+   const panel=page.locator('#nalia-home-category-panel');
    await panel.waitFor({state:'visible'});
    assert.equal(await panel.locator('.nalia-page-entry').count(),13);
    const pilot=panel.locator(mode==='research'?'a[href*="start=calculator"]':'a[href*="nalia-family-pilot"]:not([href*="start=calculator"])');
