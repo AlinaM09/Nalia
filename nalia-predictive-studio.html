@@ -313,7 +313,7 @@ function predictionCsv(result,readable=false){
 }
 function render(result){el("results").replaceChildren();for(const r of rows(result)){let tr=document.createElement("tr");for(const v of [r.id,r.MW==null?pError(r.smiles):r.smiles,num(r.MW),num(r.logP),num(r.TPSA),r.HBD??"—",r.HBA??"—",pT(r.endpoint||"—"),num(r.similarity),pT(r.domain||"—"),r.prediction==null?"—":num(r.prediction)+" "+pUnit(r.unit)+(r.interval?" ["+r.interval+"]":"")]){let td=document.createElement("td");td.textContent=v;tr.append(td)}el("results").append(tr)}}
 window.addEventListener("nalia:localechange",()=>{if(last)render(last)});
-function save(name,content,type){let u=URL.createObjectURL(new Blob([content],{type}));let a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function save(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=u;a.download=name;a.hidden=true;document.body.append(a);try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}}
 function cell(v){let s=String(v??"");if(typeof v==="string"&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 el("file").onchange=async()=>{try{let f=el("file").files[0];if(!f)return;if(f.size>1000000)throw Error("Fișier prea mare.");el("smiles").value=await f.text()}catch(e){pStatus("msg",()=>pError(e.message))}};
 // Transfer only analyses explicitly launched from Integrative Neuroarchitecture.
