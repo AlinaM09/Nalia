@@ -11,7 +11,9 @@ async function validate(src){
  const plate=page.locator('#zoom .localized-plate');
  assert.equal(await plate.getAttribute("data-plate-source"),src);
  await page.waitForFunction(()=>{const i=document.querySelector("#nalia-embriologie").shadowRoot.querySelector("#photo");return i.complete&&i.naturalWidth>0;});
- const content=(await plate.innerText()).replace(/\s+/g," ");
+ const labels=plate.locator(".plate-label");
+ const content=(await labels.allTextContents()).join(" ").replace(/\s+/g," ");
+ for(const label of await labels.all())assert.ok(await label.isVisible(),src+" overlay label not visible");
  assert.ok(content.includes(expected.get(src)),src+" missing English label");
  assert.doesNotMatch(content,/săptăm|Mediana|Greutatea|Vârsta|Sagital/);
  const geometries=await plate.evaluate(e=>{
@@ -25,7 +27,7 @@ async function validate(src){
  if(src==="ox-14.png"||src==="oms-31.png"){
   await page.locator("#zoom").click();
   assert.equal(await page.locator("#big .localized-plate").getAttribute("data-plate-source"),src);
-  assert.match((await page.locator("#big .localized-plate").innerText()).replace(/\s+/g," "),new RegExp(expected.get(src)));
+  assert.match((await page.locator("#big .localized-plate .plate-label").allTextContents()).join(" ").replace(/\s+/g," "),new RegExp(expected.get(src)));
   await page.locator("#big .localized-plate img").click();
   assert.ok((await page.locator("#big").getAttribute("class")).includes("big"));
   await page.locator("#big button").click();
