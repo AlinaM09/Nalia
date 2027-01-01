@@ -180,7 +180,7 @@ for(const id of illustrationIds){
 await page.locator('#visual-provenance').click();
 await page.locator('#atlas.entry').waitFor();
 assert.equal(await page.locator('.entry').count(),19);
- for(const id of ['neurodev','family','probability','synaptic','intrinsic','homeostatic','structural','molecular','prediction']){const img=page.locator('#'+id+' img');assert((await img.getAttribute('src')).endsWith(id+'-en.svg'));assert(await img.evaluate(async x=>{x.loading='eager';await x.decode();return x.naturalWidth===720&&x.naturalHeight===420}));}
+ for(const id of ['neurodev','family','probability','synaptic','intrinsic','homeostatic','structural','molecular','prediction']){const img=page.locator('#'+id+' img');const real=['neurodev','synaptic','homeostatic','structural','molecular'].includes(id);assert((await img.getAttribute('src')).endsWith(id+(real?'-realistic-en.webp':'-en.svg')));assert(await img.evaluate(async (x,real)=>{x.loading='eager';await x.decode();return x.naturalWidth===(real?1200:720)&&x.naturalHeight===(real?800:420)},real));}
 assert.equal(await page.locator('#atlas h2').textContent(),'Integrative Neurodegeneration Atlas');
 await page.getByRole('button',{name:'RO',exact:true}).click();
 assert.equal(await page.locator('#atlas h2').textContent(),'Atlas integrativ al neurodegenerării');
@@ -211,7 +211,7 @@ if(process.env.NALIA_FULL_REPO==='1'){
     assert.equal(await panel.locator('.nalia-sector-image img').count(),13);
     const imgs=await panel.locator('.nalia-sector-image img').evaluateAll(async xs=>Promise.all(xs.map(async x=>{x.loading='eager';await x.decode();return {id:x.dataset.sector,w:x.naturalWidth,h:x.naturalHeight,src:x.getAttribute('src'),alt:x.alt}})));
     assert.equal(new Set(imgs.map(x=>x.id)).size,13);assert(imgs.every(x=>x.w>0&&x.h>0&&x.alt));
-    assert(imgs.filter(x=>['neurodev','family','probability'].includes(x.id)).every(x=>x.src.endsWith('-'+language+'.svg')));
+    assert(imgs.filter(x=>['family','probability'].includes(x.id)).every(x=>x.src.endsWith('-'+language+'.svg')));assert(imgs.find(x=>x.id==='neurodev').src.endsWith('-realistic-'+language+'.webp'));
     const captions=await panel.locator('.nalia-sector-caption').allTextContents(),sources=await panel.locator('.nalia-sector-source').allTextContents();
     assert.equal(captions.length,13);assert(sources.every(x=>x.startsWith(language==='en'?'Source:':'Sursă:')));
     assert(captions.some(x=>x.includes(language==='en'?'neural tube':'tubul neural')));

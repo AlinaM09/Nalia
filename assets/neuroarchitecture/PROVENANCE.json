@@ -591,24 +591,6 @@
   ],
   "additional_original_diagrams": [
     {
-      "id": "neurodev",
-      "module": "Neurodevelopment",
-      "source": "NALIA EM — original vector diagram",
-      "created_on": "2027-01-01",
-      "dimensions": {
-        "width": 720,
-        "height": 420
-      },
-      "description": {
-        "ro": "Neurulație: placa neurală, șanțul neural și tubul neural",
-        "en": "Neurulation: neural plate, neural groove and neural tube"
-      },
-      "paths": {
-        "ro": "assets/neuroarchitecture/neurodev-ro.svg",
-        "en": "assets/neuroarchitecture/neurodev-en.svg"
-      }
-    },
-    {
       "id": "family",
       "module": "Family history",
       "source": "NALIA EM — original vector diagram",
@@ -645,24 +627,6 @@
       }
     },
     {
-      "id": "synaptic",
-      "module": "Synaptic plasticity",
-      "source": "NALIA EM — original vector diagram",
-      "created_on": "2027-01-01",
-      "dimensions": {
-        "width": 720,
-        "height": 420
-      },
-      "description": {
-        "ro": "Plasticitate sinaptică: sinapsă și amplitudinea EPSC în ferestrele de referință și tardivă",
-        "en": "Synaptic plasticity: synapse and EPSC magnitude in baseline and late windows"
-      },
-      "paths": {
-        "ro": "assets/neuroarchitecture/synaptic-ro.svg",
-        "en": "assets/neuroarchitecture/synaptic-en.svg"
-      }
-    },
-    {
       "id": "intrinsic",
       "module": "Intrinsic plasticity",
       "source": "NALIA EM — original vector diagram",
@@ -678,60 +642,6 @@
       "paths": {
         "ro": "assets/neuroarchitecture/intrinsic-ro.svg",
         "en": "assets/neuroarchitecture/intrinsic-en.svg"
-      }
-    },
-    {
-      "id": "homeostatic",
-      "module": "Homeostatic plasticity",
-      "source": "NALIA EM — original vector diagram",
-      "created_on": "2027-01-01",
-      "dimensions": {
-        "width": 720,
-        "height": 420
-      },
-      "description": {
-        "ro": "Traiectorie schematică: activitate de referință, perturbare și urmărire",
-        "en": "Schematic trajectory: baseline activity, perturbation and follow-up"
-      },
-      "paths": {
-        "ro": "assets/neuroarchitecture/homeostatic-ro.svg",
-        "en": "assets/neuroarchitecture/homeostatic-en.svg"
-      }
-    },
-    {
-      "id": "structural",
-      "module": "Structural plasticity",
-      "source": "NALIA EM — original vector diagram",
-      "created_on": "2027-01-01",
-      "dimensions": {
-        "width": 720,
-        "height": 420
-      },
-      "description": {
-        "ro": "Remodelare structurală: lungimea neuritelor, ramificarea și spinii dendritici",
-        "en": "Structural remodeling: neurite length, branching and dendritic spines"
-      },
-      "paths": {
-        "ro": "assets/neuroarchitecture/structural-ro.svg",
-        "en": "assets/neuroarchitecture/structural-en.svg"
-      }
-    },
-    {
-      "id": "molecular",
-      "module": "Molecular plasticity",
-      "source": "NALIA EM — original vector diagram",
-      "created_on": "2027-01-01",
-      "dimensions": {
-        "width": 720,
-        "height": 420
-      },
-      "description": {
-        "ro": "Semnalizare asociată plasticității: BDNF–TrkB, CREB și proteine sinaptice",
-        "en": "Plasticity-associated signaling: BDNF–TrkB, CREB and synaptic proteins"
-      },
-      "paths": {
-        "ro": "assets/neuroarchitecture/molecular-ro.svg",
-        "en": "assets/neuroarchitecture/molecular-en.svg"
       }
     },
     {
@@ -751,6 +661,429 @@
         "ro": "assets/neuroarchitecture/prediction-ro.svg",
         "en": "assets/neuroarchitecture/prediction-en.svg"
       }
+    }
+  ],
+  "additional_realistic_illustrations": [
+    {
+      "id": "neurodev",
+      "module": "Neurodevelopment",
+      "source": "NALIA EM — OpenAI ImageGen, original conceptual 3D biomedical illustration",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Neurulație: placa neurală, șanțul neural și tubul neural",
+        "en": "Neurulation: neural plate, neural groove and neural tube"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/neurodev-realistic-ro.webp",
+        "en": "assets/neuroarchitecture/neurodev-realistic-en.webp"
+      },
+      "sha256": {
+        "ro": "c7f4b046fa0c95435ac1106c5c84c13c2effb54d83a1cec93c35d597ba8dfed1",
+        "en": "5693b600815273bb3970f31278bfee071db24044e9a5138e01ab10f6d5137792"
+      },
+      "unannotated_source": {
+        "path": "assets/neuroarchitecture/neurodev-realistic.webp",
+        "sha256": "43b536673746f88f6fd14be5b99e176d00a42090fd3909802244bad0c6ba9e44"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Placă neurală",
+            "en": "Neural plate"
+          },
+          "position": [
+            205,
+            615
+          ],
+          "feature": [
+            200,
+            350
+          ]
+        },
+        {
+          "label": {
+            "ro": "Șanț neural",
+            "en": "Neural groove"
+          },
+          "position": [
+            600,
+            615
+          ],
+          "feature": [
+            600,
+            355
+          ]
+        },
+        {
+          "label": {
+            "ro": "Tub neural",
+            "en": "Neural tube"
+          },
+          "position": [
+            1000,
+            615
+          ],
+          "feature": [
+            1040,
+            410
+          ]
+        },
+        {
+          "label": {
+            "ro": "Notocord",
+            "en": "Notochord"
+          },
+          "position": [
+            420,
+            735
+          ],
+          "feature": [
+            600,
+            480
+          ]
+        }
+      ],
+      "type": "AI-generated conceptual scientific illustration with original bilingual labels"
+    },
+    {
+      "id": "synaptic",
+      "module": "Synaptic plasticity",
+      "source": "NALIA EM — OpenAI ImageGen, original conceptual 3D biomedical illustration",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Plasticitate sinaptică: vezicule, fantă sinaptică și densitate relativă a receptorilor AMPA",
+        "en": "Synaptic plasticity: vesicles, synaptic cleft and relative AMPA receptor abundance"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/synaptic-realistic-ro.webp",
+        "en": "assets/neuroarchitecture/synaptic-realistic-en.webp"
+      },
+      "sha256": {
+        "ro": "7e5c620a131f41e3fd6c701371d633a847c8fcdf21f1f2631685f0ce90230cd3",
+        "en": "c8d0a704afb84e1e7135416e9ec74415be47b3ed0721df72318f9360eb554d0e"
+      },
+      "unannotated_source": {
+        "path": "assets/neuroarchitecture/synaptic-realistic.webp",
+        "sha256": "484eb20701cf2bd1d150f59ae26804e367d8193ede1b17e3f5e29221a4c3b8a3"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Mai mulți receptori AMPA",
+            "en": "More AMPA receptors"
+          },
+          "position": [
+            285,
+            745
+          ],
+          "feature": [
+            275,
+            365
+          ]
+        },
+        {
+          "label": {
+            "ro": "Mai puțini receptori AMPA",
+            "en": "Fewer AMPA receptors"
+          },
+          "position": [
+            900,
+            745
+          ],
+          "feature": [
+            852,
+            391
+          ]
+        },
+        {
+          "label": {
+            "ro": "Vezicule sinaptice",
+            "en": "Synaptic vesicles"
+          },
+          "position": [
+            170,
+            70
+          ],
+          "feature": [
+            290,
+            192
+          ]
+        },
+        {
+          "label": {
+            "ro": "Fantă sinaptică",
+            "en": "Synaptic cleft"
+          },
+          "position": [
+            1050,
+            77
+          ],
+          "feature": [
+            906,
+            345
+          ]
+        }
+      ],
+      "type": "AI-generated conceptual scientific illustration with original bilingual labels"
+    },
+    {
+      "id": "homeostatic",
+      "module": "Homeostatic plasticity",
+      "source": "NALIA EM — OpenAI ImageGen, original conceptual 3D biomedical illustration",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Activitatea rețelei neuronale pe matrice de microelectrozi: referință, perturbare și urmărire",
+        "en": "Neuronal network activity on a microelectrode array: baseline, perturbation and follow-up"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/homeostatic-realistic-ro.webp",
+        "en": "assets/neuroarchitecture/homeostatic-realistic-en.webp"
+      },
+      "sha256": {
+        "ro": "c74a778f32bd0d7a53d7eb363df74afce1afb3c69aa3ba9b512be8a862134b79",
+        "en": "f5bfead91a3232f5e67278c0ffaa00e54d2e75328e13a1470e0382304d780027"
+      },
+      "unannotated_source": {
+        "path": "assets/neuroarchitecture/homeostatic-realistic.webp",
+        "sha256": "94f000b49a3695a9aa52a6ec8a21c48898d8bf9b371b18982df1c2e2cdb8f8f6"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Referință",
+            "en": "Baseline"
+          },
+          "position": [
+            200,
+            80
+          ],
+          "feature": null
+        },
+        {
+          "label": {
+            "ro": "Perturbare",
+            "en": "Perturbation"
+          },
+          "position": [
+            600,
+            80
+          ],
+          "feature": null
+        },
+        {
+          "label": {
+            "ro": "Urmărire",
+            "en": "Follow-up"
+          },
+          "position": [
+            1000,
+            80
+          ],
+          "feature": null
+        },
+        {
+          "label": {
+            "ro": "Matrice de microelectrozi",
+            "en": "Microelectrode array"
+          },
+          "position": [
+            600,
+            745
+          ],
+          "feature": null
+        }
+      ],
+      "type": "AI-generated conceptual scientific illustration with original bilingual labels"
+    },
+    {
+      "id": "structural",
+      "module": "Structural plasticity",
+      "source": "NALIA EM — OpenAI ImageGen, original conceptual 3D biomedical illustration",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Remodelare structurală: corp neuronal, ramificarea dendritelor și spinii dendritici",
+        "en": "Structural remodeling: neuronal soma, dendritic branching and dendritic spines"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/structural-realistic-ro.webp",
+        "en": "assets/neuroarchitecture/structural-realistic-en.webp"
+      },
+      "sha256": {
+        "ro": "599c2f8e865f218ef770e0c3302bdb2a686de9498f50c85dda571af6e494ab84",
+        "en": "b761a48c053a1d41c6f2161cb0f0bae9d0e5452ef8a3ec370ec04924d5aabb08"
+      },
+      "unannotated_source": {
+        "path": "assets/neuroarchitecture/structural-realistic.webp",
+        "sha256": "1e8605fa267fd96a105f8e52d33f08f558fddc4e708b638582ee59396f54cc48"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Referință",
+            "en": "Baseline"
+          },
+          "position": [
+            200,
+            74
+          ],
+          "feature": null
+        },
+        {
+          "label": {
+            "ro": "Urmărire",
+            "en": "Follow-up"
+          },
+          "position": [
+            750,
+            74
+          ],
+          "feature": null
+        },
+        {
+          "label": {
+            "ro": "Corp neuronal",
+            "en": "Neuronal soma"
+          },
+          "position": [
+            135,
+            575
+          ],
+          "feature": [
+            205,
+            340
+          ]
+        },
+        {
+          "label": {
+            "ro": "Ramificare dendritică",
+            "en": "Dendritic branching"
+          },
+          "position": [
+            895,
+            710
+          ],
+          "feature": [
+            990,
+            489
+          ]
+        },
+        {
+          "label": {
+            "ro": "Spini dendritici",
+            "en": "Dendritic spines"
+          },
+          "position": [
+            1035,
+            100
+          ],
+          "feature": [
+            1030,
+            175
+          ]
+        }
+      ],
+      "type": "AI-generated conceptual scientific illustration with original bilingual labels"
+    },
+    {
+      "id": "molecular",
+      "module": "Molecular plasticity",
+      "source": "NALIA EM — OpenAI ImageGen, original conceptual 3D biomedical illustration",
+      "created_on": "2027-01-01",
+      "dimensions": {
+        "width": 1200,
+        "height": 800
+      },
+      "description": {
+        "ro": "Model al semnalizării moleculare neuronale: ligand, receptor membranar, proteine de semnalizare și nucleu",
+        "en": "Model of neuronal molecular signaling: ligand, membrane receptor, signaling proteins and nucleus"
+      },
+      "paths": {
+        "ro": "assets/neuroarchitecture/molecular-realistic-ro.webp",
+        "en": "assets/neuroarchitecture/molecular-realistic-en.webp"
+      },
+      "sha256": {
+        "ro": "684b06ac2046e8092c9c5e34c25c56016added549ba5ae2b05ceb7c2ec105a31",
+        "en": "a19b16c84ff7582d3d3082051768d796852abeb59e84fc8b725b245ef8e1e7ec"
+      },
+      "unannotated_source": {
+        "path": "assets/neuroarchitecture/molecular-realistic.webp",
+        "sha256": "9293f9de60e15d743927b77af628ed36934f79c89be4df53ef0afc9810ed7ae2"
+      },
+      "annotations": [
+        {
+          "label": {
+            "ro": "Ligand extracelular",
+            "en": "Extracellular ligand"
+          },
+          "position": [
+            365,
+            55
+          ],
+          "feature": [
+            490,
+            103
+          ]
+        },
+        {
+          "label": {
+            "ro": "Receptor membranar",
+            "en": "Membrane receptor"
+          },
+          "position": [
+            1040,
+            115
+          ],
+          "feature": [
+            563,
+            185
+          ]
+        },
+        {
+          "label": {
+            "ro": "Proteine de semnalizare",
+            "en": "Signaling proteins"
+          },
+          "position": [
+            260,
+            630
+          ],
+          "feature": [
+            505,
+            352
+          ]
+        },
+        {
+          "label": {
+            "ro": "Nucleu",
+            "en": "Nucleus"
+          },
+          "position": [
+            995,
+            730
+          ],
+          "feature": [
+            960,
+            540
+          ]
+        }
+      ],
+      "type": "AI-generated conceptual scientific illustration with original bilingual labels"
     }
   ]
 }
