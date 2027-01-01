@@ -80,6 +80,19 @@ jobs:
               assert.equal(await download.failure(),null);
             }
             }
+            for(const [module,payload] of [['neurodynamics',{type:'signal',provenance:{engine_version:'test-fixture'},warnings:[],metrics:{samples:100,mean_mV:-50}}],['pharmacology',{records:[{id:'fixture',properties:{molecular_weight:180},endpoints:{}}]}]]){
+              await page.goto('http://127.0.0.1:8765/nalia-neuroarchitecture.html#'+module);
+              await page.reload();
+              await page.locator('input[type=file]').first().setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+              await page.getByRole('button',{name:/^(Importă rezultat extern|Import external result)$/}).click();
+              for(const ext of ['PDF','XLSX','CSV','JSON','HTML','ZIP']){
+                console.log('Testing external import download:',module,ext);
+                const button=page.locator('.results').getByRole('button',{name:new RegExp('^(Descarcă|Download) '+ext+'$')}).first();
+                const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
+                assert.ok(download.suggestedFilename().endsWith('.'+ext.toLowerCase()));
+                assert.equal(await download.failure(),null);
+              }
+            }
             await page.goto('http://127.0.0.1:8765/nalia-neuroarchitecture.html#atlas');
             await page.reload();
             for(const ext of ['PDF','XLSX','CSV','JSON','HTML','ZIP']){
@@ -91,8 +104,8 @@ jobs:
               if(ext==='JSON'){
                 const fs=await import('node:fs/promises');
                 const record=JSON.parse(await fs.readFile(await download.path(),'utf8'));
-                assert.equal(record.modules.length,7);
-                assert.equal(new Set(record.modules.map(m=>m.module)).size,7);
+                assert.equal(record.modules.length,9);
+                assert.equal(new Set(record.modules.map(m=>m.module)).size,9);
               }
             }
             const result=await page.evaluate(async()=>{
