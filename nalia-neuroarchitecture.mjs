@@ -48,7 +48,13 @@ function chart(rows,container,id){
  for(const key of endpoints){const [ep,unit]=JSON.parse(key);const option=el('option','',ep+' ('+unit+')');option.value=key;select.append(option);}
  select.value=endpoints.includes(selections.get(id))?selections.get(id):endpoints[0];label.append(select);container.append(label);
  const c=el('div','chart');container.append(c);
- const draw=()=>{selections.set(id,select.value);c.replaceChildren();const a=rows.filter(r=>JSON.stringify([r.endpoint,r.unit])===select.value).slice(0,20);const low=Math.min(0,...a.map(r=>r.mean)),high=Math.max(0,...a.map(r=>r.mean)),span=high-low||1,zero=(0-low)/span*100;for(const r of a){const row=el('div','chart-row'), track=el('div','chart-track'),bar=el('div','chart-bar'),baseline=el('div','chart-zero');const end=(r.mean-low)/span*100;bar.style.left=Math.min(zero,end)+'%';bar.style.width=Math.abs(end-zero)+'%';baseline.style.left=zero+'%';track.append(bar,baseline);append(row,el('span','chart-label',r.group),track,el('span','',format(r.mean)));c.append(row);} };
+ const draw=()=>{selections.set(id,select.value);c.replaceChildren();const a=rows.filter(r=>JSON.stringify([r.endpoint,r.unit])===select.value).slice(0,20);const low=Math.min(0,...a.map(r=>r.mean)),high=Math.max(0,...a.map(r=>r.mean)),span=high-low||1;
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),height=70+36*a.length;
+ const add=(tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!==undefined)n.textContent=txt;svg.append(n);return n;};
+ svg.setAttribute('viewBox','0 0 760 '+height);svg.setAttribute('width','760');svg.setAttribute('height',height);svg.setAttribute('role','img');svg.setAttribute('aria-label',select.options[select.selectedIndex]?.textContent??'');svg.style.maxWidth='100%';svg.style.height='auto';
+ add('rect',{width:760,height,fill:'#fffdf8'});add('text',{x:16,y:24,fill:'#333','font-family':'Times New Roman','font-size':16},select.options[select.selectedIndex]?.textContent??'');
+ const x=v=>220+(v-low)/span*410;add('line',{x1:x(0),x2:x(0),y1:38,y2:height-16,stroke:'#777'});
+ a.forEach((r,i)=>{const y=46+36*i;add('text',{x:12,y:y+15,fill:'#333','font-family':'Times New Roman','font-size':14},String(r.group).slice(0,30));add('rect',{x:Math.min(x(0),x(r.mean)),y,width:Math.abs(x(r.mean)-x(0)),height:20,fill:'#89996a'});add('text',{x:640,y:y+15,fill:'#333','font-family':'Times New Roman','font-size':14},format(r.mean));});c.append(svg);};
  select.addEventListener('change',draw);draw();
 }
 function universalExports(host,record,name,scope){
