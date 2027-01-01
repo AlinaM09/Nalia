@@ -38,5 +38,24 @@ function uncertainty(rows,cutoff,horizon,options={}){
  const finiteGroups=byAnimal.filter(g=>g.every(r=>r.lower!==null));
  return {status:"exploratory",alpha,threshold,lambda,animals:animals.length,neurons:data.length,folds,predictions,calibration:{brier,logLoss,meanProbability:weight.reduce((s,r)=>s+r.w*r.probability,0),observedFrequency:weight.reduce((s,r)=>s+r.w*r.event,0),ece:bins.reduce((s,b)=>s+(b.weight?b.weight*Math.abs(b.meanProbability-b.observedFrequency):0),0),bins},intervals:{targetCoverage:1-alpha,finiteAnimals:finiteGroups.length,simultaneousAnimalCoverage:finiteGroups.length?avg(finiteGroups.map(g=>Number(g.every(r=>r.observed>=r.lower&&r.observed<=r.upper)))):null,meanWidth:finiteGroups.length?avg(finiteGroups.map(g=>avg(g.map(r=>r.upper-r.lower)))):null},limitations:["Empirical residual probabilities are not guaranteed calibrated","Conformal coverage requires exchangeable independent animals","Null interval bounds mean insufficient calibration animals; not zero uncertainty","Outer folds overlap; metrics are exploratory"]};
 }
-root.NaliaRecoveryCore=Object.freeze({version:"0.4.0",recovery,trajectories,validate,predictiveValidation,compareModels,uncertainty});
+function isotonicFit(points){const sorted=points.slice().sort((a,b)=>a.p-b.p),blocks=[];for(const r of sorted){const last=blocks[blocks.length-1];if(last&&last.hi===r.p){last.w+=r.w;last.y+=r.w*r.y;}else blocks.push({lo:r.p,hi:r.p,w:r.w,y:r.w*r.y});}for(let i=1;i<blocks.length;){const a=blocks[i-1],b=blocks[i];if(a.y/a.w>b.y/b.w){blocks.splice(i-1,2,{lo:a.lo,hi:b.hi,w:a.w+b.w,y:a.y+b.y});i=Math.max(1,i-1);}else i++;}return p=>{for(let i=0;i<blocks.length-1;i++){if(p<=(blocks[i].hi+blocks[i+1].lo)/2)return blocks[i].y/blocks[i].w;}const b=blocks[blocks.length-1];return b.y/b.w;};}
+function recalibration(rows,cutoff,horizon,options={}){
+ const {lambda=1,threshold=50}=options;finite(threshold);
+ const data=trajectories(rows,cutoff,horizon),animals=[...new Set(data.map(r=>r.animal))].sort();
+ if(animals.length<10)throw Error("At least ten independent animals required for exploratory four-way calibration");
+ const groups=new Map(animals.map(a=>[a,data.filter(r=>r.animal===a)])),predictions=[],folds=[];
+ for(let h=0;h<animals.length;h++){const held=animals[h],rest=animals.slice(h+1).concat(animals.slice(0,h)),n=Math.floor(rest.length/3),res=rest.slice(0,n),cal=rest.slice(n,2*n),train=rest.slice(2*n);
+ const fit=ridge(train.flatMap(a=>groups.get(a)),lambda),errors=res.map(a=>groups.get(a).map(r=>r.y-fit(r.x)));
+ const probability=x=>{const p=fit(x);return errors.reduce((s,g)=>s+g.filter(e=>p+e>=threshold).length/g.length,0)/errors.length;};
+ const calibration=cal.flatMap(a=>groups.get(a).map(r=>({p:probability(r.x),y:Number(r.y>=threshold),w:1/groups.get(a).length})));
+ const usable=new Set(calibration.map(r=>r.y)).size===2&&new Set(calibration.map(r=>r.p)).size>1;
+ const iso=usable?isotonicFit(calibration):null;
+ folds.push({held,training:train,residual:res,calibration:cal,recalibrated:usable});
+ for(const r of groups.get(held)){const raw=probability(r.x);predictions.push({animal:held,neuron:r.neuron,event:Number(r.y>=threshold),raw,calibrated:iso?iso(raw):null});}}
+ const eligible=predictions.filter(r=>r.calibrated!==null),ids=[...new Set(eligible.map(r=>r.animal))];
+ const weighted=eligible.map(r=>({...r,w:1/(ids.length*groups.get(r.animal).length)}));
+ function metrics(key){if(!weighted.length)return null;const bins=Array.from({length:5},(_,i)=>{const g=weighted.filter(r=>Math.min(4,Math.floor(r[key]*5))===i),w=g.reduce((s,r)=>s+r.w,0);return {lower:i/5,upper:(i+1)/5,weight:w,animals:new Set(g.map(r=>r.animal)).size,predicted:w?g.reduce((s,r)=>s+r.w*r[key],0)/w:null,observed:w?g.reduce((s,r)=>s+r.w*r.event,0)/w:null};});return {brier:weighted.reduce((s,r)=>s+r.w*(r[key]-r.event)**2,0),logLoss:weighted.reduce((s,r)=>{const p=Math.max(1e-6,Math.min(1-1e-6,r[key]));return s-r.w*(r.event*Math.log(p)+(1-r.event)*Math.log(1-p));},0),ece:bins.reduce((s,b)=>s+(b.weight?b.weight*Math.abs(b.predicted-b.observed):0),0),bins};}
+ return {status:"exploratory_four_way",threshold,lambda,animals:animals.length,evaluatedAnimals:ids.length,folds,predictions,metrics:{raw:metrics("raw"),calibrated:metrics("calibrated")},limitations:["Matched comparison excludes folds without both calibration classes or distinct scores","Small calibration samples can overfit","Overlapping outer folds are not independent external validation"]};
+}
+root.NaliaRecoveryCore=Object.freeze({version:"0.5.0",recovery,trajectories,validate,predictiveValidation,compareModels,uncertainty,recalibration});
 })(typeof globalThis!=="undefined"?globalThis:this);
