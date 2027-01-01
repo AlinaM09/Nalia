@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict');require('../nalia-neurorecovery-core.js');const c=globalThis.NaliaRecoveryCore;
+const rows=Array.from({length:15},(_,a)=>Array.from({length:4},(_,n)=>[0,1,2].map(time=>({animal:'a'+a,neuron:'n'+n,time,function:time===0?100:time===1?40+n:40+n+(60-n)*(a+n)%61,mitochondrial:a+n,inflammation:n,transcriptomic:a,proteomic:a*n,intervention_time:1,pharmacologic:n%2})))).flat(2);
+test('recovery arithmetic and undefined deficit',()=>{assert.equal(c.recovery(100,50,75),50);assert.equal(c.recovery(50,50,75),null)});
+test('nested probabilities bounded and seven models',()=>{const r=c.nestedCalibration(rows,1,2);assert.equal(Object.keys(r.metrics).length,7);assert.equal(r.predictions.length,15*4*7);assert.ok(r.predictions.every(p=>Number.isFinite(p.probability)&&p.probability>=0&&p.probability<=1));});
+test('held-out sensitivity finite',()=>{assert.ok(c.uncertaintyComponents(rows,1,2).every(p=>Number.isFinite(p.modelSensitivityVariance)&&p.modelSensitivityVariance>=0));});
+test('recalibration disjoint partitions',()=>{const r=c.recalibration(rows,1,2);for(const f of r.folds){const all=[f.held,...f.training,...f.residual,...f.calibration];assert.equal(new Set(all).size,all.length);}});
