@@ -24,9 +24,10 @@ jobs:
       - run: node --test tests/neurorecovery-calibration.test.cjs
       - run: |
           node --input-type=module <<'JS'
-          import {xlsx,pdf,zip} from './nalia-neuro-export.mjs';
+          import {xlsx,pdf,zip,recoveryExportCSV} from './nalia-neuro-export.mjs';
           import {writeFileSync} from 'node:fs';
           const rows=[{sample:'Neuron & <α>',value:50,text:'&'.repeat(32768)}],meta={module:'Neuroplasticity'};
+          writeFileSync('/tmp/results.csv',recoveryExportCSV([{sample:'Neuron, "α"',value:-50,note:'=1+1'},{sample:'line\nnext',value:125,note:null}]));
           writeFileSync('/tmp/results.xlsx',xlsx(rows,meta));
           writeFileSync('/tmp/report.pdf',pdf(rows,meta));
           writeFileSync('/tmp/results.zip',zip({'results.json':JSON.stringify(rows),'results.xlsx':xlsx(rows,meta),'report.pdf':pdf(rows,meta)}));
@@ -34,8 +35,14 @@ jobs:
       - run: pip install openpyxl pypdf
       - run: |
           python - <<'PY'
-          import zipfile, json, openpyxl
+          import zipfile, json, openpyxl, csv
           from pypdf import PdfReader
+          with open('/tmp/results.csv',encoding='utf-8',newline='') as f:
+              rows=list(csv.DictReader(f))
+          assert rows[0]['sample']=='Neuron, "α"'
+          assert rows[0]['value']=='-50'
+          assert rows[0]['note']=="'=1+1"
+          assert rows[1]['sample']=='line\nnext'
           w=openpyxl.load_workbook('/tmp/results.xlsx')
           assert w.sheetnames == ['Results','Metadata','Summary']
           assert w['Results']['A2'].value == 'Neuron & <α>'
