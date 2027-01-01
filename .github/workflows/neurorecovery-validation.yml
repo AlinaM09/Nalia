@@ -108,6 +108,21 @@ jobs:
                 assert.equal(new Set(record.modules.map(m=>m.module)).size,9);
               }
             }
+            for(const module of ['mitochondria','inflammation','fate','nigrostriatal','recovery','behavior']){
+              await page.goto('http://127.0.0.1:8765/nalia-neuroarchitecture.html#'+module);
+              await page.reload();
+              for(const ext of ['SVG','PNG']){
+                const button=page.locator('.results').getByRole('button',{name:new RegExp('^(Descarcă|Download) '+ext+'$')}).first();
+                console.log('Testing chart download:',module,ext);
+                assert.equal(await button.isEnabled(),true);
+                const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
+                assert.equal(await download.failure(),null);
+                const fs=await import('node:fs/promises');
+                const bytes=await fs.readFile(await download.path());
+                if(ext==='PNG')assert.deepEqual([...bytes.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+                else assert.ok(bytes.toString('utf8').includes('<svg'));
+              }
+            }
             const result=await page.evaluate(async()=>{
               const {png}=await import('/nalia-neuro-export.mjs');
               const doc=document.implementation.createHTMLDocument('NALIA EM');
