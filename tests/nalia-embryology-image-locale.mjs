@@ -38,8 +38,9 @@ try{
  await context.route("**/*",route=>{
   const u=new URL(route.request().url());
   if(u.origin!=="http://127.0.0.1:8765")return route.abort();
-  if(u.pathname==="/")return route.fulfill({contentType:"text/html",body:"<!doctype html><html lang='en'><head><script>window.stopEmb=()=>{};</script></head><body><section id='motion'></section><script src='/nalia-embriologie.js'></script></body></html>"});
-  if(u.pathname==="/nalia-embriologie.js"||u.pathname.startsWith("/assets/"))return route.fulfill({path:resolve("."+u.pathname)});
+  if(u.pathname==="/")return route.fulfill({contentType:"text/html; charset=utf-8",body:"<!doctype html><html lang='en'><head><meta charset='utf-8'><script>window.stopEmb=()=>{};</script></head><body><section id='motion'></section><script src='/nalia-embriologie.js'></script></body></html>"});
+  if(u.pathname==="/nalia-embriologie.js")return route.fulfill({path:resolve("."+u.pathname),contentType:"application/javascript; charset=utf-8"});
+  if(u.pathname.startsWith("/assets/"))return route.fulfill({path:resolve("."+u.pathname)});
   return route.abort();
  });
  await page.goto("http://127.0.0.1:8765/");
