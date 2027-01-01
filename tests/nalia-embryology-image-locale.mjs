@@ -14,7 +14,7 @@ async function validate(src){
  const labels=plate.locator(".plate-label");
  const content=(await labels.allTextContents()).join(" ").replace(/\s+/g," ");
  for(const label of await labels.all())assert.ok(await label.isVisible(),src+" overlay label not visible");
- assert.ok(content.includes(expected.get(src)),src+" missing English label");
+ assert.ok(content.includes(expected.get(src)),src+" missing English label; expected="+JSON.stringify(expected.get(src))+" actual="+JSON.stringify(content)+" labels="+await labels.count());
  assert.doesNotMatch(content,/săptăm|Mediana|Greutatea|Vârsta|Sagital/);
  const geometries=await plate.evaluate(e=>{
   const r=e.getBoundingClientRect(),i=e.querySelector('img').getBoundingClientRect();
