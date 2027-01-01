@@ -20,6 +20,17 @@ try{
  const [d]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:'Export JSON result',exact:true}).click()]);
  assert.equal(d.suggestedFilename(),'neuroplasticity_longitudinal_result.json');
  const rr=JSON.parse(await readFile(await d.path(),'utf8'));assert.equal(rr.report_language,'en');assert.equal(rr.result[0].log2FoldChange,1);
+ await page.getByRole('button',{name:'RO',exact:true}).click();
+ assert.match(await panel.locator('pre').innerText(),/log₂ al raportului modificării/);
+ const [book]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:'Descarcă Excel',exact:true}).click()]);
+ const workbook=(await readFile(await book.path())).toString('utf8');assert.match(workbook,/name="Rezultate"/);assert.match(workbook,/name="Metadate"/);assert.match(workbook,/name="Glosar"/);assert.match(workbook,/log2FoldChange/);
+ await panel.locator('input[type=file]').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify([{animal:'a',protein:'SYN1',time:0,abundance:0}]))});
+ await panel.getByRole('button',{name:'Execută analiza',exact:true}).click();
+ await panel.getByText('Eroare: Abundența normalizată trebuie să fie pozitivă.',{exact:true}).waitFor();
+ await page.locator('#module-nav a[href="#mitochondria"]').click();
+ await page.getByText('Încărcare energetică adenilică = (ATP + 0.5 ADP)/(ATP + ADP + AMP); raport ATP/ADP',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'EN',exact:true}).click();
+ await page.getByText('adenylate energy charge = (ATP + 0.5 ADP)/(ATP + ADP + AMP); ATP/ADP ratio',{exact:true}).waitFor();
  await page.locator('#module-nav a[href="#neurodynamics"]').click();
  const data={type:'signal',provenance:{engine_version:'0.2',kind:'synthetic',species:'Sintetic, fără specie biologică',source:'SYNTHETIC-ID',protocol:'Semnal artificial, 2 kHz, impulsuri periodice',sha256_csv:'source-sha'},metrics:{samples:10001,event_count:20,event_rate_hz:4},warnings:['Înregistrare scurtă; estimarea ratei poate fi instabilă.']};
  await page.locator('input[type=file]').first().setInputFiles({name:'SYNTHETIC_ND.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
