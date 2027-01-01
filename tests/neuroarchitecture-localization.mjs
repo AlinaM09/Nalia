@@ -38,5 +38,6 @@ const zipText=new TextDecoder().decode(xlsx(r,{module:'recovery',report_language
 assert.match(zipText,/name="Rezultate"/);assert.match(zipText,/name="Metadate"/);assert.match(zipText,/name="Sinteză"/);assert.match(zipText,/name="Glosar"/);
 assert.match(zipText,/log2FoldChange/);assert.match(zipText,/șoarece/);
 assert.match(new TextDecoder().decode(xlsx(r,{module:'recovery',report_language:'en'})),/name="Results"/);
+assert.doesNotMatch(new TextDecoder().decode(xlsx(r,{module:'recovery'})),/name="Glossary"/);
 for(const lang of ['ro','en']){const p=new TextDecoder().decode(pdf(r,{module:'recovery',report_language:lang}));assert.ok(p.startsWith('%PDF-1.4'));assert.match(p,/\/ToUnicode/);assert.ok(p.endsWith('%%EOF'));}
 console.log('PASS: bilingual algorithm errors, six analyses, domain methods, reports, atlas, workbook names, canonical values and Unicode PDF.');
