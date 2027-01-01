@@ -96,7 +96,10 @@ try {
   assert(analysis.includes('Toate instrumentele de analiză')); assert(analysis.includes('Centralizarea studiilor – prezentare'), 'public overview label; not access to private research data');
   assert(analysis.includes('Analiză biostatistică') && analysis.includes('Farmacologie predictivă') && analysis.includes('Vizualizare și raportare biomedicală'));
   await page.locator('#nalia-research-studio-button').click();
-  await page.waitForURL(u=>u.pathname.endsWith('/nalia-research-studio.html'));
+  const researchEntry=page.locator('#nalia-category-panel a.nalia-page-entry[href="nalia-research-studio.html"]');
+  await researchEntry.waitFor({state:'visible'});
+  assert.equal(await researchEntry.count(),1);
+  await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/nalia-research-studio.html')),researchEntry.click()]);
   const questionnaireLinks=await page.locator('article a.entry').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
   assert.deepEqual(questionnaireLinks,['https://nalia-neurodynamics-jpfd.onrender.com/?lang=ro','nalia-questionnaires-public/AMG.html','nalia-questionnaires-public/AMF.html','nalia-questionnaires-public/AML.html','nalia-questionnaires-public/BFKT.html','nalia-questionnaires-public.html']);
   await visit('nalia-analysis-studio.html');
