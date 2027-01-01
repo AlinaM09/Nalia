@@ -80,6 +80,21 @@ jobs:
               assert.equal(await download.failure(),null);
             }
             }
+            await page.goto('http://127.0.0.1:8765/nalia-neuroarchitecture.html#atlas');
+            await page.reload();
+            for(const ext of ['PDF','XLSX','CSV','JSON','HTML','ZIP']){
+              console.log('Testing atlas download:',ext);
+              const button=page.getByRole('button',{name:new RegExp('^(Descarcă|Download) '+ext+'$')}).first();
+              const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
+              assert.ok(download.suggestedFilename().endsWith('.'+ext.toLowerCase()));
+              assert.equal(await download.failure(),null);
+              if(ext==='JSON'){
+                const fs=await import('node:fs/promises');
+                const record=JSON.parse(await fs.readFile(await download.path(),'utf8'));
+                assert.equal(record.modules.length,7);
+                assert.equal(new Set(record.modules.map(m=>m.module)).size,7);
+              }
+            }
             const result=await page.evaluate(async()=>{
               const {png}=await import('/nalia-neuro-export.mjs');
               const doc=document.implementation.createHTMLDocument('NALIA EM');
