@@ -23,11 +23,11 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1280,height:900
   await page.locator('#b').selectOption('score');assert.equal(await page.locator('#advisor-structural').getAttribute('data-status'),'error');
   await choice('goal','evaluate');await choice('type','binary');await choice('predictions','yes');await page.locator('#advisor-apply').click();assert.equal(await page.locator('#method').inputValue(),'binary');
   await page.locator('#a').selectOption('observed');await page.locator('#b').selectOption('prob');assert.equal(await page.locator('#advisor-structural').getAttribute('data-status'),'ok');await page.locator('#run').click();assert.match(await page.locator('#results').innerText(),/AUC/);
-  for(const m of ['describe','paired','correlation','regression','welch','paired_t','anova','ols','binary']){await page.locator('#method').selectOption(m);assert.equal(await page.locator('#advisor-method-guide dt').count(),6);assert(await page.locator('#advisor-method-guide h4').innerText());}
+  for(const m of ['describe','paired','correlation','regression','welch','paired_t','variance_ratio','paired_effect','anova','ols','binary']){await page.locator('#method').selectOption(m);assert.equal(await page.locator('#advisor-method-guide dt').count(),6);assert(await page.locator('#advisor-method-guide h4').innerText());}
   await choice('goal','compare');await choice('type','numeric');await choice('units','clustered');assert.equal(await page.locator('#advisor-apply').isDisabled(),true);
   await page.locator('#clear').click();assert.match(await page.locator('#advisor-structural').innerText(),/Importați/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page overflow');
   assert.deepEqual(errors,[]);
-  console.log(name+': PASS — advisor, independent/paired design logic, unsupported design warnings, import, column validation, analysis integration, nine method cards and clearing');
+  console.log(name+': PASS — advisor, independent/paired design logic, unsupported design warnings, import, column validation, analysis integration, eleven method cards and clearing');
  }finally{await browser.close()}
 }
