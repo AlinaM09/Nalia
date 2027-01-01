@@ -1,3 +1,4 @@
+import './nalia-neurorecovery-core.js';
 /* Explicit, research-only domain-specific calculations. Each row is an independent
    observation or a documented matched measurement; no clinical classification. */
 export const domains={
@@ -33,8 +34,8 @@ export function domainAnalysis(id,data){
   const sample=label(r.sample),ipsilateral=nonneg(r.ipsilateral),contralateral=positive(r.contralateral),unit=label(r.unit),ratio=ipsilateral/contralateral;
   key=sample;out={sample,unit,ipsilateral,contralateral,ratio,reduction_pct:100*(1-ratio)};
  }else if(id==='recovery'){
-  const sample=label(r.sample),baseline=number(r.baseline),injury=number(r.injury),followup=number(r.followup),unit=label(r.unit),followup_days=positive(r.followup_days);if(baseline===injury)throw Error('domain_denominator');
-  key=JSON.stringify([sample,followup_days]);out={sample,unit,baseline,injury,followup,followup_days,recovered_pct:100*(followup-injury)/(baseline-injury)};
+  const sample=label(r.sample),baseline=number(r.baseline),injury=number(r.injury),followup=number(r.followup),unit=label(r.unit),followup_days=positive(r.followup_days);const recovered_pct=globalThis.NaliaRecoveryCore.recovery(baseline,injury,followup);
+  key=JSON.stringify([sample,followup_days]);out={sample,unit,baseline,injury,followup,followup_days,recovered_pct};
  }else{
   const sample=label(r.sample),distance=nonneg(r.distance),distance_unit=label(r.distance_unit),duration_s=positive(r.duration_s),immobile_s=nonneg(r.immobile_s);if(immobile_s>duration_s)throw Error('domain_bounds');
   key=sample;out={sample,distance,distance_unit,duration_s,immobile_s,mean_speed:distance/duration_s,speed_unit:distance_unit+'/s',immobility_pct:100*immobile_s/duration_s,active_s:duration_s-immobile_s};
