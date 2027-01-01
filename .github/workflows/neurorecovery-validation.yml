@@ -4,6 +4,7 @@ on:
     paths:
       - 'nalia-neurorecovery*'
       - 'nalia-neuroarchitecture*'
+      - 'nalia-neuro-export.mjs'
       - 'tests/neurorecovery-calibration.test.cjs'
       - '.github/workflows/neurorecovery-validation.yml'
   workflow_dispatch:
@@ -21,3 +22,27 @@ jobs:
       - run: node --check nalia-neurorecovery-extensions.mjs
       - run: node --check nalia-neuroarchitecture.mjs
       - run: node --test tests/neurorecovery-calibration.test.cjs
+      - run: |
+          node --input-type=module <<'JS'
+          import {xlsx,pdf,zip} from './nalia-neuro-export.mjs';
+          import {writeFileSync} from 'node:fs';
+          const rows=[{sample:'Neuron & <α>',value:50,text:'&'.repeat(32768)}],meta={module:'Neuroplasticity'};
+          writeFileSync('/tmp/results.xlsx',xlsx(rows,meta));
+          writeFileSync('/tmp/report.pdf',pdf(rows,meta));
+          writeFileSync('/tmp/results.zip',zip({'results.json':JSON.stringify(rows),'results.xlsx':xlsx(rows,meta),'report.pdf':pdf(rows,meta)}));
+          JS
+      - run: pip install openpyxl pypdf
+      - run: |
+          python - <<'PY'
+          import zipfile, json, openpyxl
+          from pypdf import PdfReader
+          w=openpyxl.load_workbook('/tmp/results.xlsx')
+          assert w.sheetnames == ['Results','Metadata','Summary']
+          assert w['Results']['A2'].value == 'Neuron & <α>'
+          assert w['Results']['B2'].value == 50
+          assert len(w['Results']['C2'].value)==32767
+          assert len(PdfReader('/tmp/report.pdf').pages)>0
+          with zipfile.ZipFile('/tmp/results.zip') as z:
+              assert z.testzip() is None
+              assert json.loads(z.read('results.json'))[0]['value']==50
+          PY
