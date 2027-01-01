@@ -88,9 +88,69 @@ function localiseUI(){
  buildOptions();
 }
 function stop(){clearInterval(timer);timer=null;el('play').textContent=step===42?tr('↺ Reia','↺ Replay'):tr('Redă automat','Auto-play')}
+// Source pixels are immutable. These publication-layer labels cover only the original
+// text in the NALIA visualization margins, not ultrasound sections or plotted values.
+const fetalChartLabels=Object.freeze({
+ 'oms-31.png':{week:31,title:'Estimated fetal weight (g)',median:'1707 g',grid:235},
+ 'oms-32.png':{week:32,title:'Femur length (mm)',median:'61 mm',grid:263},
+ 'oms-37.png':{week:37,title:'Biparietal diameter (mm)',median:'90 mm',grid:219},
+ 'oms-38.png':{week:38,title:'Abdominal circumference (mm)',median:'338 mm',grid:270},
+ 'oms-40.png':{week:40,title:'Estimated fetal weight (g)',median:'3617 g',grid:235}
+});
+const plateStyle=document.createElement('style');
+plateStyle.textContent=`
+.localized-plate{display:block;position:relative;overflow:hidden;aspect-ratio:var(--plate-w)/var(--plate-h);container-type:inline-size;margin:auto;line-height:1;text-align:left;isolation:isolate}
+.localized-plate>img{display:block!important;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0!important;margin:0!important;object-fit:contain!important}
+.localized-plate .plate-label{box-sizing:border-box;position:absolute;display:flex;align-items:center;justify-content:flex-start;white-space:nowrap;pointer-events:none;overflow:hidden;font-weight:400;line-height:1.04}
+#zoom .localized-plate{width:min(100%,calc(clamp(285px,35vw,470px)*var(--plate-ratio)))}
+#gallery .localized-plate{width:min(100%,calc(62px*var(--plate-ratio)))}
+dialog .localized-plate{width:min(88vw,calc(78vh*var(--plate-ratio)));cursor:zoom-in}
+dialog.big .localized-plate{width:max(1200px,var(--plate-pixel-width));max-width:none;cursor:zoom-out}
+@media(max-width:700px){#zoom .localized-plate{width:min(100%,calc(295px*var(--plate-ratio)))}#gallery .localized-plate{width:min(100%,calc(44px*var(--plate-ratio)))}}
+`;
+root.append(plateStyle);
+function plateImage(src,title,id=''){
+ const img=document.createElement('img');if(id)img.id=id;img.alt=title;img.src=paths[src];img.dataset.plateSource=src;
+ if(!english)return img;
+ const ox=src.match(/^ox-(1[4-9]|2[0-9]|30)\.png$/),chart=fetalChartLabels[src];
+ if(!ox&&!chart)return img;
+ const w=ox?1450:1190,h=ox?551:850,plate=document.createElement('span');
+ plate.className='localized-plate';plate.dataset.plateSource=src;plate.dataset.locale='en';
+ plate.style.setProperty('--plate-w',w);plate.style.setProperty('--plate-h',h);
+ plate.style.setProperty('--plate-ratio',w/h);plate.style.setProperty('--plate-pixel-width',w+'px');
+ plate.append(img);
+ function label(text,x,y,width,height,size,color,bg,center=false,family='Georgia,serif'){
+  const n=document.createElement('span');n.className='plate-label';n.textContent=text;
+  Object.assign(n.style,{left:100*x/w+'%',top:100*y/h+'%',width:100*width/w+'%',height:100*height/h+'%',
+   fontSize:100*size/w+'cqw',fontFamily:family,color,background:bg,justifyContent:center?'center':'flex-start'});
+  plate.append(n);return n;
+ }
+ if(ox){
+  label('Fetal brain ultrasound atlas · '+ox[1]+' obstetric weeks',0,10,1450,63,32,'#f0cb86','#11131a',true);
+  // All three labels sit outside the black ultrasound panels (panels end at y=485).
+  label('Axial',60,488,381,36,26,'#ffffff','#11131a',true);
+  label('Coronal',535,488,381,36,26,'#ffffff','#11131a',true);
+  label('Sagittal',1010,488,381,36,26,'#ffffff','#11131a',true);
+ }else{
+  const bg='#fffbf6',grid='#e6dfd5';
+  label(chart.title,88,43,1050,58,43,'#8a5209',bg);
+  label('Obstetric week '+chart.week+'    ·    WHO median '+chart.median,88,111,1050,50,33,'#683c49',bg);
+  // The legend box occupies empty chart space; match its original horizontal grid line.
+  const legendTop=211,legendHeight=67,line=(chart.grid-legendTop)/legendHeight*100,lineEnd=(chart.grid+2-legendTop)/legendHeight*100;
+  const background='linear-gradient(to bottom,'+bg+' 0%, '+bg+' '+line+'%, '+grid+' '+line+'%, '+grid+' '+lineEnd+'%, '+bg+' '+lineEnd+'%, '+bg+' 100%)';
+  label('',237,legendTop,268,legendHeight,24,'#111',background);
+  label('10th–90th percentiles',242,212,260,32,25,'#111','transparent',false,'Arial,sans-serif');
+  label('Median',242,247,260,32,25,'#111','transparent',false,'Arial,sans-serif');
+  label('Gestational age (weeks)',240,747,790,47,30,'#111',bg,true);
+ }
+ // Screen readers receive the full scientific caption plus the English labels, with
+ // original image URL and all attribution retained.
+ return plate;
+}
+function replacePlate(current,replacement){(current.closest('.localized-plate')||current).replaceWith(replacement);}
 function view(index){
  const [src,title,caption,credit,url,license]=figureText(index);
- const fresh=document.createElement('img');fresh.id='photo';fresh.alt=title;fresh.src=paths[src];el('photo').replaceWith(fresh);
+ replacePlate(el('photo'),plateImage(src,title,'photo'));
  el('caption').innerHTML='<b>'+title+'</b>'+caption+'<small>'+link(credit,url)+(license?' · '+link(src.startsWith('ox-')?tr('Condiții de utilizare','Terms of use'):tr('Licență','Licence'),license):'')+'</small>';
  [...el('gallery').children].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===index)));
 }
@@ -107,14 +167,14 @@ function draw(i,manual=true){
  el('picLabel').textContent=ids.length>1?tr('Galerie de studiu · ','Study gallery · ')+ids.length+tr(' imagini',' images'):'';
  el('gallery').style.display=ids.length>1?'grid':'none';
  el('zoom').parentElement.hidden=!ids.length;
- el('gallery').replaceChildren(...ids.map(index=>{const b=document.createElement('button');b.title=figureText(index)[1];b.dataset.i=index;b.innerHTML='<img src="'+paths[figures[index][0]]+'" alt="'+b.title+'">';b.onclick=()=>{stop();view(index)};return b}));
+ el('gallery').replaceChildren(...ids.map(index=>{const b=document.createElement('button');b.title=figureText(index)[1];b.dataset.i=index;b.append(plateImage(figures[index][0],b.title));b.onclick=()=>{stop();view(index)};return b}));
  if(ids.length)view(ids[0]);
 }
 el('pick').onchange=e=>draw(+e.target.value);el('range').oninput=e=>draw(+e.target.value);
 el('prev').onclick=()=>draw(step-1);el('next').onclick=()=>draw(step+1);
 for(const [id,n] of [['back',-1],['forward',1]])el(id).onclick=()=>{draw(step+n);el('stage').scrollIntoView()};
 el('play').onclick=()=>{if(timer)return stop();if(step===42)draw(0);el('play').textContent=tr('Ⅱ Pauză','Ⅱ Pause');timer=setInterval(()=>draw(step+1,false),12500)};
-el('zoom').onclick=()=>{stop();const d=el('big'),img=d.querySelector('img');img.src=el('photo').src;img.alt=el('photo').alt;d.classList.remove('big');d.showModal();d.scrollTo(0,0)};
+el('zoom').onclick=()=>{stop();const d=el('big'),photo=el('photo');replacePlate(d.querySelector('img'),plateImage(photo.dataset.plateSource,photo.alt));d.querySelector('img').onclick=()=>d.classList.toggle('big');d.classList.remove('big');d.showModal();d.scrollTo(0,0)};
 el('big').querySelector('img').onclick=()=>el('big').classList.toggle('big');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 
