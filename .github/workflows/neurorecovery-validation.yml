@@ -64,14 +64,16 @@ jobs:
           try {
             const page=await browser.newPage();
             await page.goto('http://127.0.0.1:8765/nalia-neuroarchitecture.html');
-            await page.goto('http://127.0.0.1:8765/nalia-neuroarchitecture.html#mitochondria');
-            await page.locator('input[type=file]').first().setInputFiles({name:'benchmark.csv',mimeType:'text/csv',buffer:Buffer.from('group,endpoint,value,unit\ncontrol,ATP,10,nM\ncontrol,ATP,20,nM\n')});
+            for(const module of ['mitochondria','transcriptome','inflammation','fate','nigrostriatal','recovery','behavior']){
+            await page.goto('http://127.0.0.1:8765/nalia-neuroarchitecture.html#'+module);
+            await page.locator('input[type=file]').first().setInputFiles({name:'benchmark.csv',mimeType:'text/csv',buffer:Buffer.from(module==='transcriptome'?'gene,control_mean,condition_mean,p_value\nSNCA,10,20,0.01\n':'group,endpoint,value,unit\ncontrol,ATP,10,nM\ncontrol,ATP,20,nM\n')});
             await page.getByRole('button',{name:/^(Analizează datele|Analyze data)$/}).click();
             for(const ext of ['PDF','XLSX','CSV','JSON','HTML','ZIP']){
               const button=page.getByRole('button',{name:new RegExp('^(Descarcă|Download) '+ext+'$')}).first();
               const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
               assert.ok(download.suggestedFilename().endsWith('.'+ext.toLowerCase()));
               assert.equal(await download.failure(),null);
+            }
             }
             const result=await page.evaluate(async()=>{
               const {png}=await import('/nalia-neuro-export.mjs');
