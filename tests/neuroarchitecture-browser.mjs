@@ -180,7 +180,7 @@ for(const id of illustrationIds){
 await page.locator('#visual-provenance').click();
 await page.locator('#atlas.entry').waitFor();
 assert.equal(await page.locator('.entry').count(),19);
- for(const id of ['neurodev','family','probability','synaptic','intrinsic','homeostatic','structural','molecular','prediction']){const img=page.locator('#'+id+' img');assert.match(await img.getAttribute('src'),new RegExp(id+'-en\\.svg
+ for(const id of ['neurodev','family','probability','synaptic','intrinsic','homeostatic','structural','molecular','prediction']){const img=page.locator('#'+id+' img');assert((await img.getAttribute('src')).endsWith(id+'-en.svg'));assert(await img.evaluate(async x=>{x.loading='eager';await x.decode();return x.naturalWidth===720&&x.naturalHeight===420}));}
 assert.equal(await page.locator('#atlas h2').textContent(),'Integrative Neurodegeneration Atlas');
 await page.getByRole('button',{name:'RO',exact:true}).click();
 assert.equal(await page.locator('#atlas h2').textContent(),'Atlas integrativ al neurodegenerării');
@@ -230,40 +230,6 @@ if(process.env.NALIA_FULL_REPO==='1'){
   await page.screenshot({path:'/tmp/nalia-neuro-home-mobile-visuals.png',fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
   console.log('PASS: 13 distinct sector illustrations loaded, bilingual captions and source, RO/EN original diagrams, mobile layout.');
-  await page.screenshot({path:'/tmp/nalia-neuro-home.png',fullPage:true});
-  await panel.locator('a[href*="#transcriptome"]').click();
-  await page.locator('#module-title').waitFor();
-  assert.equal(await page.locator('#module-title').textContent(),(await page.locator('html').getAttribute('lang'))==='en'?'Transcriptome Dynamics':'Dinamica transcriptomului');
-}
-await browser.close();console.log('PASS: 10 core modules, 13 homepage entries (full repository), biological bounds, import, export, language, session atlas, mobile layout.');
-
-));assert(await img.evaluate(async x=>{await x.decode();return x.naturalWidth===720&&x.naturalHeight===420}));}
-assert.equal(await page.locator('#atlas h2').textContent(),'Integrative Neurodegeneration Atlas');
-await page.getByRole('button',{name:'RO',exact:true}).click();
-assert.equal(await page.locator('#atlas h2').textContent(),'Atlas integrativ al neurodegenerării');
-assert.match(await page.locator('.wordmark').getAttribute('href'),/lang=ro/);
-await page.getByRole('button',{name:'EN',exact:true}).click();
-assert.equal(await page.locator('html').getAttribute('lang'),'en');
-assert.equal((await page.request.get(origin+'/assets/neuroarchitecture/PROVENANCE.json')).ok(),true);
-assert.deepEqual(errors,[]);
-
-if(process.env.NALIA_FULL_REPO==='1'){
-  await page.setViewportSize({width:1440,height:1000});
-  await page.goto(origin+'/index.html');
-  const fifth=page.locator('#nalia-neuroarchitecture-button');
-  await fifth.waitFor({state:'visible'});
-  assert.equal(await page.locator('.nalia-category-cards > button').count(),5);
-  await fifth.click();
-  const panel=page.locator('#nalia-home-cover #nalia-category-panel');
-  await panel.waitFor({state:'visible'});
-  assert.equal(await panel.locator('.nalia-page-entry').count(),13);
-  assert.equal(await panel.locator('button.nalia-page-entry').count(),1);
-  assert.equal(await panel.locator('a.nalia-page-entry').count(),12);
-  for(const id of ['neurodynamics','transcriptome','mitochondria','inflammation','fate','nigrostriatal','recovery','behavior','pharmacology','atlas']){
-    assert.equal(await panel.locator('a[href*="nalia-neuroarchitecture.html"][href$="#'+id+'"]').count(),1);
-  }
-  assert.equal(await panel.locator('a[href*="nalia-family-pilot"][href*="start=calculator"]').count(),1);
-  assert.equal(await panel.locator('a[href*="nalia-family-pilot"]:not([href*="start=calculator"])').count(),1);
   await page.screenshot({path:'/tmp/nalia-neuro-home.png',fullPage:true});
   await panel.locator('a[href*="#transcriptome"]').click();
   await page.locator('#module-title').waitFor();
