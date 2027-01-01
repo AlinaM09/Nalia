@@ -130,7 +130,7 @@
         ['nalia-neuroarchitecture.html#inflammation','Neuroinflamație','NeuroInflammation','Markeri ai răspunsului neuroinflamator.','Markers of neuroinflammatory response.'],
         ['nalia-neuroarchitecture.html#fate','Destin neuronal','Neuronal Fate','Viabilitate, apoptoză și supraviețuire celulară.','Viability, apoptosis and cell survival.'],
         ['nalia-neuroarchitecture.html#nigrostriatal','Profilare nigrostriatală','Nigrostriatal Profiler','Date experimentale ale căii nigrostriatale.','Experimental data on the nigrostriatal pathway.'],
-        ['nalia-neuroarchitecture.html#recovery','Recuperare neuronală','NeuroRecovery','Evaluarea datelor de recuperare neuronală.','Evaluation of neuronal recovery data.'],
+        ['nalia-neuroarchitecture.html#recovery','Analiza neuroplasticității','Neuroplasticity Analytics','Adaptabilitate, plasticitate și recuperabilitate neuronală.','Neuronal adaptability, plasticity and functional recoverability.'],
         ['nalia-neuroarchitecture.html#behavior','Dinamică neurocomportamentală','NeuroBehavioral Dynamics','Fenotipuri comportamentale, inclusiv Danio rerio.','Behavioral phenotypes, including Danio rerio.'],
         ['nalia-neuroarchitecture.html#pharmacology','Neurofarmacologie','NeuroPharmacology','Acces la instrumentele farmacologice NALIA EM.','Access to NALIA EM pharmacology tools.'],
         ['nalia-neuroarchitecture.html#atlas','Atlas integrativ al neurodegenerării','Integrative Neurodegeneration Atlas','Reunește rezultatele analitice ale sesiunii.','Brings together analytical results from the session.'],

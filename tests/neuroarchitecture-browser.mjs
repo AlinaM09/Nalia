@@ -10,12 +10,12 @@ await page.goto(origin+'/nalia-neuroarchitecture.html?lang=ro#mitochondria');
 await page.locator('#module-title').waitFor();
 assert.equal(await page.locator('#module-nav a').count(),10);
 assert.equal(await page.locator('#module-title').textContent(),'Neurobiochimie și dinamică mitocondrială');
-await page.locator('input[type=file]').setInputFiles({name:'measurements.csv',mimeType:'text/csv',buffer:Buffer.from('group,endpoint,value,unit\nA,ATP,1,nM\nA,ATP,3,nM\nB,ATP,4,nM')});
+await page.locator('input[type=file]').first().setInputFiles({name:'measurements.csv',mimeType:'text/csv',buffer:Buffer.from('group,endpoint,value,unit\nA,ATP,1,nM\nA,ATP,3,nM\nB,ATP,4,nM')});
 await page.getByRole('button',{name:'Analizează datele'}).click();
 await page.locator('tbody tr').first().waitFor();
 assert.equal(await page.locator('tbody tr').count(),2);
 assert.match(await page.locator('.status').textContent(),/calculată/);
-const [csvDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export CSV',exact:true}).click()]);
+const [csvDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Descarcă CSV',exact:true}).click()]);
 assert.equal(csvDownload.suggestedFilename(),'mitochondria_results.csv');
 await page.screenshot({path:'/tmp/nalia-neuro-desktop.png',fullPage:true});
 await page.getByRole('button',{name:'EN',exact:true}).click();
@@ -24,8 +24,8 @@ assert.equal(await page.locator('#module-title').textContent(),'NeuroBiochemistr
 assert.equal(await page.locator('tbody tr').count(),2);
 await page.locator('a[href="#transcriptome"]').click();
 await page.locator('#module-title').filter({hasText:'Transcriptome Dynamics'}).waitFor();
-await page.locator('input[type=file]').waitFor();
-await page.locator('input[type=file]').setInputFiles({name:'genes.csv',mimeType:'text/csv',buffer:Buffer.from('gene,control_mean,condition_mean,p_value\nG1,2,8,0.01\nG2,4,2,0.05')});
+await page.locator('input[type=file]').first().waitFor();
+await page.locator('input[type=file]').first().setInputFiles({name:'genes.csv',mimeType:'text/csv',buffer:Buffer.from('gene,control_mean,condition_mean,p_value\nG1,2,8,0.01\nG2,4,2,0.05')});
 await page.getByRole('button',{name:'Analyze data'}).click();
 await page.locator('tbody tr').first().waitFor();
 assert.equal(await page.locator('tbody tr').count(),2);
@@ -39,10 +39,10 @@ assert.equal(await page.locator('tbody tr').count(),2);
 await page.goForward();
 await page.locator('#module-title').filter({hasText:'Integrative Neurodegeneration Atlas'}).waitFor();
 assert.equal(await page.locator('.atlas-item').count(),2);
-for(const [id,title] of [['inflammation','NeuroInflammation'],['fate','Neuronal Fate'],['nigrostriatal','Nigrostriatal Profiler'],['recovery','NeuroRecovery'],['behavior','NeuroBehavioral Dynamics']]){
+for(const [id,title] of [['inflammation','NeuroInflammation'],['fate','Neuronal Fate'],['nigrostriatal','Nigrostriatal Profiler'],['recovery','Neuroplasticity Analytics'],['behavior','NeuroBehavioral Dynamics']]){
   await page.locator('a[href="#'+id+'"]').click();
   await page.locator('#module-title').filter({hasText:title}).waitFor();
-  await page.locator('input[type=file]').setInputFiles({name:'validation.csv',mimeType:'text/csv',buffer:Buffer.from('group,endpoint,value,unit\nA,measurement,1,AU\nA,measurement,3,AU')});
+  await page.locator('input[type=file]').first().setInputFiles({name:'validation.csv',mimeType:'text/csv',buffer:Buffer.from('group,endpoint,value,unit\nA,measurement,1,AU\nA,measurement,3,AU')});
   await page.getByRole('button',{name:'Analyze data'}).click();
   await page.locator('tbody tr').first().waitFor();
   assert.equal(await page.locator('tbody tr').count(),1);
@@ -51,7 +51,7 @@ for(const [id,title] of [['inflammation','NeuroInflammation'],['fate','Neuronal 
 await page.locator('a[href="#fate"]').click();
 const validCSV='group,endpoint,value,unit\nA,viability,0,%\nA,viability,100,%';
 async function runFate(csv,label='Analyze data'){
- await page.locator('input[type=file]').setInputFiles({name:'fate.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ await page.locator('input[type=file]').first().setInputFiles({name:'fate.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
  await page.getByRole('button',{name:label,exact:true}).click();
 }
 await runFate(validCSV);
@@ -82,13 +82,13 @@ const dedicatedFixtures=[
 ];
 for(const [id,input,expected] of dedicatedFixtures){
  await page.locator('#module-nav a[href="#'+id+'"]').click();
- await page.locator('input[type=file]').setInputFiles({name:'specific.csv',mimeType:'text/csv',buffer:Buffer.from(input)});
+ await page.locator('input[type=file]').first().setInputFiles({name:'specific.csv',mimeType:'text/csv',buffer:Buffer.from(input)});
  await page.getByRole('button',{name:'Analyze data',exact:true}).click();
  await page.locator('.status').filter({hasText:'Analysis computed'}).waitFor();
  assert((await page.locator('tbody td').allTextContents()).includes(expected),id+' domain result');
 }
 await page.locator('#module-nav a[href="#neurodynamics"]').click();
-await page.locator('input[type=file]').setInputFiles({name:'nd.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'signal',provenance:{engine_version:'test',kind:'synthetic'},metrics:{samples:100,event_count:2},warnings:[]}))});
+await page.locator('input[type=file]').first().setInputFiles({name:'nd.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'signal',provenance:{engine_version:'test',kind:'synthetic'},metrics:{samples:100,event_count:2},warnings:[]}))});
 await page.getByRole('button',{name:'Import external result'}).click();
 await page.locator('.status').filter({hasText:'Result imported'}).waitFor();
 await page.locator('#module-nav a[href="#atlas"]').click();
