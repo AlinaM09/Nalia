@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const page=await browser.newPage({acceptDownloads:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const origin=process.env.NALIA_TEST_ORIGIN||'http://127.0.0.1:8765';
+try{
+ await page.goto(origin+'/nalia-neuroarchitecture.html?lang=ro#recovery');
+ const panel=page.locator('#longitudinal-neuroplasticity');await panel.waitFor();
+ await panel.locator('select').first().selectOption('protein');
+ const fixture=[{animal:'synthetic-A',protein:'SYN1',time:0,abundance:10},{animal:'synthetic-A',protein:'SYN1',time:1,abundance:20}];
+ await panel.locator('input[type=file]').setInputFiles({name:'SYNTHETIC_PROTEIN.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+ await panel.getByRole('button',{name:'Execută analiza',exact:true}).click();
+ await panel.locator('pre').filter({hasText:'log2FoldChange'}).waitFor();
+ await page.getByRole('button',{name:'EN',exact:true}).click();
+ assert.equal(await page.locator('#module-title').textContent(),'Neuroplasticity Analytics');
+ assert.equal(await panel.locator('select').first().inputValue(),'protein');
+ assert.match(await panel.locator('pre').innerText(),/log2FoldChange/);
+ const [d]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:'Export JSON result',exact:true}).click()]);
+ assert.equal(d.suggestedFilename(),'neuroplasticity_longitudinal_result.json');
+ const rr=JSON.parse(await readFile(await d.path(),'utf8'));assert.equal(rr.report_language,'en');assert.equal(rr.result[0].log2FoldChange,1);
+ await page.locator('#module-nav a[href="#neurodynamics"]').click();
+ const data={type:'signal',provenance:{engine_version:'0.2',kind:'synthetic',species:'Sintetic, fără specie biologică',source:'SYNTHETIC-ID',protocol:'Semnal artificial, 2 kHz, impulsuri periodice',sha256_csv:'source-sha'},metrics:{samples:10001,event_count:20,event_rate_hz:4},warnings:['Înregistrare scurtă; estimarea ratei poate fi instabilă.']};
+ await page.locator('input[type=file]').first().setInputFiles({name:'SYNTHETIC_ND.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ await page.getByRole('button',{name:'Import external result',exact:true}).click();
+ await page.getByText('Short recording; rate estimation may be unstable.',{exact:true}).waitFor();
+ await page.getByText('Species: Synthetic, no biological species',{exact:true}).waitFor();
+ const [e]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download JSON',exact:true}).click()]);
+ const exported=JSON.parse(await readFile(await e.path(),'utf8'));assert.equal(exported.source_payload.provenance.source,'SYNTHETIC-ID');assert.equal(exported.source_payload.provenance.species,'Synthetic, no biological species');assert.equal(exported.source_payload.warnings[0],'Short recording; rate estimation may be unstable.');assert.equal(exported.source_payload.metrics.event_count,20);
+ await page.getByRole('button',{name:'RO',exact:true}).click();
+ await page.getByText('Înregistrare scurtă; estimarea ratei poate fi instabilă.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'EN',exact:true}).click();
+ await page.locator('#module-nav a[href="#recovery"]').click();await page.locator('#visual-provenance').click();
+ await page.locator('#recovery h2').waitFor();assert.equal(await page.locator('#recovery h2').textContent(),'Neuroplasticity Analytics');
+ assert.deepEqual(errors,[]);console.log('PASS: existing longitudinal analysis restored after language switch; new filename and localized external result and export; provenance title renamed.');
+}finally{await browser.close()}

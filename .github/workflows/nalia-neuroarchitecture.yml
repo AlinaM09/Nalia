@@ -8,6 +8,8 @@ on:
       - 'nalia-neuroplasticity.mjs'
       - 'nalia-neuro-storage.mjs'
       - 'nalia-neuro-export.mjs'
+      - 'nalia-neurodynamics-i18n.mjs'
+      - 'nalia-neuroarchitecture-images.html'
       - 'tests/neuroarchitecture-plasticity-fixtures.json'
       - 'nalia-home-navigation.js'
       - 'assets/nalia-neuroarchitecture.webp'
@@ -26,12 +28,14 @@ jobs:
           node-version: '22'
       - run: node tests/neuroarchitecture-core.mjs
       - run: node tests/neuroarchitecture-plasticity-core.mjs
+      - run: node tests/neuroarchitecture-neurodynamics-i18n.mjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 >/tmp/nalia-neuro-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
           node tests/neuroarchitecture-plasticity-browser.mjs
+          node tests/neuroarchitecture-i18n-browser.mjs
           NALIA_FULL_REPO=1 node tests/neuroarchitecture-browser.mjs
       - if: always()
         uses: actions/upload-artifact@v4
