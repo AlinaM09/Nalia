@@ -2,6 +2,8 @@
 /* Human-readable localizations only; analysis data and source identifiers are not translated. */
 const ND_EN=Object.freeze({
   "Documentație metodologică": "Methodological documentation",
+  "Rezultat salvat în atlasul NALIA.": "Result saved in the NALIA atlas.",
+  "Atlasul a primit rezultatul, dar stocarea locală a eșuat. Exportă JSON.": "Atlas received result, but local storage failed. Export JSON.",
   "Înapoi la laboratorul NALIA EM": "Back to the NALIA EM laboratory",
   "Prototip de cercetare · v0.2": "Research prototype · v0.2",
   "Neurofiziologie și biochimie neuronală": "Neurophysiology and neuronal biochemistry",
