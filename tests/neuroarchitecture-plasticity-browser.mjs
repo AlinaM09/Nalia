@@ -41,7 +41,7 @@ try{
  assert.equal(await page.locator('#plasticity-analytics tbody tr').count(),1);
  await page.getByRole('button',{name:'RO',exact:true}).click();
  assert.equal(await page.locator('#module-title').textContent(),'Analiza neuroplasticității');
- await page.locator('#plasticity-mode').selectOption('molecular');
+ assert.equal(await page.locator('#plasticity-mode').inputValue(),'molecular');
  assert.equal(await page.locator('#plasticity-analytics tbody tr').count(),1);
  assert.deepEqual(errors,[]);
  console.log('Six independently saved analyses, atlas reload and RO/EN verified; no page errors.');

@@ -507,10 +507,11 @@ function plasticityPlot(record,host){
  for(let i=0;i<5;i++){const v=lo+span*i/4;add('text',{x:x(v),y:h-15,'font-size':10,'text-anchor':'middle',fill:'#30352b'},Number(v.toPrecision(4)).toString())}
  host.append(el('h3','',metric));if(mode==='prediction')host.append(el('p','note',t('Roz: estimare; cerc alb: observație; olive: interval predictiv de grup.','Pink: prediction; open circle: observation; olive: group prediction interval.')));host.append(svg);if(all.length>40)host.append(el('p','muted',t('Graficul afișează primele 40 de rezultate; exporturile includ toate rezultatele.','The chart shows the first 40 results; exports include every result.')));
 }
+let plasticitySelected='synaptic';
 function plasticityResearch(){
  const p=panel(t('Analize dedicate de neuroplasticitate','Dedicated neuroplasticity analyses'),t('Șase funcții exploratorii distincte. Date pereche, identitatea unității biologice și proveniența trebuie documentate; nu se atribuie un scor unic de neuroplasticitate.','Six distinct exploratory functions. Document paired data, biological-unit identity and provenance; no single neuroplasticity score is inferred.'));
  p.id='plasticity-analytics';const select=el('select');select.id='plasticity-mode';select.setAttribute('aria-label',t('Funcție de neuroplasticitate','Neuroplasticity function'));
- for(const [id,m] of Object.entries(PLASTICITY_MODES)){const o=el('option','',t(m.ro,m.en));o.value=id;select.append(o)}
+ for(const [id,m] of Object.entries(PLASTICITY_MODES)){const o=el('option','',t(m.ro,m.en));o.value=id;select.append(o)}select.value=plasticitySelected;
  const schema=el('code','schema'),note=el('p','note'),form=el('div'),file=el('input');file.id='plasticity-file';file.type='file';file.accept='.csv,.tsv,.json,text/csv,application/json';file.setAttribute('aria-label',t('Fișier de neuroplasticitate','Neuroplasticity file'));
  const origin=el('select');origin.setAttribute('aria-label',t('Originea datelor','Data origin'));
  for(const [id,ro,en] of [['','Selectează originea','Select origin'],['experimental','Experimentale (declarate)','Experimental (declared)'],['synthetic','Sintetice','Synthetic'],['digitized','Digitizate (estimări)','Digitized (estimates)']]){const e=el('option','',t(ro,en));e.value=id;origin.append(e)}
@@ -532,7 +533,7 @@ function plasticityResearch(){
    const record={schema_version:VERSION,module:'plasticity-'+mode,analysis_type:'plasticity-'+mode,method:'Neuroplasticity Analytics '+mode,generated_at:now,input_count:result.input_count,rows:result.rows,research_result:result,manifest:{analysis:mode,version:PLASTICITY_VERSION,origin:originValue,source:sourceValue,sha256,observations:result.input_count,status:'exploratory',generated_at:now}};
    session.set(record.module,record);const saved=persist();if(select.value===mode){show(record);status.textContent=saved?t('Analiză calculată și salvată în atlas.','Analysis computed and saved in atlas.'):t('Analiză calculată; stocarea locală a eșuat. Descarcă rezultatele.','Analysis computed; local saving failed. Download the results.');}
  }catch(e){if(select.value===mode)status.textContent=t('Eroare: ','Error: ')+e.message;}finally{run.disabled=false}},'primary');
- select.addEventListener('change',()=>{check.checked=false;refresh()});form.append(select,schema,note,file,origin,source,label,append(el('div','actions'),btn(t('Descarcă șablon de neuroplasticitate CSV','Download neuroplasticity CSV template'),template),run),status,out);
+ select.addEventListener('change',()=>{plasticitySelected=select.value;check.checked=false;refresh()});form.append(select,schema,note,file,origin,source,label,append(el('div','actions'),btn(t('Descarcă șablon de neuroplasticitate CSV','Download neuroplasticity CSV template'),template),run),status,out);
  p.append(form);content.append(p);refresh();
 }
 
