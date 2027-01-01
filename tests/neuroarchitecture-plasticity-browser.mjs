@@ -5,14 +5,16 @@ import {analyzePlasticity, MODES} from '../nalia-neuroplasticity.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const fixtures=JSON.parse(await readFile(new URL('./neuroarchitecture-plasticity-fixtures.json',import.meta.url),'utf8'));
 const browser=await chromium.launch({...(process.env.NALIA_CHROMIUM_PATH?{executablePath:process.env.NALIA_CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
-const page=await browser.newPage({acceptDownloads:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const context=await browser.newContext({acceptDownloads:true});let page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));const entry=(process.env.NALIA_TEST_ORIGIN||'http://127.0.0.1:8765')+'/nalia-neuroarchitecture.html?lang=en#recovery';
 try{
- await page.goto((process.env.NALIA_TEST_ORIGIN||'http://127.0.0.1:8765')+'/nalia-neuroarchitecture.html?lang=en#recovery');
+ await page.goto(entry);
  await page.locator('#plasticity-mode').waitFor();
  assert.equal(await page.locator('#module-title').textContent(),'Neuroplasticity Analytics');
  assert.equal(await page.locator('#plasticity-mode option').count(),6);
  assert.equal(await page.locator('#module-nav a').count(),10);
  for(const [mode,rows] of Object.entries(fixtures)){
+   // Separate page per analysis, retaining same-origin local storage; avoid Chromium's rapid sequential-download limits.
+   await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(entry);await page.locator('#plasticity-mode').waitFor();
    await page.locator('#plasticity-mode').selectOption(mode);
    const p=page.locator('#plasticity-analytics');
    await p.locator('#plasticity-file').setInputFiles({name:'SYNTHETIC_'+mode+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rows))});
@@ -24,7 +26,7 @@ try{
    const expected=analyzePlasticity(mode,rows);
    assert.equal(await p.locator('tbody tr').count(),expected.rows.length);
    for(const format of ['JSON','CSV','ZIP']){
-      const [d]=await Promise.all([page.waitForEvent('download'),p.getByRole('button',{name:'Download '+format,exact:true}).click()]);
+      console.log('Download:',mode,format);const [d]=await Promise.all([page.waitForEvent('download',{timeout:15000}),p.getByRole('button',{name:'Download '+format,exact:true}).click()]).catch(async e=>{throw Error(mode+' '+format+' export: '+e.message+'; visible status '+await p.locator('.actions').last().innerText()+' / '+await p.locator('.muted').allTextContents())});
       const data=await readFile(await d.path());assert(data.length>30);
       if(format==='JSON'){const r=JSON.parse(data.toString());assert.deepEqual(r.rows,expected.rows);assert.equal(r.manifest.origin,'synthetic');assert.equal(r.manifest.sha256.length,64);}
       if(format==='CSV')assert(data.toString().includes(MODES[mode].metric));
