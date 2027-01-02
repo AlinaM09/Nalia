@@ -271,11 +271,17 @@ def expert_reviews_json():
     except Exception:return Response("Unavailable",status=503)
 
 
+@app.get("/validation-registry")
+def private_validation_registry():
+    if not auth():return redirect("/login?next=integrity")
+    body=L('<section><h2>Registrul privat de validare</h2><details><summary>📁 Validare în curs</summary><p>Documente înregistrate: 0</p></details><details><summary>📁 Criterii neîndeplinite</summary><p>Documente înregistrate: 0</p></details><p><a href="/integrity-compliance">Înapoi la integritate</a></p></section>','<section><h2>Private validation registry</h2><details><summary>📁 Validation in progress</summary><p>Registered documents: 0</p></details><details><summary>📁 Unmet criteria</summary><p>Registered documents: 0</p></details><p><a href="/integrity-compliance">Back to integrity</a></p></section>')
+    return page(body)
+
 @app.get("/integrity-compliance")
 @app.get("/ai-disclosures")
 def ai_disclosures():
     if not auth():return redirect("/login?next=integrity")
-    body=L('<p><a href="/">Centralizator</a> · <a href="/expert-reviews">Evaluări specialiști</a> · <a href="/integrity-compliance/disclosures.json">Export confidențial JSON</a></p><section><h2>Integritate și conformitate</h2><p>Registru privat, accesibil exclusiv titularului autorizat NALIA EM prin autentificare cu parolă și cod temporar. Evaluări exploratorii; declarațiile retrospective privind utilizarea AI se păstrează separat, cu data înregistrării și revizia, fără modificarea evaluărilor inițiale.</p><h3>Declarații individuale privind utilizarea AI</h3>','<p><a href="/">Dashboard</a> · <a href="/expert-reviews">Specialist appraisals</a> · <a href="/integrity-compliance/disclosures.json">Confidential JSON export</a></p><section><h2>Integrity and compliance</h2><p>Private register, accessible only to the authorised NALIA EM owner using password and one-time code authentication. Exploratory appraisals; retrospective AI-use disclosures are retained separately with their recording date and revision, without changing the original evaluations.</p><h3>Individual AI-use disclosures</h3>')
+    body=L('<p><a href="/validation-registry">Registrul privat de validare</a></p><p><a href="/">Centralizator</a> · <a href="/expert-reviews">Evaluări specialiști</a> · <a href="/integrity-compliance/disclosures.json">Export confidențial JSON</a></p><section><h2>Integritate și conformitate</h2><p>Registru privat, accesibil exclusiv titularului autorizat NALIA EM prin autentificare cu parolă și cod temporar. Evaluări exploratorii; declarațiile retrospective privind utilizarea AI se păstrează separat, cu data înregistrării și revizia, fără modificarea evaluărilor inițiale.</p><h3>Declarații individuale privind utilizarea AI</h3>','<p><a href="/validation-registry">Private validation registry</a></p><p><a href="/">Dashboard</a> · <a href="/expert-reviews">Specialist appraisals</a> · <a href="/integrity-compliance/disclosures.json">Confidential JSON export</a></p><section><h2>Integrity and compliance</h2><p>Private register, accessible only to the authorised NALIA EM owner using password and one-time code authentication. Exploratory appraisals; retrospective AI-use disclosures are retained separately with their recording date and revision, without changing the original evaluations.</p><h3>Individual AI-use disclosures</h3>')
     try:
         with db_connection() as c:
             rows=c.execute("SELECT domain,code,revision,received_at,payload FROM nalia_expert.ai_disclosures ORDER BY domain,revision").fetchall()
