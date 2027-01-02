@@ -1,0 +1,119 @@
+name: NALIA public bilingual export verification
+on:
+  push:
+    branches:
+      - verify/nalia-public-export-20270102
+    paths:
+      - '.github/workflows/nalia-public-export-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: |
+          mkdir -p "$RUNNER_TEMP/nalia-public-export"
+          cd "$RUNNER_TEMP/nalia-public-export"
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify the deployed public site and actual downloaded CSV and JSON files
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/nalia-public-export"
+          cat > public-test.mjs <<'EOF'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import {chromium} from 'playwright';
+          const url='https://alinam09.github.io/Nalia/nalia-predictive-studio.html';
+          const browser=await chromium.launch();
+          const context=await browser.newContext({acceptDownloads:true});
+          const page=await context.newPage();
+          const errors=[];
+          page.on('pageerror', e=>errors.push(String(e)));
+          const downloads=[];
+          async function download(id,expected,keyboard=false){
+            const button=page.locator('#'+id);
+            assert.ok(await button.isEnabled(),id+' inactive');
+            const [file]=await Promise.all([
+              page.waitForEvent('download',{timeout:20000}),
+              keyboard?button.press('Enter'):button.click()
+            ]);
+            assert.equal(await file.failure(),null);
+            assert.equal(file.suggestedFilename(),expected);
+            const bytes=await readFile(await file.path());
+            assert.ok(bytes.length>0,expected+' is empty');
+            const content=bytes.toString('utf8');
+            downloads.push({filename:expected,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+            await page.waitForTimeout(500);
+            return content;
+          }
+          function parseLine(line){
+            return Array.from(line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g),m=>m[1].replaceAll('""','"'));
+          }
+          try{
+            const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+            assert.equal(response.status(),200);
+            const bytes=await response.body();
+            const hash=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+            console.log('LIVE HTTP 200: '+page.url()+'; git blob SHA: '+hash);
+            const language=page.locator('#nalia-page-language');
+            await language.waitFor({state:'visible',timeout:60000});
+            await page.waitForFunction(()=>!document.querySelector('#run')?.disabled,undefined,{timeout:90000});
+            await page.locator('#smiles').fill('CCO');
+            await page.locator('#run').click();
+            await page.waitForFunction(()=>!document.querySelector('#csv-labels')?.disabled,undefined,{timeout:45000});
+            let baseline;
+            let numeric;
+            for (const lang of ['ro','en','ro']){
+              const en=lang==='en';
+              await language.selectOption(lang);
+              await page.waitForFunction(wanted=>document.documentElement.lang===wanted,lang);
+              assert.match(await page.locator('h1').innerText(),en?/Predictive pharmacology laboratory/:/Laboratorul de farmacologie predictivă/);
+              assert.match(await page.locator('#csv-labels').innerText(),en?/CSV with translated headers/:/CSV cu antet tradus/);
+              const json=JSON.parse(await download('json','nalia-predictions.json'));
+              assert.equal(json.presentation.language,lang);
+              assert.equal(json.records.length,1);
+              const p=json.records[0].properties;
+              assert.ok(p,'No real RDKit result');
+              assert.equal(p.smiles,'CCO');
+              assert.ok(Math.abs(p.molecular_weight_g_mol-46.069)<0.02);
+              assert.ok(Math.abs(p.tpsa_a2-20.23)<0.02);
+              assert.equal(p.hbd,1);
+              assert.equal(p.hba,1);
+              if(baseline)assert.deepEqual(json.records,baseline);
+              else baseline=json.records;
+              const canonical=await download('csv','nalia-predictions.csv');
+              const readable=await download('csv-labels','nalia-predictions-labels-'+lang+'.csv',en);
+              assert.match(canonical,/^"id","smiles","MW",/);
+              assert.match(readable,en?/^"Identifier","SMILES structure","Molecular weight \(g\/mol\)"/:/^"Identificator","Structură SMILES","Masă moleculară \(g\/mol\)"/);
+              const canonicalRows=canonical.split(/\r?\n/).map(parseLine);
+              const localizedRows=readable.split(/\r?\n/).map(parseLine);
+              assert.equal(canonicalRows.length,2);
+              assert.equal(localizedRows.length,2);
+              assert.deepEqual(canonicalRows[1],localizedRows[1]);
+              const fields=['id','smiles','MW','logP','TPSA','HBD','HBA','exact_mass_da','rotatable_bonds'];
+              const technical=fields.map(k=>canonicalRows[1][canonicalRows[0].indexOf(k)]);
+              if(numeric)assert.deepEqual(technical,numeric);
+              else numeric=technical;
+              assert.equal(technical[1],'CCO');
+              assert.ok(Math.abs(Number(technical[2])-p.molecular_weight_g_mol)<1e-8);
+              console.log('PASS '+lang+' header: '+localizedRows[0].slice(0,3).join(' | ')+'; actual RDKit: '+JSON.stringify(p));
+            }
+            console.log('PASS: 9 real downloads from public GitHub Pages; RO/EN/RO headers; invariant molecular data');
+            console.log(JSON.stringify(downloads,null,2));
+          } catch(e) {
+            console.error('Page errors:',errors);
+            console.error('Visible body:',(await page.locator('body').innerText()).slice(-4000));
+            throw e;
+          } finally {
+            await browser.close();
+          }
+          EOF
+          node public-test.mjs
